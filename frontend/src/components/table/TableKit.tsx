@@ -2,6 +2,7 @@ import {
   ArrowDownFromLine,
   ArrowUpFromLine,
   Ban,
+  Check,
   ChevronRight,
   CirclePlus,
   Copy,
@@ -14,6 +15,7 @@ import {
   Layers,
   Link2,
   Lock,
+  ListChecks,
   LockOpen,
   Repeat2,
   RotateCcw,
@@ -1319,11 +1321,25 @@ export function ZoneViewer({
   onClose: () => void
 }) {
   const t = useT()
-  const { preview, hoverKeys } = useTable()
+  const { preview, hoverKeys, send } = useTable()
   const [hover, setHover] = useState<TableCard | null>(null)
+  // Seleção de várias cartas (só nas suas zonas): clique com "Selecionar" ligado, ou Ctrl/Shift + clique
+  const [selecting, setSelecting] = useState(false)
+  const [picked, setPicked] = useState<string[]>([])
+  // Esc com cartas selecionadas só limpa a seleção (o segundo Esc fecha a janela)
+  const selRef = useRef(false)
+  useEffect(() => {
+    selRef.current = selecting || picked.length > 0
+  }, [selecting, picked])
   useEffect(() => {
     preview(null)
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (selRef.current) {
+        setSelecting(false)
+        setPicked([])
+      } else onClose()
+    }
     window.addEventListener('keydown', esc)
     return () => window.removeEventListener('keydown', esc)
   }, [onClose, preview])
@@ -1347,6 +1363,31 @@ export function ZoneViewer({
   const cards = f.cards
   // A carta sob o mouse pode ter saído da zona (atalho de teclado): volta para a primeira
   const shown = (hover && all.some((c) => c.id === hover.id) ? hover : null) ?? cards[0] ?? null
+  // Selecionadas que ainda estão aqui (as que saíram da zona somem da seleção)
+  const here = new Set(all.map((c) => c.id))
+  const selected = picked.filter((id) => here.has(id))
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
+  const allShown = cards.length > 0 && cards.every((c) => selected.includes(c.id))
+  // Manda todas de uma vez (o servidor aceita até 60 por ação: mais que isso vai em partes)
+  const moveSelected = (to: ZoneName, position?: 'top' | 'bottom') => {
+    for (let i = 0; i < selected.length; i += 60)
+      send({ type: 'move_many', cards: selected.slice(i, i + 60), to, position })
+    setPicked([])
+    setSelecting(false)
+  }
+  const targets: [string, LucideIcon, () => void][] = (
+    [
+      ['exile', zoneLabel(t, 'exile'), Ban, () => moveSelected('exile')],
+      ['graveyard', zoneLabel(t, 'graveyard'), Tombstone, () => moveSelected('graveyard')],
+      ['hand', zoneLabel(t, 'hand'), Hand, () => moveSelected('hand')],
+      ['top', t('Top of library'), ArrowUpFromLine, () => moveSelected('library', 'top')],
+      ['bottom', t('Bottom of library'), ArrowDownFromLine, () => moveSelected('library', 'bottom')],
+    ] as [string, string, LucideIcon, () => void][]
+  )
+    .filter(([key]) => key !== zone)
+    .map(([, label, Icon, fn]) => [label, Icon, fn])
+  const selBtn =
+    'inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1 text-xs transition hover:border-parchment/40 hover:bg-parchment/10'
   return (
     <div className="fixed inset-0 z-40 grid place-items-center bg-black/75 p-4" onClick={onClose}>
       <div
@@ -1362,36 +1403,114 @@ export function ZoneViewer({
           </h2>
           <span className="rounded-full bg-parchment/10 px-2 py-0.5 text-sm text-parchment/70">{all.length}</span>
           {all.length > 1 && <span className="text-xs text-parchment/40">{t('Newest first')}</span>}
+          {mine && all.length > 0 && (
+            <button
+              onClick={() => {
+                if (selecting) setPicked([])
+                setSelecting(!selecting)
+              }}
+              aria-pressed={selecting}
+              title={t('Select several cards (or Ctrl/Shift + click)')}
+              className={`ml-auto ${selBtn} ${selecting ? 'border-sky-400/70 bg-sky-400/15 text-sky-200' : ''}`}
+            >
+              <ListChecks className="h-4 w-4" aria-hidden />
+              {selecting ? t('Done selecting') : t('Select')}
+            </button>
+          )}
           <button
             onClick={onClose}
-            className="ml-auto rounded-md px-2 py-1 text-parchment/60 hover:text-gold"
+            className={`${mine && all.length > 0 ? '' : 'ml-auto'} rounded-md px-2 py-1 text-parchment/60 hover:text-gold`}
             aria-label={t('Close')}
           >
             ✕
           </button>
         </div>
         <TypeChips f={f} className="border-b border-line px-5 py-2.5" />
+        {mine && (selecting || selected.length > 0) && (
+          <div className="flex flex-wrap items-center gap-2 border-b border-line bg-sky-400/5 px-5 py-2 text-xs">
+            <span className="font-semibold text-sky-200">{t('{n} selected', { n: selected.length })}</span>
+            <button
+              className={selBtn}
+              onClick={() =>
+                allShown
+                  ? setPicked(selected.filter((id) => !cards.some((c) => c.id === id)))
+                  : setPicked([...new Set([...selected, ...cards.map((c) => c.id)])])
+              }
+            >
+              {allShown ? t('Unselect all') : f.cards.length < all.length ? t('Select all shown') : t('Select all')}
+            </button>
+            {selected.length > 0 && (
+              <>
+                <span className="mx-1 h-4 w-px bg-line" aria-hidden />
+                <span className="text-parchment/50">{t('Send to')}</span>
+                {targets.map(([label, Icon, fn], i) => (
+                  <button
+                    key={label}
+                    onClick={fn}
+                    className={
+                      i === 0
+                        ? 'inline-flex items-center gap-1.5 rounded-md btn-ember px-2.5 py-1 font-semibold text-ink'
+                        : selBtn
+                    }
+                  >
+                    <Icon className="h-3.5 w-3.5" aria-hidden />
+                    {label}
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+        )}
         <div className="flex min-h-0 flex-1 gap-5 p-5">
           <div className="min-h-0 flex-1 overflow-y-auto">
             {mine && cards.length > 0 && (
-              <p className="mb-3 text-xs text-parchment/45">{zone === 'graveyard' || zone === 'exile'
-                  ? t('Click a card to move it, or to put counters and a note on it.')
-                  : t('Click a card to move it.')}</p>
+              <p className="mb-3 text-xs text-parchment/45">
+                {selecting
+                  ? t('Click the cards to select them, then choose where they go.')
+                  : zone === 'graveyard' || zone === 'exile'
+                    ? t('Click a card to move it, or to put counters and a note on it. Ctrl/Shift + click selects several.')
+                    : t('Click a card to move it.')}
+              </p>
             )}
             {cards.length === 0 && <p className="text-sm text-parchment/40">{t('Empty.')}</p>}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3" onMouseMove={onMove}>
-              {cards.map((c) => (
-                <CardView
-                  key={c.id}
-                  card={c}
-                  zone={zone}
-                  mine={mine}
-                  width={136}
-                  menuOnClick
-                  onHover={onHover}
-                  className="transition hover:ring-2 hover:ring-gold hover:brightness-110"
-                />
-              ))}
+              {cards.map((c) => {
+                const on = selected.includes(c.id)
+                return (
+                  <div
+                    key={c.id}
+                    className="relative"
+                    // Selecionando (ou Ctrl/Shift): o clique marca a carta em vez de abrir o menu
+                    onClickCapture={(e) => {
+                      if (!mine || !(selecting || e.ctrlKey || e.metaKey || e.shiftKey)) return
+                      e.stopPropagation()
+                      e.preventDefault()
+                      setSelecting(true)
+                      toggle(c.id)
+                    }}
+                  >
+                    <CardView
+                      card={c}
+                      zone={zone}
+                      mine={mine}
+                      width={136}
+                      menuOnClick={!selecting}
+                      selected={on}
+                      onHover={onHover}
+                      className="transition hover:ring-2 hover:ring-gold hover:brightness-110"
+                    />
+                    {selecting && (
+                      <span
+                        className={`pointer-events-none absolute top-1.5 right-1.5 grid h-6 w-6 place-items-center rounded-md border-2 shadow shadow-black ${
+                          on ? 'border-sky-300 bg-sky-400 text-ink' : 'border-parchment/60 bg-ink/70'
+                        }`}
+                      >
+                        {on && <Check className="h-4 w-4" strokeWidth={3} aria-hidden />}
+                      </span>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           </div>
           {shown?.image && (

@@ -945,4 +945,13 @@ export const table: Record<string, string> = {
   '{who} rolled {n} to visit Attractions: none lit': '{who} tirou {n} para visitar as Atrações: nenhuma acesa',
   'Your Attraction deck is empty.': 'Seu deck de Atrações está vazio.',
   'Couldn’t load those Attractions. Pick them again in the Attraction deck window.': 'Não deu para carregar essas Atrações. Escolha de novo na janela do deck de Atrações.',
+  // Várias cartas no cemitério/exílio
+  'Select several cards (or Ctrl/Shift + click)': 'Selecionar várias cartas (ou Ctrl/Shift + clique)',
+  'Select': 'Selecionar',
+  'Done selecting': 'Parar de selecionar',
+  'Unselect all': 'Desmarcar todas',
+  'Select all shown': 'Selecionar as mostradas',
+  'Select all': 'Selecionar todas',
+  'Click the cards to select them, then choose where they go.': 'Clique nas cartas para selecionar e depois escolha para onde vão.',
+  'Click a card to move it, or to put counters and a note on it. Ctrl/Shift + click selects several.': 'Clique numa carta para movê-la ou pôr marcadores e uma nota nela. Ctrl/Shift + clique seleciona várias.',
 }

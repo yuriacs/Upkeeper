@@ -55,6 +55,17 @@ class PileMarkTests(TestCase):
         t.move(1, self.card, "exile")
         self.assertNotIn("counters", self.exile()[-1])
 
+    def test_move_many_from_graveyard_to_exile(self):
+        t = self.t
+        t.draw_to(1, 5, "graveyard")
+        gy = list(t.seat_of(1)["zones"]["graveyard"])
+        t.move_many(1, gy[:3], "exile")
+        zones = t.seat_of(1)["zones"]
+        self.assertEqual((len(zones["graveyard"]), len(zones["exile"])), (2, 5))
+        self.assertEqual(t.data["log"][-1]["kind"], "move_many")
+        with self.assertRaises(state.ActionError):
+            t.move_many(2, zones["graveyard"], "exile")  # cemitério dos outros não
+
     def test_removing_last_counter_cleans_up(self):
         t = self.t
         t.zone_counter(1, self.card, "Time", 1)

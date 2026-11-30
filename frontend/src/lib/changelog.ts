@@ -29,6 +29,11 @@ export const CHANGELOG: ChangeDay[] = [
         pt: 'Deck de Atrações (Unfinity), para comandantes como Myra the Magnificent: “Adicionar ao campo → Deck de Atrações” monta um mini-grimório separado com Atrações do Scryfall (ou 10 aleatórias). Depois, “Abrir uma Atração” põe a do topo no seu campo e “Rolar para visitar” rola um d6 e mostra quais Atrações acendem, com um lembrete nas que têm marcador Midway.',
       },
       {
+        tag: 'table',
+        en: 'Select several cards in your graveyard or exile and move them all at once: “Select” in the pile window (or Ctrl/Shift + click), then Exile, Graveyard, Hand or the top/bottom of the library. “Select all” respects the type filter, so you can exile every creature in your graveyard in two clicks.',
+        pt: 'Selecione várias cartas do seu cemitério ou exílio e mova todas de uma vez: “Selecionar” na janela da pilha (ou Ctrl/Shift + clique), depois Exílio, Cemitério, Mão ou topo/fundo do grimório. O “Selecionar todas” respeita o filtro por tipo, então dá para exilar todas as criaturas do cemitério em dois cliques.',
+      },
+      {
         tag: 'fix',
         en: 'Cards no longer flicker under the mouse when picking from your library (search shortcuts), your graveyard, or in your hand.',
         pt: 'As cartas não piscam mais sob o mouse ao escolher do grimório (atalhos de busca), do cemitério ou na mão.',
