@@ -159,8 +159,10 @@ export function SearchPickDialog({
           </span>
         )}
       </p>
+      {/* A coluna da carta ampliada fica sempre reservada: se ela abrisse só com o mouse em cima, a
+          grade encolhia, a carta saía de baixo do mouse e a prévia piscava sem parar */}
       <div className="flex min-h-0 flex-1">
-        <div className="flex flex-wrap content-start gap-2 overflow-y-auto p-4">
+        <div className="flex min-w-0 flex-1 flex-wrap content-start gap-2 overflow-y-auto p-4">
           {unique.length === 0 && <p className="text-sm text-parchment/50">{t('No card in your library fits.')}</p>}
           {unique.map((c) => {
             const n = count(c.name)
@@ -194,9 +196,9 @@ export function SearchPickDialog({
             )
           })}
         </div>
-        {hover && (
-          <img src={hover.image} alt="" className="hidden w-64 self-start rounded-[4%] p-4 lg:block" aria-hidden />
-        )}
+        <div className="hidden w-64 shrink-0 p-4 lg:block" aria-hidden>
+          {hover && <img src={hover.image} alt="" className="w-full rounded-[4%] shadow-2xl shadow-black" />}
+        </div>
       </div>
     </Modal>
   )
@@ -251,8 +253,10 @@ export function GraveyardPickDialog({
       <p className="px-4 pt-3 text-sm text-parchment/70">
         <strong className="text-parchment">{source}</strong> · {actLabel(t, act)}
       </p>
+      {/* A coluna da carta ampliada fica sempre reservada: se ela abrisse só com o mouse em cima, a
+          grade encolhia, a carta saía de baixo do mouse e a prévia piscava sem parar */}
       <div className="flex min-h-0 flex-1">
-        <div className="flex flex-wrap content-start gap-2 overflow-y-auto p-4">
+        <div className="flex min-w-0 flex-1 flex-wrap content-start gap-2 overflow-y-auto p-4">
           {cards.length === 0 && <p className="text-sm text-parchment/50">{t('No card in your graveyard fits.')}</p>}
           {cards.map((c) => (
             <button
@@ -272,9 +276,9 @@ export function GraveyardPickDialog({
             </button>
           ))}
         </div>
-        {hover && (
-          <img src={hover.image} alt="" className="hidden w-64 self-start rounded-[4%] p-4 lg:block" aria-hidden />
-        )}
+        <div className="hidden w-64 shrink-0 p-4 lg:block" aria-hidden>
+          {hover && <img src={hover.image} alt="" className="w-full rounded-[4%] shadow-2xl shadow-black" />}
+        </div>
       </div>
     </Modal>
   )

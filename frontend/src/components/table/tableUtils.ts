@@ -114,7 +114,8 @@ export const symbolLabel = (t: (s: string) => string, key: string) =>
     reach: t('Reach'),
   })[key] ?? key
 
-export const isField = (c: TableCard | FieldCard): c is FieldCard => 'counters' in c
+// Só a carta do campo tem posição (as do cemitério e do exílio também podem ter marcadores)
+export const isField = (c: TableCard | FieldCard): c is FieldCard => 'x' in c
 
 type Ctx = {
   send: (a: TableAction) => void

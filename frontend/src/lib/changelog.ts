@@ -11,6 +11,31 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-11-30',
+    changes: [
+      {
+        tag: 'table',
+        en: 'Counters and notes on cards in your graveyard and exile: click the card in the pile (time counters for suspend, “exiled by Myra”, anything). Everyone sees them, and a small number on the pile shows how many cards are marked. They go away when the card leaves the pile.',
+        pt: 'Marcadores e notas nas cartas do seu cemitério e exílio: clique na carta na pilha (marcadores de tempo do suspender, “exilada pela Myra”, o que precisar). Todos veem, e um número pequeno na pilha mostra quantas cartas estão marcadas. Somem quando a carta sai da pilha.',
+      },
+      {
+        tag: 'table',
+        en: 'Random card from your hand: the new die button in the toolbar reveals, discards or exiles a card at random. The server draws it and the whole table watches the draw run through the card backs before the card flips.',
+        pt: 'Carta aleatória da mão: o novo botão de dado na barra revela, descarta ou exila uma carta ao acaso. O servidor sorteia e a mesa toda vê o sorteio passando pelos versos até a carta virar.',
+      },
+      {
+        tag: 'table',
+        en: 'Attraction deck (Unfinity), for commanders like Myra the Magnificent: “Add to the battlefield → Attraction deck” builds a separate mini-library of Attractions from Scryfall (or 10 at random). Then “Open an Attraction” puts the top one onto your battlefield and “Roll to visit” rolls a d6 and shows which Attractions light up, with a reminder on the ones with a Midway counter.',
+        pt: 'Deck de Atrações (Unfinity), para comandantes como Myra the Magnificent: “Adicionar ao campo → Deck de Atrações” monta um mini-grimório separado com Atrações do Scryfall (ou 10 aleatórias). Depois, “Abrir uma Atração” põe a do topo no seu campo e “Rolar para visitar” rola um d6 e mostra quais Atrações acendem, com um lembrete nas que têm marcador Midway.',
+      },
+      {
+        tag: 'fix',
+        en: 'Cards no longer flicker under the mouse when picking from your library (search shortcuts), your graveyard, or in your hand.',
+        pt: 'As cartas não piscam mais sob o mouse ao escolher do grimório (atalhos de busca), do cemitério ou na mão.',
+      },
+    ],
+  },
+  {
     date: '2026-11-23',
     changes: [
       {

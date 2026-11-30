@@ -1667,3 +1667,22 @@ html.card-dragging * {
   filter: drop-shadow(0 0 18px rgba(232, 199, 106, 0.85)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6));
   animation: roll-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
 }
+
+/* Carta aleatória da mão (RandomPickOverlay): o verso escolhido pulsa antes de virar */
+.lottery-picked {
+  animation: lottery-picked 0.5s ease-in-out both;
+}
+@keyframes lottery-picked {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.6) drop-shadow(0 0 18px rgba(232, 199, 106, 0.9));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lottery-picked {
+    animation: none;
+  }
+}

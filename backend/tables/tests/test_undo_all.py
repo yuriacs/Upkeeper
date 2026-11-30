@@ -60,6 +60,9 @@ class UndoEveryActionTests(TestCase):
         t.draw_to(a, 2, "graveyard")
         t.tap(a, self.field(t)[1])
         t.change_life(a, -5)
+        t.set_attractions(a, [{"name": f"Ride {i}", "image": IMG, "lights": [i + 1, 6]} for i in range(3)])
+        t.open_attraction(a)
+        t.zone_counter(a, seat["zones"]["graveyard"][0], "Time", 2)
         t.pass_turn(a)
         t.pass_turn(self.beto.id)  # turno 3: ana de novo
         t.track_achievements()  # como o consumer faz depois de cada ação
@@ -74,6 +77,7 @@ class UndoEveryActionTests(TestCase):
         seat = t.seat_of(self.ana.id)
         named = {c["name"]: cid for cid, c in seat["cards"].items()}
         bf, hand, lib = self.field(t), seat["zones"]["hand"], seat["zones"]["library"]
+        gy = seat["zones"]["graveyard"]
         boss = next(cid for cid, c in seat["cards"].items() if c.get("commander"))
         return {
             "load_deck": {"kind": "precon", "ref": self.slug},
@@ -113,6 +117,11 @@ class UndoEveryActionTests(TestCase):
             "arrange": {},
             "card_action": {"card": named["Divination"], "index": 0},
             "each": {"cards": bf[:2], "action": {"type": "counter", "kind": "+1/+1", "delta": 1}},
+            "zone_counter": {"card": gy[0], "kind": "Time", "delta": -1},
+            "zone_note": {"card": gy[1], "text": "Myra"},
+            "random_hand": {"to": "graveyard"},
+            "attractions": {"cards": [{"name": "Solo", "image": IMG, "lights": [3]}]},
+            "open_attraction": {},
         }
 
     def connection(self, t):

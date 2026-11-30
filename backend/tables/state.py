@@ -74,6 +74,12 @@ CHAT_MAX = 300
 SHAKE_COOLDOWN = 0.5  # segundos entre duas sacudidas (ou setas de alvo) do mesmo jogador
 SOUND_COOLDOWN = 2.0  # segundos entre dois sons do soundboard do mesmo jogador
 NOTE_MAX = 120
+# Marcadores e notas também nas cartas do cemitério e do exílio (suspender, prata, Myra...)
+MARK_ZONES = ("graveyard", "exile")
+# Carta aleatória da mão: revelar, descartar (cemitério) ou exilar
+RANDOM_HAND_TO = ("reveal", "graveyard", "exile")
+# Mini-grimório de Atrações (Unfinity: Myra the Magnificent...): até 30 cartas, luzes de 1 a 6
+MAX_ATTRACTIONS = 30
 # Desfazer: cada jogador desfaz as próprias ações (as últimas 20), com o "ok" dos outros conectados
 UNDO_DEPTH = 20
 CHECKPOINTS = 80  # momentos da partida guardados para "voltar a este momento" (comprimidos, só na memória)
@@ -83,7 +89,8 @@ UNDOABLE = {
     "load_deck", "draw", "move", "tap", "untap_all", "shuffle", "mulligan", "restart", "life", "counter", "stat",
     "toggle_stats", "tax", "cmd_damage", "poison", "token", "clone", "pass_turn", "invert", "highlight", "lock",
     "note", "symbol", "face_down", "flip", "control", "attach", "draw_to", "top_revealed", "scoop", "reorder_top",
-    "tap_many", "move_many", "place_many", "arrange", "card_action", "each",
+    "tap_many", "move_many", "place_many", "arrange", "card_action", "each", "zone_counter", "zone_note",
+    "random_hand", "attractions", "open_attraction",
 }  # fmt: skip
 # Espaço livre e "organizar" no campo (coordenadas de 0 a 1): uma carta de 62 px num campo de
 # ~1000 px ocupa uns 0,06 na largura e uns 0,2 na altura
@@ -150,6 +157,8 @@ _HIDDEN_DECK = {
     "graveyard": [],
     "exile": [],
     "command": [],
+    "attractions": 0,
+    "attraction_total": 0,
 }
 PUBLIC_DECK_ZONES = ("battlefield", "graveyard", "exile", "command")
 
@@ -719,7 +728,7 @@ class Table:
         zones["battlefield"] = _commanders_on_field(commanders, cards)
         seat.update(
             cards=cards, zones=zones, deck=deck, life=STARTING_LIFE, poison=0, cmd_damage={}, tax={}, mana={}, opening=True,
-            hand_shown=[], hand_spectators=False, cmd_zone=True, ach=new_ach(),
+            hand_shown=[], hand_spectators=False, cmd_zone=True, ach=new_ach(), attractions=[], marks={},
         )
         self._release_control(user_id)
         self._log(seat, "deck", deck=deck["name"], n=len(cards))
@@ -819,9 +828,10 @@ class Table:
         for cid in [c for c in ids if seat["cards"][c].get("token")]:
             del seat["cards"][cid]
         zones = empty_zones()
-        zones["library"] = [c for c in ids if c in seat["cards"]]
+        zones["library"] = [c for c in ids if c in seat["cards"] and not seat["cards"][c].get("attraction")]
         _random.shuffle(zones["library"])
         seat["zones"] = zones
+        _back_to_attractions(seat, [c for c in ids if c in seat["cards"] and seat["cards"][c].get("attraction")])
         self._release_control(user_id)
         self._log(seat, "scoop")
 
@@ -892,6 +902,13 @@ class Table:
                 zones["battlefield"].append(_field_item(card_id, _clamp01(x, 0.5), _clamp01(y, 0.5), card))
                 if frm == "hand" and _kind_of(card) == "land":
                     self._count_land(seat["user_id"])
+        elif to == "library" and card.get("attraction"):
+            # Atração não entra no grimório: volta para o mini-grimório de Atrações
+            deck = seat.setdefault("attractions", [])
+            if position == "bottom":
+                deck.append(card_id)
+            else:
+                deck.insert(0, card_id)
         elif to == "library":
             if position == "bottom":
                 zones["library"].append(card_id)
@@ -1891,6 +1908,187 @@ class Table:
         item["note"] = text or None
         self._field_log(seat, "note", owner, item, text=text or None)
 
+    # ---- marcadores e notas no cemitério e no exílio -------------------------------------
+
+    def _pile_card(self, user_id: int, card_id: str) -> tuple[dict, str]:
+        """Carta do seu cemitério ou exílio (só o dono mexe nas pilhas dele): (lugar, zona)."""
+        seat = self._require(user_id)
+        zone, _ = self._find(seat, card_id)
+        if zone not in MARK_ZONES:
+            raise ActionError("not_in_pile")
+        return seat, zone
+
+    def _mark(self, seat: dict, card_id: str, zone: str) -> dict:
+        marks = seat.setdefault("marks", {})
+        mark = marks.get(card_id)
+        if not mark or mark.get("zone") != zone:
+            mark = marks[card_id] = {"zone": zone, "counters": {}, "note": None}
+        return mark
+
+    def _tidy_mark(self, seat: dict, card_id: str) -> None:
+        """Marca vazia (sem marcador nem nota) some; sem nenhuma, some a chave do lugar."""
+        marks = seat.get("marks") or {}
+        mark = marks.get(card_id)
+        if mark and not mark["counters"] and not mark.get("note"):
+            del marks[card_id]
+        if not marks:
+            seat.pop("marks", None)
+
+    def zone_counter(self, user_id: int, card_id: str, kind, delta) -> None:
+        """
+        Marcadores numa carta do seu cemitério ou exílio: tempo (suspender), prata, o que a carta
+        pedir. Somem quando a carta sai da pilha (prune_marks).
+        """
+        seat, zone = self._pile_card(user_id, card_id)
+        if (
+            not isinstance(kind, str)
+            or not COUNTER_RE.match(kind)
+            or not isinstance(delta, int)
+            or isinstance(delta, bool)
+            or not -999 <= delta <= 999
+            or delta == 0
+        ):
+            raise ActionError("bad_counter")
+        mark = self._mark(seat, card_id, zone)
+        counters = mark["counters"]
+        if kind not in counters and len(counters) >= MAX_COUNTER_KINDS:
+            raise ActionError("bad_counter")
+        value = max(0, min(999, counters.get(kind, 0) + delta))
+        if value:
+            counters[kind] = value
+        else:
+            counters.pop(kind, None)
+        self._tidy_mark(seat, card_id)
+        self._log(seat, "zone_counter", card=self._card_name(seat, card_id), ref=card_id, counter=kind, n=value, frm=zone)
+
+    def zone_note(self, user_id: int, card_id: str, text) -> None:
+        """Nota numa carta do seu cemitério ou exílio ("exilada por Myra", "volta no fim do turno"...)."""
+        seat, zone = self._pile_card(user_id, card_id)
+        text = " ".join(text.split()) if isinstance(text, str) else ""
+        if len(text) > NOTE_MAX:
+            raise ActionError("bad_note")
+        self._mark(seat, card_id, zone)["note"] = text or None
+        self._tidy_mark(seat, card_id)
+        self._log(seat, "zone_note", card=self._card_name(seat, card_id), ref=card_id, text=text or None, frm=zone)
+
+    def prune_marks(self) -> None:
+        """
+        Depois de cada ação: tira as marcas das cartas que saíram da pilha onde foram marcadas (no
+        jogo ela vira outro objeto; voltando para o exílio, volta sem marcador).
+        """
+        for seat in self.data["seats"].values():
+            marks = seat.get("marks")
+            if not marks:
+                continue
+            where = {cid: z for z in MARK_ZONES for cid in seat["zones"][z]}
+            for cid in [c for c, m in marks.items() if where.get(c) != m.get("zone")]:
+                del marks[cid]
+            if not marks:
+                seat.pop("marks", None)
+
+    # ---- carta aleatória da mão --------------------------------------------------------------
+
+    def random_hand(self, user_id: int, to) -> None:
+        """
+        Sorteia uma carta da sua mão (o servidor sorteia): revela para todos, descarta (cemitério) ou
+        exila. Todos veem a animação do sorteio e a carta que saiu.
+        """
+        seat = self._require(user_id)
+        if to not in RANDOM_HAND_TO:
+            raise ActionError("bad_zone")
+        hand = seat["zones"]["hand"]
+        if not hand:
+            raise ActionError("hand_empty")
+        size = len(hand)
+        cid = _random.choice(hand)
+        card = seat["cards"][cid]
+        if to != "reveal":
+            hand.remove(cid)
+            seat["zones"][to].append(cid)
+        self._log(seat, "random_hand", card=card["name"], image=card["image"], ref=cid, n=size, to=to)
+
+    # ---- mini-grimório de Atrações (Unfinity) ----------------------------------------------------
+
+    def set_attractions(self, user_id: int, rows) -> None:
+        """
+        Monta (ou tira, com a lista vazia) o mini-grimório de Atrações: [{"name", "image", "lights"}].
+        As Atrações antigas somem de onde estiverem; as novas entram embaralhadas.
+        """
+        seat = self._require(user_id)
+        if not seat["deck"]:
+            raise ActionError("no_deck")
+        if not isinstance(rows, list) or len(rows) > MAX_ATTRACTIONS:
+            raise ActionError("bad_attractions")
+        new = []
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ActionError("bad_attractions")
+            name, image, lights = row.get("name"), row.get("image"), row.get("lights")
+            if not isinstance(name, str) or not 1 <= len(name.strip()) <= 80 or not _token_image(image):
+                raise ActionError("bad_attractions")
+            if not isinstance(lights, list) or not all(
+                isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 6 for n in lights
+            ):
+                raise ActionError("bad_attractions")
+            new.append({
+                "name": name.strip(),
+                "image": image,
+                "back": "",
+                "power": "",
+                "toughness": "",
+                "attraction": True,
+                "lights": sorted(set(lights)),
+                "kind": "other",
+                "types": ["Artifact"],
+            })
+        # Tira as Atrações antigas (do campo, das pilhas e do mini-grimório)
+        old = {cid for cid, c in seat["cards"].items() if c.get("attraction")}
+        for item in [i for i in seat["zones"]["battlefield"] if i["id"] in old]:
+            self._detach_from(item)
+        for zone, items in seat["zones"].items():
+            seat["zones"][zone] = [i for i in items if (i["id"] if isinstance(i, dict) else i) not in old]
+        for cid in old:
+            del seat["cards"][cid]
+        deck = []
+        for card in new:
+            cid = self._new_id()
+            seat["cards"][cid] = card
+            deck.append(cid)
+        _random.shuffle(deck)
+        seat["attractions"] = deck
+        self._log(seat, "attractions", n=len(deck))
+
+    def open_attraction(self, user_id: int) -> None:
+        """Abre uma Atração: a do topo do mini-grimório vai para o seu campo."""
+        seat = self._require(user_id)
+        deck = seat.get("attractions") or []
+        if not deck:
+            raise ActionError("no_attractions")
+        cid = deck.pop(0)
+        card = seat["cards"][cid]
+        x, y = self._free_spot(user_id, card)
+        seat["zones"]["battlefield"].append(_field_item(cid, x, y, card))
+        self._log(seat, "attraction_open", card=card["name"], image=card["image"], ref=cid)
+
+    def visit_attractions(self, user_id: int) -> None:
+        """
+        Rola para visitar as Atrações: um d6; são visitadas as Atrações que você controla com aquele
+        número aceso. A Atração com marcador "Midway" (Myra) lembra de copiar a carta exilada.
+        """
+        seat = self._require(user_id)
+        n = _random.randint(1, 6)
+        visited = []
+        for owner in self.data["seats"].values():
+            for item in owner["zones"]["battlefield"]:
+                card = owner["cards"].get(item["id"]) or {}
+                if not card.get("attraction") or item.get("face_down"):
+                    continue
+                if (item.get("controller") or owner["user_id"]) != user_id or n not in card.get("lights", ()):
+                    continue
+                midway = any(k.casefold() == "midway" for k in item.get("counters") or {})
+                visited.append({"name": card["name"], "image": card["image"], "midway": midway})
+        self._log(seat, "visit", sides=6, n=n, cards=visited, card=visited[0]["name"] if visited else None)
+
     def symbol(self, user_id: int, card_id: str, symbol) -> None:
         """Liga/desliga um símbolo na carta (vários ao mesmo tempo, ex.: voar + toque mortífero); None tira todos."""
         seat = self._require(user_id)
@@ -2820,8 +3018,12 @@ class Table:
                 # Vagas da zona do comandante (quantos comandantes o deck tem)
                 "commanders": min(MAX_CMD_SLOTS, sum(1 for c in cards.values() if c.get("commander") and not c.get("token"))),
             }
+            marks = seat.get("marks") or {}
             for z in ("graveyard", "exile", "command"):
-                p[z] = [card(cid) for cid in zones[z]]
+                p[z] = [_marked(card(cid), marks.get(cid), z) for cid in zones[z]]
+            # Mini-grimório de Atrações: quantas ainda estão nele e quantas o jogador carregou
+            p["attractions"] = len(seat.get("attractions") or ())
+            p["attraction_total"] = sum(1 for c in cards.values() if c.get("attraction"))
             players.append((seat, p))
         dealt = [
             {"position": e["position"], "player": e["player"], "deck": e["deck"], "claimed": bool(e.get("claimed"))}
@@ -2972,10 +3174,14 @@ def _reset_seat(seat: dict) -> None:
     all_ids = [c for c in all_ids if c in seat["cards"]]
     zones = empty_zones()
     commanders = [cid for cid in all_ids if seat["cards"][cid].get("commander")]
-    zones["library"] = [cid for cid in all_ids if cid not in set(commanders)]
+    attractions = [cid for cid in all_ids if seat["cards"][cid].get("attraction")]
+    zones["library"] = [cid for cid in all_ids if cid not in set(commanders) and cid not in set(attractions)]
     zones["battlefield"] = _commanders_on_field(commanders, seat["cards"])
     _random.shuffle(zones["library"])
     seat.update(zones=zones, life=STARTING_LIFE, poison=0, cmd_damage={}, tax={}, opening=True, ach=new_ach())
+    seat.pop("marks", None)
+    _back_to_attractions(seat, attractions)
+    _random.shuffle(seat["attractions"])
 
 
 @functools.lru_cache(maxsize=512)
@@ -3066,6 +3272,7 @@ def _field_card(item: dict, c: dict, owner: dict, controller, found: dict, hidde
         "slot": item.get("slot"),
         **({"acts": [dict(a) for a in c["acts"]]} if c.get("acts") and not hidden else {}),
         **({"trig": [dict(g) for g in c["trig"]]} if c.get("trig") and not hidden else {}),
+        **({"lights": list(c["lights"])} if c.get("lights") and not hidden else {}),
     }
 
 
@@ -3198,6 +3405,22 @@ def _zone_card(cid: str, c: dict) -> dict:
     if c.get("acts"):
         obj["acts"] = [dict(a) for a in c["acts"]]
     return obj
+
+
+def _marked(obj: dict, mark: dict | None, zone: str) -> dict:
+    """Carta de uma pilha com os marcadores e a nota que o dono pôs nela (se ainda for dessa pilha)."""
+    if mark and mark.get("zone") == zone:
+        if mark.get("counters"):
+            obj["counters"] = dict(mark["counters"])
+        if mark.get("note"):
+            obj["note"] = mark["note"]
+    return obj
+
+
+def _back_to_attractions(seat: dict, ids: list[str]) -> None:
+    """Atrações que voltam ao mini-grimório (recolher, recomeçar), embaixo das que já estão lá."""
+    deck = seat.setdefault("attractions", [])
+    deck.extend(c for c in ids if c not in deck)
 
 
 def _search_fits(card: dict, act: dict) -> bool:

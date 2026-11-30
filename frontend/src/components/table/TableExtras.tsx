@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { LogItem } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
 import { logSound, playSound } from '../../lib/tableSounds'
@@ -6,6 +6,7 @@ import { Coins, Dices, ImageDown, Megaphone, ThumbsUp } from 'lucide-react'
 import type { GameSummary } from '../../hooks/useTableSocket'
 import { ToolbarMenu } from './ToolbarMenu'
 import { useTable } from './tableUtils'
+import { CardBack } from './TableKit'
 
 /*
  * O que aparece sozinho durante a partida: carta revelada, dados, setas de alvo, sinais e o fim da
@@ -23,27 +24,152 @@ export function RevealOverlay({ entry, onDone }: { entry: LogItem; onDone: () =>
     <div className="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-black/40">
       <div className="animate-[flip-in_0.35s_ease-out] text-center">
         <p className="mb-3 text-sm font-semibold text-parchment/80">
-          {entry.cards && entry.cards.length > 1
+          {entry.kind === 'visit'
+            ? entry.cards?.length
+              ? t('{who} rolled {n}: visiting', { who: entry.who, n: entry.n ?? 0 })
+              : t('{who} rolled {n}: no Attraction lit', { who: entry.who, n: entry.n ?? 0 })
+            : entry.kind === 'attraction_open'
+              ? t('{who} opened an Attraction', { who: entry.who })
+              : entry.cards && entry.cards.length > 1
             ? t('{who} revealed the top {n} cards of their library', { who: entry.who, n: entry.cards.length })
             : entry.frm === 'library'
               ? t('{who} revealed the top card of their library', { who: entry.who })
               : t('{who} revealed', { who: entry.who })}
         </p>
-        {entry.cards && entry.cards.length > 1 ? (
+        {entry.kind === 'visit' && (
+          <span className="mx-auto mb-3 grid h-14 w-14 animate-[roll-pop_0.45s_cubic-bezier(0.2,1.6,0.4,1)_both] place-items-center rounded-xl border-2 border-gold bg-ink text-3xl font-bold text-gold shadow-lg shadow-black">
+            {entry.n}
+          </span>
+        )}
+        {entry.cards && (entry.cards.length > 1 || entry.kind === 'visit') ? (
           <div className="flex max-w-[90vw] flex-wrap justify-center gap-3">
             {entry.cards.map((c, i) => (
-              <img
-                key={i}
-                src={c.image}
-                alt={c.name}
-                className={`${entry.cards!.length > 5 ? 'w-36' : 'w-48'} rounded-[4.5%] shadow-2xl shadow-black`}
-              />
+              <figure key={i} className="relative">
+                <img
+                  src={c.image}
+                  alt={c.name}
+                  className={`${entry.cards!.length > 5 ? 'w-36' : 'w-48'} rounded-[4.5%] shadow-2xl shadow-black`}
+                />
+                {c.midway && (
+                  <figcaption className="absolute inset-x-2 bottom-2 rounded bg-amber-200/95 px-1.5 py-1 text-[0.7rem] leading-tight font-semibold text-ink">
+                    {t('Midway counter: copy the card exiled with it (you may cast the copy for free)')}
+                  </figcaption>
+                )}
+              </figure>
             ))}
           </div>
         ) : (
           entry.image && (
             <img src={entry.image} alt={entry.card ?? ''} className="w-72 rounded-[4.5%] shadow-2xl shadow-black" />
           )
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Carta aleatória da mão (revelar, descartar, exilar): o servidor já sorteou; aqui todos veem um
+ * "sorteio" passando pelos versos das cartas da mão, desacelerando até parar numa, que vira e mostra
+ * a carta. A posição onde para é só da animação (a mão é escondida), igual para todos (vem do id).
+ */
+export function RandomPickOverlay({ entry, onDone }: { entry: LogItem; onDone: () => void }) {
+  const t = useT()
+  const { players } = useTable()
+  const owner = players.find((p) => p.seat === entry.seat) ?? null
+  const k = Math.max(1, Math.min(entry.n ?? 1, 9))
+  const final = (entry.id ?? 0) % k
+  // Duas voltas pelas cartas e para na escolhida; cada passo um pouco mais lento
+  const delays = useMemo(() => {
+    const total = k > 1 ? k * 2 + final : 0
+    return Array.from({ length: total }, (_, i) => 55 + 300 * (i / Math.max(1, total - 1)) ** 2.2)
+  }, [k, final])
+  const [step, setStep] = useState(0)
+  const [shown, setShown] = useState(k === 1)
+  useEffect(() => {
+    if (step < delays.length) {
+      const timer = setTimeout(() => setStep((n) => n + 1), delays[step])
+      return () => clearTimeout(timer)
+    }
+    const timer = setTimeout(() => setShown(true), k > 1 ? 550 : 250)
+    return () => clearTimeout(timer)
+  }, [step, delays, k])
+  useEffect(() => {
+    if (!shown) return
+    const timer = setTimeout(onDone, 3600)
+    return () => clearTimeout(timer)
+  }, [shown, onDone])
+  const active = k > 1 ? step % k : 0
+  const settled = step >= delays.length
+  const caption =
+    entry.to === 'graveyard'
+      ? t('{who} discards at random', { who: entry.who })
+      : entry.to === 'exile'
+        ? t('{who} exiles at random from their hand', { who: entry.who })
+        : t('{who} picks a random card from their hand', { who: entry.who })
+  const result =
+    entry.to === 'graveyard'
+      ? t('Discarded: {card}', { card: entry.card ?? '' })
+      : entry.to === 'exile'
+        ? t('Exiled: {card}', { card: entry.card ?? '' })
+        : t('Revealed: {card}', { card: entry.card ?? '' })
+  return (
+    <div className="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-black/55">
+      <div className="text-center">
+        <p className="mb-4 flex items-center justify-center gap-2 text-sm font-semibold text-parchment/85">
+          <Dices className="h-4 w-4 text-gold" aria-hidden />
+          {caption}
+          {(entry.n ?? 0) > 1 && <span className="text-parchment/50">· {t('{n} cards in hand', { n: entry.n ?? 0 })}</span>}
+        </p>
+        {!shown ? (
+          <div className="flex items-end justify-center px-6 pt-6">
+            {Array.from({ length: k }, (_, i) => {
+              const on = i === active
+              const tilt = (i - (k - 1) / 2) * 5
+              return (
+                <div
+                  key={i}
+                  style={{
+                    transform: `rotate(${tilt}deg)${on ? ' translateY(-22px) scale(1.08)' : ''}`,
+                    marginLeft: i ? -28 : 0,
+                    zIndex: on ? 20 : i,
+                  }}
+                  className={`relative origin-bottom transition-all duration-100 ${
+                    on ? (settled ? 'lottery-picked' : '') : 'opacity-60 brightness-75'
+                  }`}
+                >
+                  <CardBack
+                    width={96}
+                    sleeve={owner}
+                    className={on ? 'shadow-[0_0_0_3px_#e8c76a,0_0_26px_rgba(232,199,106,0.8)]' : 'shadow-lg shadow-black'}
+                  />
+                </div>
+              )
+            })}
+          </div>
+        ) : (
+          <div className="relative inline-block">
+            {Array.from({ length: 14 }, (_, i) => {
+              const a = (i / 14) * Math.PI * 2
+              return (
+                <span
+                  key={i}
+                  className="roll-spark text-gold"
+                  style={{ '--dx': `${Math.cos(a) * 190}px`, '--dy': `${Math.sin(a) * 240}px` } as CSSProperties}
+                />
+              )
+            })}
+            {entry.image ? (
+              <img
+                src={entry.image}
+                alt={entry.card ?? ''}
+                className="flip-in w-72 rounded-[4.5%] shadow-[0_0_0_3px_#e8c76a,0_0_40px_rgba(232,199,106,0.55)]"
+              />
+            ) : (
+              <CardBack width={288} sleeve={owner} className="flip-in" />
+            )}
+            <p className="mt-3 text-base font-semibold text-gold">{result}</p>
+          </div>
         )}
       </div>
     </div>

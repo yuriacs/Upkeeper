@@ -30,6 +30,7 @@ import { hasRules, ruleChips } from '../lib/tableRules'
 import {
   GameOverOverlay,
   LogSounds,
+  RandomPickOverlay,
   RevealOverlay,
   SignalBanner,
   TargetArrows,
@@ -116,6 +117,7 @@ const GraveyardPickDialog = lazyPart(() => dialogs().then((m) => m.GraveyardPick
 const HotkeyHelp = lazyPart(() => dialogs().then((m) => m.HotkeyHelp))
 const EndGameDialog = lazyPart(() => dialogs().then((m) => m.EndGameDialog))
 const LeaveDialog = lazyPart(() => dialogs().then((m) => m.LeaveDialog))
+const AttractionDeckDialog = lazyPart(() => import('../components/table/AttractionDeck').then((m) => m.AttractionDeckDialog))
 const HistoryDialog = lazyPart(() => import('../components/table/HistoryDialog').then((m) => m.HistoryDialog))
 
 /** Segundos que faltam de um prazo que o servidor mandou em segundos (null: sem prazo) */
@@ -173,6 +175,12 @@ const ERRORS: Record<string, string> = {
   too_many_tokens: 'Too many tokens on the table.',
   bad_action: 'This card no longer has that shortcut. Reload the deck to update it.',
   card_missing: 'That card is no longer there.',
+  // Cemitério e exílio, mão aleatória e Atrações
+  not_in_pile: 'Counters and notes go on cards in your graveyard or exile.',
+  bad_counter: 'Counter names use up to 16 letters or numbers.',
+  hand_empty: 'Your hand is empty.',
+  no_attractions: 'Your Attraction deck is empty.',
+  bad_attractions: 'Couldn’t load those Attractions. Pick them again in the Attraction deck window.',
 }
 
 function TableRoom({ code }: { code: string }) {
@@ -235,6 +243,7 @@ function TableRoom({ code }: { code: string }) {
   const [viewer, setViewer] = useState<{ seat: number; zone: ZoneName } | null>(null)
   const [picking, setPicking] = useState(false)
   const [tokens, setTokens] = useState<'tokens' | 'helpers' | null>(null)
+  const [attractionDeck, setAttractionDeck] = useState(false)
   const [help, setHelp] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
@@ -257,6 +266,7 @@ function TableRoom({ code }: { code: string }) {
   // Cartas sacudidas há pouco (id da carta → registro do log); somem 1,3 s depois da última
   const [shakeSeen, setShakeSeen] = useState(0)
   const [rollSeen, setRollSeen] = useState(0)
+  const [randomSeen, setRandomSeen] = useState(0)
   const [startSeen, setStartSeen] = useState(0)
   const [signalSeen, setSignalSeen] = useState(0)
   // Erro do servidor aparece por 3 s (dismissed = hora do último erro já escondido)
@@ -284,7 +294,8 @@ function TableRoom({ code }: { code: string }) {
   }, [table, send])
 
   const log = table?.log ?? []
-  const lastReveal = log.findLast((e) => e.kind === 'reveal')
+  // Revelar, abrir uma Atração e rolar para visitar: a carta (ou as Atrações visitadas) no meio da tela
+  const lastReveal = log.findLast((e) => e.kind === 'reveal' || e.kind === 'visit' || e.kind === 'attraction_open')
   const shakeFrom = Math.max(logStart ?? Infinity, shakeSeen)
   const shakeKey = log
     .filter((e) => e.kind === 'shake' && e.ref && (e.id ?? 0) > shakeFrom)
@@ -302,6 +313,10 @@ function TableRoom({ code }: { code: string }) {
   }, [lastShake])
   const showReveal = lastReveal && (lastReveal.id ?? 0) > Math.max(logStart ?? Infinity, revealSeen) ? lastReveal : null
   const doneReveal = useCallback(() => setRevealSeen(lastReveal?.id ?? 0), [lastReveal?.id])
+  const lastRandom = log.findLast((e) => e.kind === 'random_hand')
+  const showRandom =
+    lastRandom && (lastRandom.id ?? 0) > Math.max(logStart ?? Infinity, randomSeen) ? lastRandom : null
+  const doneRandom = useCallback(() => setRandomSeen(lastRandom?.id ?? 0), [lastRandom?.id])
   const lastRoll = log.findLast((e) => e.kind === 'roll')
   const showRoll = lastRoll && (lastRoll.id ?? 0) > Math.max(logStart ?? Infinity, rollSeen) ? lastRoll : null
   const doneRoll = useCallback(() => setRollSeen(lastRoll?.id ?? 0), [lastRoll?.id])
@@ -990,6 +1005,7 @@ function TableRoom({ code }: { code: string }) {
                 onTokens={() => setTokens('tokens')}
                 onHelpers={() => setTokens('helpers')}
                 onHistory={() => setShowHistory(true)}
+                onAttractions={() => setAttractionDeck(true)}
                 landsPlayed={activePlayer && table && me ? (table.turn.lands?.[String(me.id)] ?? 0) : null}
                 phaseBar={
                   activePlayer && table ? (
@@ -1165,6 +1181,9 @@ function TableRoom({ code }: { code: string }) {
         />
       )}
       {tokens && <TokenPicker tab={tokens} onClose={() => setTokens(null)} />}
+      {attractionDeck && (
+        <AttractionDeckDialog loaded={me?.attraction_total ?? 0} onClose={() => setAttractionDeck(false)} />
+      )}
       {tokenQuery !== null && (
         <TokenPicker query={tokenQuery.query} draft={tokenQuery.draft} onClose={() => setTokenQuery(null)} />
       )}
@@ -1214,6 +1233,7 @@ function TableRoom({ code }: { code: string }) {
         />
       )}
       {showReveal && <RevealOverlay entry={showReveal} onDone={doneReveal} />}
+      {showRandom && !showReveal && <RandomPickOverlay key={showRandom.id} entry={showRandom} onDone={doneRandom} />}
       {showRoll && !showReveal && !showStart && <RollOverlay key={showRoll.id} entry={showRoll} onDone={doneRoll} />}
       {showStart && <StartRollOverlay key={showStart.id} entry={showStart} onDone={doneStart} />}
       {showSignal && <SignalBanner entry={showSignal} onDone={doneSignal} />}
@@ -1485,7 +1505,16 @@ function TableRoom({ code }: { code: string }) {
  * abrir: assim o número muda na hora ao clicar em + / − com o menu aberto.
  */
 function liveMenu(menu: MenuTarget, table: TableState | null): MenuTarget {
-  if (menu.zone !== 'battlefield' || !table) return menu
+  if (!table) return menu
+  if (menu.zone === 'graveyard' || menu.zone === 'exile') {
+    // Cemitério e exílio: os marcadores e a nota mudam com o menu aberto
+    for (const p of table.players) {
+      const card = p[menu.zone].find((c) => c.id === menu.card.id)
+      if (card) return card === menu.card ? menu : { ...menu, card }
+    }
+    return menu
+  }
+  if (menu.zone !== 'battlefield') return menu
   for (const p of table.players) {
     const card = p.battlefield.find((c) => c.id === menu.card.id)
     if (card) return card === menu.card ? menu : { ...menu, card, tapped: card.tapped }

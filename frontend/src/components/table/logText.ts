@@ -199,6 +199,43 @@ export function logText(t: T, e: LogItem): string {
       return e.text
         ? t('{who} wrote on {card}: “{text}”', { who, card, text: e.text })
         : t('{who} removed the note from {card}', { who, card })
+    case 'zone_counter':
+      return t('{who}: {card} ({zone}) now has {n} {counter} counter(s)', {
+        who,
+        card,
+        zone: zoneLabel(t, String(e.frm ?? '')).toLowerCase(),
+        n: e.n ?? 0,
+        counter: e.counter ?? '',
+      })
+    case 'zone_note':
+      return e.text
+        ? t('{who} wrote on {card} ({zone}): “{text}”', {
+            who,
+            card,
+            zone: zoneLabel(t, String(e.frm ?? '')).toLowerCase(),
+            text: e.text,
+          })
+        : t('{who} removed the note from {card}', { who, card })
+    case 'random_hand':
+      return e.to === 'graveyard'
+        ? t('{who} discarded at random ({n} in hand): {card}', { who, n: e.n ?? 0, card })
+        : e.to === 'exile'
+          ? t('{who} exiled at random from their hand ({n} in hand): {card}', { who, n: e.n ?? 0, card })
+          : t('{who} revealed a random card from their hand ({n} in hand): {card}', { who, n: e.n ?? 0, card })
+    case 'attractions':
+      return e.n
+        ? t('{who} set up an Attraction deck with {n} card(s)', { who, n: e.n })
+        : t('{who} removed their Attraction deck', { who })
+    case 'attraction_open':
+      return t('{who} opened an Attraction: {card}', { who, card })
+    case 'visit':
+      return e.cards?.length
+        ? t('{who} rolled {n} to visit Attractions: {cards}', {
+            who,
+            n: e.n ?? 0,
+            cards: e.cards.map((c) => c.name).join(', '),
+          })
+        : t('{who} rolled {n} to visit Attractions: none lit', { who, n: e.n ?? 0 })
     case 'symbol':
       return t('{who} marked {card}: {symbol}', { who, card, symbol: symbolLabel(t, e.text ?? '') })
     case 'face_down':

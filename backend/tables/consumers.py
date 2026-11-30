@@ -42,6 +42,11 @@ cliente → servidor
   {"type": "note", "card", "text"}   {"type": "symbol", "card", "symbol": "attack"|...|null}
   {"type": "control", "card", "to": <user_id>}   {"type": "attach", "card", "to": "<carta>"|null}
   {"type": "target", "card", "to_card": "<carta>"} ou {"type": "target", "card", "to_player": <user_id>}
+  Cemitério e exílio (só o dono): {"type": "zone_counter", "card", "kind": "Time", "delta": 1}
+  {"type": "zone_note", "card", "text"}  (somem quando a carta sai da pilha)
+  {"type": "random_hand", "to": "reveal"|"graveyard"|"exile"}  (o servidor sorteia uma carta da sua mão)
+  Atrações: {"type": "attractions", "cards": [{"name", "image", "lights": [2, 6]}, ...]}  (lista vazia tira)
+  {"type": "open_attraction"}   {"type": "visit"}  (d6: visita as Atrações com aquele número aceso)
   {"type": "undo"}  (desfaz a sua última ação; com outros conectados, abre um pedido que todos aprovam)
   {"type": "rewind", "to": <id do registro no log>}  (volta a mesa para aquele momento; todos aprovam)
   {"type": "undo_vote", "approve": true|false}  (quem pediu, com false, cancela o pedido)
@@ -314,6 +319,8 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             before, seq_before = self.table.snapshot(), self.table.data["seq"]
         try:
             quiet = await self.handle(kind, content)
+            if not quiet:
+                self.table.prune_marks()  # marcadores e notas de quem saiu do cemitério/exílio
             # Conquistas antes da foto do desfazer: elas mexem no lugar (menor vida...) e, depois
             # da foto, o desfazer achava que outra ação tinha mexido nele ("undo_conflict")
             if not quiet and not (kind == "peek" and content.get("quiet")):
@@ -531,6 +538,18 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                 await self.send_json({"type": "peek", "mode": "top", "cards": cards, "quiet": False})
         elif kind == "each":
             await self.each(msg.get("cards"), msg.get("action"))
+        elif kind == "zone_counter":
+            t.zone_counter(uid, str(msg.get("card")), msg.get("kind"), msg.get("delta"))
+        elif kind == "zone_note":
+            t.zone_note(uid, str(msg.get("card")), msg.get("text"))
+        elif kind == "random_hand":
+            t.random_hand(uid, msg.get("to"))
+        elif kind == "attractions":
+            t.set_attractions(uid, msg.get("cards"))
+        elif kind == "open_attraction":
+            t.open_attraction(uid)
+        elif kind == "visit":
+            t.visit_attractions(uid)
         elif kind == "keep_alive":
             pass  # só renova o prazo de inatividade
         else:

@@ -448,6 +448,23 @@ function RevealedTop({ player, width }: { player: TablePlayer; width: number }) 
   )
 }
 
+/** Quantas cartas da pilha têm marcador ou nota (bolinha no canto da pilha). */
+function MarkedDot({ cards }: { cards: TableCard[] | null | undefined }) {
+  const t = useT()
+  const n = (cards ?? []).filter((c) => c.note || c.counters).length
+  if (!n) return null
+  const label = t('{n} card(s) with counters or a note', { n })
+  return (
+    <span
+      title={label}
+      aria-label={label}
+      className="pointer-events-none absolute -top-1.5 -right-1.5 z-10 grid h-4 min-w-4 place-items-center rounded-full bg-amber-300 px-1 text-[0.6rem] leading-none font-bold text-ink ring-1 ring-ink"
+    >
+      {n}
+    </span>
+  )
+}
+
 function BoardPile({
   player,
   zone,
@@ -495,6 +512,7 @@ function BoardPile({
         <Icon className="h-3 w-3" aria-hidden />
         {count}
       </span>
+      <MarkedDot cards={player[zone]} />
     </button>
   )
 }
@@ -570,6 +588,7 @@ export function ZoneTile({
             {count}
           </span>
         )}
+        {(zone === 'graveyard' || zone === 'exile') && <MarkedDot cards={list} />}
         {compact && (
           <span className="absolute inset-x-0 bottom-0 truncate bg-ink/80 px-0.5 text-center text-[0.55rem] tracking-wide text-parchment/70 uppercase">
             {zone === 'command' ? t('Command') : zone === 'facedown' ? t('Facedown') : zoneLabel(t, zone)}

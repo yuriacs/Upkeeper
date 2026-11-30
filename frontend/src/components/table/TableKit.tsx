@@ -237,7 +237,11 @@ function CardViewBase({
           className={`h-full w-full rounded-[6%] object-cover ${field?.face_down ? 'opacity-45 grayscale' : ''}`}
         />
       )}
-      {field && <CardBadges card={field} tax={tax} small={width < 60} />}
+      {field ? (
+        <CardBadges card={field} tax={tax} small={width < 60} />
+      ) : (
+        (card.note || card.counters) && <PileBadges card={card} small={width < 60} />
+      )}
     </div>
   )
 }
@@ -246,7 +250,10 @@ function CardViewBase({
  * Carta memorizada: a cada atualização da mesa só redesenha as cartas que mudaram de verdade
  * (com 4 jogadores são centenas de cartas na tela).
  */
-const fieldKey = (c: TableCard | FieldCard) => (isField(c) ? JSON.stringify({ ...c, x: 0, y: 0 }) : c.image + c.name)
+const fieldKey = (c: TableCard | FieldCard) =>
+  isField(c)
+    ? JSON.stringify({ ...c, x: 0, y: 0 })
+    : c.image + c.name + (c.counters ? JSON.stringify(c.counters) : '') + (c.note ?? '')
 export const CardView = memo(CardViewBase, (a, b) => {
   // Mesmo objeto (o delta do servidor preserva as cartas que não mudaram): só confere o resto
   if (a.card !== b.card && (a.card.id !== b.card.id || fieldKey(a.card) !== fieldKey(b.card))) return false
@@ -319,6 +326,60 @@ function CardBadges({ card, tax, small }: { card: FieldCard; tax?: number; small
         </div>
       )}
       {card.stats && <StatBox card={card} small={small} />}
+      {/* Atração: os números acesos (rolar para visitar) */}
+      {card.lights && !card.face_down && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-[3%] flex justify-center">
+          <span className="inline-flex gap-px rounded-full bg-ink/85 p-0.5 ring-1 ring-gold/50">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <span
+                key={n}
+                className={`grid place-items-center rounded-full font-bold ${small ? 'h-2 w-2 text-[0.35rem]' : 'h-3 w-3 text-[0.5rem]'} ${
+                  card.lights!.includes(n) ? 'bg-gold text-ink' : 'text-parchment/30'
+                }`}
+              >
+                {n}
+              </span>
+            ))}
+          </span>
+        </div>
+      )}
+    </>
+  )
+}
+
+/** Marcadores e nota de uma carta do cemitério ou do exílio (o dono põe pelo menu da carta). */
+function PileBadges({ card, small }: { card: TableCard; small: boolean }) {
+  const t = useT()
+  const counters = Object.entries(card.counters ?? {})
+  return (
+    <>
+      {card.note && (
+        <div
+          title={card.note}
+          className={`pointer-events-none absolute inset-x-[4%] top-[4%] line-clamp-2 rounded bg-amber-200/95 text-center leading-tight font-semibold break-words text-ink shadow ${
+            small ? 'px-0.5 text-[0.45rem]' : 'px-1 py-px text-[0.6rem]'
+          }`}
+        >
+          {card.note}
+        </div>
+      )}
+      {counters.length > 0 && (
+        <div
+          className={`pointer-events-none absolute left-[4%] flex flex-col items-start gap-0.5 ${card.note ? 'top-[24%]' : 'top-[4%]'}`}
+        >
+          {counters.map(([kind, n]) => (
+            <span
+              key={kind}
+              title={counterLabel(t, kind)}
+              className={`rounded bg-ink/95 leading-none font-bold text-gold shadow shadow-black/70 ring-1 ring-gold/60 ${
+                small ? 'px-0.5 py-px text-[0.5rem]' : 'px-1 py-0.5 text-[0.62rem]'
+              }`}
+            >
+              {counterLabel(t, kind)} {n}
+            </span>
+          ))}
+        </div>
+      )}
     </>
   )
 }
@@ -441,6 +502,9 @@ const counterLabel = (t: (s: string) => string, kind: string) =>
       Rad: t('Rad'),
       Experience: t('Experience'),
       Speed: t('Speed'),
+      Time: t('Time'),
+      Silver: t('Silver'),
+      Midway: t('Midway'),
     }) as Record<string, string>
   )[kind] ?? kind
 
@@ -675,6 +739,93 @@ function ShortcutRows({ card, row, onDone }: { card: TableCard; row: string; onD
   )
 }
 
+/** Marcadores sugeridos nas pilhas: suspender (tempo), Myra e outros que vivem no exílio */
+const PILE_COUNTERS = ['Time', 'Silver'] as const
+
+/**
+ * Marcadores e nota numa carta do seu cemitério ou exílio (suspender, "exilada por Myra"...). Todos
+ * veem; somem quando a carta sai da pilha.
+ */
+function PileMarks({ card, onClose }: { card: TableCard; onClose: () => void }) {
+  const t = useT()
+  const { send } = useTable()
+  const [note, setNote] = useState(card.note ?? '')
+  const [custom, setCustom] = useState('')
+  const counters = card.counters ?? {}
+  const kinds = [...Object.keys(counters), ...PILE_COUNTERS.filter((k) => !(k in counters))]
+  const add = (kind: string, delta: number) => send({ type: 'zone_counter', card: card.id, kind, delta })
+  const btn = 'h-6 w-6 shrink-0 rounded border border-line hover:border-gold hover:text-gold'
+  return (
+    <div className="border-t border-line px-3 pt-1.5 pb-2">
+      <p className="pb-1 text-[0.65rem] font-semibold tracking-wide text-gold/80 uppercase">{t('Counters and note')}</p>
+      {kinds.map((kind) => (
+        <div key={kind} className="flex items-center gap-2 py-0.5">
+          <span className="flex-1 truncate" title={counterLabel(t, kind)}>
+            {counterLabel(t, kind)}
+          </span>
+          <button
+            aria-label={t('Remove {kind} counter', { kind: counterLabel(t, kind) })}
+            disabled={!counters[kind]}
+            onClick={() => add(kind, -1)}
+            className={`${btn} disabled:opacity-30`}
+          >
+            −
+          </button>
+          <CountInput
+            value={counters[kind] ?? 0}
+            label={counterLabel(t, kind)}
+            onCommit={(n) => add(kind, n - (counters[kind] ?? 0))}
+          />
+          <button
+            aria-label={t('Add {kind} counter', { kind: counterLabel(t, kind) })}
+            onClick={() => add(kind, 1)}
+            className={btn}
+          >
+            +
+          </button>
+        </div>
+      ))}
+      <form
+        className="flex items-center gap-1.5 pt-1"
+        onSubmit={(e) => {
+          e.preventDefault()
+          const kind = custom.trim()
+          if (kind) add(kind, 1)
+          setCustom('')
+        }}
+      >
+        <input
+          value={custom}
+          onChange={(e) => setCustom(e.target.value.slice(0, 16))}
+          placeholder={t('Other counter…')}
+          aria-label={t('Other counter…')}
+          className="min-w-0 flex-1 rounded border border-line bg-ink px-2 py-1 text-xs focus:border-gold focus:outline-none"
+        />
+        <button className={btn}>+</button>
+      </form>
+      <form
+        className="flex items-center gap-1.5 pt-2"
+        onSubmit={(e) => {
+          e.preventDefault()
+          send({ type: 'zone_note', card: card.id, text: note })
+          onClose()
+        }}
+      >
+        <StickyNote className="h-4 w-4 shrink-0 text-parchment/50" aria-hidden />
+        <input
+          value={note}
+          maxLength={120}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder={t('Note on the card')}
+          aria-label={t('Note on the card')}
+          className="min-w-0 flex-1 rounded border border-line bg-ink px-2 py-1 text-xs focus:border-gold focus:outline-none"
+        />
+        <button className="rounded border border-gold/50 px-2 py-1 text-xs text-gold hover:bg-gold/15">{t('Save')}</button>
+      </form>
+    </div>
+  )
+}
+
 export function CardMenu({
   target,
   onClose,
@@ -724,7 +875,11 @@ export function CardMenu({
   const width = 272
   const left = Math.max(8, Math.min(target.x, window.innerWidth - width - 8))
   const flyLeft = left + width * 2 + 16 > window.innerWidth
-  const top = Math.max(8, Math.min(target.y, window.innerHeight - (field ? 560 : 340) - (card.acts?.length ?? 0) * 44))
+  const pile = zone === 'graveyard' || zone === 'exile'
+  const top = Math.max(
+    8,
+    Math.min(target.y, window.innerHeight - (field ? 560 : pile ? 560 : 340) - (card.acts?.length ?? 0) * 44),
+  )
   const shell = 'fixed z-50 rounded-lg border border-line bg-surface py-1 text-sm shadow-2xl shadow-black/70'
   const row = 'flex w-full items-center gap-2.5 px-3 py-1.5 text-left transition hover:bg-parchment/10 hover:text-gold'
   const kbd = 'ml-auto rounded border border-line px-1 text-[0.6rem] leading-4 text-parchment/50'
@@ -784,6 +939,7 @@ export function CardMenu({
             {label}
           </button>
         ))}
+        {pile && <PileMarks card={card} onClose={onClose} />}
       </div>
     )
   }
@@ -1218,7 +1374,9 @@ export function ZoneViewer({
         <div className="flex min-h-0 flex-1 gap-5 p-5">
           <div className="min-h-0 flex-1 overflow-y-auto">
             {mine && cards.length > 0 && (
-              <p className="mb-3 text-xs text-parchment/45">{t('Click a card to move it.')}</p>
+              <p className="mb-3 text-xs text-parchment/45">{zone === 'graveyard' || zone === 'exile'
+                  ? t('Click a card to move it, or to put counters and a note on it.')
+                  : t('Click a card to move it.')}</p>
             )}
             {cards.length === 0 && <p className="text-sm text-parchment/40">{t('Empty.')}</p>}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3" onMouseMove={onMove}>
@@ -1231,7 +1389,7 @@ export function ZoneViewer({
                   width={136}
                   menuOnClick
                   onHover={onHover}
-                  className="transition hover:-translate-y-1 hover:ring-2 hover:ring-gold"
+                  className="transition hover:ring-2 hover:ring-gold hover:brightness-110"
                 />
               ))}
             </div>
@@ -1240,6 +1398,19 @@ export function ZoneViewer({
             <div className="hidden w-72 shrink-0 md:block">
               <img src={shown.image} alt={shown.name} className="w-full rounded-[4.5%] shadow-2xl shadow-black/80" />
               <p className="mt-2 text-center text-sm text-parchment/70">{shown.name}</p>
+              {(shown.note || shown.counters) && (
+                <div className="mt-2 space-y-1 text-center text-xs">
+                  {shown.counters && (
+                    <p className="text-gold">
+                      {Object.entries(shown.counters)
+                        .map(([kind, n]) => `${counterLabel(t, kind)} ${n}`)
+                        .join(' · ')}
+                    </p>
+                  )}
+                  {shown.note && <p className="rounded bg-amber-200/95 px-2 py-1 font-semibold text-ink">{shown.note}</p>}
+                </div>
+              )}
+
             </div>
           )}
         </div>

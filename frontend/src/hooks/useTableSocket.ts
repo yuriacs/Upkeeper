@@ -21,6 +21,9 @@ export type TableCard = {
   types?: string[]
   /** Atalhos que o texto da carta permite (só nas suas cartas da mão e do campo) */
   acts?: CardAct[]
+  /** Cemitério e exílio: marcadores e nota que o dono pôs na carta (somem quando ela sai da pilha) */
+  counters?: Record<string, number>
+  note?: string | null
 }
 export type FieldCard = TableCard & {
   x: number
@@ -53,6 +56,8 @@ export type FieldCard = TableCard & {
   slot?: number | null
   /** Gatilhos de manutenção, combate e etapa final (lembretes da mesa) */
   trig?: Trigger[]
+  /** Atração (Unfinity): os números acesos (rolar para visitar) */
+  lights?: number[]
 }
 /** Destinos de "comprar para" (do topo ou do fundo do grimório) */
 export type DrawTarget = 'hand' | 'graveyard' | 'exile' | 'facedown' | 'battlefield' | 'battlefield_down'
@@ -129,6 +134,9 @@ export type TablePlayer = {
   /** Quantos comandantes o deck tem (vagas da zona do comandante) */
   commanders?: number
   counts: Record<ZoneName, number>
+  /** Mini-grimório de Atrações: quantas ainda estão nele e quantas o jogador carregou (0 = sem) */
+  attractions?: number
+  attraction_total?: number
   battlefield: FieldCard[]
   graveyard: TableCard[]
   exile: TableCard[]
@@ -154,8 +162,8 @@ export type LogItem = {
   owner?: string
   /** Desfazer: a ação desfeita (como saiu no log) */
   undone?: LogItem
-  /** Cartas reveladas de uma vez (topo do grimório) */
-  cards?: { name: string; image: string }[]
+  /** Cartas reveladas de uma vez (topo do grimório); Atrações visitadas (midway: Myra copia a exilada) */
+  cards?: { name: string; image: string; midway?: boolean }[]
   /** Alvo: carta (id e dono) ou jogador (cadeira) */
   to_ref?: string
   to_owner?: string
@@ -352,6 +360,11 @@ export type TableAction =
       player?: number
     }
   | { type: 'signal'; what: 'alert' | 'ok' }
+  | { type: 'zone_counter'; card: string; kind: string; delta: number }
+  | { type: 'zone_note'; card: string; text: string }
+  | { type: 'random_hand'; to: 'reveal' | 'graveyard' | 'exile' }
+  | { type: 'attractions'; cards: { name: string; image: string; lights: number[] }[] }
+  | { type: 'open_attraction' | 'visit' }
 
 const ZONE_COUNTS: Record<ZoneName, number> = {
   library: 0,

@@ -21,7 +21,11 @@ import {
   ThumbsUp,
   Mountain,
   Menu,
+  Ban,
+  Dice5,
+  FerrisWheel,
 } from 'lucide-react'
+import { Tombstone } from '../../lib/icons'
 import { ToolbarMenu } from './ToolbarMenu'
 import { DiceMenu } from './TableExtras'
 import { SoundboardButton } from './Soundboard'
@@ -46,6 +50,7 @@ export function HandBar({
   onTokens,
   onHelpers,
   onHistory,
+  onAttractions,
   spectating,
   handNote,
   phaseBar,
@@ -66,6 +71,8 @@ export function HandBar({
   /** Cartas de ajuda: Monarca, Iniciativa, O Anel, energia... */
   onHelpers: () => void
   onHistory: () => void
+  /** Mini-grimório de Atrações (Myra the Magnificent e outras de Unfinity) */
+  onAttractions?: () => void
   /** Fases do turno, à direita da faixa de ferramentas (logo acima das cartas) */
   phaseBar?: ReactNode
   /** Terrenos que você jogou neste turno (null: sem turno rolando, o botão some) */
@@ -97,8 +104,8 @@ export function HandBar({
     ? { style: { height: peekH }, className: 'items-start overflow-visible [clip-path:inset(-100vh_0_0_0)]' }
     : { style: { minHeight: cardH + 10 }, className: 'items-center overflow-x-auto' }
   const lift = compact
-    ? { style: { '--lift': `${-(cardH - peekH + 6)}px` } as CSSProperties, className: 'hover:z-40 hover:translate-y-(--lift)' }
-    : { style: {}, className: 'hover:z-10 hover:-translate-y-2' }
+    ? { style: { '--lift': `${-(cardH - peekH + 6)}px` } as CSSProperties, className: 'hover:z-40', card: 'group-hover/hand:translate-y-(--lift)' }
+    : { style: {}, className: 'hover:z-10', card: 'group-hover/hand:-translate-y-2' }
   const btn =
     'rounded-md border border-line px-2.5 py-1 text-xs transition enabled:hover:border-parchment/40 enabled:hover:bg-parchment/10 disabled:opacity-40'
   // Mostrar a mão: para quem (nomes) e os outros jogadores sentados
@@ -199,8 +206,54 @@ export function HandBar({
                 disabled: !hasDeck || !me?.battlefield.length,
                 onClick: () => send({ type: 'arrange' }),
               },
+              {
+                icon: FerrisWheel,
+                label: t('Attraction deck (Unfinity)…'),
+                disabled: !hasDeck,
+                onClick: () => onAttractions?.(),
+              },
             ]}
           />
+          {/* Carta aleatória da mão: o servidor sorteia e todos veem a animação do sorteio */}
+          <ToolbarMenu
+            icon={Dice5}
+            label={t('Random card from your hand')}
+            disabled={!hasDeck || !hand.length}
+            rows={[
+              {
+                icon: Eye,
+                label: t('Reveal a random card from your hand'),
+                onClick: () => send({ type: 'random_hand', to: 'reveal' }),
+              },
+              {
+                icon: Tombstone,
+                label: t('Discard at random'),
+                onClick: () => send({ type: 'random_hand', to: 'graveyard' }),
+              },
+              {
+                icon: Ban,
+                label: t('Exile a random card from your hand'),
+                onClick: () => send({ type: 'random_hand', to: 'exile' }),
+              },
+            ]}
+          />
+          {/* Atrações: aparece com o mini-grimório montado */}
+          {hasDeck && !!me?.attraction_total && (
+            <ToolbarMenu
+              icon={FerrisWheel}
+              label={t('Attractions ({n} in the deck)', { n: me.attractions ?? 0 })}
+              rows={[
+                {
+                  icon: FerrisWheel,
+                  label: t('Open an Attraction'),
+                  disabled: !me.attractions,
+                  onClick: () => send({ type: 'open_attraction' }),
+                },
+                { text: 'd6', label: t('Roll to visit your Attractions'), onClick: () => send({ type: 'visit' }) },
+                { icon: Library, label: t('Change Attraction deck…'), onClick: () => onAttractions?.() },
+              ]}
+            />
+          )}
           {me && <DiceMenu />}
           {me && landsPlayed != null && (
             <button
@@ -370,9 +423,11 @@ export function HandBar({
                   <div
                     key={c.id}
                     style={{ ...lift.style, marginLeft: i ? overlapFor(player.hand!.length, handW) : 0 }}
-                    className={`relative transition-transform ${lift.className}`}
+                    className={`group/hand relative ${lift.className}`}
                   >
-                    <CardView card={c} zone="hand" mine={false} width={handW} />
+                    <div className={`transition-transform ${lift.card}`}>
+                      <CardView card={c} zone="hand" mine={false} width={handW} />
+                    </div>
                   </div>
                 ))
               )
@@ -414,9 +469,13 @@ export function HandBar({
                   <div
                     key={c.id}
                     style={{ ...lift.style, marginLeft: i ? overlap : 0 }}
-                    className={`relative transition-transform ${lift.className}`}
+                    className={`group/hand relative ${lift.className}`}
                   >
-                    <CardView card={c} zone="hand" mine width={handW} menuOnClick />
+                    {/* Quem recebe o mouse é a caixa parada; só a carta de dentro sobe. Se a própria
+                        carta subisse, saía de baixo do mouse pela borda e voltava, piscando */}
+                    <div className={`transition-transform ${lift.card}`}>
+                      <CardView card={c} zone="hand" mine width={handW} menuOnClick />
+                    </div>
                   </div>
                 ))
               )}
