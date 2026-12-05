@@ -1,0 +1,23 @@
+{
+  "id": "/app/",
+  "name": "Upkeeper — Card scanner",
+  "short_name": "Upkeeper",
+  "description": "Scan your Magic cards, browse your collection and build Commander decks.",
+  "start_url": "/app/scan",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "categories": ["games", "utilities"],
+  "icons": [
+    { "src": "/app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Scan cards", "short_name": "Scan", "url": "/app/scan", "icons": [{ "src": "/app-icon-192.png", "sizes": "192x192" }] },
+    { "name": "My collection", "short_name": "Collection", "url": "/app/collection", "icons": [{ "src": "/app-icon-192.png", "sizes": "192x192" }] },
+    { "name": "My decks", "short_name": "Decks", "url": "/app/decks", "icons": [{ "src": "/app-icon-192.png", "sizes": "192x192" }] }
+  ]
+}

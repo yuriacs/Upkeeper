@@ -58,6 +58,34 @@ const TournamentPage = lazyPage(() => import('./pages/TournamentPage'))
 const HomePage = lazyPage(() => import('./pages/HomePage'))
 
 /** Endereço antigo, em português (/table/ABC, /draw...): vai para o novo; senão, página não encontrada */
+/**
+ * O app do celular (/app) é outra página (app.html). Quem chega a ele por dentro do site (a volta do
+ * login com Google ou Discord, por exemplo) recarrega o endereço para o servidor entregar o app. Se
+ * o servidor devolver o site de novo, mostra "não encontrada" em vez de recarregar sem parar.
+ */
+const OPEN_APP = 'upkeeper:open-app'
+function OpenApp() {
+  const { pathname, search, hash } = useLocation()
+  const target = pathname + search + hash
+  const [looped] = useState(() => {
+    try {
+      return sessionStorage.getItem(OPEN_APP) === target
+    } catch {
+      return false
+    }
+  })
+  useEffect(() => {
+    if (looped) return
+    try {
+      sessionStorage.setItem(OPEN_APP, target)
+    } catch {
+      /* sem sessionStorage: recarrega mesmo assim */
+    }
+    window.location.replace(target)
+  }, [looped, target])
+  return looped ? <NotFoundPage /> : null
+}
+
 function LegacyOrNotFound() {
   const { pathname, search, hash } = useLocation()
   const to = legacyRedirect(pathname, search, hash)
@@ -585,6 +613,7 @@ export default function App() {
                     </RequireAuth>
                   }
                 />
+                <Route path="/app/*" element={<OpenApp />} />
                 <Route path="*" element={<LegacyOrNotFound />} />
               </Routes>
             </Suspense>

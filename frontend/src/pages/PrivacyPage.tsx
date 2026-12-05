@@ -140,6 +140,12 @@ function BodyPt() {
             nosso banco, e o histórico de decks gerados fica só no seu navegador.
           </li>
           <li>
+            O <strong>scanner de cartas</strong> (upkeeper.online/app) usa a câmera do seu celular só enquanto a tela do
+            scanner está aberta. As imagens são lidas no próprio aparelho e não são gravadas nem enviadas a ninguém: só o
+            texto lido (o nome da carta, a edição e o número) vai, do seu navegador, para a busca do Scryfall, que
+            devolve a carta. A lista escaneada fica no seu navegador até você salvar as cartas na coleção ou num deck.
+          </li>
+          <li>
             O e-mail de recuperação de senha é enviado pelo Resend (resend.com), que recebe o endereço só para fazer a
             entrega.
           </li>
@@ -286,6 +292,12 @@ function BodyEn() {
             of yours (without the AI, the sentence is read in your browser, and only the words that may be the
             commander's name go to the Scryfall search). Don't put personal data in the sentence. The text isn't stored
             in our database, and the history of generated decks stays only in your browser.
+          </li>
+          <li>
+            The <strong>card scanner</strong> (upkeeper.online/app) uses your phone's camera only while the scanner
+            screen is open. The images are read on the device itself and are never stored or sent anywhere: only the
+            text read (the card's name, set and number) goes from your browser to the Scryfall search, which returns the
+            card. The scanned list stays in your browser until you save the cards to your collection or to a deck.
           </li>
           <li>
             Password reset emails are sent through Resend (resend.com), which receives the address only to deliver it.

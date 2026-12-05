@@ -11,6 +11,21 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-12-05',
+    changes: [
+      {
+        tag: 'site',
+        en: 'Upkeeper Scanner, the phone app: open upkeeper.online/app on your phone (and add it to the home screen) and point the camera at your cards. It reads the name and, on cards from 2015 on, the set and number, so the exact printing (English or Portuguese) goes into a list with its price; then save them all to your collection or to a deck. The app also lets you browse your collection and build decks, with a ✓ on the cards you own. On a computer, the My collection page shows a QR code to open it.',
+        pt: 'Upkeeper Scanner, o app do celular: abra upkeeper.online/app no celular (e adicione à tela inicial) e aponte a câmera para as suas cartas. Ele lê o nome e, nas cartas de 2015 em diante, a edição e o número, então entra a edição exata (em inglês ou português) numa lista, com o preço; depois é só salvar tudo na sua coleção ou num deck. O app também mostra a sua coleção e monta decks, com um ✓ nas cartas que você tem. No computador, a página Minha coleção mostra um QR code para abrir.',
+      },
+      {
+        tag: 'privacy',
+        en: 'Privacy policy updated for the scanner: the camera is used only while the scanner is open, and the images are read on the phone itself, never stored or sent anywhere. Only the text read (name, set and number) goes to the Scryfall search.',
+        pt: 'Política de privacidade atualizada para o scanner: a câmera só é usada com o scanner aberto, e as imagens são lidas no próprio celular, sem ser gravadas nem enviadas a ninguém. Só o texto lido (nome, edição e número) vai para a busca do Scryfall.',
+      },
+    ],
+  },
+  {
     date: '2026-11-30',
     changes: [
       {

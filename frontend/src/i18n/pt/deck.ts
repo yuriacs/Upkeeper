@@ -406,6 +406,14 @@ export const deck: Record<string, string> = {
   'My collection': 'Minha coleção',
   'The cards you really own. The deck generator can build only with them, and the deckbuilder shows which cards of a deck you already have.': 'As cartas que você tem de verdade. O gerador de decks pode montar só com elas, e o deckbuilder mostra quais cartas de um deck você já tem.',
   'Import collection': 'Importar coleção',
+  // Convite para o scanner do celular (/app)
+  'Scan your cards with your phone': 'Escaneie suas cartas com o celular',
+  'Point the camera at each card and it goes into a list; then save them to your collection or to a deck.':
+    'Aponte a câmera para cada carta e ela entra numa lista; depois salve na sua coleção ou num deck.',
+  'Point your phone camera at the code (or open upkeeper.online/app on it). Each card read by the camera goes into a list; then save them to your collection or to a deck.':
+    'Aponte a câmera do celular para o código (ou abra upkeeper.online/app nele). Cada carta lida pela câmera entra numa lista; depois salve na sua coleção ou num deck.',
+  'Open the scanner': 'Abrir o scanner',
+  'QR code to open the card scanner': 'QR code para abrir o scanner de cartas',
   '{n} different cards': '{n} cartas diferentes',
   'worth about {value}': 'valendo cerca de {value}',
   'Your collection is empty.': 'Sua coleção está vazia.',

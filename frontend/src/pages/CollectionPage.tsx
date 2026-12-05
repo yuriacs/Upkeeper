@@ -3,6 +3,7 @@ import { ArrowLeft, Minus, Plus, Sparkles, Trash2, Upload, X } from 'lucide-reac
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import LoadError from '../components/LoadError'
+import ScannerAppCard from '../components/ScannerAppCard'
 import { useDebounce } from '../hooks/useDebounce'
 import { useTitle } from '../hooks/useTitle'
 import { api } from '../lib/api'
@@ -83,6 +84,8 @@ export default function CollectionPage() {
           </div>
         )}
       </div>
+
+      <ScannerAppCard />
 
       {list.isError ? (
         <LoadError error={list.error} onRetry={() => list.refetch()} retrying={list.isFetching} />

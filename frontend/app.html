@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="google" content="notranslate" />
+    <!-- App do celular: scanner de cartas, coleção e decks (sem a mesa). viewport-fit=cover: usa a
+         tela toda, inclusive atrás do entalhe; o app respeita as bordas seguras pelo CSS -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cards.scryfall.io" />
+    <link rel="preconnect" href="https://api.scryfall.com" crossorigin />
+    <!--api-preconnect-->
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="manifest" href="/app.webmanifest" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/app-apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Upkeeper" />
+    <meta name="theme-color" content="#09090b" />
+    <title>Upkeeper — Card scanner</title>
+    <meta name="description" content="Scan your Magic cards with your phone's camera, browse your collection and build Commander decks." />
+    <meta property="og:title" content="Upkeeper — Card scanner" />
+    <meta property="og:description" content="Scan your Magic cards with your phone, browse your collection and build decks." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Upkeeper" />
+    <meta property="og:image" content="%SITE_URL%/og-upkeeper-2.png" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/app/main.tsx"></script>
+  </body>
+</html>
