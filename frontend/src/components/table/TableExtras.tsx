@@ -2,7 +2,8 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type CSSPropertie
 import type { LogItem } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
 import { logSound, playSound } from '../../lib/tableSounds'
-import { Coins, Dices, ImageDown, Megaphone, ThumbsUp } from 'lucide-react'
+import { Coins, Dices, Globe2, ImageDown, Megaphone, ThumbsUp } from 'lucide-react'
+import { PlaneImage } from './ExtraDecks'
 import type { GameSummary } from '../../hooks/useTableSocket'
 import { ToolbarMenu } from './ToolbarMenu'
 import { useTable } from './tableUtils'
@@ -12,6 +13,8 @@ import { CardBack } from './TableKit'
  * O que aparece sozinho durante a partida: carta revelada, dados, setas de alvo, sinais e o fim da
  * partida. As janelas que alguém abre ficam em TableDialogs (carregadas sob demanda).
  */
+
+const PLANE_KINDS = new Set(['planes', 'planeswalk', 'planar_roll'])
 
 /** Carta revelada: aparece para todos por alguns segundos (vem do log, então chega a todo mundo). */
 export function RevealOverlay({ entry, onDone }: { entry: LogItem; onDone: () => void }) {
@@ -30,12 +33,31 @@ export function RevealOverlay({ entry, onDone }: { entry: LogItem; onDone: () =>
               : t('{who} rolled {n}: no Attraction lit', { who: entry.who, n: entry.n ?? 0 })
             : entry.kind === 'attraction_open'
               ? t('{who} opened an Attraction', { who: entry.who })
-              : entry.cards && entry.cards.length > 1
+              : entry.kind === 'planar_roll'
+                ? entry.what === 'walk'
+                  ? t('{who} rolled the planar die: planeswalk!', { who: entry.who })
+                  : entry.what === 'chaos'
+                    ? t('{who} rolled the planar die: chaos!', { who: entry.who })
+                    : t('{who} rolled the planar die: blank', { who: entry.who })
+                : entry.kind === 'planes'
+                  ? t('{who} set up the planar deck. First plane:', { who: entry.who })
+                  : entry.kind === 'planeswalk'
+                  ? t('{who} planeswalked to {card}', { who: entry.who, card: entry.card ?? '' })
+                  : entry.kind === 'scheme'
+                    ? entry.what === 'ongoing'
+                      ? t('{who} set an ongoing scheme in motion', { who: entry.who })
+                      : t('{who} set a scheme in motion', { who: entry.who })
+                    : entry.cards && entry.cards.length > 1
             ? t('{who} revealed the top {n} cards of their library', { who: entry.who, n: entry.cards.length })
             : entry.frm === 'library'
               ? t('{who} revealed the top card of their library', { who: entry.who })
               : t('{who} revealed', { who: entry.who })}
         </p>
+        {entry.kind === 'planar_roll' && (
+          <span className="mx-auto mb-3 grid h-14 w-14 animate-[roll-pop_0.45s_cubic-bezier(0.2,1.6,0.4,1)_both] place-items-center rounded-xl border-2 border-gold bg-ink text-3xl font-bold text-gold shadow-lg shadow-black">
+            {entry.what === 'walk' ? <Globe2 className="h-8 w-8" aria-hidden /> : entry.what === 'chaos' ? '✺' : ''}
+          </span>
+        )}
         {entry.kind === 'visit' && (
           <span className="mx-auto mb-3 grid h-14 w-14 animate-[roll-pop_0.45s_cubic-bezier(0.2,1.6,0.4,1)_both] place-items-center rounded-xl border-2 border-gold bg-ink text-3xl font-bold text-gold shadow-lg shadow-black">
             {entry.n}
@@ -58,6 +80,9 @@ export function RevealOverlay({ entry, onDone }: { entry: LogItem; onDone: () =>
               </figure>
             ))}
           </div>
+        ) : PLANE_KINDS.has(entry.kind) ? (
+          (entry.kind !== 'planar_roll' || entry.what === 'walk') &&
+          entry.image && <PlaneImage card={{ name: entry.card ?? '', image: entry.image }} className="w-[min(90vw,34rem)] shadow-2xl shadow-black" />
         ) : (
           entry.image && (
             <img src={entry.image} alt={entry.card ?? ''} className="w-72 rounded-[4.5%] shadow-2xl shadow-black" />

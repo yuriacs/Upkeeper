@@ -236,6 +236,54 @@ export function logText(t: T, e: LogItem): string {
             cards: e.cards.map((c) => c.name).join(', '),
           })
         : t('{who} rolled {n} to visit Attractions: none lit', { who, n: e.n ?? 0 })
+    case 'cast':
+      return t('{who} cast {card}', { who, card })
+    case 'ability':
+      return e.card
+        ? e.text
+          ? t('{who} put an ability of {card} on the stack: {text}', { who, card, text: e.text })
+          : t('{who} put an ability of {card} on the stack', { who, card })
+        : t('{who} put an ability on the stack: {text}', { who, text: e.text ?? '' })
+    case 'resolve':
+      return e.to === 'battlefield'
+        ? t('{who} resolved {card}: it entered the battlefield', { who, card })
+        : e.to === 'graveyard'
+          ? t('{who} resolved {card}', { who, card })
+          : t('{who} resolved an ability: {card}', { who, card: e.card ?? e.text ?? '' })
+    case 'unstack':
+      return e.to === 'hand'
+        ? t('{who} returned {card} from the stack to its owner’s hand', { who, card })
+        : e.to === 'exile'
+          ? t('{who} exiled {card} from the stack', { who, card })
+          : e.to === 'library'
+            ? t('{who} put {card} from the stack on top of its owner’s library', { who, card })
+            : e.to === 'graveyard'
+              ? t('{who} countered {card}', { who, card })
+              : t('{who} countered an ability: {card}', { who, card: e.card ?? e.text ?? '' })
+    case 'planes':
+      return e.n
+        ? t('{who} set up a planar deck with {n} card(s), starting on {card}', { who, n: e.n, card })
+        : t('{who} removed the planar deck', { who })
+    case 'planeswalk':
+      return t('{who} planeswalked to {card}', { who, card })
+    case 'planar_roll': {
+      const cost = e.n ? t(' (cost {n})', { n: e.n }) : ''
+      return e.what === 'walk'
+        ? t('{who} rolled the planar die{cost}: planeswalk to {card}', { who, cost, card })
+        : e.what === 'chaos'
+          ? t('{who} rolled the planar die{cost}: chaos ({card})', { who, cost, card })
+          : t('{who} rolled the planar die{cost}: blank', { who, cost })
+    }
+    case 'schemes':
+      return e.n
+        ? t('{who} set up a scheme deck with {n} card(s)', { who, n: e.n })
+        : t('{who} removed their scheme deck', { who })
+    case 'scheme':
+      return e.what === 'ongoing'
+        ? t('{who} set an ongoing scheme in motion: {card}', { who, card })
+        : t('{who} set a scheme in motion: {card}', { who, card })
+    case 'abandon_scheme':
+      return t('{who} abandoned {card}', { who, card })
     case 'symbol':
       return t('{who} marked {card}: {symbol}', { who, card, symbol: symbolLabel(t, e.text ?? '') })
     case 'face_down':

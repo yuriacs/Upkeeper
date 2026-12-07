@@ -19,6 +19,9 @@ import type {
   DrawMode,
   Edition,
   Friends,
+  PlaygroupDetail,
+  PlaygroupInvite,
+  PlaygroupSummary,
   CardArtItem,
   CardFace,
   DeckArts,
@@ -350,6 +353,18 @@ export const api = {
   matchResult: (id: number, match: number, order: number[]) =>
     request<TournamentDetail>(`/api/tournaments/${id}/matches/${match}/result/`, json('POST', { order })),
   // Amigos (mesas "só amigos"): pedido pelo nome de usuário, o outro aceita
+  /** Grupos de jogo: os meus, criar, ver, entrar pelo código, sair e (dono) mexer no grupo */
+  playgroups: () => request<PlaygroupSummary[]>('/api/playgroups/'),
+  createPlaygroup: (name: string) => request<PlaygroupSummary>('/api/playgroups/', json('POST', { name })),
+  playgroup: (id: string) => request<PlaygroupDetail>(`/api/playgroups/${encodeURIComponent(id)}/`),
+  renamePlaygroup: (id: number, name: string) => request<PlaygroupDetail>(`/api/playgroups/${id}/`, json('PATCH', { name })),
+  deletePlaygroup: (id: number) => request<void>(`/api/playgroups/${id}/`, json('DELETE')),
+  leavePlaygroup: (id: number) => request<void>(`/api/playgroups/${id}/leave/`, json('POST')),
+  removeFromPlaygroup: (id: number, user: number) =>
+    request<PlaygroupDetail>(`/api/playgroups/${id}/remove/`, json('POST', { user })),
+  newPlaygroupCode: (id: number) => request<PlaygroupDetail>(`/api/playgroups/${id}/code/`, json('POST')),
+  playgroupInvite: (code: string) => request<PlaygroupInvite>(`/api/playgroups/join/${encodeURIComponent(code)}/`),
+  joinPlaygroup: (code: string) => request<{ id: number }>(`/api/playgroups/join/${encodeURIComponent(code)}/`, json('POST')),
   friends: () => request<Friends>('/api/auth/friends/'),
   addFriend: (username: string) => request<Friends>('/api/auth/friends/', json('POST', { username })),
   acceptFriend: (id: number) => request<Friends>(`/api/auth/friends/${id}/accept/`, json('POST')),

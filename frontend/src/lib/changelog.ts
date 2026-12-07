@@ -14,6 +14,31 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-07',
     changes: [
       {
+        tag: 'table',
+        en: 'Visual stack on the table: cast a card (Shift + Space on it, or “Cast” in its menu) and it goes to the stack in the corner of the battlefield, with responses on top. Anyone resolves from the top down with one click: permanents enter the battlefield, instants and sorceries go to the graveyard. Each item can also be countered, returned to hand, exiled or put on top of the library, and Shift + Space on a battlefield card puts one of its abilities on the stack.',
+        pt: 'Pilha (stack) visual na mesa: lance uma carta (Shift + Espaço sobre ela, ou “Lançar” no menu dela) e ela vai para a pilha no canto do campo, com as respostas por cima. Qualquer um resolve de cima para baixo com um clique: permanentes entram no campo, instantâneas e feitiços vão para o cemitério. Cada item também pode ser anulado, devolvido à mão, exilado ou posto no topo do grimório, e Shift + Espaço sobre uma carta do campo põe uma habilidade dela na pilha.',
+      },
+      {
+        tag: 'table',
+        en: 'Planechase and Archenemy on the table (in “Add to the battlefield”): a planar deck for the whole table, with the current plane in view for everyone, the planar die (it counts the extra mana of each roll in the turn) and planeswalk; and a scheme deck for the archenemy, with ongoing schemes in view until abandoned. Pick the cards or draw a random deck, straight from Scryfall.',
+        pt: 'Planechase e Archenemy na mesa (em “Adicionar ao campo”): um deck de planos para a mesa toda, com o plano atual à vista de todos, o dado planar (ele conta a mana a mais de cada rolagem no turno) e o planeswalk; e um deck de esquemas para o arqui-inimigo, com os esquemas contínuos à vista até serem abandonados. Escolha as cartas ou sorteie um deck, direto do Scryfall.',
+      },
+      {
+        tag: 'table',
+        en: 'Official rulings of any card: press Q over a card on the table or in the deckbuilder (or use “Official rulings” in its menu) to read Wizards’ clarifications, from Scryfall, without leaving the game.',
+        pt: 'Regras oficiais de qualquer carta: aperte Q sobre uma carta na mesa ou no deckbuilder (ou use “Regras oficiais” no menu dela) para ler os esclarecimentos da Wizards, do Scryfall, sem sair do jogo.',
+      },
+      {
+        tag: 'site',
+        en: 'Playgroups (in your account menu): a fixed group with its own ranking, the history of the games among you and the decks each one plays. Create a group and send the invite link; every table game in which all the players are in the group counts.',
+        pt: 'Grupos de jogo (no menu da sua conta): um grupo fixo com ranking próprio, o histórico das partidas entre vocês e os decks de cada um. Crie um grupo e mande o link de convite; conta toda partida de mesa em que todos os jogadores são do grupo.',
+      },
+      {
+        tag: 'site',
+        en: 'Print proxies: on a deck’s page (export menu) or in the deckbuilder, open a sheet with the cards at real size, 9 per page with cut lines, ready to print or save as PDF, to test the deck at a physical table before buying.',
+        pt: 'Imprimir proxies: na página do deck (menu de exportar) ou no deckbuilder, abra uma folha com as cartas em tamanho real, 9 por página com linhas de corte, pronta para imprimir ou salvar em PDF, para testar o deck na mesa física antes de comprar.',
+      },
+      {
         tag: 'fix',
         en: 'The maybeboard of a saved deck no longer disappears: if Scryfall was down when you opened the deck to edit, or a card wasn’t found, saving used to erase the maybeboard. Now the cards that didn’t load are kept as they were (on the site, in the phone scanner and in the Android app), and the card search tries again by itself when Scryfall is busy.',
         pt: 'O maybeboard de um deck salvo não some mais: se o Scryfall estava fora do ar ao abrir o deck para editar, ou uma carta não era encontrada, salvar apagava o maybeboard. Agora as cartas que não carregaram ficam como estavam (no site, no scanner do celular e no app Android), e a busca de cartas tenta de novo sozinha quando o Scryfall está ocupado.',

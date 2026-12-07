@@ -1,3 +1,5 @@
+from unittest import mock
+
 from django.test import TestCase
 
 from tables import state
@@ -181,3 +183,197 @@ class AttractionTests(TestCase):
         rows = [{"name": "Other", "image": "", "quantity": 5, "is_commander": False}]
         self.t.load_deck(1, {"kind": "precon", "ref": "y", "name": "Y"}, rows)
         self.assertEqual((self.me()["attractions"], self.me()["attraction_total"]), (0, 0))
+
+
+PLANE = "https://cards.scryfall.io/normal/front/a/b/plane.jpg"
+
+
+def plane(name, phenomenon=False):
+    return {"name": name, "image": PLANE, "phenomenon": phenomenon}
+
+
+def scheme(name, ongoing=False):
+    return {"name": name, "image": PLANE, "ongoing": ongoing}
+
+
+class PlanechaseTests(TestCase):
+    def setUp(self):
+        self.t = state.Table(state.new_table("PLAN1"))
+        self.t.join(1, "ana")
+        self.t.join(2, "beto")
+
+    def test_first_plane_is_never_a_phenomenon(self):
+        for _ in range(20):
+            self.t.set_planes(1, [plane("Chaotic Aether", True), plane("Interplanar Tunnel", True), plane("Naya")])
+            view = self.t.view(2)["planechase"]
+            self.assertEqual((view["current"]["name"], view["left"]), ("Naya", 2))
+
+    def test_planeswalk_sends_current_to_bottom(self):
+        t = self.t
+        t.set_planes(1, [plane(f"Plane {i}") for i in range(5)])
+        first = t.data["planechase"]["current"]
+        t.planeswalk(2)
+        self.assertEqual(t.data["planechase"]["deck"][-1], first)
+        self.assertNotEqual(t.data["planechase"]["current"], first)
+        self.assertEqual(t.data["log"][-1]["kind"], "planeswalk")
+
+    def test_planar_roll_counts_cost_per_turn(self):
+        t = self.t
+        t.set_planes(1, [plane(f"Plane {i}") for i in range(5)])
+        t.pass_turn(1)
+        with mock.patch.object(state._random, "choice", return_value="blank"):
+            t.planar_roll(1)
+            t.planar_roll(1)
+            t.planar_roll(2)
+        self.assertEqual([e["n"] for e in t.data["log"][-3:]], [0, 1, 0])
+        self.assertEqual(t.view(1)["planechase"]["rolls"], {1: 2, 2: 1})
+        t.pass_turn(1)
+        self.assertEqual(t.view(1)["planechase"]["rolls"], {})
+        with mock.patch.object(state._random, "choice", return_value="walk"):
+            before = t.data["planechase"]["current"]
+            t.planar_roll(1)
+        self.assertEqual(t.data["log"][-1]["n"], 0)
+        self.assertNotEqual(t.data["planechase"]["current"], before)
+
+    def test_remove_and_errors(self):
+        t = self.t
+        with self.assertRaises(state.ActionError) as err:
+            t.planeswalk(1)
+        self.assertEqual(err.exception.code, "no_planes")
+        with self.assertRaises(state.ActionError):
+            t.set_planes(1, [{"name": "X", "image": "https://evil.example/x.jpg"}])
+        t.set_planes(1, [plane("Naya")])
+        t.set_planes(1, [])
+        self.assertIsNone(t.view(1)["planechase"])
+
+    def test_undo_restores_the_plane(self):
+        t = self.t
+        t.set_planes(1, [plane(f"Plane {i}") for i in range(5)])
+        before, seq = t.snapshot(), t.data["seq"]
+        first = t.data["planechase"]["current"]
+        t.planeswalk(1)
+        t.record_undo(1, "planeswalk", before, seq)
+        t._apply_undo(1)
+        self.assertEqual(t.data["planechase"]["current"], first)
+
+    def test_new_game_reshuffles_planes(self):
+        t = self.t
+        t.set_planes(1, [plane(f"Plane {i}") for i in range(5)])
+        t.planeswalk(1)
+        t.new_game(1)
+        pc = t.data["planechase"]
+        self.assertEqual(len(pc["deck"]) + 1, 5)
+        self.assertEqual(pc["rolls"], {})
+
+
+class ArchenemyTests(TestCase):
+    def setUp(self):
+        self.t = state.Table(state.new_table("ARCH1"))
+        self.t.join(1, "ana")
+        self.t.join(2, "beto")
+        self.seat = self.t.seat_of(1)
+
+    def me(self, viewer=2):
+        return self.t.view(viewer)["players"][0]
+
+    def test_scheme_in_motion_and_ongoing(self):
+        t = self.t
+        t.set_schemes(1, [scheme("Plan A"), scheme("Plan B", ongoing=True)])
+        self.assertEqual((self.me()["schemes"], self.me()["ongoing"]), (2, []))
+        self.seat["schemes"]["deck"].sort(key=lambda c: c["name"], reverse=True)  # Plan B no topo
+        t.scheme(1)
+        self.assertEqual([c["name"] for c in self.me()["ongoing"]], ["Plan B"])
+        self.assertEqual(self.me()["schemes"], 1)
+        t.scheme(1)  # não contínuo: vai para o fundo
+        self.assertEqual(self.me()["schemes"], 1)
+        self.assertEqual(t.data["log"][-1]["card"], "Plan A")
+        t.abandon_scheme(1, 0)
+        self.assertEqual((self.me()["schemes"], self.me()["ongoing"]), (2, []))
+        with self.assertRaises(state.ActionError):
+            t.abandon_scheme(1, 0)
+
+    def test_new_game_returns_ongoing_and_empty_list_removes(self):
+        t = self.t
+        t.set_schemes(1, [scheme("Plan B", ongoing=True)])
+        t.scheme(1)
+        rows = [{"name": "Card", "image": "", "quantity": 20, "is_commander": False}]
+        t.load_deck(1, {"kind": "precon", "ref": "x", "name": "X"}, rows)
+        t.new_game(1)
+        self.assertEqual((self.me()["schemes"], self.me()["ongoing"]), (1, []))
+        t.set_schemes(1, [])
+        self.assertEqual(self.me()["schemes"], 0)
+        with self.assertRaises(state.ActionError) as err:
+            t.scheme(1)
+        self.assertEqual(err.exception.code, "no_schemes")
+
+
+class StackTests(TestCase):
+    def setUp(self):
+        self.t = state.Table(state.new_table("STACK1"))
+        self.t.join(1, "ana")
+        self.t.join(2, "beto")
+
+        def row(name, type_line, qty=1, commander=False):
+            return {"name": name, "image": PLANE, "quantity": qty, "is_commander": commander, "type_line": type_line}
+
+        rows = [
+            row("Boss", "Legendary Creature — Bear", commander=True),
+            row("Divination", "Sorcery"),
+            row("Bear", "Creature — Bear", qty=20),
+        ]
+        self.t.load_deck(1, {"kind": "precon", "ref": "x", "name": "X"}, rows)
+        self.seat = self.t.seat_of(1)
+        self.named = {c["name"]: cid for cid, c in self.seat["cards"].items()}
+        self.t.move(1, self.named["Divination"], "hand")
+        self.t.draw(1, 1)
+
+    def stack(self, viewer=2):
+        return self.t.view(viewer)["stack"]
+
+    def test_cast_and_resolve_in_order(self):
+        t, z = self.t, self.seat["zones"]
+        bear = next(c for c in z["hand"] if c != self.named["Divination"])
+        t.cast(1, self.named["Divination"])
+        t.cast(1, bear)
+        t.ability(2, None, "Counter target spell unless its controller pays 2")
+        self.assertEqual([e["name"] for e in self.stack()], ["Divination", "Bear", ""])
+        self.assertEqual(z["hand"], [])
+        t.resolve(2)  # habilidade: só sai
+        t.resolve(1)  # Bear: permanente → campo
+        self.assertIn(bear, [i["id"] for i in z["battlefield"]])
+        t.resolve(1)  # feitiço → cemitério
+        self.assertEqual(z["graveyard"], [self.named["Divination"]])
+        self.assertEqual(self.stack(), [])
+        with self.assertRaises(state.ActionError) as err:
+            t.resolve(1)
+        self.assertEqual(err.exception.code, "not_on_stack")
+
+    def test_counter_and_commander_from_command_zone(self):
+        t, z = self.t, self.seat["zones"]
+        t.cast(1, self.named["Boss"])
+        self.assertEqual(self.stack()[0]["name"], "Boss")
+        self.assertNotIn(self.named["Boss"], [i["id"] for i in z["battlefield"]])
+        sid = self.stack()[0]["sid"]
+        t.unstack(2, sid, "graveyard")  # anulada pelo oponente: cemitério do dono
+        self.assertEqual(z["graveyard"], [self.named["Boss"]])
+        self.assertEqual(t.data["log"][-1]["kind"], "unstack")
+
+    def test_only_owner_casts_and_ability_from_field(self):
+        t = self.t
+        with self.assertRaises(state.ActionError):
+            t.cast(2, self.named["Divination"])
+        t.ability(2, self.named["Boss"], "")
+        self.assertEqual((self.stack()[0]["name"], self.stack()[0]["ability"]), ("Boss", True))
+        with self.assertRaises(state.ActionError):
+            t.ability(2, None, "  ")
+
+    def test_restart_and_new_deck_clear_the_stack(self):
+        t = self.t
+        t.cast(1, self.named["Divination"])
+        t.restart(1)
+        self.assertEqual(self.stack(), [])
+        self.assertEqual(len(self.seat["zones"]["library"]) + len(self.seat["zones"]["battlefield"]), 22)
+        t.draw(1, 1)
+        t.cast(1, self.seat["zones"]["hand"][0])
+        t.load_deck(1, {"kind": "precon", "ref": "x", "name": "X"}, [{"name": "A", "image": "", "quantity": 5, "is_commander": False}])
+        self.assertEqual(self.stack(), [])

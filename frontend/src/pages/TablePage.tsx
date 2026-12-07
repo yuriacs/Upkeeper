@@ -81,6 +81,7 @@ import { PlayerPanel, TurnClock } from '../components/table/PlayerPanel'
 import { CloseBanner, ControlRequests, EndBanner, IdleWarning, StartWait, TurnPrompt, UndoBanner } from '../components/table/TableBanners'
 import { TableLog } from '../components/table/TableLog'
 import { NO_PLAYERS, VIEW_KEY, VIEW_MODES, opponentGrid, type ViewMode } from '../components/table/tableLook'
+import RulingsDialog from '../components/RulingsDialog'
 
 /*
  * Mesa virtual — Fase 1 do roadmap: cartas de verdade.
@@ -118,6 +119,11 @@ const HotkeyHelp = lazyPart(() => dialogs().then((m) => m.HotkeyHelp))
 const EndGameDialog = lazyPart(() => dialogs().then((m) => m.EndGameDialog))
 const LeaveDialog = lazyPart(() => dialogs().then((m) => m.LeaveDialog))
 const AttractionDeckDialog = lazyPart(() => import('../components/table/AttractionDeck').then((m) => m.AttractionDeckDialog))
+const ExtraDeckDialog = lazyPart(() => import('../components/table/ExtraDecks').then((m) => m.ExtraDeckDialog))
+import { StackPanel } from '../components/table/StackPanel'
+const ExtraDecksPanel = lazyPart(() => import('../components/table/ExtraDecks').then((m) => m.ExtraDecksPanel))
+/** Registros que aparecem no meio da tela por uns segundos (carta revelada, Atração, plano, esquema) */
+const REVEAL_KINDS = new Set(['reveal', 'visit', 'attraction_open', 'planes', 'planeswalk', 'planar_roll', 'scheme'])
 const HistoryDialog = lazyPart(() => import('../components/table/HistoryDialog').then((m) => m.HistoryDialog))
 
 /**
@@ -186,6 +192,13 @@ const ERRORS: Record<string, string> = {
   hand_empty: 'Your hand is empty.',
   no_attractions: 'Your Attraction deck is empty.',
   bad_attractions: 'Couldn’t load those Attractions. Pick them again in the Attraction deck window.',
+  no_planes: 'There is no planar deck on this table.',
+  bad_planes: 'Couldn’t load those planes. Pick them again in the planar deck window.',
+  no_schemes: 'Your scheme deck is empty.',
+  bad_schemes: 'Couldn’t load those schemes. Pick them again in the scheme deck window.',
+  not_on_stack: 'That is no longer on the stack.',
+  stack_full: 'The stack is full. Resolve something first.',
+  bad_ability: 'Pick a card or write what the ability does.',
 }
 
 function TableRoom({ code }: { code: string }) {
@@ -249,6 +262,7 @@ function TableRoom({ code }: { code: string }) {
   const [picking, setPicking] = useState(false)
   const [tokens, setTokens] = useState<'tokens' | 'helpers' | null>(null)
   const [attractionDeck, setAttractionDeck] = useState(false)
+  const [extraDeck, setExtraDeck] = useState<'planes' | 'schemes' | null>(null)
   const [help, setHelp] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
   const [showHistory, setShowHistory] = useState(false)
@@ -300,7 +314,7 @@ function TableRoom({ code }: { code: string }) {
 
   const log = table?.log ?? []
   // Revelar, abrir uma Atração e rolar para visitar: a carta (ou as Atrações visitadas) no meio da tela
-  const lastReveal = log.findLast((e) => e.kind === 'reveal' || e.kind === 'visit' || e.kind === 'attraction_open')
+  const lastReveal = log.findLast((e) => REVEAL_KINDS.has(e.kind) && (e.kind !== 'planes' || !!e.image))
   const shakeFrom = Math.max(logStart ?? Infinity, shakeSeen)
   const shakeKey = log
     .filter((e) => e.kind === 'shake' && e.ref && (e.id ?? 0) > shakeFrom)
@@ -860,6 +874,7 @@ function TableRoom({ code }: { code: string }) {
 
   return (
     <TableCtx.Provider value={ctx}>
+      <RulingsDialog />
       <div className="flex flex-col lg:h-dvh lg:min-h-[40rem] lg:flex-row">
         {/* Barra lateral da mesa (em telas pequenas, uma faixa em cima): sair, convite e opções */}
         <nav
@@ -964,7 +979,9 @@ function TableRoom({ code }: { code: string }) {
             <IdleWarning closesAt={closesAt} onKeep={() => send({ type: 'keep_alive' })} />
           )}
           <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_17rem]">
-            <section className="flex min-h-0 flex-col">
+            <section className="relative flex min-h-0 flex-col">
+              {/* Pilha: no canto de cima à direita do campo (longe da zona do comandante, à esquerda) */}
+              {!!table?.stack?.length && <StackPanel stack={table.stack} players={table.players} canAct={!!me} />}
               {/* Oponentes */}
               {view === 'duel' ? (
                 <div className="relative flex min-h-[13rem] border-b border-line lg:min-h-0 lg:flex-1">
@@ -1014,6 +1031,7 @@ function TableRoom({ code }: { code: string }) {
                 onHelpers={() => setTokens('helpers')}
                 onHistory={() => setShowHistory(true)}
                 onAttractions={() => setAttractionDeck(true)}
+                onExtraDeck={setExtraDeck}
                 landsPlayed={activePlayer && table && me ? (table.turn.lands?.[String(me.id)] ?? 0) : null}
                 phaseBar={
                   activePlayer && table ? (
@@ -1148,6 +1166,9 @@ function TableRoom({ code }: { code: string }) {
                   </p>
                 )}
               </div>
+              {table && (table.planechase || table.players.some((p) => p.ongoing?.length)) && (
+                <ExtraDecksPanel players={table.players} me={me} planechase={table.planechase ?? null} />
+              )}
               <div className="grid grid-cols-2 gap-2 lg:grid-cols-1">
                 {/* Partida começada: só os lugares ocupados (ninguém mais senta) */}
                 {Array.from({ length: maxSeats }, (_, i) => i + 1)
@@ -1189,6 +1210,13 @@ function TableRoom({ code }: { code: string }) {
         />
       )}
       {tokens && <TokenPicker tab={tokens} onClose={() => setTokens(null)} />}
+      {extraDeck && (
+        <ExtraDeckDialog
+          mode={extraDeck}
+          loaded={extraDeck === 'planes' ? !!table?.planechase : !!me?.schemes || !!me?.ongoing?.length}
+          onClose={() => setExtraDeck(null)}
+        />
+      )}
       {attractionDeck && (
         <AttractionDeckDialog loaded={me?.attraction_total ?? 0} onClose={() => setAttractionDeck(false)} />
       )}

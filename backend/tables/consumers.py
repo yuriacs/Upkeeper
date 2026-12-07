@@ -47,6 +47,12 @@ cliente → servidor
   {"type": "random_hand", "to": "reveal"|"graveyard"|"exile"}  (o servidor sorteia uma carta da sua mão)
   Atrações: {"type": "attractions", "cards": [{"name", "image", "lights": [2, 6]}, ...]}  (lista vazia tira)
   {"type": "open_attraction"}   {"type": "visit"}  (d6: visita as Atrações com aquele número aceso)
+  Planechase: {"type": "planes", "cards": [{"name", "image", "phenomenon"}]}  (deck da mesa; vazia tira)
+  {"type": "planeswalk"}   {"type": "planar_roll"}  (dado planar; cada rolagem a mais no turno custa 1)
+  Archenemy: {"type": "schemes", "cards": [{"name", "image", "ongoing"}]}   {"type": "scheme"}
+  {"type": "abandon_scheme", "index": n}  (contínuo em andamento volta ao fundo do deck)
+  Pilha: {"type": "cast", "card": id}  {"type": "ability", "card": id | null, "text": "..."}
+  {"type": "resolve", "sid": id | null}  (null: o topo)   {"type": "unstack", "sid": id, "to": "graveyard"|"hand"|"exile"|"library"}
   {"type": "undo"}  (desfaz a sua última ação; com outros conectados, abre um pedido que todos aprovam)
   {"type": "rewind", "to": <id do registro no log>}  (volta a mesa para aquele momento; todos aprovam)
   {"type": "undo_vote", "approve": true|false}  (quem pediu, com false, cancela o pedido)
@@ -550,6 +556,26 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             t.open_attraction(uid)
         elif kind == "visit":
             t.visit_attractions(uid)
+        elif kind == "planes":
+            t.set_planes(uid, msg.get("cards"))
+        elif kind == "planeswalk":
+            t.planeswalk(uid)
+        elif kind == "planar_roll":
+            t.planar_roll(uid)
+        elif kind == "schemes":
+            t.set_schemes(uid, msg.get("cards"))
+        elif kind == "scheme":
+            t.scheme(uid)
+        elif kind == "abandon_scheme":
+            t.abandon_scheme(uid, msg.get("index"))
+        elif kind == "cast":
+            t.cast(uid, msg.get("card"))
+        elif kind == "ability":
+            t.ability(uid, msg.get("card"), msg.get("text"))
+        elif kind == "resolve":
+            t.resolve(uid, msg.get("sid"))
+        elif kind == "unstack":
+            t.unstack(uid, msg.get("sid"), msg.get("to"))
         elif kind == "keep_alive":
             pass  # só renova o prazo de inatividade
         else:

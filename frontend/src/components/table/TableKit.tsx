@@ -1,5 +1,6 @@
 import {
   ArrowDownFromLine,
+  BookOpen,
   ArrowUpFromLine,
   Ban,
   Check,
@@ -50,6 +51,7 @@ import { helperByName } from './helpers'
 import { actLabel, costLabel, isSpell } from './cardActs'
 import { useTypeFilter } from './typeFilter'
 import { toggleBackView, useBackView } from './backView'
+import { openRulings } from '../../lib/rulings'
 import { useTableSettings } from '../../lib/tableSettings'
 import { LogoMark } from '../Logo'
 import { CardText } from '../CardText'
@@ -573,6 +575,11 @@ export function CardPreviewPanel({ card, side }: { card: TableCard | null; side:
         </p>
       )}
       {text && <CardText name={card.name} back={field ? field.flipped : back} className="mt-2" />}
+      {text && (
+        <p className="mt-1.5 text-center text-[0.7rem] text-parchment/50">
+          <kbd className="rounded border border-line bg-ink px-1 font-mono text-[0.6rem]">Q</kbd> {t('Official rulings')}
+        </p>
+      )}
     </div>
   )
 }
@@ -911,6 +918,9 @@ export function CardMenu({
       ...(zone === 'hand' && card.back
         ? ([[t('See the other face (only you)'), Repeat2, () => toggleBackView(id)]] as [string, LucideIcon, () => void][])
         : []),
+      ...(zone !== 'library' && zone !== 'facedown'
+        ? ([[t('Cast (put on the stack)'), Layers, () => send({ type: 'cast', card: id })]] as [string, LucideIcon, () => void][])
+        : []),
       [t('Reveal to everyone'), Sparkles, () => send({ type: 'reveal', card: id })],
       ...(zone !== 'battlefield'
         ? ([
@@ -926,6 +936,7 @@ export function CardMenu({
           ] as [string, LucideIcon, () => void][])
         : []),
       ...destinations.filter(([label]) => label !== zoneLabel(t, zone)),
+      ...(card.name ? ([[t('Official rulings'), BookOpen, () => openRulings(card.name)]] as [string, LucideIcon, () => void][]) : []),
     ]
     return (
       <div role="menu" style={{ left, top, width }} {...stop} className={shell}>
@@ -1229,6 +1240,10 @@ export function CardMenu({
           'J',
         )}
         {card.back && !field.face_down && item(t('Other face'), Repeat2, () => act({ type: 'flip' }), 'L')}
+        {card.name && !field.token && !field.helper && item(t('Official rulings'), BookOpen, () => openRulings(card.name), 'Q')}
+        {field.slot != null && field.owner === you && !field.controller &&
+          item(t('Cast (put on the stack)'), Layers, () => send({ type: 'cast', card: id }))}
+        {!field.helper && item(t('Put an ability on the stack'), Zap, () => send({ type: 'ability', card: id, text: '' }), '⇧Space')}
         {/* Quem controla dá o controle; os outros pedem (quem controla aceita ou recusa) */}
         {!canEdit && item(t('Request control'), Hand, () => send({ type: 'request_control', card: id }))}
         {canEdit &&

@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CircleHelp, Copy, Crown, Hand, ImagePlus, Images, Layers, LayoutGrid, Lightbulb, List, Plus, Repeat2, Search, Sparkles, Star, X } from 'lucide-react'
+import { CircleHelp, Copy, Printer, Crown, Hand, ImagePlus, Images, Layers, LayoutGrid, Lightbulb, List, Plus, Repeat2, Search, Sparkles, Star, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ColorIdentity } from '../components/Mana'
@@ -54,6 +54,9 @@ import { readJSON, writeJSON } from '../lib/storage'
 import { COLOR_NAMES } from '../lib/colors'
 import type { DeckArts, DeckArtVariant } from '../lib/types'
 import { cardRoles } from '../lib/cardRoles'
+import RulingsDialog from '../components/RulingsDialog'
+import { openRulings } from '../lib/rulings'
+import { printProxies, proxiesFromBuilder } from '../lib/proxies'
 
 type T = (s: string, v?: Record<string, string | number>) => string
 type PrintMode = 'add' | 'commander' | 'swap'
@@ -331,6 +334,7 @@ function Builder({
   const select = 'rounded-lg border border-line bg-ink px-2 py-1 text-sm text-parchment'
   return (
     <div className="space-y-4">
+      <RulingsDialog />
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="font-display text-3xl text-parchment">{id ? t('Edit deck') : t('Build a deck')}</h1>
         <Link to="/my-pool/new" className="text-sm text-parchment/50 underline-offset-4 hover:text-gold hover:underline">
@@ -486,6 +490,21 @@ function Builder({
                   <Copy className="h-4 w-4" aria-hidden />
                   {copied ? t('Copied!') : t('Copy list')}
                 </button>
+                <button
+                  onClick={() => {
+                    const ok = printProxies(deck.name.trim() || t('Proxies'), proxiesFromBuilder(deck, arts), {
+                      hint: t('Real size, 9 cards per sheet. In the print window, choose “Save as PDF” to keep a file.'),
+                      print: t('Print'),
+                    })
+                    if (!ok) window.alert(t('Your browser blocked the print window. Allow pop-ups for this site and try again.'))
+                  }}
+                  disabled={!deck.commanders.length && !deck.cards.length}
+                  title={t('Print proxies')}
+                  aria-label={t('Print proxies')}
+                  className="inline-flex items-center rounded-md border border-line px-3 text-sm text-parchment/80 hover:border-parchment/40 disabled:opacity-40"
+                >
+                  <Printer className="h-4 w-4" aria-hidden />
+                </button>
               </div>
               {issues.length > 0 && deck.commanders.length > 0 && (
                 <p className="text-xs text-parchment/40">{t('You can save an unfinished deck and keep building it later.')}</p>
@@ -635,11 +654,18 @@ function HoverPreview() {
   // L com o mouse sobre uma carta de duas faces: mostra o outro lado (fora dos campos de texto)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'KeyL' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
+      if ((e.code !== 'KeyL' && e.code !== 'KeyQ') || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
       const el = e.target as HTMLElement | null
       if (el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) return
       if (document.querySelector('[role="dialog"]')) return
       const card = getBuilderHover()
+      // Q: regras oficiais da carta
+      if (e.code === 'KeyQ') {
+        if (!card?.name) return
+        e.preventDefault()
+        openRulings(card.name)
+        return
+      }
       if (!card?.back) return
       e.preventDefault()
       toggleBuilderBack(card.id)
@@ -659,6 +685,9 @@ function HoverPreview() {
       )}
       {/* Nome original e texto oficial: a arte personalizada pode mudar o que está impresso */}
       <CardText name={hover.name} back={back} className="mt-2" />
+      <p className="mt-1.5 text-center text-[0.7rem] text-parchment/50">
+        <kbd className="rounded border border-line bg-ink px-1 font-mono text-[0.6rem]">Q</kbd> {t('Official rulings')}
+      </p>
     </div>
   )
 }

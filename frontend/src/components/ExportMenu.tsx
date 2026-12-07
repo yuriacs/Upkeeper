@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { downloadText, EXPORT_FORMATS, exportDeck, type ExportFormat } from '../lib/exportDeck'
 import type { DeckDetail } from '../lib/types'
 import { useT } from '../lib/i18n'
+import { printProxies, proxiesFromDeck } from '../lib/proxies'
 
 export default function ExportMenu({ deck }: { deck: DeckDetail }) {
   const t = useT()
@@ -62,6 +63,20 @@ export default function ExportMenu({ deck }: { deck: DeckDetail }) {
             role="menu"
             className="absolute right-0 z-40 mt-2 w-44 overflow-hidden rounded-lg border border-line bg-surface py-1 shadow-2xl shadow-black"
           >
+            <button
+              role="menuitem"
+              onClick={() => {
+                setOpen(false)
+                const ok = printProxies(deck.name, proxiesFromDeck(deck), {
+                  hint: t('Real size, 9 cards per sheet. In the print window, choose “Save as PDF” to keep a file.'),
+                  print: t('Print'),
+                })
+                if (!ok) window.alert(t('Your browser blocked the print window. Allow pop-ups for this site and try again.'))
+              }}
+              className="block w-full border-b border-line px-4 py-2 text-left text-sm hover:bg-parchment/5 hover:text-gold"
+            >
+              {t('Print proxies')}
+            </button>
             {EXPORT_FORMATS.map((f) => (
               <button
                 key={f.value}

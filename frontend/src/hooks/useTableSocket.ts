@@ -137,6 +137,9 @@ export type TablePlayer = {
   /** Mini-grimório de Atrações: quantas ainda estão nele e quantas o jogador carregou (0 = sem) */
   attractions?: number
   attraction_total?: number
+  /** Arqui-inimigo: esquemas no deck (0 = sem deck de esquemas) e os contínuos em andamento */
+  schemes?: number
+  ongoing?: ExtraCard[]
   battlefield: FieldCard[]
   graveyard: TableCard[]
   exile: TableCard[]
@@ -195,6 +198,20 @@ export type LogItem = {
   /** Soundboard: id do som tocado (o nome vem em card e o emoji em what) */
   sound?: string
 }
+/** Item da pilha: carta lançada (com dono) ou habilidade (ability: nome e imagem da carta de origem, se houver) */
+export type StackItem = {
+  sid: string
+  owner: number
+  seat: number
+  name: string
+  image: string
+  text: string | null
+  ability: boolean
+}
+
+/** Carta de um deck à parte da mesa: plano, fenômeno ou esquema */
+export type ExtraCard = { name: string; image: string; phenomenon?: boolean; ongoing?: boolean }
+
 /** Pedido de controle de uma carta: quem pediu (from) e quem responde (to, quem controla agora) */
 export type ControlRequest = {
   card: string
@@ -222,6 +239,10 @@ export type TableState = {
   control: ControlRequest[]
   /** Quem está assistindo (mesa cheia) */
   spectators: string[]
+  /** Planechase: o plano atual, quantos sobram no deck e as rolagens do dado planar neste turno */
+  planechase?: { current: ExtraCard; left: number; rolls: Record<string, number> } | null
+  /** Pilha (stack) da mesa: mágicas e habilidades esperando resolver, o topo no fim */
+  stack?: StackItem[]
   /** De quem é o turno (id da conta) e o número do turno */
   /** started_at: quando o turno começou (segundos, relógio do servidor) */
   /** lands: terrenos jogados neste turno por jogador (id da conta em texto) */
@@ -365,6 +386,14 @@ export type TableAction =
   | { type: 'random_hand'; to: 'reveal' | 'graveyard' | 'exile' }
   | { type: 'attractions'; cards: { name: string; image: string; lights: number[] }[] }
   | { type: 'open_attraction' | 'visit' }
+  | { type: 'planes'; cards: ExtraCard[] }
+  | { type: 'schemes'; cards: ExtraCard[] }
+  | { type: 'planeswalk' | 'planar_roll' | 'scheme' }
+  | { type: 'abandon_scheme'; index: number }
+  | { type: 'cast'; card: string }
+  | { type: 'ability'; card: string | null; text: string }
+  | { type: 'resolve'; sid?: string }
+  | { type: 'unstack'; sid: string; to: 'hand' | 'graveyard' | 'exile' | 'library' }
 
 const ZONE_COUNTS: Record<ZoneName, number> = {
   library: 0,
@@ -446,6 +475,8 @@ function normalize(msg: Partial<TableState>): TableState {
     end_request: msg.end_request ?? null,
     close_request: msg.close_request ?? null,
     start_lock: msg.start_lock ?? null,
+    planechase: msg.planechase ?? null,
+    stack: msg.stack ?? [],
     players: (msg.players ?? []).map(normalizePlayer),
   }
 }
@@ -485,6 +516,8 @@ function applyDelta(prev: TableState, d: Delta): TableState {
     'end_request',
     'close_request',
     'start_lock',
+    'planechase',
+    'stack',
   ] as const
   for (const key of top) if (key in d) (next as Record<string, unknown>)[key] = d[key]
   if (d.undo) next.undo = { ...d.undo, checkpoints: d.undo.checkpoints ?? [] }

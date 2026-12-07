@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { toggleBackView } from '../components/table/backView'
 import { pointer, type HoverTarget, type PickMode } from '../components/table/tableUtils'
 import type { EachAction, TableAction, TableCard, TablePlayer, ZoneName } from './useTableSocket'
+import { openRulings } from '../lib/rulings'
 
 type Handlers = {
   send: (a: TableAction) => void
@@ -98,7 +99,30 @@ export function useTableHotkeys(handlers: Handlers) {
       }
       const n = digits && Date.now() - digitsAt < 1500 ? Math.max(1, Math.min(20, Number(digits))) : null
       digits = ''
+      // Q: regras oficiais da carta sob o mouse (qualquer carta, até de quem assiste)
+      if (e.code === 'KeyQ' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const hovered = h.hovered()
+        if (hovered?.card.name) {
+          openRulings(hovered.card.name)
+          e.preventDefault()
+          return
+        }
+      }
       if (!h.me) return
+      // Shift+Espaço: carta sua (mão, zona de comando, cemitério, exílio) vai para a pilha; no campo,
+      // uma habilidade dela vai para a pilha
+      if (e.code === 'Space' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const hovered = h.hovered()
+        if (hovered?.zone === 'battlefield') h.send({ type: 'ability', card: hovered.card.id, text: '' })
+        else if (hovered?.mine && hovered.zone !== 'library') {
+          h.send({ type: 'cast', card: hovered.card.id })
+          h.clearHover()
+        }
+        if (hovered) {
+          e.preventDefault()
+          return
+        }
+      }
       const hasDeck = !!h.me.deck
       const card = h.hovered()
       const send = h.send

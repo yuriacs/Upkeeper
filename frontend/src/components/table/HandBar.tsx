@@ -24,6 +24,8 @@ import {
   Ban,
   Dice5,
   FerrisWheel,
+  Globe2,
+  Skull,
 } from 'lucide-react'
 import { Tombstone } from '../../lib/icons'
 import { ToolbarMenu } from './ToolbarMenu'
@@ -51,6 +53,7 @@ export function HandBar({
   onHelpers,
   onHistory,
   onAttractions,
+  onExtraDeck,
   spectating,
   handNote,
   phaseBar,
@@ -73,6 +76,8 @@ export function HandBar({
   onHistory: () => void
   /** Mini-grimório de Atrações (Myra the Magnificent e outras de Unfinity) */
   onAttractions?: () => void
+  /** Deck de planos da mesa (Planechase) ou de esquemas (Archenemy) */
+  onExtraDeck?: (mode: 'planes' | 'schemes') => void
   /** Fases do turno, à direita da faixa de ferramentas (logo acima das cartas) */
   phaseBar?: ReactNode
   /** Terrenos que você jogou neste turno (null: sem turno rolando, o botão some) */
@@ -212,6 +217,8 @@ export function HandBar({
                 disabled: !hasDeck,
                 onClick: () => onAttractions?.(),
               },
+              { icon: Globe2, label: t('Planar deck (Planechase)…'), onClick: () => onExtraDeck?.('planes') },
+              { icon: Skull, label: t('Scheme deck (Archenemy)…'), onClick: () => onExtraDeck?.('schemes') },
             ]}
           />
           {/* Carta aleatória da mão: o servidor sorteia e todos veem a animação do sorteio */}
@@ -251,6 +258,17 @@ export function HandBar({
                 },
                 { text: 'd6', label: t('Roll to visit your Attractions'), onClick: () => send({ type: 'visit' }) },
                 { icon: Library, label: t('Change Attraction deck…'), onClick: () => onAttractions?.() },
+              ]}
+            />
+          )}
+          {/* Arqui-inimigo: aparece com o deck de esquemas montado */}
+          {!!me?.schemes && (
+            <ToolbarMenu
+              icon={Skull}
+              label={t('Schemes ({n} in the deck)', { n: me.schemes })}
+              rows={[
+                { icon: Skull, label: t('Set a scheme in motion'), onClick: () => send({ type: 'scheme' }) },
+                { icon: Library, label: t('Change scheme deck…'), onClick: () => onExtraDeck?.('schemes') },
               ]}
             />
           )}

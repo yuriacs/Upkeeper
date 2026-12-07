@@ -80,6 +80,17 @@ MARK_ZONES = ("graveyard", "exile")
 RANDOM_HAND_TO = ("reveal", "graveyard", "exile")
 # Mini-grimório de Atrações (Unfinity: Myra the Magnificent...): até 30 cartas, luzes de 1 a 6
 MAX_ATTRACTIONS = 30
+# Planechase (deck de planos da mesa, com o dado planar) e Archenemy (deck de esquemas do arqui-inimigo)
+MAX_PLANES = 80
+MAX_SCHEMES = 40
+# Dado planar: 6 faces, uma de planeswalk, uma de caos e quatro em branco
+PLANAR_DIE = ("walk", "chaos", "blank", "blank", "blank", "blank")
+# Pilha (stack) da mesa: mágicas lançadas e habilidades esperando resolver, de todos os jogadores
+MAX_STACK = 40
+STACK_TEXT_MAX = 200
+PERMANENT_TYPES = {"creature", "artifact", "enchantment", "planeswalker", "land", "battle"}
+STACK_FROM = ("hand", "command", "graveyard", "exile", "library")
+STACK_TO = ("hand", "graveyard", "exile", "library")
 # Desfazer: cada jogador desfaz as próprias ações (as últimas 20), com o "ok" dos outros conectados
 UNDO_DEPTH = 20
 CHECKPOINTS = 80  # momentos da partida guardados para "voltar a este momento" (comprimidos, só na memória)
@@ -90,7 +101,8 @@ UNDOABLE = {
     "toggle_stats", "tax", "cmd_damage", "poison", "token", "clone", "pass_turn", "invert", "highlight", "lock",
     "note", "symbol", "face_down", "flip", "control", "attach", "draw_to", "top_revealed", "scoop", "reorder_top",
     "tap_many", "move_many", "place_many", "arrange", "card_action", "each", "zone_counter", "zone_note",
-    "random_hand", "attractions", "open_attraction",
+    "random_hand", "attractions", "open_attraction", "planes", "planeswalk", "planar_roll", "schemes", "scheme",
+    "abandon_scheme", "cast", "ability", "resolve", "unstack",
 }  # fmt: skip
 # Espaço livre e "organizar" no campo (coordenadas de 0 a 1): uma carta de 62 px num campo de
 # ~1000 px ocupa uns 0,06 na largura e uns 0,2 na altura
@@ -335,6 +347,8 @@ def new_table(code: str, dealt: list | None = None, setup: dict | None = None) -
         "dealt": dealt or [],
         "turn": {"player": None, "number": 0},  # de quem é o turno (user_id) e o número do turno
         "result": None,  # partida encerrada: {"winner": user_id | None, "winner_name", "by", "turn"}
+        "planechase": None,  # deck de planos da mesa: {"deck": [...], "current": carta, "rolls": {...}}
+        "stack": [],  # pilha: [{"sid", "uid", "card" | None, "name", "image", "text"}], o topo no fim
     }
 
 
@@ -415,6 +429,8 @@ class Table:
         data.setdefault("dealt", [])
         data.setdefault("turn", {"player": None, "number": 0})
         data.setdefault("result", None)
+        data.setdefault("planechase", None)
+        data.setdefault("stack", [])
         data.setdefault("seq", len(data["log"]))
         for seat in data["seats"].values():
             for key, default in (("poison", 0), ("cmd_damage", {}), ("tax", {}), ("mana", {})):
@@ -686,6 +702,7 @@ class Table:
             if nxt:
                 turn["number"] += 1
         self._release_control(user_id)
+        self._unstack(seat, drop=True)
         for item in seat["zones"]["battlefield"]:
             self._detach_from(item)
         key = str(user_id)
@@ -718,6 +735,7 @@ class Table:
         Comandantes já entram no campo, na zona deles (à esquerda); o resto é embaralhado no grimório.
         """
         seat = self._require(user_id)
+        self._unstack(seat, drop=True)  # as cartas dele na pilha são do deck que está saindo
         cards, zones, commanders = {}, empty_zones(), []
         for row in rows:
             for _ in range(row["quantity"]):
@@ -822,6 +840,7 @@ class Table:
         seat = self._require(user_id)
         if not seat["deck"]:
             raise ActionError("no_deck")
+        self._unstack(seat)
         for item in seat["zones"]["battlefield"]:
             self._detach_from(item)
         ids = [i["id"] if isinstance(i, dict) else i for items in seat["zones"].values() for i in items]
@@ -1041,6 +1060,7 @@ class Table:
         seat = self._require(user_id)
         if not seat["deck"]:
             raise ActionError("no_deck")
+        self._unstack(seat)
         _reset_seat(seat)
         self._release_control(user_id)
         self._log(seat, "restart")
@@ -1555,10 +1575,12 @@ class Table:
         """Partida nova com os mesmos decks: todos recomeçam e o turno zera."""
         seat = self._require(user_id)
         for s in self.data["seats"].values():
+            self._unstack(s)
             if s["deck"]:
                 _reset_seat(s)
         self.data["turn"] = {"player": None, "number": 0}
         self.data["result"] = None
+        self._restart_planes()
         # Partida nova: o tempo dela conta à parte (a anterior já contou ao terminar)
         self.data["game_started"] = None
         self.data["time_counted"] = False
@@ -1685,7 +1707,7 @@ class Table:
     def snapshot(self) -> dict[str, str]:
         """Foto das partes que uma ação pode mudar (cada lugar, o turno, o resultado, os decks sorteados)."""
         snap = {f"seat:{k}": json.dumps(v) for k, v in self.data["seats"].items()}
-        for key in ("turn", "result", "dealt"):
+        for key in ("turn", "result", "dealt", "planechase", "stack"):
             snap[key] = json.dumps(self.data[key])
         return snap
 
@@ -1701,7 +1723,7 @@ class Table:
             # Momento da partida para o histórico: a mesa como ficou depois desta ação
             # (monta o JSON com os pedaços que a foto "depois" já tem, sem serializar a mesa de novo)
             seats = ",".join(f"{json.dumps(k[5:])}:{v}" for k, v in after.items() if k.startswith("seat:"))
-            text = f'{{"seats":{{{seats}}},"turn":{after["turn"]},"result":{after["result"]},"dealt":{after["dealt"]}}}'
+            text = f'{{"seats":{{{seats}}},"turn":{after["turn"]},"result":{after["result"]},"dealt":{after["dealt"]},"planechase":{after["planechase"]},"stack":{after["stack"]}}}'
             self._checkpoints.append((entry["id"], entry, zlib.compress(text.encode(), 1)))
             del self._checkpoints[:-CHECKPOINTS]
         stack = self._undo.setdefault(user_id, [])
@@ -1780,8 +1802,8 @@ class Table:
             # Quem sentou depois daquele momento fica como está; quem abandonou a mesa não volta
             if key in self.data["seats"]:
                 self.data["seats"][key] = seat
-        for key in ("turn", "result", "dealt"):
-            self.data[key] = saved[key]
+        for key in ("turn", "result", "dealt", "planechase", "stack"):
+            self.data[key] = saved.get(key)
         # O que veio depois daquele momento deixa de existir: desfazer e histórico seguem dali
         del self._checkpoints[idx + 1 :]
         self._undo.clear()
@@ -2088,6 +2110,257 @@ class Table:
                 midway = any(k.casefold() == "midway" for k in item.get("counters") or {})
                 visited.append({"name": card["name"], "image": card["image"], "midway": midway})
         self._log(seat, "visit", sides=6, n=n, cards=visited, card=visited[0]["name"] if visited else None)
+
+    # ---- pilha (stack) ------------------------------------------------------------------------
+
+    def _unstack(self, seat: dict, drop: bool = False) -> None:
+        """
+        Tira da pilha o que é do jogador (antes de recolher, recomeçar ou trocar de deck): as cartas
+        voltam para o cemitério dele (de onde o recomeço as junta), ou somem com `drop`.
+        """
+        stack = self.data.get("stack") or []
+        mine = [e for e in stack if e["uid"] == seat["user_id"]]
+        if not mine:
+            return
+        self.data["stack"] = [e for e in stack if e["uid"] != seat["user_id"]]
+        if not drop:
+            for e in mine:
+                if e.get("card") and e["card"] in seat["cards"]:
+                    seat["zones"]["graveyard"].append(e["card"])
+
+    def _stack_entry(self, sid) -> tuple[int, dict]:
+        stack = self.data.get("stack") or []
+        if sid is None and stack:
+            return len(stack) - 1, stack[-1]
+        for i, e in enumerate(stack):
+            if e["sid"] == sid:
+                return i, e
+        raise ActionError("not_on_stack")
+
+    def cast(self, user_id: int, card_id) -> None:
+        """Lança uma carta: ela sai da zona (mão, zona de comando, cemitério, exílio, grimório) e vai para o topo da pilha."""
+        seat = self._require(user_id)
+        if not isinstance(card_id, str) or card_id not in seat["cards"]:
+            raise ActionError("not_your_card")
+        if len(self.data.setdefault("stack", [])) >= MAX_STACK:
+            raise ActionError("stack_full")
+        frm, idx = self._find(seat, card_id)
+        zone = frm
+        if frm == "battlefield":  # comandante na vaga da zona do comandante (fica no campo)
+            item = seat["zones"]["battlefield"][idx]
+            if item.get("slot") is None or item.get("controller"):
+                raise ActionError("bad_zone")
+            self._detach_from(item)
+            frm = "command"
+        elif frm not in STACK_FROM:
+            raise ActionError("bad_zone")
+        seat["zones"][zone].pop(idx)
+        card = seat["cards"][card_id]
+        self.data["stack"].append(
+            {"sid": self._new_id(), "uid": user_id, "card": card_id, "name": card["name"], "image": card["image"], "text": None}
+        )
+        self._log(seat, "cast", card=card["name"], image=card["image"], ref=card_id, frm=frm)
+
+    def ability(self, user_id: int, card_id, text) -> None:
+        """
+        Põe uma habilidade na pilha (disparada ou ativada): da carta do campo `card_id` (de quem
+        controla) ou só com o texto. Resolver só tira da pilha.
+        """
+        seat = self._require(user_id)
+        text = text.strip()[:STACK_TEXT_MAX] if isinstance(text, str) else ""
+        if len(self.data.setdefault("stack", [])) >= MAX_STACK:
+            raise ActionError("stack_full")
+        name, image = "", ""
+        if card_id is not None:
+            owner, item = self._on_field(str(card_id))
+            card = owner["cards"][item["id"]]
+            if item.get("face_down") and user_id not in (owner["user_id"], item.get("controller")):
+                name = ""
+            else:
+                name, image = card["name"], card["image"]
+        if not name and not text:
+            raise ActionError("bad_ability")
+        self.data["stack"].append({"sid": self._new_id(), "uid": user_id, "card": None, "name": name, "image": image, "text": text or None})
+        self._log(seat, "ability", card=name or None, text=text or None)
+
+    def resolve(self, user_id: int, sid=None) -> None:
+        """
+        Resolve o topo da pilha (ou o item `sid`): permanente vai para o campo do dono, mágica
+        instantânea/feitiço para o cemitério; habilidade só sai da pilha. Qualquer jogador resolve.
+        """
+        seat = self._require(user_id)
+        idx, entry = self._stack_entry(sid)
+        self.data["stack"].pop(idx)
+        owner = self.seat_of(entry["uid"])
+        cid = entry.get("card")
+        to = None
+        if cid and owner and cid in owner["cards"]:
+            card = owner["cards"][cid]
+            if card.get("token"):
+                del owner["cards"][cid]
+            elif set(card.get("types") or ()) & PERMANENT_TYPES or (not card.get("types") and _kind_of(card) != "other"):
+                to = "battlefield"
+                x, y = self._free_spot(owner["user_id"], card)
+                owner["zones"]["battlefield"].append(_field_item(cid, x, y, card))
+                if _kind_of(card) == "land":
+                    self._count_land(owner["user_id"])
+            else:
+                to = "graveyard"
+                owner["zones"]["graveyard"].append(cid)
+        self._log(seat, "resolve", card=entry["name"] or None, text=entry.get("text"), to=to,
+                  owner=owner["name"] if owner and owner is not seat else None)
+
+    def unstack(self, user_id: int, sid, to) -> None:
+        """
+        Tira um item da pilha sem resolver: anular (a carta vai para o cemitério do dono), devolver
+        à mão, exilar ou pôr no topo do grimório. Habilidade anulada só some.
+        """
+        seat = self._require(user_id)
+        if to not in STACK_TO:
+            raise ActionError("bad_zone")
+        idx, entry = self._stack_entry(sid)
+        self.data["stack"].pop(idx)
+        owner = self.seat_of(entry["uid"])
+        cid = entry.get("card")
+        if cid and owner and cid in owner["cards"]:
+            if owner["cards"][cid].get("token"):
+                del owner["cards"][cid]
+            elif to == "library":
+                owner["zones"]["library"].insert(0, cid)
+            else:
+                owner["zones"][to].append(cid)
+        self._log(seat, "unstack", card=entry["name"] or None, text=entry.get("text"), to=to if cid else None,
+                  owner=owner["name"] if owner and owner is not seat else None)
+
+    def stack_view(self) -> list[dict]:
+        seats = {s["user_id"]: s["seat"] for s in self.data["seats"].values()}
+        return [
+            {"sid": e["sid"], "owner": e["uid"], "seat": seats.get(e["uid"], 0), "name": e["name"], "image": e["image"],
+             "text": e.get("text"), "ability": not e.get("card")}
+            for e in self.data.get("stack") or []
+        ]
+
+    # ---- Planechase: deck de planos da mesa e o dado planar ----------------------------------------
+
+    def set_planes(self, user_id: int, rows) -> None:
+        """
+        Monta (ou tira, com a lista vazia) o deck de planos da mesa: [{"name", "image", "phenomenon"}].
+        Qualquer jogador sentado monta; o primeiro plano (fenômenos não abrem o jogo) já fica revelado.
+        """
+        seat = self._require(user_id)
+        if not isinstance(rows, list) or len(rows) > MAX_PLANES:
+            raise ActionError("bad_planes")
+        deck = [_extra_card(row, "phenomenon", "bad_planes") for row in rows]
+        if not deck:
+            self.data["planechase"] = None
+            self._log(seat, "planes", n=0)
+            return
+        _random.shuffle(deck)
+        self.data["planechase"] = {"deck": deck, "current": None, "rolls": {}, "turn": self.data["turn"]["number"]}
+        self._reveal_plane(first=True)
+        current = self.data["planechase"]["current"]
+        self._log(seat, "planes", n=len(rows), card=current["name"], image=current["image"])
+
+    def _reveal_plane(self, first: bool = False) -> None:
+        """O plano atual vai para o fundo e o do topo é revelado (no começo, pula os fenômenos)."""
+        pc = self.data["planechase"]
+        if pc["current"]:
+            pc["deck"].append(pc["current"])
+        pc["current"] = pc["deck"].pop(0)
+        if first:
+            for _ in range(len(pc["deck"])):
+                if not pc["current"].get("phenomenon"):
+                    break
+                pc["deck"].append(pc["current"])
+                pc["current"] = pc["deck"].pop(0)
+
+    def _restart_planes(self) -> None:
+        """Partida nova: o deck de planos volta inteiro, embaralhado, com um plano novo revelado."""
+        pc = self.data.get("planechase")
+        if not pc:
+            return
+        pc["deck"] += [pc["current"]] if pc["current"] else []
+        pc["current"], pc["rolls"], pc["turn"] = None, {}, 0
+        _random.shuffle(pc["deck"])
+        self._reveal_plane(first=True)
+
+    def planeswalk(self, user_id: int) -> None:
+        """Planeswalk: o plano atual vai para o fundo do deck e o próximo é revelado."""
+        seat = self._require(user_id)
+        if not self.data.get("planechase"):
+            raise ActionError("no_planes")
+        self._reveal_plane()
+        current = self.data["planechase"]["current"]
+        self._log(seat, "planeswalk", card=current["name"], image=current["image"])
+
+    def planar_roll(self, user_id: int) -> None:
+        """
+        Rola o dado planar. Cada rolagem a mais no mesmo turno custa 1 de mana genérica a mais (o
+        registro conta quanto custou). Planeswalk no dado já troca de plano.
+        """
+        seat = self._require(user_id)
+        pc = self.data.get("planechase")
+        if not pc:
+            raise ActionError("no_planes")
+        if pc.get("turn") != self.data["turn"]["number"]:  # turno novo: rolar volta a ser de graça
+            pc["rolls"], pc["turn"] = {}, self.data["turn"]["number"]
+        key = str(user_id)
+        cost = pc["rolls"].get(key, 0)
+        pc["rolls"][key] = cost + 1
+        face = _random.choice(PLANAR_DIE)
+        if face == "walk":
+            self._reveal_plane()
+        current = pc["current"]
+        self._log(seat, "planar_roll", what=face, n=cost, card=current["name"], image=current["image"])
+
+    def planechase_view(self) -> dict | None:
+        pc = self.data.get("planechase")
+        if not pc:
+            return None
+        rolls = pc["rolls"] if pc.get("turn") == self.data["turn"]["number"] else {}
+        return {"current": dict(pc["current"]), "left": len(pc["deck"]), "rolls": {int(k): n for k, n in rolls.items()}}
+
+    # ---- Archenemy: deck de esquemas ------------------------------------------------------------
+
+    def set_schemes(self, user_id: int, rows) -> None:
+        """Monta (ou tira, com a lista vazia) o deck de esquemas do jogador: [{"name", "image", "ongoing"}]."""
+        seat = self._require(user_id)
+        if not isinstance(rows, list) or len(rows) > MAX_SCHEMES:
+            raise ActionError("bad_schemes")
+        deck = [_extra_card(row, "ongoing", "bad_schemes") for row in rows]
+        _random.shuffle(deck)
+        if deck:
+            seat["schemes"] = {"deck": deck, "ongoing": []}
+        else:
+            seat.pop("schemes", None)
+        self._log(seat, "schemes", n=len(deck))
+
+    def scheme(self, user_id: int) -> None:
+        """
+        Põe em ação o esquema do topo: revelado para todos. O contínuo fica à vista até ser
+        abandonado; os outros vão para o fundo do deck de esquemas.
+        """
+        seat = self._require(user_id)
+        schemes = seat.get("schemes")
+        if not schemes or not schemes["deck"]:
+            raise ActionError("no_schemes")
+        card = schemes["deck"].pop(0)
+        if card.get("ongoing"):
+            schemes["ongoing"].append(card)
+        else:
+            schemes["deck"].append(card)
+        self._log(seat, "scheme", card=card["name"], image=card["image"], what="ongoing" if card.get("ongoing") else None)
+
+    def abandon_scheme(self, user_id: int, index) -> None:
+        """Abandona um esquema contínuo: ele vai para o fundo do deck de esquemas."""
+        seat = self._require(user_id)
+        schemes = seat.get("schemes")
+        ongoing = schemes["ongoing"] if schemes else []
+        if not isinstance(index, int) or isinstance(index, bool) or not 0 <= index < len(ongoing):
+            raise ActionError("no_schemes")
+        card = ongoing.pop(index)
+        schemes["deck"].append(card)
+        self._log(seat, "abandon_scheme", card=card["name"], image=card["image"])
 
     def symbol(self, user_id: int, card_id: str, symbol) -> None:
         """Liga/desliga um símbolo na carta (vários ao mesmo tempo, ex.: voar + toque mortífero); None tira todos."""
@@ -3024,6 +3297,10 @@ class Table:
             # Mini-grimório de Atrações: quantas ainda estão nele e quantas o jogador carregou
             p["attractions"] = len(seat.get("attractions") or ())
             p["attraction_total"] = sum(1 for c in cards.values() if c.get("attraction"))
+            # Arqui-inimigo: quantos esquemas no deck e os contínuos em andamento (todos veem)
+            schemes = seat.get("schemes")
+            p["schemes"] = len(schemes["deck"]) if schemes else 0
+            p["ongoing"] = [dict(c) for c in schemes["ongoing"]] if schemes else []
             players.append((seat, p))
         dealt = [
             {"position": e["position"], "player": e["player"], "deck": e["deck"], "claimed": bool(e.get("claimed"))}
@@ -3037,6 +3314,8 @@ class Table:
             "turn": {k: dict(v) if isinstance(v, dict) else v for k, v in self.data["turn"].items()},
             "result": dict(self.data["result"]) if self.data["result"] else None,
             "spectators": sorted((name for name, _ in self.spectators.values()), key=str.casefold),
+            "planechase": self.planechase_view(),
+            "stack": self.stack_view(),
         }
         self._share, self._share_gen = share, gen
         return share
@@ -3089,6 +3368,8 @@ class Table:
             "turn": sh["turn"],
             "result": sh["result"],
             "spectators": sh["spectators"],
+            "planechase": sh["planechase"],
+            "stack": sh["stack"],
             "undo": self.undo_view(viewer_id),
             "control": self.control_view(viewer_id),
             "idle_left": self.idle_left(),
@@ -3182,6 +3463,11 @@ def _reset_seat(seat: dict) -> None:
     seat.pop("marks", None)
     _back_to_attractions(seat, attractions)
     _random.shuffle(seat["attractions"])
+    schemes = seat.get("schemes")
+    if schemes:  # esquemas em andamento voltam ao deck de esquemas, embaralhado
+        schemes["deck"] += schemes["ongoing"]
+        schemes["ongoing"] = []
+        _random.shuffle(schemes["deck"])
 
 
 @functools.lru_cache(maxsize=512)
@@ -3415,6 +3701,16 @@ def _marked(obj: dict, mark: dict | None, zone: str) -> dict:
         if mark.get("note"):
             obj["note"] = mark["note"]
     return obj
+
+
+def _extra_card(row, flag: str, error: str) -> dict:
+    """Carta de um deck à parte (plano, fenômeno ou esquema): nome, imagem do Scryfall e uma marca."""
+    if not isinstance(row, dict):
+        raise ActionError(error)
+    name, image = row.get("name"), row.get("image")
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 80 or not _token_image(image):
+        raise ActionError(error)
+    return {"name": name.strip(), "image": image, flag: bool(row.get(flag))}
 
 
 def _back_to_attractions(seat: dict, ids: list[str]) -> None:

@@ -59,7 +59,7 @@ function noise(ac: AudioContext, start: number, dur: number, gain = 0.15, freq =
 /** O som de um registro do log na mesa (null: sem som) */
 export function logSound(e: LogItem): SoundName | null {
   if (e.kind === 'roll') return e.sides === 2 ? 'coin' : 'dice'
-  if (e.kind === 'roll_start' || e.kind === 'visit') return 'dice'
+  if (e.kind === 'roll_start' || e.kind === 'visit' || e.kind === 'planar_roll') return 'dice'
   // Carta aleatória da mão: o embaralhar do sorteio (a carta aparece no fim da animação)
   if (e.kind === 'random_hand') return 'shuffle'
   if (e.kind === 'shuffle' || e.kind === 'mulligan') return 'shuffle'
@@ -67,10 +67,14 @@ export function logSound(e: LogItem): SoundName | null {
   if (e.kind === 'signal') return e.what === 'alert' ? 'alert' : 'ok'
   // Carta entrando no campo (ou ficha criada): a carta batendo na mesa
   if ((e.kind === 'move' || e.kind === 'move_many' || e.kind === 'draw_to') && e.to === 'battlefield') return 'play'
+  if (e.kind === 'resolve' && e.to === 'battlefield') return 'play'
   if (e.kind === 'token' || e.kind === 'clone' || (e.kind === 'card_action' && e.act === 'tokens')) return 'play'
   const sounds: Record<string, SoundName> = {
     reveal: 'reveal',
     attraction_open: 'play',
+    planeswalk: 'reveal',
+    cast: 'play',
+    scheme: 'reveal',
     joined: 'join',
     turn: 'turn',
     game_over: 'win',

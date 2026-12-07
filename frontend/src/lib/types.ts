@@ -198,6 +198,24 @@ export type DrawFilters = {
   bracket_balance?: boolean
 }
 
+/** Grupo de jogo (playgroups): na lista e no convite */
+export type PlaygroupSummary = { id: number; name: string; members: number; owner: boolean }
+export type PlaygroupInvite = PlaygroupSummary & { joined: boolean }
+/** Grupo de jogo: membros, ranking, partidas entre eles e os decks de cada um */
+export type PlaygroupDetail = {
+  id: number
+  name: string
+  code: string
+  owner: boolean
+  you: number
+  max_members: number
+  members: { id: number; username: string; owner: boolean; joined_at: string }[]
+  ranking: { user: number; games: number; wins: number }[]
+  games_total: number
+  games: { id: number; finished_at: string; turns: number; players: { user: number; deck: DeckSummary | null; won: boolean }[] }[]
+  decks: Record<string, { deck: DeckSummary; games: number; wins: number }[]>
+}
+
 export type DrawEntry = {
   position: number
   player_name: string

@@ -463,4 +463,12 @@ export const deck: Record<string, string> = {
   'Folder': 'Pasta',
   'Tags': 'Etiquetas',
   'Add a tag and press Enter': 'Escreva uma etiqueta e aperte Enter',
+  // Proxies para imprimir
+  'Print proxies': 'Imprimir proxies',
+  'Proxies': 'Proxies',
+  'Print': 'Imprimir',
+  'Real size, 9 cards per sheet. In the print window, choose “Save as PDF” to keep a file.':
+    'Tamanho real, 9 cartas por folha. Na janela de impressão, escolha “Salvar como PDF” para guardar um arquivo.',
+  'Your browser blocked the print window. Allow pop-ups for this site and try again.':
+    'O navegador bloqueou a janela de impressão. Libere as janelas pop-up deste site e tente de novo.',
 }

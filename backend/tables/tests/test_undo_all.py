@@ -62,6 +62,11 @@ class UndoEveryActionTests(TestCase):
         t.change_life(a, -5)
         t.set_attractions(a, [{"name": f"Ride {i}", "image": IMG, "lights": [i + 1, 6]} for i in range(3)])
         t.open_attraction(a)
+        t.set_planes(a, [{"name": f"Plane {i}", "image": IMG} for i in range(4)])
+        t.set_schemes(a, [{"name": f"Plan {i}", "image": IMG, "ongoing": True} for i in range(3)])
+        t.scheme(a)
+        t.cast(a, seat["zones"]["hand"][0])
+        t.ability(self.beto.id, None, "Trigger")
         t.zone_counter(a, seat["zones"]["graveyard"][0], "Time", 2)
         t.pass_turn(a)
         t.pass_turn(self.beto.id)  # turno 3: ana de novo
@@ -122,6 +127,16 @@ class UndoEveryActionTests(TestCase):
             "random_hand": {"to": "graveyard"},
             "attractions": {"cards": [{"name": "Solo", "image": IMG, "lights": [3]}]},
             "open_attraction": {},
+            "planes": {"cards": [{"name": "Naya", "image": IMG}]},
+            "planeswalk": {},
+            "planar_roll": {},
+            "schemes": {"cards": [{"name": "Plan X", "image": IMG}]},
+            "scheme": {},
+            "abandon_scheme": {"index": 0},
+            "cast": {"card": hand[0]},
+            "ability": {"card": bf[0], "text": "Draw a card"},
+            "resolve": {},
+            "unstack": {"sid": t.data["stack"][0]["sid"], "to": "graveyard"},
         }
 
     def connection(self, t):

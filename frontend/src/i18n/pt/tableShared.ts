@@ -235,4 +235,9 @@ export const tableShared: Record<string, string> = {
     'A partida volta ao momento na tela: campo, mãos, cemitérios, exílio e vida como estavam, e o resto de cada deck embaralhado como grimório. O que veio depois sai do rever quando a mesa restaurada fechar.',
   'This moment is not in the game anymore. Reload the page and try again.':
     'Este momento não está mais na partida. Recarregue a página e tente de novo.',
+  // Regras oficiais (mesa e deckbuilder)
+  'Official rulings': 'Regras oficiais',
+  'Could not load the rulings. Try again in a moment.': 'Não deu para carregar as regras. Tente de novo em instantes.',
+  'This card has no official rulings.': 'Esta carta não tem regras oficiais.',
+  'Rulings from Scryfall, in English.': 'Regras do Scryfall, em inglês.',
 }

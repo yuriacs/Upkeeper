@@ -138,6 +138,10 @@ def export_account(user) -> dict:
         ],
         "draws_created": list(Draw.objects.filter(created_by=user).values_list("code", flat=True)),
         "friends": _friends_export(user),
+        "playgroups": [
+            {"name": m.group.name, "owner": m.owner, "joined_at": m.joined_at.isoformat()}
+            for m in user.playgroups.select_related("group")
+        ],
         "table_games": _table_games_export(user),
     }
 

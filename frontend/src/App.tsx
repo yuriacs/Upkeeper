@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Award, ChevronDown, Dices, History, Layers, Library, LogOut, Medal, Shield, Swords, Trophy, UserRound, Users } from 'lucide-react'
+import { Award, ChevronDown, Dices, History, Layers, Library, LogOut, Medal, Shield, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Logo from './components/Logo'
 import { AuthDialogProvider, useAuthDialog } from './components/auth/AuthDialog'
@@ -41,6 +41,9 @@ const PoolPage = lazyPage(() => import('./pages/PoolPage'))
 const CollectionPage = lazyPage(() => import('./pages/CollectionPage'))
 const PrivacyPage = lazyPage(() => import('./pages/PrivacyPage'))
 const ProfilePage = lazyPage(() => import('./pages/ProfilePage'))
+const PlaygroupsPage = lazyPage(() => import('./pages/PlaygroupsPage'))
+const PlaygroupJoin = lazyPage(() => import('./pages/PlaygroupsPage').then((m) => ({ default: m.PlaygroupJoin })))
+const PlaygroupPage = lazyPage(() => import('./pages/PlaygroupPage'))
 const SocialPage = lazyPage(() => import('./pages/SocialPage'))
 const RankingPage = lazyPage(() => import('./pages/RankingPage'))
 const RankingHelpPage = lazyPage(() => import('./pages/RankingHelpPage'))
@@ -220,6 +223,10 @@ function UserMenu() {
             <Users className="h-4 w-4" aria-hidden />
             <span className="flex-1">{t('Friends')}</span>
             {pending > 0 && <span className="rounded-full bg-gold px-1.5 text-[0.65rem] font-bold text-ink">{pending}</span>}
+          </NavLink>
+          <NavLink to="/playgroups" role="menuitem" className={item}>
+            <UsersRound className="h-4 w-4" aria-hidden />
+            {t('Playgroups')}
           </NavLink>
           {user.is_admin && (
             <NavLink to="/admin" role="menuitem" className={item}>
@@ -545,6 +552,30 @@ export default function App() {
                   element={
                     <RequireAuth>
                       <FriendsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/playgroups"
+                  element={
+                    <RequireAuth>
+                      <PlaygroupsPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/playgroups/join/:code"
+                  element={
+                    <RequireAuth>
+                      <PlaygroupJoin />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/playgroups/:id"
+                  element={
+                    <RequireAuth>
+                      <PlaygroupPage />
                     </RequireAuth>
                   }
                 />

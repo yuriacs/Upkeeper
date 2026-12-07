@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "tournaments",
     "social",
     "achievements",
+    "playgroups",
     "channels",
 ]
 
