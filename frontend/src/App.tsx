@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Award, Boxes, ChevronDown, Dices, History, Layers, Library, LogOut, Medal, Shield, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
+import { Award, Boxes, ChevronDown, Dices, History, Layers, Library, LogOut, Medal, Package, Shield, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Logo from './components/Logo'
 import { AuthDialogProvider, useAuthDialog } from './components/auth/AuthDialog'
@@ -47,6 +47,8 @@ const PlaygroupPage = lazyPage(() => import('./pages/PlaygroupPage'))
 const CubesPage = lazyPage(() => import('./pages/CubesPage'))
 const CubePage = lazyPage(() => import('./pages/CubesPage').then((m) => ({ default: m.CubePage })))
 const DraftPage = lazyPage(() => import('./pages/DraftPage'))
+// Abrir boosters por diversão: aberta a todos, sem servidor
+const PackOpeningPage = lazyPage(() => import('./pages/PackOpeningPage'))
 const SocialPage = lazyPage(() => import('./pages/SocialPage'))
 const RankingPage = lazyPage(() => import('./pages/RankingPage'))
 const RankingHelpPage = lazyPage(() => import('./pages/RankingHelpPage'))
@@ -234,6 +236,10 @@ function UserMenu() {
           <NavLink to="/cubes" role="menuitem" className={item}>
             <Boxes className="h-4 w-4" aria-hidden />
             {t('Cube draft')}
+          </NavLink>
+          <NavLink to="/pack-opening" role="menuitem" className={item}>
+            <Package className="h-4 w-4" aria-hidden />
+            {t('Open boosters')}
           </NavLink>
           {user.is_admin && (
             <NavLink to="/admin" role="menuitem" className={item}>
@@ -539,6 +545,7 @@ export default function App() {
                 <Route path="/credits" element={<CreditsPage />} />
                 <Route path="/changelog" element={<ChangelogPage />} />
                 <Route path="/tutorial" element={<TutorialPage />} />
+                <Route path="/pack-opening" element={<PackOpeningPage />} />
                 <Route path="/u/:username" element={<ProfilePage />} />
                 <Route path="/history" element={<MyDrawsPage />} />
                 <Route path="/replay/:id" element={<ReplayPage />} />
@@ -723,6 +730,9 @@ export default function App() {
                 className="rounded-full border border-line px-3 py-1 text-gold/80 transition hover:border-parchment/40 hover:text-gold"
               >
                 ☕ {t('Support the project')}
+              </Link>
+              <Link to="/pack-opening" className="underline hover:text-gold">
+                {t('Open boosters')}
               </Link>
               <Link to="/changelog" className="underline hover:text-gold">
                 {t("What's new")}

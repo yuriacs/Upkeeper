@@ -15,6 +15,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
+        en: 'Open boosters, just for fun (in the footer and in your account menu): pick any set and how many packs, up to a whole box, tear each one open and flip the cards one by one. Rares and mythics shake, shine and explode in sparks, foils get a holographic sheen that follows the mouse, and special arts and double-faced cards get their own effect. At the end, a summary with your best pull and the value in dollars from Scryfall. Nothing is saved and nothing goes into your collection; sound is optional.',
+        pt: 'Abrir boosters, só por diversão (no rodapé e no menu da sua conta): escolha qualquer coleção e quantos pacotes, até uma caixa inteira, rasgue cada um e vire as cartas uma a uma. Raras e míticas tremem, brilham e explodem em faíscas, os foils ganham um brilho holográfico que segue o mouse, e as artes especiais e as cartas de dupla face têm efeito próprio. No fim, um resumo com a melhor carta e o valor em dólares do Scryfall. Nada é salvo e nada vai para a sua coleção; o som é opcional.',
+      },
+      {
+        tag: 'site',
         en: 'Cube draft (in your account menu): build a cube by pasting a card list or importing it from CubeCobra, open a draft and send the link to your friends. Packs go around the table, everyone picks at their own pace, and whoever opened the draft can pick for someone who stepped away. Then build your deck from your picks with basic lands and play it at the draft’s table: it loads by itself. Classic cube (40 cards, 20 life) or Commander cube, with commanders in the packs.',
         pt: 'Draft de cubo (no menu da sua conta): monte um cubo colando uma lista ou importando do CubeCobra, abra um draft e mande o link para os amigos. Os pacotes giram pela mesa, cada um escolhe no seu ritmo, e quem abriu o draft pode escolher por quem se ausentou. Depois monte o deck com as suas escolhas e terrenos básicos e jogue na mesa do draft: ele entra sozinho. Cubo clássico (40 cartas, 20 de vida) ou cubo de Commander, com comandantes nos pacotes.',
       },
