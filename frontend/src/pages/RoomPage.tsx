@@ -19,7 +19,19 @@ import { useArts } from '../hooks/useArts'
 import { useTitle } from '../hooks/useTitle'
 import LoadError from '../components/LoadError'
 import { useT } from '../lib/i18n'
+import { idleFor, isIdle } from '../lib/idle'
 import { useAuthDialog } from '../components/auth/AuthDialog'
+
+/**
+ * Ritmo da sala: a cada 2 s com a pessoa mexendo; parada há 5 min, a cada 10 s (quem só assiste o
+ * sorteio continua vendo, com um pouco de atraso); parada há 30 min, para, e o Neon pode dormir.
+ * Ao mexer de novo (ou voltar para a aba), a sala atualiza na hora (lib/idle.ts).
+ */
+function roomInterval(): number | false {
+  // isIdle marca a pessoa como parada: é o que faz a sala voltar na hora quando ela mexe
+  if (!isIdle()) return 2000
+  return idleFor() < 30 * 60_000 ? 10_000 : false
+}
 
 // Linha do tempo da revelação, igual em todos os navegadores (relativa a reveal_at do servidor)
 const FIRST_STOP_MS = 2500
@@ -119,7 +131,7 @@ export default function RoomPage() {
       setFetchedAt((start + Date.now()) / 2)
       return data
     },
-    refetchInterval: 2000,
+    refetchInterval: roomInterval,
     refetchIntervalInBackground: false,
   })
   const r = room.data

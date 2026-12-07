@@ -318,6 +318,7 @@ export const table: Record<string, string> = {
   'The server is still running an older version of the table. Wait for the backend deploy to finish and reload.':
     'O servidor ainda está com a versão antiga da mesa. Espere o deploy do backend terminar e recarregue a página.',
   'Your library is empty.': 'Seu grimório está vazio.',
+  'Reconnecting to the table… Try again in a moment.': 'Reconectando à mesa… Tente de novo em instantes.',
   'Deck not found.': 'Deck não encontrado.',
   'Choose a deck first.': 'Escolha um deck primeiro.',
   'You can only move your own cards.': 'Você só pode mexer nas suas cartas.',

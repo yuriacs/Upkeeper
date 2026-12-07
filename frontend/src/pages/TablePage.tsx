@@ -120,14 +120,18 @@ const LeaveDialog = lazyPart(() => dialogs().then((m) => m.LeaveDialog))
 const AttractionDeckDialog = lazyPart(() => import('../components/table/AttractionDeck').then((m) => m.AttractionDeckDialog))
 const HistoryDialog = lazyPart(() => import('../components/table/HistoryDialog').then((m) => m.HistoryDialog))
 
-/** Segundos que faltam de um prazo que o servidor mandou em segundos (null: sem prazo) */
-function useCountdown(seconds: number | null | undefined) {
+/**
+ * Segundos que faltam de um prazo que o servidor mandou em segundos (null: sem prazo). `source` é o
+ * objeto que traz o prazo: uma versão nova dele (o prazo recomeçou) reinicia a contagem mesmo
+ * quando os segundos são iguais aos da mensagem anterior.
+ */
+function useCountdown(seconds: number | null | undefined, source?: object | null) {
   const [end, setEnd] = useState<number | null>(null)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     setEnd(seconds == null ? null : Date.now() + seconds * 1000)
     setNow(Date.now())
-  }, [seconds])
+  }, [seconds, source])
   useEffect(() => {
     if (end == null) return
     const id = setInterval(() => setNow(Date.now()), 1000)
@@ -137,6 +141,7 @@ function useCountdown(seconds: number | null | undefined) {
 }
 
 const ERRORS: Record<string, string> = {
+  offline: 'Reconnecting to the table… Try again in a moment.',
   library_empty: 'Your library is empty.',
   deck_not_found: 'Deck not found.',
   no_deck: 'Choose a deck first.',
@@ -392,7 +397,7 @@ function TableRoom({ code }: { code: string }) {
       : []
   const combatTriggers = myTurn && remindersOn && table ? dueTriggers(table.players, table.you, true, ['combat']).length : 0
   // Mesa de liga de torneio: o 1º turno espera o pod completo ou 5 minutos depois do 2º sentar
-  const startLeft = useCountdown(table?.start_lock?.left)
+  const startLeft = useCountdown(table?.start_lock?.left, table?.start_lock)
   const startLocked = !!table?.start_lock && (table.start_lock.left == null || (startLeft ?? 0) > 0)
   // Passar a vez: com gatilho de etapa final, mostra antes; passar de novo (botão ou E) confirma
   const passTurn = () => {

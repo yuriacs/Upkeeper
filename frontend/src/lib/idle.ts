@@ -26,6 +26,11 @@ export function whileActive(ms: number): () => number | false {
   return () => (isIdle() ? false : ms)
 }
 
+/** Há quanto tempo (ms) a pessoa não mexe na página */
+export function idleFor(): number {
+  return Date.now() - last
+}
+
 function wake() {
   last = Date.now()
   if (!idle) return

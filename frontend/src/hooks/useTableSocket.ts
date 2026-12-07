@@ -561,7 +561,16 @@ function dropTableSetup(code: string) {
 /**
  * Conexão com a mesa virtual. Reconecta sozinha (o servidor gratuito pode reiniciar a qualquer
  * momento) com espera crescente de 1 s até 10 s; a partida fica salva no servidor.
+ *
+ * Conexão que morreu sem avisar (celular dormiu, Wi-Fi trocou): toda ação recebe alguma resposta,
+ * então uma ação sem resposta em REPLY_TIMEOUT derruba a conexão e reconecta. Ao voltar para a aba
+ * depois de um tempo, ou quando a internet volta, pede a mesa de novo na hora para conferir.
  */
+/** Sem resposta do servidor nesse tempo depois de uma ação: a conexão morreu, reconecta */
+const REPLY_TIMEOUT = 10_000
+/** Aba escondida por mais que isso: ao voltar, confere a conexão */
+const HIDDEN_CHECK = 20_000
+
 export function useTableSocket(code: string, watchFirst = false) {
   const [table, setTable] = useState<TableState | null>(null)
   const [status, setStatus] = useState<TableStatus>('connecting')
@@ -589,6 +598,8 @@ export function useTableSocket(code: string, watchFirst = false) {
   // Número da última mensagem aplicada: um delta fora de ordem pede a mesa inteira de novo
   const rev = useRef(0)
   const resyncing = useRef(false)
+  // Depois de mandar algo: espera uma resposta do servidor (senão a conexão morreu)
+  const expectReply = useRef<() => void>(() => {})
   const render = useCallback(() => {
     if (server.current) setTable(pending.current.reduce((st, p) => applyLocal(st, p.action), server.current))
   }, [])
@@ -599,11 +610,15 @@ export function useTableSocket(code: string, watchFirst = false) {
     let timer: ReturnType<typeof setTimeout> | undefined
 
     let answered: ReturnType<typeof setTimeout> | undefined
+    // Ação mandada e o servidor ainda não respondeu nada
+    let silence: ReturnType<typeof setTimeout> | undefined
+    let hiddenAt = document.hidden ? Date.now() : 0
     // O servidor avisou que vai fechar de vez (mesa cheia, sessão expirada...): não tenta de novo
     let finished = false
     const finish = (sock: WebSocket, status: TableStatus) => {
       finished = true
       clearTimeout(answered)
+      clearTimeout(silence)
       setStatus(status)
       sock.close()
     }
@@ -627,6 +642,8 @@ export function useTableSocket(code: string, watchFirst = false) {
         )
       }
       sock.onmessage = (ev) => {
+        clearTimeout(silence)
+        silence = undefined
         const msg = JSON.parse(ev.data)
         if (msg.type === 'state') {
           clearTimeout(answered)
@@ -691,7 +708,9 @@ export function useTableSocket(code: string, watchFirst = false) {
       }
       sock.onclose = (ev) => {
         clearTimeout(answered)
-        if (stopped || finished) return
+        clearTimeout(silence)
+        silence = undefined
+        if (stopped || finished || ws.current !== sock) return
         const final = FINAL[ev.code]
         if (final) {
           setStatus(final)
@@ -699,23 +718,67 @@ export function useTableSocket(code: string, watchFirst = false) {
         }
         setStatus('reconnecting')
         attempt += 1
-        timer = setTimeout(connect, Math.min(10_000, 1000 * attempt))
+        timer = setTimeout(() => {
+          timer = undefined
+          connect()
+        }, Math.min(10_000, 1000 * attempt))
       }
     }
+    expectReply.current = () => {
+      const sock = ws.current
+      if (silence !== undefined || !sock) return
+      silence = setTimeout(() => {
+        silence = undefined
+        if (sock.readyState === WebSocket.OPEN) sock.close(4000)
+      }, REPLY_TIMEOUT)
+    }
+    // Voltou a conexão ou a aba: reconecta na hora (sem esperar a próxima tentativa) ou confere
+    // se a conexão aberta ainda responde
+    const check = () => {
+      if (stopped || finished) return
+      const sock = ws.current
+      if (!sock || sock.readyState === WebSocket.CLOSED || sock.readyState === WebSocket.CLOSING) {
+        if (timer !== undefined) {
+          clearTimeout(timer)
+          timer = undefined
+          attempt = 0
+          connect()
+        }
+      } else if (sock.readyState === WebSocket.OPEN && server.current) {
+        resyncing.current = true
+        sock.send(JSON.stringify({ type: 'resync' }))
+        expectReply.current()
+      }
+    }
+    const visibility = () => {
+      if (document.hidden) hiddenAt = Date.now()
+      else if (hiddenAt && Date.now() - hiddenAt > HIDDEN_CHECK) check()
+    }
+    window.addEventListener('online', check)
+    document.addEventListener('visibilitychange', visibility)
     connect()
     return () => {
       stopped = true
       clearTimeout(timer)
       clearTimeout(answered)
+      clearTimeout(silence)
+      window.removeEventListener('online', check)
+      document.removeEventListener('visibilitychange', visibility)
+      expectReply.current = () => {}
       ws.current?.close()
     }
   }, [code, render, spectating])
 
   const send = useCallback(
     (action: TableAction) => {
-      if (ws.current?.readyState !== WebSocket.OPEN) return
+      if (ws.current?.readyState !== WebSocket.OPEN) {
+        // Reconectando: a ação não sai (avisa, em vez de o clique não fazer nada)
+        setError({ code: 'offline', at: Date.now() })
+        return
+      }
       cid.current += 1
       ws.current.send(JSON.stringify({ ...action, cid: cid.current }))
+      expectReply.current()
       if (isOptimistic(action)) {
         pending.current.push({ cid: cid.current, action })
         render()

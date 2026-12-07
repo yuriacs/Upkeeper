@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
         pt: 'As cartas da mesa não ficam mais em branco quando a imagem falha (conexão instável, Scryfall ocupado): o site espera um pouco e tenta de novo sozinho, e na hora quando a conexão volta.',
       },
       {
+        tag: 'fix',
+        en: 'The table no longer looks frozen after your phone sleeps or the Wi-Fi changes: if the server stops answering, it reconnects by itself within seconds, and right away when you come back to the tab or the internet returns. A click made while it reconnects now shows a warning instead of doing nothing.',
+        pt: 'A mesa não parece mais travada depois que o celular dorme ou o Wi-Fi troca: se o servidor parar de responder, ela reconecta sozinha em segundos, e na hora quando você volta para a aba ou a internet retorna. Um clique feito durante a reconexão agora mostra um aviso, em vez de não fazer nada.',
+      },
+      {
         tag: 'speed',
         en: 'Cards show up faster on the table: the site now also loads your opponents’ cards in advance (once their decks are revealed), and your cards at the size the hand uses, so a drawn or played card appears right away.',
         pt: 'As cartas aparecem mais rápido na mesa: o site agora também carrega antes as cartas dos adversários (quando os decks são revelados), e as suas no tamanho que a mão usa, então a carta comprada ou jogada aparece na hora.',
