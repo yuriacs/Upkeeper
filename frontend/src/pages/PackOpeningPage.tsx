@@ -5,7 +5,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, FastForward, Package, RotateCcw, Search, Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { LogoMark } from '../components/Logo'
 import { useTitle } from '../hooks/useTitle'
+import { useAuth } from '../lib/auth'
 import { useI18n, useT } from '../lib/i18n'
 import { money } from '../lib/money'
 import {
@@ -22,6 +24,7 @@ import {
   type PackSet,
 } from '../lib/packs'
 import { playPack, setSoundOn, soundOn } from '../lib/packSounds'
+import { sleeveLook, type SleeveOwner } from '../lib/sleeves'
 import './packOpening.css'
 
 type Session = { set: PackSet; kind: PackKind; packs: PackCard[][] }
@@ -48,6 +51,27 @@ function hueOf(code: string) {
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+/**
+ * O verso das cartas é o sleeve de quem está abrindo, com a mesma regra da mesa
+ * (accounts/supporter.py, cosmetics): cor do apoiador ativo; imagem própria e foil só com as
+ * vantagens de Fundador. Sem conta ou sem apoio: o verso padrão do site.
+ */
+function useSleeve(): SleeveOwner | null {
+  const info = useAuth().user?.supporter
+  if (!info?.active) return null
+  const perks = info.founder_perks
+  return { sleeve: info.sleeve, sleeve_image: perks ? info.sleeve_image : null, foil: perks && info.foil }
+}
+
+function CardBack({ standalone = false }: { standalone?: boolean }) {
+  const look = sleeveLook(useSleeve())
+  return (
+    <div className={`pk-back ${standalone ? 'pk-back-standalone' : ''} ${look.className}`} style={look.style}>
+      {look.logo && <LogoMark className="h-1/4 w-1/4 opacity-70" />}
+    </div>
+  )
+}
 
 export default function PackOpeningPage() {
   const t = useT()
@@ -750,7 +774,7 @@ function Spotlight({
           <div ref={ref} className={`pk-card ${hit && !charging ? 'pk-hit' : ''}`}>
             {charging ? (
               <div className={`pk-charge absolute inset-0 ${chargeClass}`}>
-                <div className="pk-back pk-back-standalone" />
+                <CardBack standalone />
               </div>
             ) : (
               <div className="pk-card-flip">
@@ -758,7 +782,7 @@ function Spotlight({
                   <img src={turned && card.back ? card.back : card.image} alt={card.name} draggable={false} />
                   {card.foil && <span className="pk-holo" aria-hidden />}
                 </div>
-                <div className="pk-back" />
+                <CardBack />
               </div>
             )}
           </div>

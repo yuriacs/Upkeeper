@@ -133,20 +133,11 @@
   display: block;
 }
 .pk-back {
+  /* Cor e imagem vêm do sleeve de quem abre (lib/sleeves.ts, sleeveLook) */
   transform: rotateY(180deg);
-  border: 6px solid #1a0f06;
-  background:
-    radial-gradient(ellipse at 50% 50%, rgb(236 185 63 / 0.3), transparent 50%),
-    repeating-radial-gradient(circle at 50% 50%, rgb(236 185 63 / 0.08) 0 2px, transparent 2px 14px),
-    linear-gradient(160deg, #3a1f0a, #0d0805 75%);
-}
-.pk-back::after {
-  content: '';
-  position: absolute;
-  inset: 18% 22%;
-  border: 2px solid rgb(236 185 63 / 0.55);
-  border-radius: 50%;
-  box-shadow: 0 0 24px rgb(236 185 63 / 0.35), inset 0 0 24px rgb(236 185 63 / 0.25);
+  display: grid;
+  place-items: center;
+  border: 3px solid;
 }
 .pk-back-standalone {
   transform: none;
