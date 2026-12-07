@@ -18,6 +18,13 @@ export function smallImage(url: string): string {
   return url
 }
 
+/** Mesma carta no outro tamanho do Scryfall (pequena ↔ normal); senão, a mesma URL */
+export function otherSize(url: string): string {
+  if (url.includes('cards.scryfall.io/small/')) return url.replace('cards.scryfall.io/small/', 'cards.scryfall.io/normal/')
+  if (url.includes('api.scryfall.com/') && url.includes('version=small')) return url.replace('version=small', 'version=normal')
+  return smallImage(url)
+}
+
 /**
  * Imagem certa para uma carta mostrada com `width` px: a pequena enquanto ela não ficar borrada
  * (considera a densidade da tela: num celular com tela 2x, a pequena vale até ~90 px).

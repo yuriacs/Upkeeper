@@ -11,6 +11,21 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-12-07',
+    changes: [
+      {
+        tag: 'fix',
+        en: 'Cards on the table no longer stay blank when their image fails to load (unstable connection, Scryfall busy): the site waits a moment and tries again by itself, and right away when the connection comes back.',
+        pt: 'As cartas da mesa não ficam mais em branco quando a imagem falha (conexão instável, Scryfall ocupado): o site espera um pouco e tenta de novo sozinho, e na hora quando a conexão volta.',
+      },
+      {
+        tag: 'speed',
+        en: 'Cards show up faster on the table: the site now also loads your opponents’ cards in advance (once their decks are revealed), and your cards at the size the hand uses, so a drawn or played card appears right away.',
+        pt: 'As cartas aparecem mais rápido na mesa: o site agora também carrega antes as cartas dos adversários (quando os decks são revelados), e as suas no tamanho que a mão usa, então a carta comprada ou jogada aparece na hora.',
+      },
+    ],
+  },
+  {
     date: '2026-12-05',
     changes: [
       {

@@ -8,6 +8,7 @@ import { cardImage } from '../../lib/cardImage'
 import { def, type L, type ManaColor } from '../../lib/tutorial/cards'
 import { PHASES, stats, type FieldCard, type Phase, type Side } from '../../lib/tutorial/state'
 import { LogoMark } from '../Logo'
+import { CardImg as RetryImg } from '../table/CardImg'
 
 export type Lang = 'en' | 'pt'
 
@@ -38,7 +39,7 @@ const H = 'calc(var(--cw) * 1.396)'
 export function CardImg({ id, lang, className = '' }: { id: string; lang: Lang; className?: string }) {
   const d = def(id)
   return (
-    <img
+    <RetryImg
       src={cardImage(d.img[lang], 110)}
       alt={d.name[lang]}
       draggable={false}

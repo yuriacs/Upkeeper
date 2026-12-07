@@ -26,6 +26,7 @@ import type { CardSpec } from '../../lib/cardRender'
 import { useTypeFilter } from './typeFilter'
 import { useTable } from './tableUtils'
 import { useDropTarget, type DropPoint } from './drag'
+import { CardImg } from './CardImg'
 
 /*
  * Janelas da mesa que só abrem quando alguém pede: grimório (buscar / olhar o topo), fichas do
@@ -181,7 +182,7 @@ export function SearchPickDialog({
                 title={c.name}
                 className={`relative w-[110px] overflow-hidden rounded-[6%] transition ${n ? 'ring-2 ring-gold' : 'hover:ring-2 hover:ring-parchment/40'}`}
               >
-                <img src={smallImage(c.image)} alt={c.name} loading="lazy" className="w-full" />
+                <CardImg src={smallImage(c.image)} alt={c.name} loading="lazy" className="w-full" />
                 {total > 1 && (
                   <span className="absolute right-1 bottom-1 rounded-full bg-ink/90 px-1.5 text-[0.65rem] font-bold ring-1 ring-line">
                     ×{total}
@@ -197,7 +198,7 @@ export function SearchPickDialog({
           })}
         </div>
         <div className="hidden w-64 shrink-0 p-4 lg:block" aria-hidden>
-          {hover && <img src={hover.image} alt="" className="w-full rounded-[4%] shadow-2xl shadow-black" />}
+          {hover && <CardImg src={hover.image} alt="" className="w-full rounded-[4%] shadow-2xl shadow-black" />}
         </div>
       </div>
     </Modal>
@@ -267,7 +268,7 @@ export function GraveyardPickDialog({
               title={c.name}
               className={`relative w-[110px] overflow-hidden rounded-[6%] transition ${picked.includes(c.id) ? 'ring-2 ring-gold' : 'hover:ring-2 hover:ring-parchment/40'}`}
             >
-              <img src={smallImage(c.image)} alt={c.name} loading="lazy" className="w-full" />
+              <CardImg src={smallImage(c.image)} alt={c.name} loading="lazy" className="w-full" />
               {picked.includes(c.id) && (
                 <span className="absolute top-1 left-1 rounded-full bg-gold px-1.5 text-xs font-bold text-ink">
                   {picked.indexOf(c.id) + 1}
@@ -277,7 +278,7 @@ export function GraveyardPickDialog({
           ))}
         </div>
         <div className="hidden w-64 shrink-0 p-4 lg:block" aria-hidden>
-          {hover && <img src={hover.image} alt="" className="w-full rounded-[4%] shadow-2xl shadow-black" />}
+          {hover && <CardImg src={hover.image} alt="" className="w-full rounded-[4%] shadow-2xl shadow-black" />}
         </div>
       </div>
     </Modal>

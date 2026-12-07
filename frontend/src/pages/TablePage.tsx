@@ -332,7 +332,10 @@ function TableRoom({ code }: { code: string }) {
   // Só assiste quem não tem lugar: quem já está sentado entra como jogador mesmo vindo do "Assistir"
   const watching = spectating && !me
   const turnNumber = table?.turn.number ?? 0
-  useDeckImagePreload(me?.deck?.kind === 'hidden' ? null : me?.deck)
+  useDeckImagePreload(
+    me?.deck?.kind === 'hidden' ? null : me?.deck,
+    (table?.players ?? []).flatMap((p) => (p.id !== table?.you && p.deck && p.deck.kind !== 'hidden' ? [p.deck] : [])),
+  )
   // Texto oficial das cartas que estão à vista no campo de todos (a carta ampliada mostra na hora)
   const fieldNames = [
     ...new Set((table?.players ?? []).flatMap((p) => p.battlefield.filter((c) => c.name && !c.token && !c.helper).map((c) => c.name))),

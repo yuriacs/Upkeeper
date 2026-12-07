@@ -67,6 +67,7 @@ import {
   type MenuTarget,
 } from './tableUtils'
 import { isDragging, startCardDrag, useDropTarget, type DragCard, type DropPoint } from './drag'
+import { CardImg } from './CardImg'
 
 /*
  * Peças da mesa virtual: carta, verso, prévia ampliada, menu da carta e visualizador de zona.
@@ -230,11 +231,10 @@ function CardViewBase({
           {look.logo && <LogoMark className="h-1/4 w-1/4 opacity-70" />}
         </div>
       ) : (
-        <img
+        <CardImg
           src={cardImage(back ? card.back : card.image, width)}
           alt={card.name}
           draggable={false}
-          loading="lazy"
           decoding="async"
           className={`h-full w-full rounded-[6%] object-cover ${field?.face_down ? 'opacity-45 grayscale' : ''}`}
         />
@@ -554,7 +554,7 @@ export function CardPreviewPanel({ card, side }: { card: TableCard | null; side:
       }`}
     >
       <div className="relative">
-        <img src={back ? card.back : card.image} alt={card.name} className="w-full rounded-[4.5%] shadow-2xl shadow-black/80" />
+        <CardImg src={back ? card.back : card.image} alt={card.name} className="w-full rounded-[4.5%] shadow-2xl shadow-black/80" />
         {/* Como a carta está no campo: marcadores e força/resistência atuais */}
         {field && <PreviewBadges card={field} />}
       </div>
@@ -1515,7 +1515,7 @@ export function ZoneViewer({
           </div>
           {shown?.image && (
             <div className="hidden w-72 shrink-0 md:block">
-              <img src={shown.image} alt={shown.name} className="w-full rounded-[4.5%] shadow-2xl shadow-black/80" />
+              <CardImg src={shown.image} alt={shown.name} className="w-full rounded-[4.5%] shadow-2xl shadow-black/80" />
               <p className="mt-2 text-center text-sm text-parchment/70">{shown.name}</p>
               {(shown.note || shown.counters) && (
                 <div className="mt-2 space-y-1 text-center text-xs">

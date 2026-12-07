@@ -12,6 +12,7 @@ import { isUploadedImage } from '../../lib/moderation'
 import SupporterBadge from '../SupporterBadge'
 import { Avatar, ManaBox, PerkImageReport } from './PlayerPanel'
 import { CMD_LABEL, CMD_PAD, CMD_STAT, REF_BOARD, SEAT_TINT, SMALL_MIN, clamp01 } from './tableLook'
+import { CardImg } from './CardImg'
 
 /** Campo de um jogador: as cartas ficam onde o dono soltou (posição em fração do campo). */
 /**
@@ -434,7 +435,7 @@ function RevealedTop({ player, width }: { player: TablePlayer; width: number }) 
       style={{ width, height: width * CARD_RATIO }}
       className="relative shrink-0 rounded-[6%] ring-2 ring-sky-400/70"
     >
-      <img
+      <CardImg
         src={smallImage(top.image)}
         alt={top.name}
         draggable={false}
@@ -499,7 +500,7 @@ function BoardPile({
       className="group relative shrink-0 rounded-[6%] border border-dashed border-parchment/20 bg-ink/40 transition enabled:hover:border-gold/70"
     >
       {top ? (
-        <img
+        <CardImg
           src={cardImage(top.image, width)}
           alt={top.name}
           draggable={false}
@@ -573,7 +574,7 @@ export function ZoneTile({
           (hidden || !top ? (
             <CardBack width={62} sleeve={player} />
           ) : (
-            <img
+            <CardImg
               src={smallImage(top.image)}
               alt={top.name}
               className={`w-full rounded-[6%] object-cover ${compact ? 'object-top' : 'h-full'}`}
