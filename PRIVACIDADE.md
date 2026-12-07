@@ -23,6 +23,9 @@ existe hoje e para tudo que for adicionado ao perfil no futuro.
 | Histórico do gerador de decks | Só no navegador (`localStorage`, `precon-draft:generated`) | Quem usa aquele navegador |
 | Imagens da câmera (scanner de cartas, `/app`) | Não ficam: cada quadro é lido no navegador (OCR com tesseract.js, `frontend/src/lib/scan`) e descartado. Só o texto lido (nome, edição, número) sai, do navegador direto para a busca do Scryfall | Ninguém |
 | Lista escaneada e ajustes do scanner | Só no navegador (`localStorage`, `upkeeper-app:*`) até a pessoa salvar as cartas na coleção ou num deck | Quem usa aquele navegador |
+| Fotos da câmera no app Android (`mobile/`) | Não ficam: cada foto é lida no celular pelo ML Kit (modelo embutido no app) e apagada logo depois da leitura (`mobile/src/app/(tabs)/index.tsx`). Só o texto lido vai para a busca do Scryfall. O ML Kit manda ao Google métricas de uso e desempenho da API, sem imagem nem texto | Ninguém |
+| Token da conta no app Android | No armazenamento seguro do Android (`expo-secure-store`). O login deriva a `auth_key` da senha no celular, como o site (`mobile/src/lib/keys.ts`); o app não abre o cofre | Só o app no celular |
+| Lista escaneada, rascunhos de deck e ajustes no app Android | Só no celular (SQLite do app, chaves `upkeeper-mobile:*` e `precon-draft:*`) até a pessoa salvar | Quem usa o celular |
 | Uso do gerador de decks | `pools.GeneratorDay`: só somas por dia (decks gerados, tempo, pedidos, tokens da IA), sem conta nem cartas | O admin (painel) |
 
 ## Como a criptografia funciona

@@ -146,6 +146,13 @@ function BodyPt() {
             devolve a carta. A lista escaneada fica no seu navegador até você salvar as cartas na coleção ou num deck.
           </li>
           <li>
+            O <strong>app Upkeeper Scanner para Android</strong> faz o mesmo com a câmera: cada foto é lida no próprio
+            celular pelo leitor de texto do Google (ML Kit) e apagada na hora, sem ser enviada a ninguém, e só o texto lido
+            vai para a busca do Scryfall. O ML Kit manda ao Google estatísticas de uso e desempenho do leitor (sem as fotos
+            nem o texto lido). O app entra com a sua conta do Upkeeper (a senha não sai do celular, como no site) e guarda o
+            acesso no armazenamento seguro do Android; a lista escaneada fica no celular até você salvá-la.
+          </li>
+          <li>
             O e-mail de recuperação de senha é enviado pelo Resend (resend.com), que recebe o endereço só para fazer a
             entrega.
           </li>
@@ -298,6 +305,14 @@ function BodyEn() {
             screen is open. The images are read on the device itself and are never stored or sent anywhere: only the
             text read (the card's name, set and number) goes from your browser to the Scryfall search, which returns the
             card. The scanned list stays in your browser until you save the cards to your collection or to a deck.
+          </li>
+          <li>
+            The <strong>Upkeeper Scanner app for Android</strong> does the same with the camera: each photo is read on the
+            phone itself by Google's text reader (ML Kit) and deleted right away, never sent anywhere, and only the text
+            read goes to the Scryfall search. ML Kit sends Google usage and performance statistics about the reader
+            (without the photos or the text read). The app signs in with your Upkeeper account (your password never leaves
+            the phone, as on the site) and keeps the access in Android's secure storage; the scanned list stays on the phone
+            until you save it.
           </li>
           <li>
             Password reset emails are sent through Resend (resend.com), which receives the address only to deliver it.
