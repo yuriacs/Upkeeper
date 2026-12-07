@@ -362,6 +362,12 @@ def card_rows(names) -> dict[str, dict]:
 
 
 def deck_cards_sync(kind: str, ref: str) -> tuple[dict, list[dict]] | None:
+    if kind == "draft":
+        # Deck montado num draft de cubo: ref "CÓDIGO:id do jogador"
+        from cubes.services import draft_deck
+
+        code, _, uid = str(ref).partition(":")
+        return draft_deck(code, int(uid)) if uid.isdigit() else None
     if kind == "precon":
         deck = Deck.objects.filter(slug=ref).first()
     elif kind == "user" and str(ref).isdigit():

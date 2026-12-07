@@ -57,6 +57,7 @@ urlpatterns = [
     path("api/tournaments/", include("tournaments.urls")),
     path("api/achievements/", include("achievements.urls")),
     path("api/playgroups/", include("playgroups.urls")),
+    path("api/cubes/", include("cubes.urls")),
     path("api/", include("pools.urls")),
     path("api/", include(router.urls)),
 ]

@@ -1,0 +1,7 @@
+from django.apps import AppConfig
+
+
+class CubesConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "cubes"
+    verbose_name = "cubos e drafts"

@@ -119,6 +119,7 @@ EACH_KINDS = {
 EACH_MAX = 60
 KICK_AFTER = 150  # ações recusadas por excesso em 10 s numa conexão: desconecta
 MAX_DELTA = 100
+DRAFT_CODE = 7  # tamanho do código do draft de cubo (cubes.models.CODE_LENGTH); a mesa dele tem +1 dígito
 _loading: dict[str, asyncio.Lock] = {}
 
 
@@ -624,6 +625,8 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         await self.close(code=4000)
 
     async def load_deck(self, kind, ref: str) -> None:
+        if kind == "draft" and not ref.endswith(f":{self.uid}"):
+            raise state.ActionError("deck_not_found")  # deck de draft: só o próprio
         # Mesa com regras (bracket, tutores, valor): o deck que não serve não entra
         rules = self.table.options()["rules"]
         if any(v is not None for v in rules.values()):
@@ -719,6 +722,12 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         if dealt and not table.seat_of(user.id)["deck"]:
             try:
                 await self.load_deck(dealt["kind"], dealt["ref"])
+            except state.ActionError:
+                pass
+        # Mesa de um draft de cubo (código do draft + número da mesa): já entra com o deck montado lá
+        elif len(self.code) == DRAFT_CODE + 1 and self.code[-1].isdigit() and not table.seat_of(user.id)["deck"]:
+            try:
+                await self.load_deck("draft", f"{self.code[:DRAFT_CODE]}:{user.id}")
             except state.ActionError:
                 pass
         store.schedule_save(self.code, table)

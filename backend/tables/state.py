@@ -744,8 +744,10 @@ class Table:
                 (commanders if row["is_commander"] else zones["library"]).append(cid)
         _random.shuffle(zones["library"])
         zones["battlefield"] = _commanders_on_field(commanders, cards)
+        # Deck de draft clássico começa com 20 de vida (e volta a 20 a cada partida nova)
+        life = deck.get("life") if isinstance(deck.get("life"), int) else STARTING_LIFE
         seat.update(
-            cards=cards, zones=zones, deck=deck, life=STARTING_LIFE, poison=0, cmd_damage={}, tax={}, mana={}, opening=True,
+            cards=cards, zones=zones, deck=deck, life=life, start_life=life, poison=0, cmd_damage={}, tax={}, mana={}, opening=True,
             hand_shown=[], hand_spectators=False, cmd_zone=True, ach=new_ach(), attractions=[], marks={},
         )
         self._release_control(user_id)
@@ -3459,7 +3461,7 @@ def _reset_seat(seat: dict) -> None:
     zones["library"] = [cid for cid in all_ids if cid not in set(commanders) and cid not in set(attractions)]
     zones["battlefield"] = _commanders_on_field(commanders, seat["cards"])
     _random.shuffle(zones["library"])
-    seat.update(zones=zones, life=STARTING_LIFE, poison=0, cmd_damage={}, tax={}, opening=True, ach=new_ach())
+    seat.update(zones=zones, life=seat.get("start_life", STARTING_LIFE), poison=0, cmd_damage={}, tax={}, opening=True, ach=new_ach())
     seat.pop("marks", None)
     _back_to_attractions(seat, attractions)
     _random.shuffle(seat["attractions"])

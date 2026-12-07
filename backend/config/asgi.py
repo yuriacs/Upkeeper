@@ -24,13 +24,14 @@ from django.conf import settings  # noqa: E402
 from config.syncs import start_background_syncs  # noqa: E402
 from social.scheduler import start_social_schedule  # noqa: E402
 from tables.admin_views import remember_loop  # noqa: E402
+from cubes.routing import websocket_urlpatterns as draft_urls  # noqa: E402
 from tables.routing import websocket_urlpatterns  # noqa: E402
 
 router = ProtocolTypeRouter(
     {
         "http": WSGIMiddleware(django_wsgi, workers=settings.HTTP_THREADS),
         # Só o frontend (as mesmas origens liberadas no CORS) abre a mesa
-        "websocket": OriginValidator(URLRouter(websocket_urlpatterns), settings.WEBSOCKET_ALLOWED_ORIGINS),
+        "websocket": OriginValidator(URLRouter(websocket_urlpatterns + draft_urls), settings.WEBSOCKET_ALLOWED_ORIGINS),
     }
 )
 

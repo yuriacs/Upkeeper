@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Award, ChevronDown, Dices, History, Layers, Library, LogOut, Medal, Shield, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
+import { Award, Boxes, ChevronDown, Dices, History, Layers, Library, LogOut, Medal, Shield, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Logo from './components/Logo'
 import { AuthDialogProvider, useAuthDialog } from './components/auth/AuthDialog'
@@ -44,6 +44,9 @@ const ProfilePage = lazyPage(() => import('./pages/ProfilePage'))
 const PlaygroupsPage = lazyPage(() => import('./pages/PlaygroupsPage'))
 const PlaygroupJoin = lazyPage(() => import('./pages/PlaygroupsPage').then((m) => ({ default: m.PlaygroupJoin })))
 const PlaygroupPage = lazyPage(() => import('./pages/PlaygroupPage'))
+const CubesPage = lazyPage(() => import('./pages/CubesPage'))
+const CubePage = lazyPage(() => import('./pages/CubesPage').then((m) => ({ default: m.CubePage })))
+const DraftPage = lazyPage(() => import('./pages/DraftPage'))
 const SocialPage = lazyPage(() => import('./pages/SocialPage'))
 const RankingPage = lazyPage(() => import('./pages/RankingPage'))
 const RankingHelpPage = lazyPage(() => import('./pages/RankingHelpPage'))
@@ -227,6 +230,10 @@ function UserMenu() {
           <NavLink to="/playgroups" role="menuitem" className={item}>
             <UsersRound className="h-4 w-4" aria-hidden />
             {t('Playgroups')}
+          </NavLink>
+          <NavLink to="/cubes" role="menuitem" className={item}>
+            <Boxes className="h-4 w-4" aria-hidden />
+            {t('Cube draft')}
           </NavLink>
           {user.is_admin && (
             <NavLink to="/admin" role="menuitem" className={item}>
@@ -576,6 +583,30 @@ export default function App() {
                   element={
                     <RequireAuth>
                       <PlaygroupPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/cubes"
+                  element={
+                    <RequireAuth>
+                      <CubesPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/cubes/:id"
+                  element={
+                    <RequireAuth>
+                      <CubePage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/cube-draft/:code"
+                  element={
+                    <RequireAuth>
+                      <DraftPage />
                     </RequireAuth>
                   }
                 />

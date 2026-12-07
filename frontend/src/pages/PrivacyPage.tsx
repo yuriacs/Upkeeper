@@ -140,6 +140,12 @@ function BodyPt() {
             nosso banco, e o histórico de decks gerados fica só no seu navegador.
           </li>
           <li>
+            No <strong>draft de cubo</strong>, ao importar um cubo do CubeCobra (cubecobra.com), nosso servidor manda
+            só o endereço do cubo e recebe a lista de cartas, sem nome, e-mail ou qualquer dado seu. O cubo fica
+            guardado na sua conta; o draft (quem entrou, pelo nome de usuário, e as cartas escolhidas) é apagado 14
+            dias depois da última mudança.
+          </li>
+          <li>
             O <strong>scanner de cartas</strong> (upkeeper.online/app) usa a câmera do seu celular só enquanto a tela do
             scanner está aberta. As imagens são lidas no próprio aparelho e não são gravadas nem enviadas a ninguém: só o
             texto lido (o nome da carta, a edição e o número) vai, do seu navegador, para a busca do Scryfall, que
@@ -299,6 +305,12 @@ function BodyEn() {
             of yours (without the AI, the sentence is read in your browser, and only the words that may be the
             commander's name go to the Scryfall search). Don't put personal data in the sentence. The text isn't stored
             in our database, and the history of generated decks stays only in your browser.
+          </li>
+          <li>
+            In the <strong>cube draft</strong>, when you import a cube from CubeCobra (cubecobra.com), our server sends
+            only the cube's address and receives the card list, without your name, email or any other data of yours.
+            The cube is kept in your account; the draft (who joined, by username, and the cards picked) is deleted 14
+            days after its last change.
           </li>
           <li>
             The <strong>card scanner</strong> (upkeeper.online/app) uses your phone's camera only while the scanner

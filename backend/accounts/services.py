@@ -142,8 +142,21 @@ def export_account(user) -> dict:
             {"name": m.group.name, "owner": m.owner, "joined_at": m.joined_at.isoformat()}
             for m in user.playgroups.select_related("group")
         ],
+        "cubes": _cubes_export(user),
         "table_games": _table_games_export(user),
     }
+
+
+def _cubes_export(user) -> list[dict]:
+    """Os cubos da conta, com as cartas pelo nome (uma entrada por cópia)."""
+    from decks.models import Card
+
+    cubes = list(user.cubes.all())
+    names = dict(Card.objects.filter(pk__in={i for c in cubes for i in c.cards}).values_list("pk", "name"))
+    return [
+        {"name": c.name, "kind": c.kind, "source": c.source, "cards": [names[i] for i in c.cards if i in names]}
+        for c in cubes
+    ]
 
 
 def _table_games_export(user) -> list[dict]:

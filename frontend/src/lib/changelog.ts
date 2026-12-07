@@ -14,6 +14,16 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-07',
     changes: [
       {
+        tag: 'site',
+        en: 'Cube draft (in your account menu): build a cube by pasting a card list or importing it from CubeCobra, open a draft and send the link to your friends. Packs go around the table, everyone picks at their own pace, and whoever opened the draft can pick for someone who stepped away. Then build your deck from your picks with basic lands and play it at the draft’s table: it loads by itself. Classic cube (40 cards, 20 life) or Commander cube, with commanders in the packs.',
+        pt: 'Draft de cubo (no menu da sua conta): monte um cubo colando uma lista ou importando do CubeCobra, abra um draft e mande o link para os amigos. Os pacotes giram pela mesa, cada um escolhe no seu ritmo, e quem abriu o draft pode escolher por quem se ausentou. Depois monte o deck com as suas escolhas e terrenos básicos e jogue na mesa do draft: ele entra sozinho. Cubo clássico (40 cartas, 20 de vida) ou cubo de Commander, com comandantes nos pacotes.',
+      },
+      {
+        tag: 'privacy',
+        en: 'Privacy policy: importing a cube from CubeCobra sends only the cube’s address to CubeCobra; drafts are deleted 14 days after their last change.',
+        pt: 'Política de privacidade: importar um cubo do CubeCobra manda só o endereço do cubo para o CubeCobra; os drafts são apagados 14 dias depois da última mudança.',
+      },
+      {
         tag: 'table',
         en: 'Visual stack on the table: cast a card (Shift + Space on it, or “Cast” in its menu) and it goes to the stack in the corner of the battlefield, with responses on top. Anyone resolves from the top down with one click: permanents enter the battlefield, instants and sorceries go to the graveyard. Each item can also be countered, returned to hand, exiled or put on top of the library, and Shift + Space on a battlefield card puts one of its abilities on the stack.',
         pt: 'Pilha (stack) visual na mesa: lance uma carta (Shift + Espaço sobre ela, ou “Lançar” no menu dela) e ela vai para a pilha no canto do campo, com as respostas por cima. Qualquer um resolve de cima para baixo com um clique: permanentes entram no campo, instantâneas e feitiços vão para o cemitério. Cada item também pode ser anulado, devolvido à mão, exilado ou posto no topo do grimório, e Shift + Espaço sobre uma carta do campo põe uma habilidade dela na pilha.',

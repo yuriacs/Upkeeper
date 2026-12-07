@@ -68,6 +68,7 @@ import type {
   CollectionImportResult,
 } from './types'
 import type { CollectionRow } from './collectionImport'
+import type { CubeDetail, CubeKind, CubeSummary, DraftOptions, DraftSummary } from './cubes'
 import { getDrawToken, saveDrawToken } from './drawTokens'
 import { getLang, translate } from './i18n'
 
@@ -365,6 +366,16 @@ export const api = {
   newPlaygroupCode: (id: number) => request<PlaygroupDetail>(`/api/playgroups/${id}/code/`, json('POST')),
   playgroupInvite: (code: string) => request<PlaygroupInvite>(`/api/playgroups/join/${encodeURIComponent(code)}/`),
   joinPlaygroup: (code: string) => request<{ id: number }>(`/api/playgroups/join/${encodeURIComponent(code)}/`, json('POST')),
+  cubes: () => request<CubeSummary[]>('/api/cubes/'),
+  createCube: (body: { name: string; kind: CubeKind; text?: string; cubecobra?: string }) =>
+    request<CubeSummary>('/api/cubes/', json('POST', body)),
+  cube: (id: string) => request<CubeDetail>(`/api/cubes/${encodeURIComponent(id)}/`),
+  updateCube: (id: number, body: { name?: string; kind?: CubeKind; text?: string; cubecobra?: string }) =>
+    request<CubeDetail>(`/api/cubes/${id}/`, json('PATCH', body)),
+  deleteCube: (id: number) => request<void>(`/api/cubes/${id}/`, json('DELETE')),
+  startDraft: (id: number, options: DraftOptions) => request<{ code: string }>(`/api/cubes/${id}/draft/`, json('POST', options)),
+  drafts: () => request<DraftSummary[]>('/api/cubes/drafts/'),
+  deleteDraft: (code: string) => request<void>(`/api/cubes/drafts/${encodeURIComponent(code)}/`, json('DELETE')),
   friends: () => request<Friends>('/api/auth/friends/'),
   addFriend: (username: string) => request<Friends>('/api/auth/friends/', json('POST', { username })),
   acceptFriend: (id: number) => request<Friends>(`/api/auth/friends/${id}/accept/`, json('POST')),
