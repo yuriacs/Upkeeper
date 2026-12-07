@@ -15,6 +15,16 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'fix',
+        en: 'The maybeboard of a saved deck no longer disappears: if Scryfall was down when you opened the deck to edit, or a card wasn’t found, saving used to erase the maybeboard. Now the cards that didn’t load are kept as they were (on the site, in the phone scanner and in the Android app), and the card search tries again by itself when Scryfall is busy.',
+        pt: 'O maybeboard de um deck salvo não some mais: se o Scryfall estava fora do ar ao abrir o deck para editar, ou uma carta não era encontrada, salvar apagava o maybeboard. Agora as cartas que não carregaram ficam como estavam (no site, no scanner do celular e no app Android), e a busca de cartas tenta de novo sozinha quando o Scryfall está ocupado.',
+      },
+      {
+        tag: 'speed',
+        en: 'Deckbuilder: grouping by role (ramp, draw, removal…) now only asks the server about the cards you just added, instead of the whole list on every change.',
+        pt: 'Deckbuilder: agrupar por função (ramp, compra, remoção…) agora só consulta o servidor sobre as cartas que você acabou de adicionar, em vez da lista inteira a cada mudança.',
+      },
+      {
+        tag: 'fix',
         en: 'Cards on the table no longer stay blank when their image fails to load (unstable connection, Scryfall busy): the site waits a moment and tries again by itself, and right away when the connection comes back.',
         pt: 'As cartas da mesa não ficam mais em branco quando a imagem falha (conexão instável, Scryfall ocupado): o site espera um pouco e tenta de novo sozinho, e na hora quando a conexão volta.',
       },

@@ -17,7 +17,12 @@ export async function openDeck(id: string | null): Promise<{ deck: BuilderDeck; 
   const deck = fromSavedDeck(saved)
   // O maybeboard só existe no texto salvo: vem do Scryfall, para não sumir quando o deck for salvo de novo
   const maybe = readDecklistText(saved.decklist_text ?? '').maybe
-  if (maybe.length) deck.maybe = await fetchMaybe(maybe)
+  if (maybe.length) {
+    // O que não carregar continua como texto (maybeText) e volta igual ao salvar
+    const loaded = await fetchMaybe(maybe)
+    deck.maybe = loaded.maybe
+    deck.maybeText = loaded.maybeText.length ? loaded.maybeText : undefined
+  }
   return { deck, draft: false }
 }
 

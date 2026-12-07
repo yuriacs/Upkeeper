@@ -116,6 +116,11 @@ class DisplayNameTests(TestCase):
 class CardRolesApiTests(TestCase):
     """Função das cartas para o deckbuilder agrupar a lista."""
 
+    def setUp(self):
+        from decks import views
+
+        views._ROLE_CACHE.clear()  # a memória das tags passa de um teste para o outro
+
     def test_roles_by_oracle_id(self):
         from decks.models import OracleTag
 
@@ -134,3 +139,16 @@ class CardRolesApiTests(TestCase):
         self.assertNotIn("nope", res)
         too_many = [{"oracle_id": ramp}] * 301
         self.assertEqual(self.client.post("/api/cards/roles/", {"cards": too_many}, content_type="application/json").status_code, 400)
+
+    def test_roles_stay_in_memory(self):
+        """O deckbuilder pede a cada carta adicionada: a mesma carta não vai ao banco de novo."""
+        from decks.models import OracleTag
+
+        ramp = "33333333-3333-3333-3333-333333333333"
+        OracleTag.objects.create(oracle_id=ramp, tag="ramp")
+        body = {"cards": [{"oracle_id": ramp, "name": "Arcane Signet"}]}
+        first = self.client.post("/api/cards/roles/", body, content_type="application/json").json()["roles"]
+        with self.assertNumQueries(0):
+            again = self.client.post("/api/cards/roles/", body, content_type="application/json").json()["roles"]
+        self.assertEqual(first, again)
+        self.assertEqual(again[ramp], ["ramp"])

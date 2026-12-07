@@ -1,7 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ExternalLink, Lightbulb, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { api } from '../../lib/api'
 import { roleOf, type BuilderCard, type BuilderDeck } from '../../lib/deckbuilder'
 import { bySynergy, fetchSuggestions, resolveCards, type EdhrecCard } from '../../lib/edhrec'
 import { useFavorites } from '../../lib/favorites'
@@ -9,6 +8,7 @@ import { useI18n } from '../../lib/i18n'
 import FavoriteButton from './FavoriteButton'
 import { money } from '../../lib/money'
 import { roleLabel, type T } from './labels'
+import { cardRoles } from '../../lib/cardRoles'
 
 const PAGE = 24
 
@@ -98,7 +98,7 @@ export function Suggestions({
     .map((c) => ({ oracle_id: c.oracleId, name: c.name }))
   const roles = useQuery({
     queryKey: ['card-roles', oracleCards.map((c) => c.oracle_id).join(',')],
-    queryFn: () => api.cardRoles(oracleCards).then((r) => r.roles),
+    queryFn: () => cardRoles(oracleCards),
     enabled: oracleCards.length > 0,
     staleTime: Infinity,
     placeholderData: keepPreviousData,

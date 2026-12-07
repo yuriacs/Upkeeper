@@ -21,7 +21,12 @@ export async function savedDeck(id: string): Promise<BuilderDeck> {
   const saved = await api.myDeck(id)
   const deck = fromSavedDeck(saved)
   const maybe = readDecklistText(saved.decklist_text ?? '').maybe
-  if (maybe.length) deck.maybe = await fetchMaybe(maybe)
+  if (maybe.length) {
+    // O que não carregar continua como texto (maybeText) e volta igual ao salvar
+    const loaded = await fetchMaybe(maybe)
+    deck.maybe = loaded.maybe
+    deck.maybeText = loaded.maybeText.length ? loaded.maybeText : undefined
+  }
   return deck
 }
 

@@ -36,7 +36,11 @@ export type BuilderCard = {
 /** `category`: categoria escolhida à mão (vale mais que a função automática); vai para o texto como [Ramp] */
 export type DeckEntry = { card: BuilderCard; qty: number; category?: string }
 /** `maybe`: cartas em consideração (maybeboard), fora das 100 */
-export type BuilderDeck = { name: string; commanders: BuilderCard[]; cards: DeckEntry[]; maybe: DeckEntry[] }
+/**
+ * `maybeText`: linhas do maybeboard salvo que ainda não viraram cartas (carregando, Scryfall fora do
+ * ar ou carta não encontrada). Voltam como texto ao salvar, para o maybeboard nunca se perder.
+ */
+export type BuilderDeck = { name: string; commanders: BuilderCard[]; cards: DeckEntry[]; maybe: DeckEntry[]; maybeText?: string[] }
 
 export const DECK_SIZE = 100
 export const COLORS = ['W', 'U', 'B', 'R', 'G'] as const
@@ -165,7 +169,7 @@ export function colorQuery(colors: string[], commander: boolean): string {
 
 export async function searchCards(query: string, signal?: AbortSignal, next?: string | null): Promise<SearchPage> {
   const url = next ?? `https://api.scryfall.com/cards/search?q=${encodeURIComponent(query)}&order=edhrec&unique=cards`
-  const r = await fetch(url, { headers: { Accept: 'application/json' }, signal })
+  const r = await scryfallFetch(url, { headers: { Accept: 'application/json' }, signal })
   if (r.status === 404) return { cards: [], total: 0, next: null } // nada encontrado
   if (!r.ok) throw new Error(`Scryfall ${r.status}`)
   const d: { data?: ScryCard[]; total_cards?: number; has_more?: boolean; next_page?: string } = await r.json()
@@ -214,7 +218,7 @@ export async function fetchPrints(oracleId: string, signal?: AbortSignal): Promi
 
 /** Uma carta pelo nome (aproximado, como "sol rng"): para adicionar rápido digitando; null se não achar */
 export async function findByName(name: string): Promise<BuilderCard | null> {
-  const r = await fetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(name)}`, {
+  const r = await scryfallFetch(`https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(name)}`, {
     headers: { Accept: 'application/json' },
   })
   if (!r.ok) return null
@@ -284,7 +288,7 @@ export const fromApiCard = (c: Card): BuilderCard => ({
 /** Deck da pool (API) para o formato do deckbuilder, com a mesma edição de cada carta */
 export function fromSavedDeck(d: DeckDetail): BuilderDeck {
   const conv = fromApiCard
-  const { categories } = readDecklistText(d.decklist_text ?? '')
+  const { categories, maybe } = readDecklistText(d.decklist_text ?? '')
   return {
     name: d.name,
     commanders: d.commanders.map((dc) => conv(dc.card)),
@@ -295,6 +299,40 @@ export function fromSavedDeck(d: DeckDetail): BuilderDeck {
       }),
     ),
     maybe: [],
+    // O maybeboard chega depois (loadMaybe): até lá, fica guardado como texto
+    ...(maybe.length ? { maybeText: maybe.map(textLine) } : {}),
+  }
+}
+
+/** Linha da lista de volta a texto, como foi lida (quantidade, nome, edição, categoria) */
+export const textLine = (l: TextLine) =>
+  `${l.qty} ${l.name}${l.set && l.number ? ` (${l.set}) ${l.number}` : ''}${l.category ? ` [${l.category}]` : ''}`
+
+/** Erro passageiro do Scryfall (excesso de pedidos, servidor ocupado): vale tentar de novo */
+const transient = (status: number) => status === 429 || status >= 500
+
+/**
+ * fetch no Scryfall que tenta de novo (até 3 vezes, esperando 1, 2 e 4 s) quando a rede falha ou o
+ * Scryfall responde com erro passageiro. Respeita o cancelamento (`signal`).
+ */
+async function scryfallFetch(url: string, init: RequestInit): Promise<Response> {
+  for (let attempt = 0; ; attempt++) {
+    let res: Response | null = null
+    try {
+      res = await fetch(url, init)
+    } catch (err) {
+      if (init.signal?.aborted || attempt >= 3) throw err
+    }
+    if (res && (!transient(res.status) || attempt >= 3)) return res
+    const after = Number(res?.headers.get('Retry-After'))
+    const ms = after > 0 && after <= 10 ? after * 1000 : 1000 * 2 ** attempt
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(resolve, ms)
+      init.signal?.addEventListener('abort', () => {
+        clearTimeout(timer)
+        reject(init.signal?.reason ?? new DOMException('Aborted', 'AbortError'))
+      }, { once: true })
+    })
   }
 }
 
@@ -323,7 +361,7 @@ export async function fetchLines(lines: TextLine[], signal?: AbortSignal): Promi
     for (let i = 0; i < keys.length; i += 75) {
       if (i) await new Promise((r) => setTimeout(r, 100)) // o Scryfall pede um respiro entre consultas
       const batch = keys.slice(i, i + 75)
-      const r = await fetch('https://api.scryfall.com/cards/collection', {
+      const r = await scryfallFetch('https://api.scryfall.com/cards/collection', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ identifiers: batch.map((k) => unique.get(k)) }),
@@ -351,13 +389,22 @@ export async function fetchLines(lines: TextLine[], signal?: AbortSignal): Promi
   return { found, missing }
 }
 
-/** Cartas do maybeboard salvo (só o texto): busca no Scryfall, pela edição ou pelo nome */
-export async function fetchMaybe(lines: TextLine[]): Promise<DeckEntry[]> {
-  const { found } = await fetchLines(lines).catch(() => ({ found: [] as FoundLine[] }))
-  return found.map(({ line, card }) => {
-    const category = categoryKey(line.category)
-    return { card, qty: line.qty, ...(category ? { category } : {}) }
-  })
+/**
+ * Cartas do maybeboard salvo (só o texto): busca no Scryfall, pela edição ou pelo nome. Não falha:
+ * o que não deu para carregar (Scryfall fora do ar, carta não encontrada) volta em `maybeText`, para
+ * ser gravado de novo como estava.
+ */
+export async function fetchMaybe(lines: TextLine[]): Promise<{ maybe: DeckEntry[]; maybeText: string[] }> {
+  try {
+    const { found, missing } = await fetchLines(lines)
+    const maybe = found.map(({ line, card }) => {
+      const category = categoryKey(line.category)
+      return { card, qty: line.qty, ...(category ? { category } : {}) }
+    })
+    return { maybe, maybeText: missing.map(textLine) }
+  } catch {
+    return { maybe: [], maybeText: lines.map(textLine) }
+  }
 }
 
 // ---- lista colada → deck ------------------------------------------------------------------------
@@ -676,7 +723,8 @@ const withCategory = (e: DeckEntry) =>
  */
 export function toDecklist(d: BuilderDeck): string {
   const lines = [...d.commanders.map((c) => line(1, c)), '', ...d.cards.map(withCategory)]
-  if (d.maybe.length) lines.push('', 'Maybeboard', ...d.maybe.map(withCategory))
+  const maybe = [...d.maybe.map(withCategory), ...(d.maybeText ?? [])]
+  if (maybe.length) lines.push('', 'Maybeboard', ...maybe)
   return lines.join('\n')
 }
 

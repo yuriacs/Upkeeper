@@ -62,7 +62,13 @@ export default function DeckEditPage() {
         </p>
       </>
     )
-  return <Editor key={id ?? 'new'} id={id} saved={saved.data ? { ...fromSavedDeck(saved.data), maybe: maybe.data ?? [] } : null} />
+  return <Editor key={id ?? 'new'} id={id} saved={saved.data ? withMaybe(fromSavedDeck(saved.data), maybe.data) : null} />
+}
+
+/** Deck salvo com o maybeboard carregado; o que não carregou continua como texto (maybeText) */
+function withMaybe(deck: BuilderDeck, loaded?: { maybe: DeckEntry[]; maybeText: string[] }): BuilderDeck {
+  if (!loaded) return deck
+  return { ...deck, maybe: loaded.maybe, maybeText: loaded.maybeText.length ? loaded.maybeText : undefined }
 }
 
 function BackToDecks() {

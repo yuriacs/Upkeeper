@@ -53,6 +53,7 @@ import { money } from '../lib/money'
 import { readJSON, writeJSON } from '../lib/storage'
 import { COLOR_NAMES } from '../lib/colors'
 import type { DeckArts, DeckArtVariant } from '../lib/types'
+import { cardRoles } from '../lib/cardRoles'
 
 type T = (s: string, v?: Record<string, string | number>) => string
 type PrintMode = 'add' | 'commander' | 'swap'
@@ -154,15 +155,20 @@ function Builder({
   }
   const [leftTab, setLeftTab] = useState<'search' | 'suggest' | 'favorites'>('search')
   // Maybeboard do deck salvo: só existe no texto da lista, então as cartas vêm do Scryfall
-  const [savedMaybe, setSavedMaybe] = useState<DeckEntry[]>([])
+  // (até carregar, ele fica como texto em `maybeText` e é gravado assim se a pessoa salvar antes)
+  const [savedMaybe, setSavedMaybe] = useState<Pick<BuilderDeck, 'maybe' | 'maybeText'>>(() => ({
+    maybe: [],
+    maybeText: saved?.maybeText,
+  }))
   useEffect(() => {
     const lines = readDecklistText(savedText).maybe
     if (!lines.length) return
     let alive = true
-    fetchMaybe(lines).then((maybe) => {
+    fetchMaybe(lines).then(({ maybe, maybeText }) => {
       if (!alive) return
-      setSavedMaybe(maybe)
-      if (!restored) setDeck((d) => ({ ...d, maybe }))
+      const loaded = { maybe, maybeText: maybeText.length ? maybeText : undefined }
+      setSavedMaybe(loaded)
+      if (!restored) setDeck((d) => ({ ...d, ...loaded }))
     })
     return () => {
       alive = false
@@ -192,7 +198,7 @@ function Builder({
   const ownedNames = useMemo(() => new Set(collectionNames.data?.names ?? []), [collectionNames.data])
   const roles = useQuery({
     queryKey: ['card-roles', oracleCards.map((c) => c.oracle_id).join(',')],
-    queryFn: () => api.cardRoles(oracleCards).then((r) => r.roles),
+    queryFn: () => cardRoles(oracleCards),
     enabled: oracleCards.length > 0 && prefs.groupBy === 'role',
     placeholderData: keepPreviousData,
     staleTime: Infinity,
@@ -309,7 +315,7 @@ function Builder({
   const error = save.error instanceof ApiError ? save.error : null
   const discard = () => {
     clearDraft(id)
-    setDeck(saved ? { ...saved, maybe: savedMaybe } : EMPTY)
+    setDeck(saved ? { ...saved, ...savedMaybe } : EMPTY)
     setDirty(false)
   }
   const copyList = async () => {

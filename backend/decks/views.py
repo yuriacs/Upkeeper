@@ -1,5 +1,6 @@
 from django.core.cache import cache
 import datetime
+import time
 import uuid
 
 from django.db.models import Count, Prefetch, Q, F
@@ -266,6 +267,13 @@ def draw_result(request, code):
     return Response(DrawSerializer(obj, context={"request": request}).data)
 
 
+# Funções das cartas por oracle_id: (quando foi lida, tags). As tags mudam só quando o
+# `sync_card_tags` roda (raro), então algumas horas de memória bastam.
+_ROLE_CACHE: dict[str, tuple[float, list[str]]] = {}
+ROLE_CACHE_SECONDS = 6 * 3600
+ROLE_CACHE_MAX = 60_000
+
+
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def card_roles(request):
@@ -289,9 +297,21 @@ def card_roles(request):
             continue
         ids.add(oid)
         names[oid] = str(c.get("name") or "")
-    roles: dict[str, list[str]] = {oid: [] for oid in ids}
-    for oid, tag in OracleTag.objects.filter(oracle_id__in=ids).values_list("oracle_id", "tag"):
-        roles[str(oid)].append(tag)
+    # Tags guardadas na memória (o deckbuilder pede a cada carta adicionada): só as cartas que
+    # ainda não foram consultadas, ou cuja consulta passou de ROLE_CACHE_SECONDS, vão ao banco
+    now = time.monotonic()
+    fresh = {oid: hit[1] for oid in ids if (hit := _ROLE_CACHE.get(oid)) and now - hit[0] < ROLE_CACHE_SECONDS}
+    missing = ids - fresh.keys()
+    if missing:
+        found: dict[str, list[str]] = {oid: [] for oid in missing}
+        for oid, tag in OracleTag.objects.filter(oracle_id__in=missing).values_list("oracle_id", "tag"):
+            found[str(oid)].append(tag)
+        if len(_ROLE_CACHE) + len(found) > ROLE_CACHE_MAX:
+            _ROLE_CACHE.clear()
+        for oid, tags in found.items():
+            _ROLE_CACHE[oid] = (now, tags)
+        fresh.update(found)
+    roles: dict[str, list[str]] = {oid: list(tags) for oid, tags in fresh.items()}
     for oid, name in names.items():
         if name.split(" // ")[0] in FAST_MANA:
             roles[oid].append("fast_mana")
