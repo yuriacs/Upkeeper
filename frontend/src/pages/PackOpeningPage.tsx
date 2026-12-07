@@ -27,7 +27,13 @@ import { playPack, setSoundOn, soundOn } from '../lib/packSounds'
 import { sleeveLook, type SleeveOwner } from '../lib/sleeves'
 import './packOpening.css'
 
-type Session = { set: PackSet; kind: PackKind; packs: PackCard[][] }
+export type Session = {
+  set: PackSet
+  kind: PackKind
+  packs: PackCard[][]
+  /** Nome escrito em cada pacote (ex.: o da promo do pré-release); sem nome, o tipo de booster */
+  labels?: (string | null)[]
+}
 
 const COUNTS = [1, 3, 6, 12, 24, 36]
 const MAX_PACKS = 36
@@ -78,28 +84,11 @@ export default function PackOpeningPage() {
   useTitle(t('Open boosters'))
   const [session, setSession] = useState<Session | null>(null)
   const [summary, setSummary] = useState<PackCard[] | null>(null)
-  const [sound, setSound] = useState(soundOn)
   // Cada etapa (escolha, abertura, resumo) começa do topo
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [session, summary])
-  const toggleSound = () => {
-    setSoundOn(!sound)
-    setSound(!sound)
-    if (!sound) playPack('coin')
-  }
-  const soundButton = (
-    <button
-      type="button"
-      onClick={toggleSound}
-      aria-pressed={sound}
-      title={sound ? t('Sound on') : t('Sound off')}
-      aria-label={sound ? t('Sound on') : t('Sound off')}
-      className="grid h-9 w-9 place-items-center rounded-full border border-line text-parchment/75 transition hover:border-gold/60 hover:text-gold"
-    >
-      {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-    </button>
-  )
+  const soundButton = <SoundToggle />
 
   if (session && summary)
     return (
@@ -128,6 +117,29 @@ export default function PackOpeningPage() {
       />
     )
   return <Setup sound={soundButton} onStart={setSession} />
+}
+
+/** Liga e desliga os sons da abertura (a escolha fica no navegador) */
+export function SoundToggle() {
+  const t = useT()
+  const [sound, setSound] = useState(soundOn)
+  const toggle = () => {
+    setSoundOn(!sound)
+    setSound(!sound)
+    if (!sound) playPack('coin')
+  }
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-pressed={sound}
+      title={sound ? t('Sound on') : t('Sound off')}
+      aria-label={sound ? t('Sound on') : t('Sound off')}
+      className="grid h-9 w-9 place-items-center rounded-full border border-line text-parchment/75 transition hover:border-gold/60 hover:text-gold"
+    >
+      {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+    </button>
+  )
 }
 
 // ---- escolha da edição -------------------------------------------------------------------------
@@ -306,16 +318,23 @@ function Setup({ sound, onStart }: { sound: ReactNode; onStart: (s: Session) => 
 type Stage = 'sealed' | 'tearing' | 'cards'
 type Step = 'charging' | 'shown'
 
-function Opener({
+export function Opener({
   session,
   sound,
   onDone,
   onExit,
+  exitLabel,
+  stopLabel,
+  doneLabel,
 }: {
   session: Session
   sound: ReactNode
   onDone: (cards: PackCard[]) => void
   onExit: () => void
+  /** Textos do link de sair, do botão de parar antes do fim e do botão do último pacote */
+  exitLabel?: string
+  stopLabel?: string
+  doneLabel?: string
 }) {
   const { t, locale } = useI18n()
   const { set, packs } = session
@@ -470,7 +489,7 @@ function Opener({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button type="button" onClick={onExit} className="inline-flex items-center gap-1 text-sm text-parchment/60 hover:text-gold">
           <ChevronLeft className="h-4 w-4" aria-hidden />
-          {t('Choose another set')}
+          {exitLabel ?? t('Choose another set')}
         </button>
         <div className="flex items-center gap-3">
           <img src={set.icon} alt="" className="h-6 w-6 invert opacity-80" />
@@ -503,7 +522,13 @@ function Opener({
 
       <div className="pk-stage relative flex min-h-[min(110vw,520px)] flex-col items-center justify-center">
         {stage !== 'cards' ? (
-          <SealedPack set={set} kind={session.kind} hue={hue} tearing={stage === 'tearing'} onOpen={advance} />
+          <SealedPack
+            set={set}
+            label={session.labels?.[packIndex] ?? (session.kind === 'play' ? t('Play booster') : t('Draft booster'))}
+            hue={hue}
+            tearing={stage === 'tearing'}
+            onOpen={advance}
+          />
         ) : spot ? (
           <Spotlight
             key={`${spot.uid}-${focus === null ? step : 'focus'}`}
@@ -530,7 +555,7 @@ function Opener({
                   className="inline-flex items-center gap-2 rounded-full bg-gold px-6 py-2.5 font-semibold text-ink shadow-lg shadow-gold/20 transition hover:brightness-110"
                 >
                   <Package className="h-4 w-4" aria-hidden />
-                  {packIndex < packs.length - 1 ? t('Next pack ({n} left)', { n: packs.length - packIndex - 1 }) : t('See the summary')}
+                  {packIndex < packs.length - 1 ? t('Next pack ({n} left)', { n: packs.length - packIndex - 1 }) : (doneLabel ?? t('See the summary'))}
                 </button>
                 {packIndex < packs.length - 1 && (
                   <button
@@ -538,7 +563,7 @@ function Opener({
                     onClick={finishNow}
                     className="rounded-full border border-line px-4 py-2.5 text-sm text-parchment/70 transition hover:border-gold/60 hover:text-gold"
                   >
-                    {t('Stop here')}
+                    {stopLabel ?? t('Stop here')}
                   </button>
                 )}
               </div>
@@ -616,13 +641,13 @@ function Ticker({ value, locale }: { value: number; locale: string }) {
 
 function SealedPack({
   set,
-  kind,
+  label,
   hue,
   tearing,
   onOpen,
 }: {
   set: PackSet
-  kind: PackKind
+  label: string
   hue: number
   tearing: boolean
   onOpen: () => void
@@ -655,7 +680,7 @@ function SealedPack({
         <img src={set.icon} alt="" className="pk-pack-icon" />
       </div>
       <div className="absolute inset-x-0 bottom-[9%] text-center font-display text-sm font-bold tracking-[0.3em] text-white/85 uppercase">
-        {kind === 'play' ? t('Play booster') : t('Draft booster')}
+        {label}
       </div>
       <span className="pk-pack-sheen" aria-hidden />
     </>

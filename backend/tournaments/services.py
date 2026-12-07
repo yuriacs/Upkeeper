@@ -22,7 +22,8 @@ from math import gcd
 from django.db import transaction
 from django.utils import timezone
 
-from .models import Entry, Match, MatchSeat, Tournament
+from . import sealed
+from .models import Entry, Match, MatchSeat, SealedPool, Tournament
 
 POINTS = (3, 2, 1)  # 1º, 2º e 3º lugar; 4º (e quem não apareceu) não pontua
 MAX_ENTRIES = 64
@@ -92,10 +93,19 @@ def create(user, data: dict) -> Tournament:
     kind = data.get("kind")
     if kind not in (Tournament.BRACKET, Tournament.LEAGUE):
         raise TournamentError("bad_kind")
+    # Pré-release: sempre chave 1v1, sem regras de deck (o deck sai do kit)
+    prerelease = data.get("format") == Tournament.PRERELEASE
+    info = {}
+    if prerelease:
+        kind = Tournament.BRACKET
+        try:
+            info = sealed.set_info(data.get("set") if isinstance(data.get("set"), str) else "")
+        except sealed.SealedError as err:
+            raise TournamentError(err.code) from err
     # Liga: as rodadas são escolhidas ao começar, quando já se sabe quantos jogadores há
     rounds = 0
     team_size = 1
-    if kind == Tournament.BRACKET and data.get("team_size") == 2:
+    if kind == Tournament.BRACKET and data.get("team_size") == 2 and not prerelease:
         team_size = 2
     active = Tournament.objects.filter(organizer=user).exclude(status=Tournament.FINISHED).count()
     if active >= ACTIVE_PER_USER:
@@ -107,7 +117,9 @@ def create(user, data: dict) -> Tournament:
         rounds=rounds,
         organizer=user,
         friends_only=data.get("friends_only") is True,
-        rules=deck_rules(data),
+        rules={} if prerelease else deck_rules(data),
+        format=Tournament.PRERELEASE if prerelease else "",
+        sealed=info,
     )
 
 
@@ -115,18 +127,74 @@ def entry_of(t: Tournament, user_id: int) -> Entry | None:
     return next((e for e in t.entries.all() if user_id in e.user_ids()), None)
 
 
-def join(t: Tournament, user, friends: set[int]) -> Entry:
+def join(t: Tournament, user, friends: set[int], fetch=None) -> Entry:
     if t.status != Tournament.OPEN:
         raise TournamentError("not_open")
     if t.friends_only and user.id != t.organizer_id and t.organizer_id not in friends:
         raise TournamentError("friends_only")
+    kit = None
+    if t.format == Tournament.PRERELEASE:
+        if entry_of(t, user.id):
+            raise TournamentError("already_in")
+        # Os pacotes são sorteados antes da transação: a busca no Scryfall pode levar uns segundos
+        try:
+            kit = sealed.new_kit(t.sealed, **({"fetch": fetch} if fetch else {}))
+        except sealed.SealedError as err:
+            raise TournamentError(err.code) from err
     with transaction.atomic():
         Tournament.objects.select_for_update().filter(pk=t.pk).first()
         if entry_of(t, user.id):
             raise TournamentError("already_in")
         if t.entries.count() >= MAX_ENTRIES:
             raise TournamentError("full")
-        return Entry.objects.create(tournament=t, user=user)
+        entry = Entry.objects.create(tournament=t, user=user)
+        if kit is not None:
+            SealedPool.objects.create(entry=entry, kit=kit)
+        return entry
+
+
+def save_sealed(t: Tournament, entry: Entry, data: dict) -> SealedPool:
+    """Pré-release: marca os pacotes como abertos e/ou salva o deck (até o torneio acabar)."""
+    pool = SealedPool.objects.filter(entry=entry).first()
+    if t.format != Tournament.PRERELEASE or pool is None:
+        raise TournamentError("not_prerelease")
+    if t.status == Tournament.FINISHED:
+        raise TournamentError("finished")
+    if entry.dropped:
+        raise TournamentError("dropped")
+    fields = []
+    if data.get("opened") is True and not pool.opened:
+        pool.opened = True
+        fields.append("opened")
+    if "deck" in data:
+        try:
+            pool.deck = sealed.clean_deck(pool.kit.get("cards") or [], data["deck"])
+        except sealed.SealedError as err:
+            raise TournamentError(err.code) from err
+        pool.opened = True
+        fields += ["deck", "opened"]
+    if fields:
+        pool.save(update_fields=sorted(set(fields)) + ["updated_at"])
+    return pool
+
+
+def sealed_deck(tournament_id: int, user_id: int):
+    """Deck de pré-release no formato da mesa (meta, linhas), com 20 de vida; None sem deck."""
+    pool = (
+        SealedPool.objects.select_related("entry__tournament")
+        .filter(entry__tournament_id=tournament_id, entry__user_id=user_id)
+        .first()
+    )
+    if pool is None or not (pool.deck or {}).get("main"):
+        return None
+    t = pool.entry.tournament
+    meta = {
+        "kind": "sealed",
+        "ref": f"{tournament_id}:{user_id}",
+        "name": (t.sealed or {}).get("name") or t.name,
+        "life": 20,
+    }
+    return meta, sealed.table_rows(pool.kit, pool.deck)
 
 
 def leave(t: Tournament, entry: Entry) -> None:
@@ -172,6 +240,13 @@ def start(t: Tournament, rng: random.Random | None = None, rounds=None) -> None:
         entries = teams
     elif len(entries) < 2:
         raise TournamentError("bracket_players")
+    if t.format == Tournament.PRERELEASE:
+        # Todo mundo precisa ter salvo um deck (o organizador tira quem não montou)
+        ready = set(
+            SealedPool.objects.filter(entry__in=entries).exclude(deck={}).values_list("entry_id", flat=True)
+        )
+        if any(e.pk not in ready for e in entries):
+            raise TournamentError("decks_missing")
     rng.shuffle(entries)
     n, size = len(entries), 2
     while size < n:

@@ -562,6 +562,8 @@ export type TableTournament = {
   round: number
   rounds: number
   teams: number[][] | null
+  /** Pré-release: cada um joga com o deck do próprio kit */
+  sealed?: boolean
 }
 
 export type TournamentKind = 'bracket' | 'league'
@@ -576,6 +578,9 @@ export type TournamentSummary = {
   round: number
   status: TournamentStatus
   friends_only: boolean
+  /** "prerelease": cada inscrito abre 6 pacotes e monta o deck (tournaments/sealed.py) */
+  format: '' | 'prerelease'
+  sealed: TournamentSet | null
   organizer: string | null
   entries: number
   joined: boolean
@@ -590,7 +595,47 @@ export type TournamentChampion = {
   /** Torneios do mesmo formato que a pessoa já ganhou (contando este) */
   wins: number
 }
-export type TournamentEntry = { id: number; name: string; players: string[]; dropped: boolean; you: boolean }
+export type TournamentEntry = {
+  id: number
+  name: string
+  players: string[]
+  dropped: boolean
+  you: boolean
+  /** Foto do jogador (só no 1v1) */
+  avatar?: string | null
+  /** Pré-release: já salvou o deck (null nos outros formatos) */
+  deck_ready?: boolean | null
+}
+/** A coleção do pré-release */
+export type TournamentSet = { set: string; name: string; icon: string; released: string; pack: 'play' | 'draft' }
+/** Uma carta do kit de pré-release (o que a página mostra; a mesa usa o servidor) */
+export type SealedCard = {
+  id: string
+  name: string
+  rarity: 'common' | 'uncommon' | 'rare' | 'mythic'
+  image: string
+  back: string | null
+  special: 'showcase' | 'borderless' | 'extended' | 'fullart' | null
+  land: boolean
+  foil: boolean
+  promo?: boolean
+  usd: number | null
+  type: string
+  mana: string
+  cmc: number
+  colors: string[]
+}
+export type SealedDeck = { main: number[]; basics: Record<string, number> }
+/** O kit de quem está no pré-release: 6 pacotes e a promo (a última carta), e o deck */
+export type SealedKit = {
+  set: TournamentSet | null
+  cards: SealedCard[]
+  packs: number[]
+  basics: Record<string, string>
+  deck: SealedDeck | null
+  opened: boolean
+  editable: boolean
+}
 /** Partida: na chave, side 0/1; na liga, place = colocação (null em partida encerrada: não apareceu) */
 export type TournamentMatch = {
   id: number

@@ -625,8 +625,11 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         await self.close(code=4000)
 
     async def load_deck(self, kind, ref: str) -> None:
-        if kind == "draft" and not ref.endswith(f":{self.uid}"):
-            raise state.ActionError("deck_not_found")  # deck de draft: só o próprio
+        if kind in ("draft", "sealed") and not str(ref).endswith(f":{self.uid}"):
+            raise state.ActionError("deck_not_found")  # deck de draft ou de pré-release: só o próprio
+        tour = self.table.data.get("tournament") or {}
+        if tour.get("sealed") and (kind != "sealed" or str(ref) != f"{tour.get('id')}:{self.uid}"):
+            raise state.ActionError("sealed_only")  # mesa de pré-release: só o deck do kit
         # Mesa com regras (bracket, tutores, valor): o deck que não serve não entra
         rules = self.table.options()["rules"]
         if any(v is not None for v in rules.values()):
@@ -722,6 +725,12 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         if dealt and not table.seat_of(user.id)["deck"]:
             try:
                 await self.load_deck(dealt["kind"], dealt["ref"])
+            except state.ActionError:
+                pass
+        # Mesa de pré-release: já entra com o deck montado com o kit
+        elif tour and tour.get("sealed") and not table.seat_of(user.id)["deck"]:
+            try:
+                await self.load_deck("sealed", f"{tour['id']}:{user.id}")
             except state.ActionError:
                 pass
         # Mesa de um draft de cubo (código do draft + número da mesa): já entra com o deck montado lá

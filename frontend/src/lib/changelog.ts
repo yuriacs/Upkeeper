@@ -15,6 +15,16 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
+        en: 'Pre-release tournaments: when creating a tournament, choose “Pre-release” and a set. Everyone who signs up gets a kit with 6 packs and a foil promo (a rare or mythic of the set), drawn by the server, opens them with the pack-opening animation and builds a 40-card deck with the kit and as many basic lands as they want (with a button that suggests the lands). When everyone is ready, the organizer starts a 1v1 knockout bracket: each match’s table opens with the right players, the pre-release deck loaded and 20 life.',
+        pt: 'Torneios de pré-release: ao criar um torneio, escolha “Pré-release” e uma coleção. Cada inscrito ganha um kit com 6 pacotes e uma promo foil (uma rara ou mítica da coleção), sorteado pelo servidor, abre tudo com a animação de abrir boosters e monta um deck de 40 cartas com o kit e quantos terrenos básicos quiser (com um botão que sugere os terrenos). Quando todos estiverem prontos, o organizador começa uma chave eliminatória 1v1: a mesa de cada partida abre com os jogadores certos, o deck do pré-release carregado e 20 de vida.',
+      },
+      {
+        tag: 'site',
+        en: 'New tournament bracket: matches line up as a real bracket, with lines leading each winner to the next match (gold along the winner’s path), players’ photos, your matches highlighted, a “Live” mark with Play or Watch on matches being played, and the champion’s trophy at the end.',
+        pt: 'Chave nova nos torneios: as partidas ficam como numa chave de verdade, com linhas levando cada vencedor à próxima partida (douradas no caminho de quem venceu), a foto dos jogadores, as suas partidas em destaque, a marca “Ao vivo” com Jogar ou Assistir nas partidas em andamento e o troféu do campeão no fim.',
+      },
+      {
+        tag: 'site',
         en: 'Open boosters, just for fun (in the footer and in your account menu): pick any set and how many packs, up to a whole box, tear each one open and flip the cards one by one. Rares and mythics shake, shine and explode in sparks, foils get a holographic sheen that follows the mouse, and special arts and double-faced cards get their own effect. At the end, a summary with your best pull and the value in dollars from Scryfall. Nothing is saved and nothing goes into your collection; sound is optional.',
         pt: 'Abrir boosters, só por diversão (no rodapé e no menu da sua conta): escolha qualquer coleção e quantos pacotes, até uma caixa inteira, rasgue cada um e vire as cartas uma a uma. Raras e míticas tremem, brilham e explodem em faíscas, os foils ganham um brilho holográfico que segue o mouse, e as artes especiais e as cartas de dupla face têm efeito próprio. No fim, um resumo com a melhor carta e o valor em dólares do Scryfall. Nada é salvo e nada vai para a sua coleção; o som é opcional.',
       },

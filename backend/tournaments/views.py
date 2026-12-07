@@ -8,7 +8,7 @@ from rest_framework.response import Response
 from accounts.friends import friend_ids
 
 from . import services
-from .models import Entry, Match, Tournament
+from .models import Entry, Match, SealedPool, Tournament
 
 
 def _error(code: str, http=status.HTTP_400_BAD_REQUEST):
@@ -29,6 +29,8 @@ def _summary(t: Tournament, uid: int | None, joined: set[int]) -> dict:
         "round": t.round,
         "status": t.status,
         "friends_only": t.friends_only,
+        "format": t.format,
+        "sealed": t.sealed or None,
         "organizer": t.organizer.username if t.organizer else None,
         "entries": t.n_entries,
         "joined": t.pk in joined,
@@ -101,6 +103,21 @@ def _detail(t: Tournament, request) -> dict:
         return " & ".join(u.username for u in (e.user, e.partner) if u) or "—"  # conta excluída
 
     mine = next((e for e in entries if uid is not None and uid in e.user_ids()), None)
+    # Pré-release: quem já salvou o deck (sem carregar as cartas dos kits)
+    ready = (
+        set(SealedPool.objects.filter(entry__tournament=t).exclude(deck={}).values_list("entry_id", flat=True))
+        if t.format == Tournament.PRERELEASE
+        else set()
+    )
+    # Fotos dos inscritos numa consulta só (para a chave)
+    from accounts.avatar import url_for
+    from accounts.models import Avatar
+
+    photos = dict(
+        Avatar.objects.filter(user_id__in=[e.user_id for e in entries if e.user_id], hidden_at__isnull=True)
+        .values_list("user_id", "key")
+    )
+
     out_matches = []
     your_match = None
     for m in matches:
@@ -139,6 +156,8 @@ def _detail(t: Tournament, request) -> dict:
         "round": t.round,
         "status": t.status,
         "friends_only": t.friends_only,
+        "format": t.format,
+        "sealed": t.sealed or None,
         "rules": t.rules,
         "organizer": t.organizer.username if t.organizer else None,
         "created_at": t.created_at.isoformat(),
@@ -151,6 +170,8 @@ def _detail(t: Tournament, request) -> dict:
                 "players": [u.username for u in (e.user, e.partner) if u],
                 "dropped": e.dropped,
                 "you": e is mine,
+                "avatar": url_for(photos[e.user_id]) if e.user_id in photos and not e.partner_id else None,
+                "deck_ready": e.pk in ready if t.format == Tournament.PRERELEASE else None,
             }
             for e in entries
         ],
@@ -248,3 +269,37 @@ def result(request, pk: int, match_id: int):
     if len(found) != len(ids):
         return _error("bad_result")
     return _act(request, t, lambda: services.set_result(t, match, [found[i] for i in ids]))
+
+
+def _kit(pool: SealedPool, t: Tournament) -> dict:
+    kit = pool.kit or {}
+    return {
+        "set": t.sealed or None,
+        "cards": kit.get("cards") or [],
+        "packs": kit.get("packs") or [],
+        "basics": {c: b.get("image") for c, b in (kit.get("basics") or {}).items()},
+        "deck": pool.deck or None,
+        "opened": pool.opened,
+        "editable": t.status != Tournament.FINISHED,
+    }
+
+
+@api_view(["GET", "PUT"])
+@permission_classes([IsAuthenticated])
+def sealed_kit(request, pk: int):
+    """
+    Pré-release: o kit de quem está inscrito (6 pacotes e a promo) e o deck dele. PUT:
+    {"opened": true} depois de abrir os pacotes e/ou {"deck": {"main": [índices], "basics": {cor: n}}}.
+    """
+    t = get_object_or_404(Tournament, pk=pk)
+    entry = services.entry_of(t, request.user.id)
+    pool = SealedPool.objects.filter(entry=entry).first() if entry else None
+    if pool is None:
+        return _error("not_in", status.HTTP_404_NOT_FOUND)
+    if request.method == "PUT":
+        data = request.data if isinstance(request.data, dict) else {}
+        try:
+            pool = services.save_sealed(t, entry, data)
+        except services.TournamentError as err:
+            return _error(err.code)
+    return Response(_kit(pool, t))

@@ -55,6 +55,8 @@ import type {
   SocialProvider,
   SupporterInfo,
   TournamentDetail,
+  SealedDeck,
+  SealedKit,
   TournamentSummary,
   User,
   UserDeckSaved,
@@ -175,6 +177,9 @@ export type TournamentCreate = {
   max_bracket?: number | null
   max_tutors?: number | null
   max_price?: number | null
+  /** Pré-release: a coleção dos pacotes (código do Scryfall) */
+  format?: '' | 'prerelease'
+  set?: string
 }
 
 const json = (method: string, body?: unknown): RequestInit => ({
@@ -341,6 +346,9 @@ export const api = {
   /** Torneios: chave (1v1 ou 2x2) ou liga em pods; cada partida abre uma mesa */
   tournaments: () => request<{ tournaments: TournamentSummary[] }>('/api/tournaments/'),
   tournament: (id: string) => request<TournamentDetail>(`/api/tournaments/${encodeURIComponent(id)}/`),
+  sealedKit: (id: string) => request<SealedKit>(`/api/tournaments/${encodeURIComponent(id)}/sealed/`),
+  saveSealed: (id: string, data: { opened?: boolean; deck?: SealedDeck }) =>
+    request<SealedKit>(`/api/tournaments/${encodeURIComponent(id)}/sealed/`, json('PUT', data)),
   createTournament: (data: TournamentCreate) => request<{ id: number }>('/api/tournaments/', json('POST', data)),
   deleteTournament: (id: number) => request<void>(`/api/tournaments/${id}/`, json('DELETE')),
   tournamentAction: (id: number, action: 'join' | 'leave') =>

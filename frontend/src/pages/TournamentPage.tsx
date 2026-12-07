@@ -3,13 +3,14 @@
  * as rodadas da liga, e o link para a mesa de cada partida. O organizador começa o torneio, tira
  * inscritos (W.O. na chave) e marca ou corrige resultados.
  */
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Check, Hourglass, Package } from 'lucide-react'
 import { useAuthDialog } from '../components/auth/AuthDialog'
 import ChampionCard from '../components/ChampionCard'
 import LoadError from '../components/LoadError'
-import Trophy from '../components/Trophy'
+import TournamentBracket from '../components/TournamentBracket'
 import { useTitle } from '../hooks/useTitle'
 import { api, ApiError } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -38,11 +39,14 @@ export default function TournamentPage() {
   const [rounds, setRounds] = useState<number | null>(null)
   const act = useMutation({
     mutationFn: (run: () => Promise<TournamentDetail>) => run(),
-    onSuccess: (data) => {
+    onSuccess: (data, run) => {
       client.setQueryData(['tournament', id], data)
       client.invalidateQueries({ queryKey: ['tournaments'] })
+      // Pré-release: inscreveu, vai direto abrir os pacotes
+      if (data.format === 'prerelease' && run === joinRun.current && data.you != null) navigate(`/tournaments/${id}/kit`)
     },
   })
+  const joinRun = useRef<(() => Promise<TournamentDetail>) | null>(null)
   const remove = useMutation({
     mutationFn: (pk: number) => api.deleteTournament(pk),
     onSuccess: () => {
@@ -57,7 +61,8 @@ export default function TournamentPage() {
   const byId = new Map(tr.entries.map((e) => [e.id, e]))
   const champion = tr.champion != null ? byId.get(tr.champion) : undefined
   const chips = [
-    kindLabel(t, tr.kind, tr.team_size),
+    kindLabel(t, tr.kind, tr.team_size, tr.format),
+    tr.sealed?.name ?? '',
     tr.kind === 'league' && tr.rounds > 0 ? (tr.rounds === 1 ? t('1 round') : t('{n} rounds', { n: tr.rounds })) : '',
     tr.friends_only ? t('Friends only') : '',
     ...ruleChips(t, tr.rules, locale),
@@ -100,9 +105,13 @@ export default function TournamentPage() {
           <button
             className={primary}
             disabled={act.isPending || (!!user && !tr.can_join)}
-            onClick={() => (user ? run(() => api.tournamentAction(tr.id, 'join')) : openAuth('login'))}
+            onClick={() => {
+              if (!user) return openAuth('login')
+              joinRun.current = () => api.tournamentAction(tr.id, 'join')
+              run(joinRun.current)
+            }}
           >
-            {t('Sign up')}
+            {act.isPending && tr.format === 'prerelease' ? t('Getting your kit…') : t('Sign up')}
           </button>
         )}
         {tr.you != null && tr.status !== 'finished' && !byId.get(tr.you)?.dropped && (
@@ -148,10 +157,22 @@ export default function TournamentPage() {
         </p>
       )}
 
+      {tr.format === 'prerelease' && tr.you != null && !byId.get(tr.you)?.dropped && tr.status !== 'finished' && (
+        <KitPanel tr={tr} ready={!!byId.get(tr.you)?.deck_ready} />
+      )}
+      {tr.format === 'prerelease' && tr.can_manage && tr.status === 'open' && (
+        <p className="text-center text-sm text-parchment/60">
+          {t('{n} of {total} players saved a deck. The bracket starts when everyone is ready (remove whoever didn’t build one).', {
+            n: tr.entries.filter((e) => e.deck_ready).length,
+            total: tr.entries.length,
+          })}
+        </p>
+      )}
+
       {tr.status === 'open' ? (
         <Entries tr={tr} onDrop={(e) => run(() => api.dropEntry(tr.id, e.id))} />
       ) : tr.kind === 'bracket' ? (
-        <Bracket tr={tr} byId={byId} onEdit={setEditing} />
+        <TournamentBracket tr={tr} byId={byId} onEdit={setEditing} />
       ) : (
         <League tr={tr} byId={byId} onEdit={setEditing} />
       )}
@@ -225,7 +246,9 @@ function Entries({ tr, onDrop }: { tr: TournamentDetail; onDrop: (e: TournamentE
       </h2>
       {tr.status === 'open' && (
         <p className="text-xs text-parchment/50">
-          {tr.kind === 'league'
+          {tr.format === 'prerelease'
+            ? t('Everyone opens their packs and builds a deck when signing up. When the organizer starts, the bracket is drawn.')
+            : tr.kind === 'league'
             ? t('When the organizer starts, the first round’s pods are drawn.')
             : tr.team_size === 2
               ? t('When the organizer starts, the pairs and the bracket are drawn.')
@@ -242,6 +265,15 @@ function Entries({ tr, onDrop }: { tr: TournamentDetail; onDrop: (e: TournamentE
                 {e.name}
               </span>
               {e.dropped && <span className="text-xs text-parchment/40">{t('left')}</span>}
+              {e.deck_ready != null && !e.dropped && tr.status === 'open' && (
+                <span
+                  className={`inline-flex items-center gap-1 text-xs ${e.deck_ready ? 'text-emerald-300' : 'text-parchment/45'}`}
+                  title={e.deck_ready ? t('Deck saved') : t('Still building the deck')}
+                >
+                  {e.deck_ready ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Hourglass className="h-3.5 w-3.5" aria-hidden />}
+                  {e.deck_ready ? t('deck ready') : t('building')}
+                </span>
+              )}
               {tr.can_manage && !e.dropped && tr.status !== 'finished' && (
                 <button onClick={() => onDrop(e)} className="text-xs text-parchment/50 hover:text-red-300" aria-label={t('Remove {name} from the tournament?', { name: e.name })}>
                   ✕
@@ -267,67 +299,6 @@ function TableLink({ tr, match }: { tr: TournamentDetail; match: TournamentMatch
     >
       {mine ? t('Play') : t('Watch')}
     </Link>
-  )
-}
-
-function Bracket({
-  tr,
-  byId,
-  onEdit,
-}: {
-  tr: TournamentDetail
-  byId: Map<number, TournamentEntry>
-  onEdit: (m: TournamentMatch) => void
-}) {
-  const t = useT()
-  const rounds = Array.from({ length: tr.rounds }, (_, i) => tr.matches.filter((m) => m.round === i + 1))
-  return (
-    <section className="overflow-x-auto pb-2">
-      <div className="flex min-w-max gap-6">
-        {rounds.map((matches, i) => (
-          <div key={i} className="flex w-60 flex-col">
-            <h3 className="mb-3 text-center text-xs font-semibold tracking-wide text-parchment/60 uppercase">
-              {roundName(t, i + 1, tr.rounds)}
-            </h3>
-            <ul className="flex flex-1 flex-col justify-around gap-3">
-              {matches.map((m) => {
-                const side = (n: number) => m.seats.find((s) => s.side === n)
-                const row = (n: number) => {
-                  const seat = side(n)
-                  const entry = seat ? byId.get(seat.entry) : undefined
-                  const won = m.done && seat && m.winner === seat.entry
-                  return (
-                    <div className={`flex items-center gap-2 px-3 py-1.5 text-sm ${won ? 'font-semibold text-gold' : m.done ? 'text-parchment/45' : ''}`}>
-                      <span className={`min-w-0 flex-1 truncate ${entry?.you ? 'underline decoration-gold/60' : ''}`}>
-                        {entry ? entry.name : m.bye ? t('bye') : '—'}
-                      </span>
-                      {won && <Trophy className="size-3.5 shrink-0" />}
-                    </div>
-                  )
-                }
-                return (
-                  <li key={m.id} className="rounded-lg border border-line bg-surface/60">
-                    {row(0)}
-                    <div className="border-t border-line/60" />
-                    {row(1)}
-                    {!m.bye && (m.code || m.done) && (
-                      <div className="flex items-center gap-3 border-t border-line/60 px-3 py-1">
-                        <TableLink tr={tr} match={m} />
-                        {tr.can_manage && m.seats.length === 2 && (
-                          <button onClick={() => onEdit(m)} className="ml-auto text-xs text-parchment/50 hover:text-gold">
-                            {m.done ? t('Change result') : t('Set result')}
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </section>
   )
 }
 
@@ -502,5 +473,27 @@ function ResultDialog({
         </div>
       </div>
     </div>
+  )
+}
+
+/** Pré-release: o seu kit (abrir os pacotes, montar ou mudar o deck) */
+function KitPanel({ tr, ready }: { tr: TournamentDetail; ready: boolean }) {
+  const t = useT()
+  return (
+    <section className="mx-auto flex max-w-3xl flex-wrap items-center gap-4 rounded-xl border border-gold/40 bg-gradient-to-r from-gold/10 to-transparent p-4">
+      {tr.sealed && <img src={tr.sealed.icon} alt="" className="h-10 w-10 invert opacity-80" />}
+      <div className="min-w-0 flex-1">
+        <h2 className="font-display text-xl text-parchment">{t('Your pre-release kit')}</h2>
+        <p className="text-sm text-parchment/65">
+          {ready
+            ? t('Your deck is saved. It loads by itself at your match table; you can still change it.')
+            : t('6 packs of {set} and a foil promo. Open them and build a deck of at least 40 cards.', { set: tr.sealed?.name ?? '' })}
+        </p>
+      </div>
+      <Link to={`/tournaments/${tr.id}/kit`} className={`${primary} inline-flex items-center gap-2`}>
+        <Package className="h-4 w-4" aria-hidden />
+        {ready ? t('Change the deck') : t('Open your kit')}
+      </Link>
+    </section>
   )
 }

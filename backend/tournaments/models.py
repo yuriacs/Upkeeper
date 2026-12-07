@@ -25,6 +25,12 @@ class Tournament(models.Model):
         settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="organized_tournaments"
     )
     friends_only = models.BooleanField("só amigos", default=False)
+    # Pré-release (selado): chave 1v1 em que cada inscrito ganha 6 pacotes e uma promo (sealed.py)
+    PRERELEASE = "prerelease"
+    FORMATS = [("", "decks prontos"), (PRERELEASE, "pré-release")]
+    format = models.CharField("formato", max_length=12, choices=FORMATS, default="", blank=True)
+    # Pré-release: a coleção {"set", "name", "icon", "released", "pack"} (sealed.set_info)
+    sealed = models.JSONField("coleção do pré-release", default=dict, blank=True)
     # Regras para os decks das mesas, como ao abrir uma mesa: {"bracket", "tutors", "price"}
     rules = models.JSONField("regras", default=dict, blank=True)
     status = models.CharField("situação", max_length=10, choices=STATUSES, default=OPEN, db_index=True)
@@ -97,3 +103,21 @@ class MatchSeat(models.Model):
     class Meta:
         ordering = ["side"]
         constraints = [models.UniqueConstraint(fields=["match", "side"], name="unique_match_side")]
+
+
+class SealedPool(models.Model):
+    """
+    O kit de pré-release de um inscrito: as cartas (6 pacotes e a promo, nessa ordem), o tamanho de
+    cada pacote e os básicos da coleção (`kit`), o deck montado ({"main": índices, "basics": {cor: n}})
+    e se ele já abriu os pacotes. Fica fora de Entry para a página do torneio não carregar as cartas.
+    """
+
+    entry = models.OneToOneField(Entry, on_delete=models.CASCADE, related_name="sealed")
+    kit = models.JSONField("kit", default=dict)
+    deck = models.JSONField("deck", default=dict, blank=True)
+    opened = models.BooleanField("abriu os pacotes", default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "kit de pré-release"
+        verbose_name_plural = "kits de pré-release"

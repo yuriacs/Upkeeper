@@ -63,6 +63,8 @@ const TableLobby = lazyPage(() => import('./pages/TableLobby'))
 const TutorialPage = lazyPage(() => import('./pages/TutorialPage'))
 const TournamentsPage = lazyPage(() => import('./pages/TournamentsPage'))
 const TournamentPage = lazyPage(() => import('./pages/TournamentPage'))
+// Pré-release: abrir o kit e montar o deck
+const SealedKitPage = lazyPage(() => import('./pages/SealedKitPage'))
 const HomePage = lazyPage(() => import('./pages/HomePage'))
 
 /** Endereço antigo, em português (/table/ABC, /draw...): vai para o novo; senão, página não encontrada */
@@ -531,6 +533,14 @@ export default function App() {
                 <Route path="/my-pool/generate/how-it-works" element={<GeneratorHelpPage />} />
                 <Route path="/tournaments" element={<TournamentsPage />} />
                 <Route path="/tournaments/:id" element={<TournamentPage />} />
+                <Route
+                  path="/tournaments/:id/kit"
+                  element={
+                    <RequireAuth>
+                      <SealedKitPage />
+                    </RequireAuth>
+                  }
+                />
                 <Route path="/catalog" element={<CatalogPage />} />
                 <Route path="/deck/:slug" element={<DeckPage />} />
                 <Route path="/user-deck/:slug" element={<DeckPage kind="user" />} />

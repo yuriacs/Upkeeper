@@ -288,6 +288,8 @@ def tournament_setup(code: str) -> dict | None:
         "rounds": t.rounds,
         "players": [uid for e in entries for uid in e.user_ids()],
         "teams": [e.user_ids() for e in entries] if t.team_size == 2 else None,
+        # Pré-release: cada um joga com o deck do próprio kit (tournaments/sealed.py)
+        "sealed": t.format == Tournament.PRERELEASE,
     }
     return setup
 
@@ -362,6 +364,12 @@ def card_rows(names) -> dict[str, dict]:
 
 
 def deck_cards_sync(kind: str, ref: str) -> tuple[dict, list[dict]] | None:
+    if kind == "sealed":
+        # Deck de pré-release: ref "id do torneio:id do jogador"
+        from tournaments.services import sealed_deck
+
+        tid, _, uid = str(ref).partition(":")
+        return sealed_deck(int(tid), int(uid)) if tid.isdigit() and uid.isdigit() else None
     if kind == "draft":
         # Deck montado num draft de cubo: ref "CÓDIGO:id do jogador"
         from cubes.services import draft_deck

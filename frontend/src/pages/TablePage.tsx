@@ -150,6 +150,7 @@ const ERRORS: Record<string, string> = {
   offline: 'Reconnecting to the table… Try again in a moment.',
   library_empty: 'Your library is empty.',
   deck_not_found: 'Deck not found.',
+  sealed_only: 'In a pre-release game you play the deck you built with your kit.',
   no_deck: 'Choose a deck first.',
   not_your_card: 'You can only move your own cards.',
   spectating: 'You are watching this table.',

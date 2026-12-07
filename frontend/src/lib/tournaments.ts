@@ -3,8 +3,14 @@ import type { TournamentKind, TournamentStatus } from './types'
 
 type T = (s: string, v?: Record<string, string | number>) => string
 
-export const kindLabel = (t: T, kind: TournamentKind, teamSize: number) =>
-  kind === 'league' ? t('League (pods of 4)') : teamSize === 2 ? t('Bracket 2v2') : t('Bracket 1v1')
+export const kindLabel = (t: T, kind: TournamentKind, teamSize: number, format: string = '') =>
+  format === 'prerelease'
+    ? t('Pre-release')
+    : kind === 'league'
+      ? t('League (pods of 4)')
+      : teamSize === 2
+        ? t('Bracket 2v2')
+        : t('Bracket 1v1')
 
 export const statusLabel = (t: T, status: TournamentStatus, round: number) =>
   status === 'open' ? t('Sign-up open') : status === 'running' ? t('Round {n}', { n: round }) : t('Finished')
@@ -40,6 +46,14 @@ export function tournamentError(t: T, code: string) {
     not_ready: t('This match doesn’t have both sides yet.'),
     locked: t('The next match already has a result: this one can no longer change.'),
     not_organizer: t('Only the organizer can do that.'),
+    bad_set: t('Choose a set with boosters.'),
+    scryfall: t('Scryfall did not answer. Try again in a moment.'),
+    decks_missing: t('Everyone needs to save a deck before the bracket starts. Remove whoever didn’t build one.'),
+    bad_deck: t('That deck is not valid.'),
+    deck_small: t('The deck needs at least 40 cards.'),
+    dropped: t('You are out of this tournament.'),
+    finished: t('The tournament is over.'),
+    not_in: t('You are not signed up for this tournament.'),
   }
   return messages[code] ?? code
 }

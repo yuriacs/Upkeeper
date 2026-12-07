@@ -2,7 +2,7 @@
  * Torneios (/tournaments): os abertos para inscrição, os em andamento e os últimos encerrados, e a
  * janela para criar um (chave 1v1 ou 2x2, ou liga em pods de 4 com pontos por colocação).
  */
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuthDialog } from '../components/auth/AuthDialog'
@@ -14,6 +14,7 @@ import { useAuth } from '../lib/auth'
 import { useI18n, useT } from '../lib/i18n'
 import { money } from '../lib/money'
 import { RULE_BRACKETS, RULE_PRICES, RULE_TUTORS } from '../lib/tableRules'
+import { fetchSets } from '../lib/packs'
 import { kindLabel, statusLabel, tournamentError } from '../lib/tournaments'
 import type { TournamentSummary } from '../lib/types'
 import { whileActive } from '../lib/idle'
@@ -89,8 +90,10 @@ function TournamentCard({ item }: { item: TournamentSummary }) {
           <span className="shrink-0 rounded-full border border-gold/60 px-2 py-0.5 text-xs text-gold">{t('Signed up')}</span>
         )}
       </div>
-      <p className="text-sm text-parchment/70">
-        {kindLabel(t, item.kind, item.team_size)}
+      <p className="flex items-center gap-1.5 text-sm text-parchment/70">
+        {item.sealed && <img src={item.sealed.icon} alt="" className="h-4 w-4 invert opacity-75" />}
+        {kindLabel(t, item.kind, item.team_size, item.format)}
+        {item.sealed && ` · ${item.sealed.name}`}
         {item.kind === 'league' && item.rounds > 0 && ` · ${item.rounds === 1 ? t('1 round') : t('{n} rounds', { n: item.rounds })}`}
       </p>
       <p className="flex flex-wrap gap-x-3 text-xs text-parchment/50">
@@ -117,6 +120,8 @@ function NewTournamentDialog({ onClose }: { onClose: () => void }) {
     max_bracket: null,
     max_tutors: null,
     max_price: null,
+    format: '',
+    set: '',
   })
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }))
   useEffect(() => {
@@ -151,7 +156,8 @@ function NewTournamentDialog({ onClose }: { onClose: () => void }) {
       </div>
     </div>
   )
-  const mode = form.kind === 'league' ? 'league' : form.team_size === 2 ? 'pairs' : 'duel'
+  const mode = form.format === 'prerelease' ? 'prerelease' : form.kind === 'league' ? 'league' : form.team_size === 2 ? 'pairs' : 'duel'
+  const prerelease = mode === 'prerelease'
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4" onClick={onClose}>
@@ -161,7 +167,7 @@ function NewTournamentDialog({ onClose }: { onClose: () => void }) {
         onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {
           e.preventDefault()
-          if (form.name.trim()) save.mutate()
+          if (form.name.trim() && (!prerelease || form.set)) save.mutate()
         }}
         className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-y-auto rounded-xl border border-line bg-ink"
       >
@@ -187,30 +193,44 @@ function NewTournamentDialog({ onClose }: { onClose: () => void }) {
           <fieldset className="space-y-2">
             <legend className={label}>{t('Format')}</legend>
             <div className="flex flex-wrap overflow-hidden rounded-md border border-line sm:flex-nowrap">
-              <button type="button" aria-pressed={mode === 'duel'} onClick={() => set({ kind: 'bracket', team_size: 1 })} className={seg(mode === 'duel')}>
+              <button type="button" aria-pressed={mode === 'duel'} onClick={() => set({ kind: 'bracket', team_size: 1, format: '' })} className={seg(mode === 'duel')}>
                 {t('Bracket 1v1')}
               </button>
-              <button type="button" aria-pressed={mode === 'pairs'} onClick={() => set({ kind: 'bracket', team_size: 2 })} className={seg(mode === 'pairs')}>
+              <button type="button" aria-pressed={mode === 'pairs'} onClick={() => set({ kind: 'bracket', team_size: 2, format: '' })} className={seg(mode === 'pairs')}>
                 {t('Bracket 2v2')}
               </button>
-              <button type="button" aria-pressed={mode === 'league'} onClick={() => set({ kind: 'league', team_size: 1 })} className={seg(mode === 'league')}>
+              <button type="button" aria-pressed={mode === 'league'} onClick={() => set({ kind: 'league', team_size: 1, format: '' })} className={seg(mode === 'league')}>
                 {t('League (pods of 4)')}
+              </button>
+              <button
+                type="button"
+                aria-pressed={prerelease}
+                onClick={() => set({ kind: 'bracket', team_size: 1, format: 'prerelease' })}
+                className={seg(prerelease)}
+              >
+                {t('Pre-release')}
               </button>
             </div>
             <p className="text-sm text-parchment/60">
-              {mode === 'duel'
+              {prerelease
+                ? t('Sealed, like a store pre-release: everyone gets 6 packs of the set plus a foil promo when signing up, opens them and builds a 40-card deck (with as many basic lands as they want). Then a 1v1 knockout bracket, 20 life.')
+                : mode === 'duel'
                 ? t('Knockout: the draw sets the bracket (byes when the number doesn’t fit) and the winner of each match moves on until there is a champion.')
                 : mode === 'pairs'
                   ? t('Knockout in pairs: everyone signs up alone and the pairs are drawn at the start (even number of players).')
                   : t('Every game has 4 players. When the number of players isn’t a multiple of 4, the extra players take turns sitting out (0 points that round). The finishing order scores 3/2/1/0 points. You choose the number of rounds when you start.')}
             </p>
           </fieldset>
-          <fieldset className="space-y-2">
-            <legend className={label}>{t('Deck rules')}</legend>
-            {ruleRow(t('Bracket'), 'max_bracket', RULE_BRACKETS, (n) => t('up to {n}', { n }))}
-            {ruleRow(t('Tutors'), 'max_tutors', RULE_TUTORS, (n) => (n === 0 ? t('none') : t('up to {n}', { n })))}
-            {ruleRow(t('Deck value'), 'max_price', RULE_PRICES, (n) => t('up to {price}', { price: money(n, 'USD', locale, true) ?? '' }))}
-          </fieldset>
+          {prerelease ? (
+            <SetPicker value={form.set} onChange={(code) => set({ set: code })} label={label} />
+          ) : (
+            <fieldset className="space-y-2">
+              <legend className={label}>{t('Deck rules')}</legend>
+              {ruleRow(t('Bracket'), 'max_bracket', RULE_BRACKETS, (n) => t('up to {n}', { n }))}
+              {ruleRow(t('Tutors'), 'max_tutors', RULE_TUTORS, (n) => (n === 0 ? t('none') : t('up to {n}', { n })))}
+              {ruleRow(t('Deck value'), 'max_price', RULE_PRICES, (n) => t('up to {price}', { price: money(n, 'USD', locale, true) ?? '' }))}
+            </fieldset>
+          )}
           <fieldset className="space-y-2">
             <legend className={label}>{t('Sign-up')}</legend>
             <div className="flex overflow-hidden rounded-md border border-line">
@@ -235,7 +255,7 @@ function NewTournamentDialog({ onClose }: { onClose: () => void }) {
           </button>
           <button
             type="submit"
-            disabled={!form.name.trim() || save.isPending}
+            disabled={!form.name.trim() || (prerelease && !form.set) || save.isPending}
             className="rounded-md btn-ember px-4 py-1.5 text-sm font-semibold text-ink disabled:opacity-40"
           >
             {t('Create')}
@@ -243,5 +263,62 @@ function NewTournamentDialog({ onClose }: { onClose: () => void }) {
         </div>
       </form>
     </div>
+  )
+}
+
+/** Coleção do pré-release: a mesma lista da página de abrir boosters (Scryfall) */
+function SetPicker({ value, onChange, label }: { value: string; onChange: (code: string) => void; label: string }) {
+  const t = useT()
+  const sets = useQuery({ queryKey: ['pack-sets'], queryFn: fetchSets, staleTime: Infinity })
+  const [query, setQuery] = useState('')
+  const list = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    const all = sets.data ?? []
+    return (q ? all.filter((s) => s.name.toLowerCase().includes(q) || s.code === q) : all).slice(0, 200)
+  }, [sets.data, query])
+  const chosen = sets.data?.find((s) => s.code === value)
+  return (
+    <fieldset className="space-y-2">
+      <legend className={label}>{t('Set')}</legend>
+      <input
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={t('Search a set by name or code')}
+        aria-label={t('Search a set by name or code')}
+        className="w-full rounded-md border border-line bg-surface px-3 py-2 text-sm focus:border-gold focus:outline-none"
+      />
+      {sets.isError ? (
+        <p className="text-sm text-red-300">{t('Could not load the sets from Scryfall. Try again in a moment.')}</p>
+      ) : !sets.data ? (
+        <p className="text-sm text-parchment/50">{t('Loading…')}</p>
+      ) : (
+        <ul role="listbox" aria-label={t('Set')} className="max-h-48 divide-y divide-line overflow-y-auto rounded-md border border-line bg-surface">
+          {list.map((s) => (
+            <li key={s.code} role="option" aria-selected={s.code === value}>
+              <button
+                type="button"
+                onClick={() => onChange(s.code)}
+                className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm transition ${
+                  s.code === value ? 'bg-gold/10 text-gold' : 'text-parchment/85 hover:bg-parchment/5'
+                }`}
+              >
+                <img src={s.icon} alt="" className="h-4 w-4 shrink-0 invert opacity-80" loading="lazy" />
+                <span className="min-w-0 flex-1 truncate">{s.name}</span>
+                <span className="shrink-0 text-xs text-parchment/45 uppercase">{s.code} · {s.released.slice(0, 4)}</span>
+              </button>
+            </li>
+          ))}
+          {list.length === 0 && <li className="px-3 py-2 text-sm text-parchment/50">{t('No set found.')}</li>}
+        </ul>
+      )}
+      <p className="text-sm text-parchment/60">
+        {chosen
+          ? t('Packs of {set}: {kind}.', {
+              set: chosen.name,
+              kind: chosen.released >= '2024-02-09' ? t('Play booster') : t('Draft booster'),
+            })
+          : t('Choose the set of the packs.')}
+      </p>
+    </fieldset>
   )
 }
