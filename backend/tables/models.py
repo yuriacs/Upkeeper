@@ -152,7 +152,7 @@ class GameReplayPlayer(models.Model):
 
 
 class SoundClip(models.Model):
-    """Um som do soundboard da mesa (tables/sounds.py). Só o admin envia; até 512 KB."""
+    """Um som do soundboard da mesa (tables/sounds.py). Só o admin envia, já recortado no navegador."""
 
     key = models.UUIDField(default=uuid.uuid4, unique=True)
     name = models.CharField("nome", max_length=32)

@@ -11,6 +11,16 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-12-09',
+    changes: [
+      {
+        tag: 'table',
+        en: 'Soundboard: the new stop button (the square at the top of the soundboard) silences, only for you, the sounds that are playing. Muting the soundboard or turning off the table’s sound now also cuts the sounds already playing, and the volume slider changes them too. And the site’s sounds can now be longer than a few seconds.',
+        pt: 'Soundboard: o botão novo de parar (o quadrado no alto do soundboard) cala, só para você, os sons que estão tocando. Mutar o soundboard ou desligar o som da mesa agora também corta os sons que já estavam tocando, e o controle de volume passa a valer para eles. E os sons do site agora podem durar mais que alguns segundos.',
+      },
+    ],
+  },
+  {
     date: '2026-12-07',
     changes: [
       {

@@ -56,6 +56,46 @@ class SoundboardApiTests(TestCase):
         self.assertEqual(self.upload(name="   ").json()["code"], "no_name")
         self.assertFalse(SoundClip.objects.exists())
 
+    def test_long_sounds_fit_until_the_total_space_runs_out(self):
+        long_sound = b"ID3" + b"\x00" * (2 * 1024 * 1024)  # bem acima dos 512 KB de antes
+        self.assertEqual(self.upload(long_sound).status_code, 201)
+        with mock.patch.object(sounds, "MAX_TOTAL_BYTES", len(long_sound) + 100):
+            self.assertEqual(self.upload().json()["code"], "full")
+        listed = self.api.get("/api/admin/sounds/").json()
+        self.assertEqual(listed["used_bytes"], len(long_sound))
+        self.assertEqual(listed["max_bytes"], sounds.MAX_BYTES)
+
+    def test_serves_byte_ranges(self):
+        key = self.upload().json()["id"]
+        self.api.force_authenticate(None)
+        url = f"/api/sounds/{key}/"
+        part = self.api.get(url, HTTP_RANGE="bytes=0-9")
+        self.assertEqual(part.status_code, 206)
+        self.assertEqual(part["Content-Range"], f"bytes 0-9/{len(MP3)}")
+        self.assertEqual(b"".join(part), MP3[:10])
+        self.assertEqual(b"".join(self.api.get(url, HTTP_RANGE="bytes=-5")), MP3[-5:])
+        self.assertEqual(b"".join(self.api.get(url, HTTP_RANGE="bytes=200-")), MP3[200:])
+        self.assertEqual(self.api.get(url, HTTP_RANGE="bytes=999-").status_code, 416)
+        whole = self.api.get(url)
+        self.assertEqual((whole.status_code, whole["Accept-Ranges"]), (200, "bytes"))
+
+    def test_audio_cache_keeps_the_recent_files_within_budget(self):
+        first = self.upload().json()["id"]
+        second = self.upload(WAV, name="Risada").json()["id"]
+        with mock.patch.object(sounds, "AUDIO_CACHE_BYTES", len(MP3) + len(WAV) - 1):
+            sounds.audio(first)
+            sounds.audio(second)  # não cabem os dois: sai o primeiro
+            with self.assertNumQueries(0):
+                self.assertEqual(sounds.audio(second)[1], "audio/wav")
+            with self.assertNumQueries(1):
+                self.assertEqual(sounds.audio(first)[1], "audio/mpeg")
+
+    def test_sniffs_more_formats(self):
+        self.assertEqual(sounds.sniff(b"fLaC\x00\x00"), "audio/flac")
+        self.assertEqual(sounds.sniff(b"\xff\xf1\x50\x80"), "audio/aac")
+        self.assertEqual(sounds.sniff(b"\xff\xfb\x90\x64"), "audio/mpeg")
+        self.assertEqual(sounds.sniff(b"\x00\x00\x00\x20ftypM4A "), "audio/mp4")
+
     def test_edit_and_delete_refresh_the_list(self):
         key = self.upload().json()["id"]
         self.assertEqual(len(sounds.catalog()), 1)  # em cache

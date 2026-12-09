@@ -3,6 +3,7 @@
  * O navegador só libera o áudio depois do primeiro clique na página; antes disso os sons são ignorados.
  */
 import type { LogItem } from '../hooks/useTableSocket'
+import { stopClips } from './soundClips'
 import { readJSON, writeJSON } from './storage'
 
 export type SoundName =
@@ -17,6 +18,8 @@ export const isMuted = () => muted
 export function setMuted(value: boolean) {
   muted = value
   writeJSON(MUTE_KEY, value)
+  // O mudo geral cala também o soundboard, inclusive o que já está tocando
+  if (value) stopClips()
 }
 
 function audio(): AudioContext | null {

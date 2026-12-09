@@ -282,7 +282,9 @@ export const api = {
   adminTables: () => request<{ tables: AdminTable[]; idle_close: number }>('/api/admin/tables/'),
   /** Soundboard da mesa: os sons (enviados pelo admin) */
   sounds: () => request<{ sounds: SoundClip[] }>('/api/sounds/'),
-  adminSounds: () => request<{ sounds: AdminSound[] }>('/api/admin/sounds/'),
+  /** Os sons e o espaço usado (bytes): cada som vai até max_bytes; todos juntos, até max_total_bytes */
+  adminSounds: () =>
+    request<{ sounds: AdminSound[]; used_bytes: number; max_bytes: number; max_total_bytes: number }>('/api/admin/sounds/'),
   uploadSound: (file: File, name: string, emoji: string) => {
     const body = new FormData()
     body.append('file', file)

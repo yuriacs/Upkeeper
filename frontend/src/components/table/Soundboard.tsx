@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { AudioLines, Headphones, Search, Star, Volume2, VolumeX } from 'lucide-react'
+import { AudioLines, Headphones, Search, Square, Star, Volume2, VolumeX } from 'lucide-react'
 import type { LogItem } from '../../hooks/useTableSocket'
-import { api, apiUrl } from '../../lib/api'
+import { api } from '../../lib/api'
 import { useT } from '../../lib/i18n'
+import { playClip, setClipsVolume, stopClips, usePlayingClips } from '../../lib/soundClips'
 import { readJSON, writeJSON } from '../../lib/storage'
 import { isMuted } from '../../lib/tableSounds'
 import { updateTableSettings, useTableSettings } from '../../lib/tableSettings'
@@ -12,32 +13,13 @@ import { useTable } from './tableUtils'
 
 /*
  * Soundboard da mesa (como o do Discord): os sons são fixos, enviados pelo admin. Clicar toca para
- * a mesa toda (ação "sound", que vai para o registro); o fone toca só para você. Cada um muta ou
- * baixa o volume no próprio navegador (configurações da mesa), sem afetar os outros.
+ * a mesa toda (ação "sound", que vai para o registro); o fone toca só para você. Cada um muta,
+ * baixa o volume ou para os sons tocando no próprio navegador (configurações da mesa), sem afetar
+ * os outros. Os sons podem ser longos, então mutar e parar cortam também o que já está tocando.
  */
 
 const FAV_KEY = 'upkeeper:sound-favorites'
 const COOLDOWN = 2000 // o servidor recusa mais de um som a cada 2 s por jogador
-
-const audioCache = new Map<string, HTMLAudioElement>()
-
-/** Toca um som do soundboard aqui (respeitando o mudo e o volume deste navegador) */
-export function playClip(url: string, volume: number) {
-  try {
-    let base = audioCache.get(url)
-    if (!base) {
-      base = new Audio(apiUrl(url))
-      base.preload = 'auto'
-      audioCache.set(url, base)
-    }
-    // Uma cópia por toque: o mesmo som pode tocar por cima dele mesmo
-    const a = base.cloneNode(true) as HTMLAudioElement
-    a.volume = Math.max(0, Math.min(1, volume))
-    void a.play().catch(() => undefined)
-  } catch {
-    /* navegador sem áudio */
-  }
-}
 
 export function useSounds() {
   return useQuery({ queryKey: ['sounds'], queryFn: api.sounds, staleTime: 10 * 60_000 })
@@ -59,6 +41,12 @@ export function SoundboardPlayer({ log, start }: { log: LogItem[]; start: number
     }
     last.current = Math.max(last.current, log.at(-1)?.id ?? 0)
   }, [log, start, settings.soundboardMuted, settings.soundboardVolume, sounds])
+  useEffect(() => {
+    if (settings.soundboardMuted) stopClips()
+  }, [settings.soundboardMuted])
+  useEffect(() => setClipsVolume(settings.soundboardVolume), [settings.soundboardVolume])
+  // Saiu da mesa: nada continua tocando
+  useEffect(() => stopClips, [])
   return null
 }
 
@@ -108,6 +96,7 @@ function SoundboardPanel({ onPlayed }: { onPlayed: () => void }) {
   const { send } = useTable()
   const settings = useTableSettings()
   const { data, isPending, isError } = useSounds()
+  const playingCount = usePlayingClips()
   const [query, setQuery] = useState('')
   const [favs, setFavs] = useState<string[]>(() => readJSON<string[]>(FAV_KEY, []))
   const [waitUntil, setWaitUntil] = useState(0)
@@ -170,6 +159,16 @@ function SoundboardPanel({ onPlayed }: { onPlayed: () => void }) {
         </label>
         <button
           type="button"
+          onClick={stopClips}
+          disabled={!playingCount}
+          title={t('Stop the sounds playing (only for you)')}
+          aria-label={t('Stop the sounds playing (only for you)')}
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-line text-parchment/80 transition enabled:hover:border-parchment/40 disabled:opacity-35"
+        >
+          <Square className="h-3.5 w-3.5" fill="currentColor" aria-hidden />
+        </button>
+        <button
+          type="button"
           onClick={() => updateTableSettings({ soundboardMuted: !muted })}
           aria-pressed={muted}
           title={muted ? t('Unmute the soundboard (only for you)') : t('Mute the soundboard (only for you)')}
@@ -224,7 +223,7 @@ function SoundboardPanel({ onPlayed }: { onPlayed: () => void }) {
         )}
       </div>
       <p className="border-t border-line px-2.5 py-1.5 text-[0.7rem] text-parchment/45">
-        {t('Click: plays for the whole table. Headphones: only for you.')}
+        {t('Click: plays for the whole table. Headphones: only for you. Stop: silences for you what is playing.')}
       </p>
     </div>
   )
