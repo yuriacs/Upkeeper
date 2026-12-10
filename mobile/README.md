@@ -43,7 +43,49 @@ cd android
 
 O arquivo sai em `android/app/build/outputs/apk/release/app-release.apk`.
 
-Durante o desenvolvimento, `npx expo run:android` instala no emulador ou no celular ligado por USB
-e recarrega o código ao salvar.
+## Desenvolver com recarga ao vivo
+
+Para mexer nas telas não precisa gerar o APK de release a cada mudança. Instale uma vez o APK de
+**debug**, que busca o código JavaScript no Metro (o servidor do Expo no computador). Cada arquivo
+salvo aparece no celular em poucos segundos.
+
+1. Gere o APK de debug (só precisa de novo quando mudar o `app.json` ou entrar um pacote nativo).
+   Com `-PreactNativeArchitectures` só para o aparelho que vai usar, o build fica bem mais curto:
+   `x86_64` para o emulador, `arm64-v8a` para celulares.
+
+   ```powershell
+   $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+   cd android
+   .\gradlew assembleDebug "-PreactNativeArchitectures=arm64-v8a" --max-workers=4
+   ```
+
+   Sai em `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+2. Instale no celular ligado por USB (com a depuração USB ativada) ou no emulador:
+
+   ```powershell
+   adb install -r android\app\build\outputs\apk\debug\app-debug.apk
+   ```
+
+3. Deixe o Metro rodando em `mobile/`:
+
+   ```powershell
+   npx expo start
+   ```
+
+4. Ligue o app ao Metro:
+   - **Celular por USB:** `adb reverse tcp:8081 tcp:8081` e abra o app.
+   - **Emulador:** abre direto (ele enxerga o computador em `10.0.2.2:8081`).
+   - **Celular pelo Wi-Fi:** sacuda o celular (ou `adb shell input keyevent 82`), Settings, "Debug
+     server host & port" e digite `IP-do-computador:8081` (mesma rede).
+
+Se a porta 8081 estiver ocupada, use `npx expo start --port 8082` e troque o 8081 acima por 8082
+(no emulador, pelo mesmo "Debug server host & port", com `10.0.2.2:8082`).
+
+No Android 17 o APK de debug pede "dispositivos próximos" (é o acesso à rede local para achar o
+Metro); o de release não pede. Com o app aberto, `r` no terminal do Metro recarrega tudo e o menu de
+desenvolvimento (sacudir) mostra erros e o inspetor de elementos.
+
+O APK de release continua sendo o que se distribui: ele leva o código dentro e não precisa do Metro.
 
 A pasta `android/` é gerada (não vai para o git): mudanças nativas entram pelo `app.json`.
