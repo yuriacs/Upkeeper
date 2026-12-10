@@ -423,16 +423,22 @@ def dealt_for_code(code: str) -> list[dict]:
 
 @database_sync_to_async
 def save_play_time(times: dict[int, int]) -> None:
-    """Soma o tempo da partida nas horas jogadas de cada jogador ({user_id: segundos})."""
+    """
+    Soma o tempo da partida nas horas jogadas de cada jogador ({user_id: segundos}): no total (perfil)
+    e no ano (retrospectiva).
+    """
     from django.core.cache import cache
     from django.db.models import F
 
-    from .models import PlayTime
+    from .models import PlayTime, PlayYear
 
     User = get_user_model()
+    year = timezone.localdate().year
     for uid in User.objects.filter(pk__in=list(times)).values_list("pk", flat=True):
         PlayTime.objects.get_or_create(user_id=uid)
         PlayTime.objects.filter(user_id=uid).update(seconds=F("seconds") + times[uid], games=F("games") + 1)
+        PlayYear.objects.get_or_create(user_id=uid, year=year)
+        PlayYear.objects.filter(user_id=uid, year=year).update(seconds=F("seconds") + times[uid], games=F("games") + 1)
         cache.delete(f"profile:{uid}")
 
 
@@ -475,6 +481,10 @@ def save_replay(replay: dict | None, resume: dict | None = None) -> int | None:
     packed = zlib.compress(json.dumps(resume, separators=(",", ":")).encode(), 6) if resume else None
     row = GameReplay.objects.create(turns=len(replay["turns"]), data=blob, resume=packed,
                                     summary=replay_summary(replay))
+    # Números de cada jogador para a retrospectiva do ano (ficam depois que a partida some)
+    from .recap_stats import record_safely
+
+    record_safely(row.pk, replay, row.finished_at, replaces=old.pk if old is not None else None)
     if old is not None:
         old.delete()
     GameReplayPlayer.objects.bulk_create(GameReplayPlayer(replay=row, user_id=uid) for uid in users)

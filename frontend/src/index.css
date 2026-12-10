@@ -1686,3 +1686,99 @@ html.card-dragging * {
     animation: none;
   }
 }
+
+/*
+ * Retrospectiva do ano (/recap, RecapStories): as telas entram subindo uma parte depois da outra
+ * (--i), a barra de progresso enche no tempo da tela, a arte de fundo aproxima devagar e a carta
+ * do ano gira para a frente. Com movimento reduzido, só a barra de progresso continua.
+ */
+.recap-frame {
+  -webkit-touch-callout: none;
+}
+.recap-rise {
+  animation: recap-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 140ms + 100ms);
+}
+@keyframes recap-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.recap-progress {
+  width: 0;
+  animation-name: recap-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes recap-progress {
+  to {
+    width: 100%;
+  }
+}
+.recap-art {
+  transform-origin: 50% 30%;
+  animation:
+    recap-art 9s ease-out both,
+    recap-fade 0.8s ease-out both;
+}
+@keyframes recap-art {
+  from {
+    transform: scale(1.14);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes recap-fade {
+  from {
+    opacity: 0;
+  }
+}
+.recap-card {
+  animation: recap-card 0.9s cubic-bezier(0.2, 0.9, 0.25, 1.12) 0.3s both;
+}
+@keyframes recap-card {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-40deg) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.recap-grow {
+  transform-origin: left;
+  animation: recap-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 80ms + 350ms);
+}
+@keyframes recap-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+.recap-hint {
+  animation: recap-hint 1.8s ease-in-out infinite;
+}
+@keyframes recap-hint {
+  50% {
+    opacity: 1;
+    transform: translateX(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recap-rise,
+  .recap-art,
+  .recap-card,
+  .recap-grow,
+  .recap-hint {
+    animation: none;
+  }
+}

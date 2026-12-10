@@ -162,4 +162,10 @@ export const shell: Record<string, string> = {
   'In the queue: {what}': 'Na fila: {what}',
   'Play style': 'Estilo de jogo',
   'Bracket {n}': 'Bracket {n}',
+  // Retrospectiva do ano: aviso na página inicial, menu da conta e perfil
+  '{year} in review': 'Retrospectiva {year}',
+  '{site} in numbers': '{site} em números',
+  'See mine': 'Ver a minha',
+  'Your year on {site} in screens to post: games, commander of the year, colors, rivals and luck with the dice.':
+    'Seu ano no {site} em telas para postar: partidas, comandante do ano, cores, rivais e a sorte nos dados.',
 }

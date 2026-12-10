@@ -12,6 +12,7 @@ import Launcher from '../components/launcher/Launcher'
 import PlayGuide, { PlayStats, SectionHeading } from '../components/launcher/PlayGuide'
 import NewTableDialog, { type TableSetup } from '../components/table/NewTableDialog'
 import FindMatch from '../components/table/FindMatch'
+import RecapBanner from '../components/recap/RecapBanner'
 import { useTitle } from '../hooks/useTitle'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -21,6 +22,7 @@ import { ruleChips } from '../lib/tableRules'
 import { saveTableSetup } from '../hooks/useTableSocket'
 import type { MyTable } from '../lib/types'
 import { whileActive } from '../lib/idle'
+import { featuredRecapYear } from '../lib/recap'
 
 const randomCode = () =>
   Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('')
@@ -65,6 +67,7 @@ export default function TableLobby() {
   ]
   const freeSeats = all.reduce((n, tb) => n + Math.max(0, tb.max_seats - tb.players.length), 0)
   const idleMinutes = Math.round((open.data?.idle_close ?? mine.data?.idle_close ?? 600) / 60)
+  const recapYear = featuredRecapYear() // dezembro e janeiro: o aviso da retrospectiva
   return (
     <div className="pb-16">
       <Launcher
@@ -74,6 +77,7 @@ export default function TableLobby() {
       />
 
       <div className="mx-auto max-w-[1600px] space-y-24 px-5 sm:px-8 lg:px-16">
+        {recapYear && <RecapBanner year={recapYear} />}
         {/* Mesas: um só lugar na página, com o status em cima e a lista em tabela */}
         <section aria-labelledby="open-tables" className="space-y-6">
           <SectionHeading

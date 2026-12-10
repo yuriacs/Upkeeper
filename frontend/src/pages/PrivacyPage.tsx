@@ -55,6 +55,12 @@ function BodyPt() {
             o histórico de decks que você recebeu nos sorteios, com o resultado das partidas.
           </li>
           <li>
+            <strong>Retrospectiva do ano:</strong> de cada partida jogada na mesa virtual, guardamos só os seus números
+            (as cartas que você jogou, quantas fichas criou, os dados e moedas que rolou, a sua menor vida e quanto a
+            partida durou) e o total de horas de cada ano, para montar a sua retrospectiva. Eles ficam depois que o
+            rever da partida expira e são apagados junto com a conta.
+          </li>
+          <li>
             <strong>Foto de perfil (opcional):</strong> se você enviar uma, guardamos uma versão pequena e quadrada, sem os
             dados escondidos do arquivo (como o lugar onde a foto foi tirada). Ela aparece nas mesas e no seu perfil
             público. Você pode remover quando quiser, e ela é apagada junto com a conta.
@@ -125,6 +131,12 @@ function BodyPt() {
             “Jogador 3”... Qualquer jogador da partida desliga o link.
           </li>
           <li>
+            A sua <strong>retrospectiva do ano</strong> é só sua e mostra o nome de quem mais jogou com você (como no
+            histórico). Nas imagens para postar, só aparecem o nome e a foto de quem autorizou o nome nos posts do
+            Upkeeper; os outros ficam como “Alguém”. A página do Upkeeper em números é pública e só tem somas, sem nome
+            de ninguém.
+          </li>
+          <li>
             As imagens das cartas vêm do Scryfall (scryfall.com): ao carregá-las, seu navegador se conecta aos
             servidores deles. Na importação de decks, nosso servidor consulta o Scryfall só com os nomes das cartas.
             Para estimar o bracket, a lista de cartas do deck (sem nome, e-mail ou qualquer dado seu) é enviada ao
@@ -190,7 +202,7 @@ function BodyPt() {
       <Section title="Por quanto tempo">
         <p>
           Enquanto sua conta existir. Ao excluir a conta, apagamos o perfil privado, a impressão digital do e-mail, a
-          senha, os decks e os precons marcados; nos sorteios antigos de outras pessoas, seu nome é substituído por
+          senha, os decks, os precons marcados e os números da retrospectiva; nos sorteios antigos de outras pessoas, seu nome é substituído por
           "(conta excluída)".
         </p>
       </Section>
@@ -230,6 +242,12 @@ function BodyEn() {
           <li>
             <strong>With an account:</strong> username, the precons you mark as yours, the decks you import, and the
             history of decks you were dealt, with the game results.
+          </li>
+          <li>
+            <strong>Year in review:</strong> from each game played on the virtual table we keep only your numbers (the
+            cards you played, how many tokens you made, the dice and coins you rolled, your lowest life and how long the
+            game lasted) and your total hours for each year, to build your recap. They stay after the game's replay
+            expires and are deleted with your account.
           </li>
           <li>
             <strong>Profile photo (optional):</strong> if you upload one, we keep a small square version without the
@@ -301,6 +319,12 @@ function BodyEn() {
             appear as “Player 2”, “Player 3”... Any player in the game can turn the link off.
           </li>
           <li>
+            Your <strong>year in review</strong> is yours alone and shows the names of the people who played with you the
+            most (as in your history). In the images to post, only the name and photo of people who allowed their name
+            in Upkeeper's posts appear; the others show as “Someone”. The Upkeeper in numbers page is public and has
+            only totals, with nobody's name.
+          </li>
+          <li>
             Card images come from Scryfall (scryfall.com): when they load, your browser connects to their servers. When
             importing decks, our server queries Scryfall with card names only. To estimate the bracket, the deck's card
             list (without your name, email or any other data of yours) is sent to Commander Spellbook
@@ -367,7 +391,7 @@ function BodyEn() {
       <Section title="How long we keep it">
         <p>
           For as long as your account exists. When you delete your account, we erase your private profile, the email
-          fingerprint, your password, decks and marked precons; in other people's past deals, your name is replaced with
+          fingerprint, your password, decks, marked precons and your year in review numbers; in other people's past deals, your name is replaced with
           "(deleted account)".
         </p>
       </Section>

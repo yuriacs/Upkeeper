@@ -106,6 +106,47 @@ class PlayTime(models.Model):
         return f"{self.user_id}: {self.seconds // 3600} h"
 
 
+class PlayYear(models.Model):
+    """
+    Horas jogadas de cada conta em cada ano, para a retrospectiva do ano (accounts/recap.py): a mesma
+    soma do PlayTime, separada por ano. A de 2026 começou com o total do PlayTime, que até então só
+    tinha partidas de 2026 (o PlayTime existe desde outubro de 2026).
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    year = models.PositiveSmallIntegerField("ano")
+    seconds = models.PositiveBigIntegerField(default=0)
+    games = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "tempo de jogo no ano"
+        verbose_name_plural = "tempo de jogo por ano"
+        constraints = [models.UniqueConstraint(fields=["user", "year"], name="unique_play_year")]
+
+    def __str__(self):
+        return f"{self.user_id} em {self.year}: {self.seconds // 3600} h"
+
+
+class PlayerGameStats(models.Model):
+    """
+    Os números de um jogador numa partida (cartas jogadas, comandante, fichas, dados, menor vida, se
+    ganhou), tirados da partida para rever ao salvar (tables/recap_stats.py). Servem à retrospectiva
+    do ano e ficam depois que a partida para rever some (REPLAY_DAYS). Sem coluna de texto: nomes de
+    cartas e contagens, compactados. Somem com a conta.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    # A partida para rever de onde saíram (sem chave estrangeira: ela some antes destes números)
+    replay_id = models.PositiveIntegerField("partida", db_index=True)
+    finished_at = models.DateTimeField("encerrada em", db_index=True)
+    data = ZlibJSONField("números (zlib)")
+
+    class Meta:
+        verbose_name = "números da partida"
+        verbose_name_plural = "números das partidas"
+        constraints = [models.UniqueConstraint(fields=["replay_id", "user"], name="unique_player_game_stats")]
+
+
 class GameReplay(models.Model):
     """
     Uma partida para rever (Histórico → Rever): o resumo de cada turno, compactado (zlib + JSON),

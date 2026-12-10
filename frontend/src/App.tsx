@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Award, Boxes, ChevronDown, Dices, History, Layers, Library, LogOut, Medal, Package, Shield, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
+import { Award, Boxes, ChevronDown, Dices, History, Layers, Library, LogOut, Medal, Package, Shield, Sparkles, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Logo from './components/Logo'
 import { AuthDialogProvider, useAuthDialog } from './components/auth/AuthDialog'
@@ -14,6 +14,7 @@ import { useAuth } from './lib/auth'
 import { useI18n, useT } from './lib/i18n'
 import { lazyPage } from './lib/lazyPage'
 import { legacyRedirect } from './lib/paths'
+import { featuredRecapYear } from './lib/recap'
 import { api } from './lib/api'
 import { useQuery } from '@tanstack/react-query'
 import { whileActive } from './lib/idle'
@@ -41,6 +42,7 @@ const PoolPage = lazyPage(() => import('./pages/PoolPage'))
 const CollectionPage = lazyPage(() => import('./pages/CollectionPage'))
 const PrivacyPage = lazyPage(() => import('./pages/PrivacyPage'))
 const ProfilePage = lazyPage(() => import('./pages/ProfilePage'))
+const RecapPage = lazyPage(() => import('./pages/RecapPage'))
 const PlaygroupsPage = lazyPage(() => import('./pages/PlaygroupsPage'))
 const PlaygroupJoin = lazyPage(() => import('./pages/PlaygroupsPage').then((m) => ({ default: m.PlaygroupJoin })))
 const PlaygroupPage = lazyPage(() => import('./pages/PlaygroupPage'))
@@ -194,6 +196,7 @@ function UserMenu() {
     }
   }, [open])
   if (!user) return null
+  const recapYear = featuredRecapYear() // dezembro e janeiro: a retrospectiva no topo do menu
   const item = ({ isActive }: { isActive: boolean }) =>
     `flex items-center gap-3 px-3 py-2 text-sm transition ${
       isActive ? 'text-gold' : 'text-parchment/80 hover:bg-parchment/5 hover:text-parchment'
@@ -222,6 +225,12 @@ function UserMenu() {
           role="menu"
           className="absolute top-full right-0 z-40 mt-2 min-w-52 overflow-hidden rounded-lg border border-line bg-ink/95 py-1 shadow-xl shadow-black/60 backdrop-blur-md animate-[fade-in_0.15s_ease-out]"
         >
+          {recapYear && (
+            <NavLink to="/recap?play" role="menuitem" className={item}>
+              <Sparkles className="h-4 w-4 text-gold" aria-hidden />
+              {t('{year} in review', { year: recapYear })}
+            </NavLink>
+          )}
           <NavLink to="/history" role="menuitem" className={item}>
             <History className="h-4 w-4" aria-hidden />
             {t('My history')}
@@ -554,6 +563,8 @@ export default function App() {
                 <Route path="/support" element={<SupportPage />} />
                 <Route path="/credits" element={<CreditsPage />} />
                 <Route path="/changelog" element={<ChangelogPage />} />
+                <Route path="/recap" element={<RecapPage />} />
+                <Route path="/recap/:year" element={<RecapPage />} />
                 <Route path="/tutorial" element={<TutorialPage />} />
                 <Route path="/pack-opening" element={<PackOpeningPage />} />
                 <Route path="/u/:username" element={<ProfilePage />} />

@@ -1,3 +1,4 @@
+import type { Recap, SiteRecap } from './recap'
 import type { Replay, ReplaySummary } from './replay'
 import type {
   NewAchievement,
@@ -327,6 +328,9 @@ export const api = {
   versus: (username: string) => request<Versus>(`/api/users/${encodeURIComponent(username)}/versus/`),
   myDraws: (page: number) => request<Paginated<MyDraw>>(`/api/auth/me/draws/?page=${page}`),
   myStats: () => request<MyStats>('/api/auth/me/stats/'),
+  /** Retrospectiva do ano: a da conta e a do site inteiro (aberta a todos) */
+  myRecap: (year: number) => request<Recap>(`/api/recap/${year}/me/`),
+  siteRecap: (year: number) => request<SiteRecap>(`/api/recap/${year}/`),
   /** Partidas para rever (só as suas) e uma partida inteira, turno a turno */
   myReplays: () => request<{ replays: ReplaySummary[] }>('/api/tables/replays/'),
   replay: (id: string) => request<Replay>(`/api/tables/replays/${encodeURIComponent(id)}/`),

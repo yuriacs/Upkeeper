@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { UserPlus } from 'lucide-react'
+import { Sparkles, UserPlus } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import DeckTile from '../components/DeckTile'
 import ReportImageButton from '../components/ReportImageButton'
@@ -12,6 +12,7 @@ import { useAuth } from '../lib/auth'
 import { fmtPlayed, monthLabel } from '../lib/duration'
 import { useI18n } from '../lib/i18n'
 import { isUploadedImage } from '../lib/moderation'
+import { defaultRecapYear } from '../lib/recap'
 import { ACHIEVEMENTS } from '../lib/achievements'
 import VersusCard from '../components/VersusCard'
 import Trophy from '../components/Trophy'
@@ -99,6 +100,15 @@ export default function ProfilePage() {
           </p>
         </div>
         <div className="ml-auto flex gap-2">
+          {mine && (
+            <Link
+              to="/recap?play"
+              className="inline-flex items-center gap-2 rounded-lg border border-gold/50 px-4 py-2 text-sm text-gold hover:bg-gold/10"
+            >
+              <Sparkles className="h-4 w-4" aria-hidden />
+              {t('{year} in review', { year: defaultRecapYear() })}
+            </Link>
+          )}
           {mine && (
             <Link to="/account" className="rounded-lg border border-parchment/25 px-4 py-2 text-sm text-gold hover:bg-parchment/5">
               {t('My account')}

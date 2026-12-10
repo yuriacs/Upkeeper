@@ -4,6 +4,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from accounts.profile import public_profile, versus
+from accounts.recap import my_recap, site_recap
 from accounts.views import avatar_image, playmat_image, sleeve_image, supporters_credits, supporters_wall
 from tables.sound_views import sound_file, sound_list
 from decks.views import (
@@ -42,6 +43,9 @@ urlpatterns = [
     path("api/auth/", include("accounts.urls")),
     path("api/users/<str:username>/", public_profile, name="public-profile"),
     path("api/users/<str:username>/versus/", versus, name="versus"),
+    # Retrospectiva do ano: a do site inteiro (aberta a todos) e a da conta
+    path("api/recap/<int:year>/", site_recap, name="site-recap"),
+    path("api/recap/<int:year>/me/", my_recap, name="my-recap"),
     path("api/avatar/<uuid:key>/", avatar_image, name="avatar"),
     path("api/playmat/<uuid:key>/", playmat_image, name="playmat"),
     path("api/sleeve/<uuid:key>/", sleeve_image, name="sleeve"),

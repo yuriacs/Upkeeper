@@ -587,8 +587,9 @@ class StackAndLibraryStateTests(TestCase):
 
     def test_impulse_and_helper(self):
         t = self.t
+        light = self.to("Light Up", "hand")  # antes de ver o topo: embaralhada, ela pode estar lá
         top = self.seat["zones"]["library"][:2]
-        t.card_action(1, self.to("Light Up", "hand"), 0)
+        t.card_action(1, light, 0)
         self.assertEqual(self.seat["zones"]["exile"], top)
         mine = self.to("Jailer", "battlefield")
         with self.assertRaises(state.ActionError):

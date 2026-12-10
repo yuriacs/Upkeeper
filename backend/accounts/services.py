@@ -81,7 +81,7 @@ def export_account(user) -> dict:
     from pools.models import CardArt, FavoriteCard, OwnedPrecon, UserDeck
     from pools.services.card_art import art_url, token_arts
 
-    from tables.models import PlayTime
+    from tables.models import PlayerGameStats, PlayTime, PlayYear
 
     from .avatar import avatar_url
 
@@ -122,6 +122,14 @@ def export_account(user) -> dict:
         "supporter": _supporter_export(user),
         "donation_claim": _donation_export(user),
         "seconds_played": PlayTime.objects.filter(user=user).values_list("seconds", flat=True).first() or 0,
+        # Retrospectiva do ano: as horas de cada ano e os números de cada partida (cartas, dados, vida)
+        "seconds_played_by_year": {
+            str(year): seconds for year, seconds in PlayYear.objects.filter(user=user).order_by("year").values_list("year", "seconds")
+        },
+        "game_numbers": [
+            {"finished_at": finished_at.isoformat(), **(data or {})}
+            for finished_at, data in PlayerGameStats.objects.filter(user=user).order_by("finished_at").values_list("finished_at", "data")
+        ],
         "decks": [
             {"name": d.name, "decklist": d.decklist_text, "created_at": d.created_at.isoformat()}
             for d in UserDeck.objects.filter(owner=user)
