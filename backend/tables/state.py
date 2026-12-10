@@ -1637,6 +1637,7 @@ class Table:
         """Põe (com a força/resistência impressa, ou 0/0) ou tira o contador de força/resistência."""
         self._require(user_id)
         owner, item = self._controlled(user_id, card_id)
+        item.pop("eot", None)  # o contador recomeça do impresso
         if item.get("stats"):
             item["stats"] = None
         elif item.get("face_down"):
@@ -2212,10 +2213,11 @@ class Table:
         self._log(seat, "resolve", card=entry["name"] or None, text=entry.get("text"), to=to,
                   owner=owner["name"] if owner and owner is not seat else None)
 
-    def unstack(self, user_id: int, sid, to) -> None:
+    def unstack(self, user_id: int, sid, to, log: bool = True) -> None:
         """
         Tira um item da pilha sem resolver: anular (a carta vai para o cemitério do dono), devolver
-        à mão, exilar ou pôr no topo do grimório. Habilidade anulada só some.
+        à mão, exilar ou pôr no topo do grimório. Habilidade anulada só some. Sem `log` quando quem
+        anula é o atalho de uma carta (o registro do atalho já diz o que foi anulado).
         """
         seat = self._require(user_id)
         if to not in STACK_TO:
@@ -2231,8 +2233,9 @@ class Table:
                 owner["zones"]["library"].insert(0, cid)
             else:
                 owner["zones"][to].append(cid)
-        self._log(seat, "unstack", card=entry["name"] or None, text=entry.get("text"), to=to if cid else None,
-                  owner=owner["name"] if owner and owner is not seat else None)
+        if log:
+            self._log(seat, "unstack", card=entry["name"] or None, text=entry.get("text"), to=to if cid else None,
+                      owner=owner["name"] if owner and owner is not seat else None)
 
     def stack_view(self) -> list[dict]:
         seats = {s["user_id"]: s["seat"] for s in self.data["seats"].values()}
@@ -2400,6 +2403,7 @@ class Table:
         """
         seat = self._require(user_id)
         owner, item = self._on_field(card_id)
+        item.pop("eot", None)  # a força/resistência recomeça (2/2 virada para baixo, a impressa virada para cima)
         if item.get("face_down"):
             item["face_down"] = False
             item["stats"] = _base_stats(owner["cards"][card_id])
@@ -2734,7 +2738,7 @@ class Table:
     # ---- atalhos de carta (tables/card_actions.py) ------------------------------------------
 
     def card_action(
-        self, user_id: int, card_id: str, index, pick=None, n=None, image=None, target=None, player=None
+        self, user_id: int, card_id: str, index, pick=None, n=None, image=None, target=None, player=None, back=None
     ) -> dict | None:
         """
         Usa o atalho `index` da carta: o que o texto dela diz (buscar terreno, criar fichas, comprar...).
@@ -2746,9 +2750,11 @@ class Table:
 
         Busca em duas etapas: sem `pick`, devolve as cartas do grimório que servem (sem mudar nada);
         com `pick` (ids escolhidos), executa. Devolver do cemitério é igual, com as cartas do
-        cemitério. Atalhos num alvo recebem a carta do campo em `target`; dano, o jogador em `player`. Fichas recebem a imagem (`image`) escolhida pelo
-        cliente no Scryfall; quantidade variável (X) vem em `n`. Devolve {"pick": [...]} ou
-        {"peek": n} (vidência: o cliente abre o topo do grimório) quando há algo para o cliente fazer.
+        cemitério. Atalhos num alvo recebem a carta do campo em `target`; dano, o jogador em `player`;
+        anular vale para o topo da pilha. Fichas recebem a imagem (`image`) escolhida pelo cliente no
+        Scryfall; monarca e iniciativa, a imagem e o verso (`back`) da carta de ajuda; quantidade
+        variável (X) vem em `n`. Devolve {"pick": [...]} ou {"peek": n} (vidência: o cliente abre o
+        topo do grimório) quando há algo para o cliente fazer.
         """
         seat = self._require(user_id)
         owner = self._owner_of(card_id) if isinstance(card_id, str) else None
@@ -2774,6 +2780,8 @@ class Table:
         count = act.get("n", 1) or (n if isinstance(n, int) and not isinstance(n, bool) and 1 <= n <= 20 else None)
         if count is None:
             raise ActionError("bad_amount")
+        if kind == "self" and item is None:
+            raise ActionError("not_on_battlefield")  # na própria carta: só com ela no campo
         if kind == "search" and pick is None:
             return {"pick": [self._card_obj(seat, c) for c in seat["zones"]["library"] if _search_fits(seat["cards"][c], act)]}
         if kind == "regrow" and pick is None:
@@ -2781,12 +2789,18 @@ class Table:
         aim = self._action_target(user_id, act, target, player)
         # Primeiro o registro (o desfazer mostra o primeiro da jogada); se o efeito for recusado, ele sai
         seq, size = self.data["seq"], len(self.data["log"])
-        extra = {"do": act["do"]} if kind == "target" else {}
+        extra = {"do": act["do"]} if kind in ("target", "self", "team") else {}
+        if act.get("do") == "pump":  # +N/+N até o fim do turno: o registro diz quanto
+            extra["p"], extra["t"] = act["p"] * count, act["t"] * count
+        elif kind == "helper":
+            extra["do"] = "initiative" if act["name"] == "The Initiative" else "monarch"
+        elif kind == "untap":
+            extra["do"] = "/".join(act["what"])  # "land": o registro diz o que desvirou
         if aim:
             extra["to"] = aim[2]
         self._log(seat, "card_action", card=card["name"], act=kind, n=count, ref=card_id, **extra)
         try:
-            return self._apply_action(user_id, seat, card_id, card, act, index, count, item, spell, pick, image, aim)
+            return self._apply_action(user_id, seat, card_id, card, act, index, count, item, spell, pick, image, aim, back)
         except ActionError:
             # Os efeitos conferem tudo antes de mexer: só o registro precisa sair
             del self.data["log"][size:]
@@ -2796,8 +2810,19 @@ class Table:
     def _action_target(self, user_id: int, act: dict, target, player) -> tuple | None:
         """
         Alvo do atalho, conferido antes de mexer em qualquer coisa: ("card", (dono, item), nome) para
-        uma carta do campo que serve, ("player", lugar, nome) para dano num jogador; None sem alvo.
+        uma carta do campo que serve, ("player", lugar, nome) para dano ou perda de vida de um
+        jogador, ("stack", item da pilha, nome) para anular o topo da pilha; None sem alvo.
         """
+        if act["k"] == "counter":
+            stack = self.data.get("stack") or []
+            if not stack:
+                raise ActionError("stack_empty")
+            entry = stack[-1]
+            owner = self.seat_of(entry["uid"])
+            card = owner["cards"].get(entry["card"]) if owner and entry.get("card") else None
+            if not _stack_fits(entry, card, act, user_id):
+                raise ActionError("bad_target")
+            return "stack", entry, entry["name"] or None
         if act["k"] == "target":
             owner, item = self._on_field(str(target)) if isinstance(target, str) else (None, None)
             if item is None:
@@ -2806,14 +2831,16 @@ class Table:
                 raise ActionError("bad_target")
             name = None if item.get("face_down") else owner["cards"][item["id"]]["name"]
             return "card", (owner, item), name
-        if act["k"] == "damage":
+        if act["k"] in ("damage", "lose"):
             seat = self.seat_of(player) if isinstance(player, int) and not isinstance(player, bool) else None
             if seat is None:
                 raise ActionError("bad_target")
             return "player", seat, seat["name"]
         return None
 
-    def _apply_action(self, user_id, seat, card_id, card, act, index, count, item, spell, pick, image, aim=None) -> dict | None:
+    def _apply_action(
+        self, user_id, seat, card_id, card, act, index, count, item, spell, pick, image, aim=None, back=None
+    ) -> dict | None:
         kind, acts = act["k"], card["acts"]
         result = None
         if kind == "search":
@@ -2839,7 +2866,7 @@ class Table:
                     before = s["life"]
                     s["life"] = max(-LIFE_LIMIT, s["life"] - count)
                     lost += before - s["life"]
-            gain = lost if act.get("gain_lost") else act.get("gain", 0)
+            gain = lost if act.get("gain_lost") else count if act.get("gain_x") else act.get("gain", 0)
             seat["life"] = min(LIFE_LIMIT, seat["life"] + gain)
         elif kind == "gain":
             seat["life"] = min(LIFE_LIMIT, seat["life"] + count)
@@ -2847,19 +2874,34 @@ class Table:
             self._do_wipe(user_id, act, card_id)
         elif kind == "target":
             self._do_target(user_id, act, count, *aim[1])
+        elif kind == "self":
+            self._do_target(user_id, act, count, self._owner_of(card_id), item)
+        elif kind == "team":
+            self._do_team(user_id, act, item)
         elif kind == "damage":
             aim[1]["life"] = max(-LIFE_LIMIT, aim[1]["life"] - count)
+        elif kind == "lose":  # "target opponent loses 2 life and you gain 2 life"
+            aim[1]["life"] = max(-LIFE_LIMIT, aim[1]["life"] - count)
+            seat["life"] = min(LIFE_LIMIT, seat["life"] + act.get("gain", 0))
         elif kind == "regrow":
             self._do_regrow(seat, act, pick, card_id)
+        elif kind == "impulse":  # exilar do topo (o registro do exílio mostra quais)
+            self.draw_to(user_id, count, "exile")
+        elif kind == "counter":
+            self.unstack(user_id, aim[1]["sid"], act.get("to", "graveyard"), log=False)
+        elif kind == "helper":  # monarca ou iniciativa: a que estava com outro jogador sai
+            self.create_token(user_id, act["name"], image, back=back or "", helper=True, log=False)
+        elif kind == "untap":
+            self._do_untap(user_id, act, item)
         else:
             raise ActionError("bad_action")
-        # Custo: vida, virar e sacrificar (a carta vai para o cemitério depois do efeito)
+        # Custo: vida, virar e sacrificar (a carta vai para o cemitério depois do efeito). Virar para
+        # pagar uma habilidade não gera mana (só virar a carta à mão, para pagar uma mágica)
         if act.get("life"):
             seat["life"] = max(-LIFE_LIMIT, seat["life"] - act["life"])
         owner = self._owner_of(card_id)
         if item is not None and act.get("tap") and not act.get("sac") and owner is not None and not item["tapped"]:
             item["tapped"] = True
-            self._mana_from_tap(owner, item)
         if owner is not None:
             where, _ = self._find(owner, card_id)
             last = index == len(acts) - 1 or act.get("mode")  # um modo de "Choose one" gasta a mágica
@@ -2901,23 +2943,99 @@ class Table:
         self._log(seat, "search_put", n=len(ids), text=", ".join(shown) if shown else None)
 
     def _do_target(self, user_id: int, act: dict, count: int, owner: dict, item: dict) -> None:
-        """Destruir, exilar, devolver à mão, virar, desvirar ou pôr marcadores na carta escolhida."""
+        """
+        Na carta escolhida (ou na própria, nos atalhos "self"): destruir, exilar, devolver à mão,
+        virar, desvirar, pôr marcadores, +N/+N até o fim do turno, criar cópias (fichas), fazer
+        sair e voltar (blink) ou mandar para o grimório do dono (topo, fundo ou embaralhada).
+        """
         do = act["do"]
         if do in ("destroy", "exile", "bounce"):
             to = {"destroy": "graveyard", "exile": "exile", "bounce": "hand"}[do]
             self.move(user_id, item["id"], to, log=False)
         elif do in ("tap", "untap"):
-            if item["tapped"] != (do == "tap"):
-                item["tapped"] = do == "tap"
-                self._mana_from_tap(owner, item)
+            # Virar ou desvirar por efeito não mexe na mana: virar o terreno de outro não dá mana a
+            # ele, e desvirar o seu ("untap target Forest") é para gerar de novo, não devolver a que gerou
+            item["tapped"] = do == "tap"
+        elif do == "tuck":
+            self._tuck(user_id, act, owner, item)
         elif do == "counters":
             counters = item["counters"]
             kind = act.get("c", "+1/+1")
             if kind not in counters and len(counters) >= MAX_COUNTER_KINDS:
                 raise ActionError("bad_counter")
             counters[kind] = min(999, counters.get(kind, 0) + count)
+        elif do == "pump":
+            _pump(item, owner["cards"].get(item["id"]), act["p"] * count, act["t"] * count)
+        elif do == "copy":
+            seat = self.seat_of(user_id)
+            if sum(1 for c in seat["cards"].values() if c.get("token")) + count > MAX_TOKENS:
+                raise ActionError("too_many_tokens")
+            for _ in range(count):
+                self.clone(user_id, item["id"], log=False)
+        elif do == "blink":
+            self._blink(user_id, act, owner, item)
         else:
             raise ActionError("bad_action")
+
+    def _blink(self, user_id: int, act: dict, owner: dict, item: dict) -> None:
+        """
+        Sai e volta (Ephemerate, Conjurer's Closet): a carta volta nova, no mesmo lugar e sob o
+        controle do dono, sem marcadores e sem o que estava preso nela. Ficha exilada some.
+        """
+        card = owner["cards"][item["id"]]
+        if card.get("token"):
+            self.move(user_id, item["id"], "exile", log=False)
+            return
+        field = owner["zones"]["battlefield"]
+        field.remove(item)
+        self._detach_from(item)
+        back = _field_item(item["id"], item["x"], item["y"], card)
+        if act.get("tapped"):
+            back["tapped"] = True
+        field.append(back)
+
+    def _tuck(self, user_id: int, act: dict, owner: dict, item: dict) -> None:
+        """
+        Para o grimório do dono (Condemn: fundo; Chaos Warp: embaralhada nele). O comandante vai para
+        a zona de comando, que é o que o dono escolhe quase sempre (e tirá-lo do grimório daria trabalho).
+        """
+        card = owner["cards"][item["id"]]
+        if card.get("commander") and not card.get("token"):
+            field = owner["zones"]["battlefield"]
+            field.remove(item)
+            self._detach_from(item)
+            back = _field_item(item["id"], CMD_X, 0.0, card)
+            back["slot"] = self._cmd_slot(owner)
+            field.append(back)
+            return
+        self.move(user_id, item["id"], "library", position="bottom" if act["pos"] == "bottom" else "top", log=False)
+        if act["pos"] == "shuffle":
+            _random.shuffle(owner["zones"]["library"])
+
+    def _do_untap(self, user_id: int, act: dict, source: dict | None) -> None:
+        """
+        Desvira tudo de um tipo que você controla ("untap all lands you control"; "other": menos a
+        própria). Como no desvirar por efeito, a mana que as cartas já geraram fica.
+        """
+        for s in self.data["seats"].values():
+            for it in s["zones"]["battlefield"]:
+                if not it["tapped"] or it.get("slot") is not None or (act.get("other") and it is source):
+                    continue
+                if (it.get("controller") or s["user_id"]) == user_id and _types_fit(_field_types(s["cards"].get(it["id"]), it), act["what"]):
+                    it["tapped"] = False
+
+    def _do_team(self, user_id: int, act: dict, source: dict | None) -> None:
+        """+N/+N até o fim do turno nas suas criaturas ("other": menos a própria), nas dos oponentes ou em todas."""
+        who = act.get("who", "you")
+        for s in self.data["seats"].values():
+            for it in s["zones"]["battlefield"]:
+                card = s["cards"].get(it["id"])
+                if it.get("slot") is not None or not _is_creature(card, it):
+                    continue
+                mine = (it.get("controller") or s["user_id"]) == user_id
+                if (who == "you" and not mine) or (who == "opp" and mine) or (act.get("other") and it is source):
+                    continue
+                _pump(it, card, act["p"], act["t"])
 
     def _do_regrow(self, seat: dict, act: dict, pick, source: str) -> None:
         """Cartas escolhidas no cemitério: para a mão ou para o campo (viradas, se o texto pede)."""
@@ -2972,7 +3090,7 @@ class Table:
             if self._owner_of(cid) is not None:
                 self.move(user_id, cid, act["to"], log=False)
 
-    def clone(self, user_id: int, card_id: str) -> None:
+    def clone(self, user_id: int, card_id: str, log: bool = True) -> None:
         """Cópia (ficha) de uma carta do campo (sua ou de um oponente); a cópia entra no seu campo."""
         seat = self._require(user_id)
         owner, item = self._on_field(card_id)
@@ -2986,8 +3104,12 @@ class Table:
         x, y = (item["x"] + 0.04, item["y"] + 0.06) if here else self._free_spot(user_id, card)
         copy = _field_item(cid, min(1.0, x), min(1.0, y), card)
         copy["stats"] = dict(item["stats"]) if item.get("stats") else copy["stats"]  # copia como está agora
+        if copy["stats"] and item.get("eot"):  # ... menos o "+N/+N até o fim do turno", que não se copia
+            copy["stats"]["p"] -= item["eot"]["p"]
+            copy["stats"]["t"] -= item["eot"]["t"]
         seat["zones"]["battlefield"].append(copy)
-        self._log(seat, "clone", card=src["name"])
+        if log:
+            self._log(seat, "clone", card=src["name"])
 
     def roll(self, user_id: int, sides: int) -> None:
         seat = self._require(user_id)
@@ -3091,8 +3213,11 @@ class Table:
                 if s.get("deck"):
                     self._log(s, "reveal_deck", deck=s["deck"]["name"])
         _ach(nxt)["turns"] += 1  # turnos próprios (Speedrun)
-        for s in seats:  # a mana que sobrou se perde quando o turno acaba
+        for s in seats:  # a mana que sobrou se perde quando o turno acaba, e o "+N/+N até o fim do turno"
             s["mana"] = {}
+            for it in s["zones"]["battlefield"]:
+                if "eot" in it:
+                    _end_of_turn(it)
         extra = {"took": took} if took is not None else {}
         if active is not None:
             self._replay_turn(turn["number"] - 1, self.seat_of(active), took)
@@ -3558,6 +3683,7 @@ def _field_card(item: dict, c: dict, owner: dict, controller, found: dict, hidde
         "attach": None if hidden else c.get("attach"),
         "symbols": _symbols(item),
         "slot": item.get("slot"),
+        **({"eot": dict(item["eot"])} if item.get("eot") else {}),
         **({"acts": [dict(a) for a in c["acts"]]} if c.get("acts") and not hidden else {}),
         **({"trig": [dict(g) for g in c["trig"]]} if c.get("trig") and not hidden else {}),
         **({"lights": list(c["lights"])} if c.get("lights") and not hidden else {}),
@@ -3745,12 +3871,15 @@ def _types_fit(types: set[str], want: list[str]) -> bool:
 
 
 def _target_fits(card: dict | None, item: dict, act: dict, owner_id: int, user_id: int) -> bool:
-    """A carta do campo serve de alvo? (o tipo e, se o texto pede, de quem é: sua ou de um oponente)"""
-    if item.get("face_down"):
-        types = {"creature"}  # virada para baixo é uma criatura 2/2 sem nome
-    else:
-        types = set((card or {}).get("types") or ()) or {_kind_of(card, item)}
-    if not _types_fit(types, act["what"]):
+    """
+    A carta do campo serve de alvo? (o tipo e, se o texto pede, de quem é: sua ou de um oponente;
+    "populate": só fichas). O comandante na zona de comando não está no campo.
+    """
+    if item.get("slot") is not None:
+        return False
+    if not _types_fit(_field_types(card, item), act["what"]):
+        return False
+    if act.get("token") and not (card or {}).get("token"):
         return False
     controller = item.get("controller") or owner_id
     if act.get("ctl") == "opp" and controller == user_id:
@@ -3760,8 +3889,69 @@ def _target_fits(card: dict | None, item: dict, act: dict, owner_id: int, user_i
     return True
 
 
+def _field_types(card: dict | None, item: dict) -> set[str]:
+    """Tipos de uma carta do campo; virada para baixo é uma criatura 2/2 sem nome."""
+    if item.get("face_down"):
+        return {"creature"}
+    return set((card or {}).get("types") or ()) or {_kind_of(card, item)}
+
+
+def _stack_fits(entry: dict, card: dict | None, act: dict, user_id: int) -> bool:
+    """
+    O topo da pilha serve para o "anular" do atalho? Mágica ou habilidade, o tipo da mágica
+    ("noncreature", "instant or sorcery") e, em "you don't control", que não seja sua.
+    """
+    if act.get("ctl") == "opp" and entry["uid"] == user_id:
+        return False
+    if act.get("any"):
+        return True
+    if act.get("ability"):
+        return not entry.get("card")
+    if not entry.get("card"):
+        return False
+    want = act.get("what") or []
+    types = set((card or {}).get("types") or ()) or {_kind_of(card)}
+    if types & {w[3:] for w in want if w.startswith("non")}:
+        return False
+    plain = [w for w in want if not w.startswith("non")]
+    return not plain or _types_fit(types, plain)
+
+
 def _regrow_fits(card: dict, act: dict) -> bool:
     return _types_fit(set(card.get("types") or ()), act.get("types") or [])
+
+
+def _is_creature(card: dict | None, item: dict) -> bool:
+    if item.get("face_down"):
+        return True
+    return "creature" in set((card or {}).get("types") or ()) or _kind_of(card, item) == "creature"
+
+
+def _pump(item: dict, card: dict | None, p: int, t: int) -> None:
+    """
+    +N/+N (ou -N/-N) até o fim do turno: muda o contador de força/resistência e guarda quanto mudou
+    em "eot", que volta quando o próximo turno começa (Table._start_turn).
+    """
+    stats = item.get("stats")
+    if not stats:
+        stats = item["stats"] = {"p": 2, "t": 2} if item.get("face_down") else (_base_stats(card or {}) or {"p": 0, "t": 0})
+    before = dict(stats)
+    stats["p"] = max(-99, min(999, stats["p"] + p))
+    stats["t"] = max(-99, min(999, stats["t"] + t))
+    eot = item.setdefault("eot", {"p": 0, "t": 0})
+    eot["p"] += stats["p"] - before["p"]
+    eot["t"] += stats["t"] - before["t"]
+    if not eot["p"] and not eot["t"]:
+        del item["eot"]
+
+
+def _end_of_turn(item: dict) -> None:
+    """O que valia "até o fim do turno" acaba: a força/resistência volta (sem mexer no que o jogador mudou à mão)."""
+    eot = item.pop("eot", None)
+    stats = item.get("stats")
+    if eot and stats:
+        stats["p"] = max(-99, min(999, stats["p"] - eot["p"]))
+        stats["t"] = max(-99, min(999, stats["t"] - eot["t"]))
 
 
 # Básicos de mesas carregadas antes dos subtipos guardados
@@ -3785,6 +3975,9 @@ def _action_fields(row: dict) -> dict:
         out["trig"] = trig
     if card_actions.enters_tapped(row["name"], text):
         out["etb_tapped"] = True
+    counters = card_actions.etb_counters(row["name"], text)
+    if counters:
+        out["etb_counters"] = counters
     front = type_line.split(" // ")[0]
     if "Land" in front:
         sub = [s for s in card_actions.LAND_SUBTYPES if s in front.partition(" — ")[2].split()]
@@ -3821,7 +4014,8 @@ def _attach_kind(type_line: str) -> str | None:
 def _field_item(cid: str, x: float, y: float, card: dict | None = None) -> dict:
     """
     Carta entrando no campo. Criaturas (e veículos) já entram com o contador de força/resistência
-    impresso; planeswalkers, com os marcadores de lealdade iniciais; "This land enters tapped.", virada.
+    impresso; planeswalkers, com os marcadores de lealdade iniciais; "This land enters tapped.", virada;
+    "enters with two +1/+1 counters on it", com os marcadores.
     """
     item = {"id": cid, "x": x, "y": y, "tapped": bool(card and card.get("etb_tapped")), "counters": {}, "stats": None}
     if card:
@@ -3829,6 +4023,9 @@ def _field_item(cid: str, x: float, y: float, card: dict | None = None) -> dict:
         loyalty = _stat_int(card.get("loyalty"))
         if loyalty:
             item["counters"]["Loyalty"] = loyalty
+        for kind, n in (card.get("etb_counters") or {}).items():
+            if len(item["counters"]) < MAX_COUNTER_KINDS:
+                item["counters"][kind] = min(999, n)
     return item
 
 

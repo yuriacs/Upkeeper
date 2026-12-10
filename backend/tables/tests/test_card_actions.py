@@ -185,7 +185,8 @@ class TargetedParseTests(TestCase):
         self.assertEqual(parse("X", "Instant", "Destroy target creature with flying."), [])
         self.assertEqual(parse("X", "Instant", "Destroy target artifact and target enchantment."), [])
         # Sai e volta (blink) não é exilar; habilidade entre aspas é da ficha, não da carta
-        self.assertEqual(parse("X", "Instant", "Exile target nonland permanent. Return it to the battlefield tapped under its owner's control."), [])
+        self.assertEqual(parse("X", "Instant", "Exile target nonland permanent. Return it to the battlefield tapped under its owner's control."),
+                         [{"k": "target", "do": "blink", "what": ["nonland"], "tapped": True}])
         self.assertEqual(
             [a["k"] for a in parse("X", "Sorcery", 'Create a 1/1 red Devil creature token with "When this token dies, it deals 1 damage to any target."')],
             ["tokens"],
@@ -230,6 +231,178 @@ class TargetedParseTests(TestCase):
         )
         self.assertEqual(triggers("At the beginning of each combat, goad target creature.")[0]["who"], "each")
         self.assertEqual(triggers("At the beginning of each opponent's upkeep, that player loses 1 life.")[0]["who"], "opp")
+
+
+class MoreParseTests(TestCase):
+    """Atalhos de 12/2026: "may", X, a própria carta, até o fim do turno, cópia, sai e volta, perder vida."""
+
+    def test_may_and_variable_amounts(self):
+        self.assertEqual(parse("Lu Xun", "Creature", "Whenever Lu Xun deals damage to an opponent, you may draw a card."),
+                         [{"k": "draw", "n": 1}])
+        self.assertEqual(parse("X", "Sorcery", "Draw a card for each creature you control.")[0], {"k": "draw", "n": 0})
+        self.assertEqual(parse("Blue Sun", "Sorcery", "Draw X cards.")[0], {"k": "draw", "n": 0})
+        self.assertEqual(parse("X", "Creature", "When this creature enters, you gain 1 life for each Elf you control.")[0],
+                         {"k": "gain", "n": 0})
+        # "draws" é de outro jogador: a roda (wheel) mexe na mão de todos, sem atalho
+        self.assertEqual(parse("Wheel of Fate", "Sorcery", "Each player discards their hand, then draws seven cards."), [])
+        self.assertEqual(parse("X", "Enchantment", "Whenever a creature dies, you gain an emblem."), [])
+        self.assertEqual(parse("Exsanguinate", "Sorcery", "Each opponent loses X life. You gain life equal to the life lost this way."),
+                         [{"k": "drain", "n": 0, "gain_lost": True}])
+
+    def test_self_counters_and_pump(self):
+        self.assertEqual(parse("Animar, Soul of Elements", "Creature", "Whenever you cast a creature spell, put a +1/+1 counter on Animar."),
+                         [{"k": "self", "do": "counters", "n": 1, "c": "+1/+1"}])
+        self.assertEqual(parse("X", "Land", "{1}, {T}: Put a storage counter on this land.")[0],
+                         {"k": "self", "do": "counters", "n": 1, "c": "Storage", "tap": True})
+        self.assertEqual(parse("X", "Creature", "{6}{R}{R}: Monstrosity 3.")[0], {"k": "self", "do": "counters", "n": 3, "c": "+1/+1"})
+        self.assertEqual(parse("Nantuko Husk", "Creature", "Sacrifice a creature: Nantuko Husk gets +2/+2 until end of turn."),
+                         [{"k": "self", "do": "pump", "p": 2, "t": 2}])
+        self.assertEqual(parse("X", "Creature", "{R}: This creature gets +1/+0 until end of turn.")[0], {"k": "self", "do": "pump", "p": 1, "t": 0})
+        # "it" pode ser outra criatura ("Whenever a creature attacks, it gets..."): sem atalho
+        self.assertEqual(parse("X", "Enchantment", "Whenever a creature you control attacks, it gets +1/+0 until end of turn."), [])
+
+    def test_target_and_team_pump(self):
+        self.assertEqual(parse("Giant Growth", "Instant", "Target creature gets +3/+3 until end of turn."),
+                         [{"k": "target", "do": "pump", "what": ["creature"], "p": 3, "t": 3}])
+        self.assertEqual(parse("X", "Instant", "Target creature an opponent controls gets -2/-2 until end of turn.")[0]["ctl"], "opp")
+        self.assertEqual(parse("Overrun", "Sorcery", "Creatures you control get +3/+3 and gain trample until end of turn."),
+                         [{"k": "team", "do": "pump", "p": 3, "t": 3}])
+        self.assertEqual(parse("Infest", "Sorcery", "All creatures get -2/-2 until end of turn.")[0]["who"], "all")
+        self.assertEqual(parse("X", "Sorcery", "Until end of turn, other creatures you control get +1/+1 and gain haste.")[0],
+                         {"k": "team", "do": "pump", "p": 1, "t": 1, "other": True})
+        self.assertEqual(parse("X", "Sorcery", "White creatures you control get +1/+1 until end of turn."), [])
+
+    def test_bounce_own_other_target_blink_copy_lose(self):
+        karoo = "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {G}{W}."
+        self.assertEqual(parse("Karoo", "Land", karoo), [{"k": "target", "do": "bounce", "what": ["land"], "ctl": "you"}])
+        oring = ("When this enchantment enters, exile another target nonland permanent.\n"
+                 "When this enchantment leaves the battlefield, return the exiled card to the battlefield under its owner's control.")
+        self.assertEqual(parse("Oblivion Ring", "Enchantment", oring), [{"k": "target", "do": "exile", "what": ["nonland"]}])
+        self.assertEqual(parse("X", "Enchantment", "When this enchantment enters, exile target nonland permanent an opponent controls "
+                                                   "until this enchantment leaves the battlefield.")[0]["ctl"], "opp")
+        self.assertEqual(parse("Eldrazi Displacer", "Creature", "{2}{C}: Exile another target creature, then return it to the battlefield "
+                                                               "tapped under its owner's control."),
+                         [{"k": "target", "do": "blink", "what": ["creature"], "tapped": True}])
+        self.assertEqual(parse("Flickerwisp", "Creature", "When this creature enters, exile another target permanent. Return that card to "
+                                                          "the battlefield under its owner's control at the beginning of the next end step."), [])
+        kiki = ("{T}: Create a token that's a copy of target nonlegendary creature you control, except it has haste. "
+                "Sacrifice it at the beginning of the next end step.")
+        self.assertEqual(parse("Kiki-Jiki", "Creature", kiki),
+                         [{"k": "target", "do": "copy", "what": ["creature"], "ctl": "you", "tap": True}])
+        self.assertEqual(parse("X", "Sorcery", "Populate.")[0]["token"], True)
+        self.assertEqual(parse("Sovereign's Bite", "Sorcery", "Target player loses 3 life and you gain 3 life."),
+                         [{"k": "lose", "n": 3, "gain": 3}])
+
+    def test_enters_with_counters(self):
+        from tables.card_actions import enters_tapped, etb_counters
+
+        self.assertEqual(etb_counters("Fertilid", "Fertilid enters with two +1/+1 counters on it."), {"+1/+1": 2})
+        vivid = "This land enters tapped with two charge counters on it.\n{T}: Add {G}."
+        self.assertEqual(etb_counters("Vivid Grove", vivid), {"Charge": 2})
+        self.assertTrue(enters_tapped("Vivid Grove", vivid))
+        self.assertEqual(etb_counters("X", "Modular 2"), {"+1/+1": 2})
+        self.assertEqual(etb_counters("X", "This creature enters with X +1/+1 counters on it."), {})
+
+
+class MoreStateTests(TestCase):
+    def setUp(self):
+        self.t = state.Table(state.new_table("ACT3"))
+        self.t.join(1, "a")
+        self.t.join(2, "b")
+        rows = [
+            row("Forest", "Basic Land — Forest", "({T}: Add {G}.)", 5),
+            {**row("Husk", "Creature — Insect", "Sacrifice a creature: Husk gets +2/+2 until end of turn.\n"
+                                                "Whenever you cast a spell, put a +1/+1 counter on Husk."), "power": "1", "toughness": "1"},
+            {**row("Bear", "Creature — Bear", "", 3), "power": "2", "toughness": "2"},
+            {**row("Fertilid", "Creature — Elemental", "Fertilid enters with two +1/+1 counters on it."), "power": "0", "toughness": "0"},
+            row("Overrun", "Sorcery", "Creatures you control get +3/+3 and gain trample until end of turn."),
+            row("Infest", "Sorcery", "All creatures get -2/-2 until end of turn."),
+            row("Closet", "Artifact", "{T}: Exile target creature you control, then return that card to the battlefield under your control."),
+            row("Clone Spell", "Sorcery", "Create a token that's a copy of target creature."),
+            row("Bite", "Sorcery", "Target opponent loses 3 life and you gain 3 life."),
+            row("Grave", "Sorcery", "Each opponent loses X life and you gain X life."),
+        ]
+        for uid in (1, 2):
+            self.t.load_deck(uid, {"kind": "precon", "ref": "x", "name": "X"}, rows)
+        self.seat, self.other = self.t.seat_of(1), self.t.seat_of(2)
+
+    find = CardActionStateTests.find
+    to = CardActionStateTests.to
+
+    def item(self, cid, seat=None):
+        return next(i for i in (seat or self.seat)["zones"]["battlefield"] if i["id"] == cid)
+
+    def test_self_counters_and_pump_until_end_of_turn(self):
+        t = self.t
+        husk = self.to("Husk", "battlefield")
+        t.card_action(1, husk, 1)  # +1/+1 nela mesma
+        self.assertEqual(self.item(husk)["counters"], {"+1/+1": 1})
+        t.card_action(1, husk, 0)
+        t.card_action(1, husk, 0)
+        self.assertEqual(self.item(husk)["stats"], {"p": 5, "t": 5})
+        seen = {c["id"]: c for p in t.view(2)["players"] for c in p["battlefield"]}
+        self.assertEqual(seen[husk]["eot"], {"p": 4, "t": 4})  # os outros veem que é até o fim do turno
+        t.stat(1, husk, "p", 1)  # mudança à mão fica
+        t.pass_turn(1)
+        self.assertEqual(self.item(husk)["stats"], {"p": 2, "t": 1})
+        self.assertNotIn("eot", self.item(husk))
+        hand = self.to("Husk", "hand", self.other)
+        with self.assertRaises(state.ActionError):
+            t.card_action(2, hand, 0)  # na própria carta: só no campo
+
+    def test_team_pump_and_confirmable_all(self):
+        t = self.t
+        bear = self.to("Bear", "battlefield")
+        theirs = self.to("Bear", "battlefield", self.other)
+        t.card_action(1, self.to("Overrun", "hand"), 0)
+        self.assertEqual(self.item(bear)["stats"], {"p": 5, "t": 5})
+        self.assertEqual(self.item(theirs, self.other)["stats"], {"p": 2, "t": 2})
+        t.card_action(1, self.to("Infest", "hand"), 0)
+        self.assertEqual(self.item(bear)["stats"], {"p": 3, "t": 3})
+        self.assertEqual(self.item(theirs, self.other)["stats"], {"p": 0, "t": 0})  # morrer fica com o jogador
+        t.pass_turn(1)
+        self.assertEqual((self.item(bear)["stats"], self.item(theirs, self.other)["stats"]), ({"p": 2, "t": 2}, {"p": 2, "t": 2}))
+
+    def test_enters_with_counters_and_blink(self):
+        t = self.t
+        fert = self.to("Fertilid", "hand")
+        t.move(1, fert, "battlefield", 0.3, 0.6)
+        self.assertEqual(self.item(fert)["counters"], {"+1/+1": 2})
+        self.item(fert)["counters"]["+1/+1"] = 5
+        self.item(fert)["tapped"] = True
+        closet = self.to("Closet", "battlefield")
+        theirs = self.to("Bear", "battlefield", self.other)
+        with self.assertRaises(state.ActionError):
+            t.card_action(1, closet, 0, target=theirs)  # "you control"
+        t.card_action(1, closet, 0, target=fert)
+        back = self.item(fert)
+        self.assertEqual((back["counters"], back["tapped"], back["x"]), ({"+1/+1": 2}, False, 0.3))  # nova, no mesmo lugar
+        self.assertTrue(self.item(closet)["tapped"])
+
+    def test_copy_lose_and_drain_x(self):
+        t = self.t
+        theirs = self.to("Bear", "battlefield", self.other)
+        t.card_action(1, self.to("Clone Spell", "hand"), 0, target=theirs)
+        copies = [i for i in self.seat["zones"]["battlefield"] if self.seat["cards"][i["id"]].get("token")]
+        self.assertEqual(len(copies), 1)
+        self.assertEqual(self.seat["cards"][copies[0]["id"]]["name"], "Bear")
+        bite = self.to("Bite", "hand")
+        with self.assertRaises(state.ActionError):
+            t.card_action(1, bite, 0)  # sem jogador
+        t.card_action(1, bite, 0, player=2)
+        self.assertEqual((self.other["life"], self.seat["life"]), (state.STARTING_LIFE - 3, state.STARTING_LIFE + 3))
+        grave = self.to("Grave", "hand")
+        with self.assertRaises(state.ActionError):
+            t.card_action(1, grave, 0)  # X: o jogador diz quanto
+        t.card_action(1, grave, 0, n=2)
+        self.assertEqual((self.other["life"], self.seat["life"]), (state.STARTING_LIFE - 5, state.STARTING_LIFE + 5))
+
+    def test_commander_in_command_zone_is_not_a_target(self):
+        t = self.t
+        bear = self.to("Bear", "battlefield", self.other)
+        self.item(bear, self.other)["slot"] = 0
+        with self.assertRaises(state.ActionError):
+            t.card_action(1, self.to("Clone Spell", "hand"), 0, target=bear)
 
 
 class TargetedStateTests(TestCase):
@@ -315,3 +488,153 @@ class TargetedStateTests(TestCase):
         arena = self.to("Phyrexian Arena", "battlefield")
         field = {c["id"]: c for p in t.view(1)["players"] for c in p["battlefield"]}
         self.assertEqual(field[arena]["trig"][0]["w"], "upkeep")
+
+
+class StackAndLibraryParseTests(TestCase):
+    def test_impulse(self):
+        self.assertEqual(parse("X", "Sorcery", "Exile the top two cards of your library. Until end of turn, you may play those cards."),
+                         [{"k": "impulse", "n": 2}])
+        self.assertEqual(parse("X", "Sorcery", "Exile the top X cards of your library. You may play them this turn."), [{"k": "impulse", "n": 0}])
+        self.assertEqual(parse("X", "Sorcery", "Exile the top card of your library for each opponent."), [{"k": "impulse", "n": 0}])
+        # Virada para baixo fica de fora (o exílio da mesa é aberto)
+        self.assertEqual(parse("X", "Creature", "Whenever X attacks, exile the top card of your library face down."), [])
+        self.assertEqual(parse("X", "Sorcery", "Exile the top four cards of your library in a face-down pile."), [])
+
+    def test_counter(self):
+        self.assertEqual(parse("X", "Instant", "Counter target spell."), [{"k": "counter"}])
+        self.assertEqual(parse("X", "Instant", "Counter target noncreature spell."), [{"k": "counter", "what": ["noncreature"]}])
+        self.assertEqual(parse("X", "Instant", "Counter target instant or sorcery spell."), [{"k": "counter", "what": ["instant", "sorcery"]}])
+        self.assertEqual(parse("X", "Instant", "Counter target activated or triggered ability."), [{"k": "counter", "ability": True}])
+        self.assertEqual(parse("X", "Instant", "Counter target spell, activated ability, or triggered ability."), [{"k": "counter", "any": True}])
+        self.assertEqual(parse("X", "Instant", "Counter target spell you don't control."), [{"k": "counter", "ctl": "opp"}])
+        # Restrição que o modelo não confere fica com o jogador
+        self.assertEqual(parse("X", "Instant", "Counter target legendary spell."), [{"k": "counter"}])
+        self.assertEqual(parse("X", "Instant", "Counter target spell unless its controller pays {3}."), [])
+        self.assertEqual(parse("X", "Creature", "When this creature enters, counter target spell. If that spell is countered this way, "
+                                                "exile it instead of putting it into its owner's graveyard."), [{"k": "counter", "to": "exile"}])
+        self.assertEqual(parse("X", "Instant", "Counter target spell. If that spell is countered this way, put it on the bottom of "
+                                               "its owner's library instead of into that player's graveyard."), [])
+
+    def test_tuck_untap_helpers_and_connive(self):
+        self.assertEqual(parse("Condemn", "Instant", "Put target attacking creature on the bottom of its owner's library. "
+                                                     "Its controller gains life equal to its toughness."),
+                         [{"k": "target", "do": "tuck", "what": ["creature"], "pos": "bottom"}])
+        self.assertEqual(parse("X", "Instant", "The owner of target permanent shuffles it into their library, then reveals the top card of their library."),
+                         [{"k": "target", "do": "tuck", "what": ["permanent"], "pos": "shuffle"}])
+        self.assertEqual(parse("X", "Land", "{5}, {T}, Exile this land: Target creature's owner shuffles it into their library."),
+                         [{"k": "target", "do": "tuck", "what": ["creature"], "pos": "shuffle", "tap": True}])
+        self.assertEqual(parse("X", "Enchantment", "At the beginning of your end step, untap all lands you control."),
+                         [{"k": "untap", "what": ["land"]}])
+        self.assertEqual(parse("X", "Creature", "When you do, untap all other creatures you control."),
+                         [{"k": "untap", "what": ["creature"], "other": True}])
+        self.assertEqual(parse("X", "Creature", "When this creature enters, you become the monarch."), [{"k": "helper", "name": "The Monarch"}])
+        self.assertEqual(parse("X", "Artifact", "When this artifact enters, you take the initiative."), [{"k": "helper", "name": "The Initiative"}])
+        # "Whenever you become the monarch" é condição, não efeito
+        self.assertEqual(parse("X", "Creature", "Whenever you become the monarch, draw a card."), [{"k": "draw", "n": 1}])
+        self.assertEqual(parse("Ultron", "Creature", "Whenever Ultron attacks, he connives."), [{"k": "draw", "n": 1}])
+        self.assertEqual(parse("X", "Equipment", "Whenever equipped creature deals combat damage to a player, it connives X."), [])
+
+
+class StackAndLibraryStateTests(TestCase):
+    MONARCH = "https://cards.scryfall.io/normal/front/m/o/monarch.jpg"
+
+    def setUp(self):
+        self.t = state.Table(state.new_table("ACT4"))
+        self.t.join(1, "a")
+        self.t.join(2, "b")
+        rows = [
+            row("Forest", "Basic Land — Forest", "({T}: Add {G}.)", 6),
+            {**row("Bear", "Creature — Bear", "", 2), "power": "2", "toughness": "2"},
+            {**row("Boss", "Legendary Creature — Human", ""), "is_commander": True, "power": "3", "toughness": "3"},
+            row("Counterspell", "Instant", "Counter target spell."),
+            row("Negate", "Instant", "Counter target noncreature spell."),
+            row("Stifle", "Instant", "Counter target activated or triggered ability."),
+            row("Light Up", "Sorcery", "Exile the top two cards of your library. Until the end of your next turn, you may play those cards."),
+            {**row("Jailer", "Creature — Human", "When this creature enters, you become the monarch."), "power": "3", "toughness": "2"},
+            row("Reclamation", "Enchantment", "At the beginning of your end step, untap all lands you control."),
+            {**row("Druid", "Creature — Elf", "{T}: Untap target land."), "power": "1", "toughness": "1"},
+            row("Castle", "Land", "{T}: Add {U}.\n{1}, {T}: Draw a card."),
+            row("Condemn", "Instant", "Put target attacking creature on the bottom of its owner's library."),
+            row("Chaos Warp", "Instant", "The owner of target permanent shuffles it into their library."),
+        ]
+        for uid in (1, 2):
+            self.t.load_deck(uid, {"kind": "precon", "ref": "x", "name": "X"}, rows)
+        self.seat, self.other = self.t.seat_of(1), self.t.seat_of(2)
+
+    find = CardActionStateTests.find
+    to = CardActionStateTests.to
+    item = MoreStateTests.item
+
+    def test_counter_top_of_stack(self):
+        t = self.t
+        with self.assertRaises(state.ActionError):
+            t.card_action(1, self.to("Counterspell", "hand"), 0)  # pilha vazia
+        bear = self.to("Bear", "hand", self.other)
+        t.cast(2, bear)
+        with self.assertRaises(state.ActionError):
+            t.card_action(1, self.to("Negate", "hand"), 0)  # criatura não serve para "noncreature"
+        with self.assertRaises(state.ActionError):
+            t.card_action(1, self.to("Stifle", "hand"), 0)  # mágica não é habilidade
+        counter = self.find("Counterspell")
+        t.card_action(1, counter, 0)
+        self.assertEqual(t.data["stack"], [])
+        self.assertIn(bear, self.other["zones"]["graveyard"])
+        self.assertIn(counter, self.seat["zones"]["graveyard"])
+        self.assertEqual(t.data["log"][-1]["to"], "Bear")
+        t.ability(2, None, "Trigger")
+        t.card_action(1, self.find("Stifle"), 0)
+        self.assertEqual(t.data["stack"], [])
+
+    def test_impulse_and_helper(self):
+        t = self.t
+        top = self.seat["zones"]["library"][:2]
+        t.card_action(1, self.to("Light Up", "hand"), 0)
+        self.assertEqual(self.seat["zones"]["exile"], top)
+        mine = self.to("Jailer", "battlefield")
+        with self.assertRaises(state.ActionError):
+            t.card_action(1, mine, 0)  # sem a imagem da carta de ajuda
+        t.card_action(1, mine, 0, image=self.MONARCH)
+        monarchs = lambda s: [i for i in s["zones"]["battlefield"] if s["cards"][i["id"]]["name"] == "The Monarch"]
+        self.assertEqual((len(monarchs(self.seat)), len(monarchs(self.other))), (1, 0))
+        t.card_action(2, self.to("Jailer", "battlefield", self.other), 0, image=self.MONARCH)
+        self.assertEqual((len(monarchs(self.seat)), len(monarchs(self.other))), (0, 1))  # só um monarca na mesa
+
+    def test_untap_effects_keep_mana(self):
+        t = self.t
+        forests = [cid for cid, c in self.seat["cards"].items() if c["name"] == "Forest"][:2]
+        for cid in forests:
+            self.seat["zones"]["library"].remove(cid)
+            self.seat["zones"]["battlefield"].append(state._field_item(cid, 0.5, 0.5, self.seat["cards"][cid]))
+        bear = self.to("Bear", "battlefield")
+        for cid in (*forests, bear):
+            t.tap(1, cid)
+        self.assertEqual(self.seat["mana"], {"G": 2})
+        t.card_action(1, self.to("Reclamation", "battlefield"), 0)
+        self.assertEqual([self.item(c)["tapped"] for c in (*forests, bear)], [False, False, True])
+        self.assertEqual(self.seat["mana"], {"G": 2})  # desvirar por efeito não devolve a mana gerada
+        t.tap(1, forests[0])
+        t.card_action(1, self.to("Druid", "battlefield"), 0, target=forests[0])
+        self.assertFalse(self.item(forests[0])["tapped"])
+        self.assertEqual(self.seat["mana"], {"G": 3})
+        castle = self.to("Castle", "battlefield")
+        t.card_action(1, castle, 0)
+        self.assertTrue(self.item(castle)["tapped"])
+        self.assertEqual(self.seat["mana"], {"G": 3})  # virar para pagar a habilidade não gera mana
+
+    def test_tuck_and_commander(self):
+        t = self.t
+        bear = self.to("Bear", "battlefield", self.other)
+        t.card_action(1, self.to("Condemn", "hand"), 0, target=bear)
+        self.assertEqual(self.other["zones"]["library"][-1], bear)
+        bear2 = self.to("Bear", "battlefield", self.other)
+        size = len(self.other["zones"]["library"])
+        t.card_action(1, self.to("Chaos Warp", "hand"), 0, target=bear2)
+        self.assertEqual(len(self.other["zones"]["library"]), size + 1)
+        self.assertIn(bear2, self.other["zones"]["library"])
+        boss = self.find("Boss", self.other)
+        self.item(boss, self.other).pop("slot")  # o comandante saiu da zona de comando
+        self.seat["zones"]["graveyard"].remove(self.find("Condemn"))
+        self.seat["zones"]["hand"].append(self.find("Condemn"))
+        t.card_action(1, self.find("Condemn"), 0, target=boss)
+        self.assertEqual(self.item(boss, self.other)["slot"], 0)  # volta para a zona de comando
+        self.assertNotIn(boss, self.other["zones"]["library"])

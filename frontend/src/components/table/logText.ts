@@ -6,6 +6,7 @@ import type { LogItem } from '../../hooks/useTableSocket'
 import { achievementName } from '../../lib/achievements'
 import { fmtClock } from '../../lib/duration'
 import { helperByName, helperLabel } from './helpers'
+import { ptText, typeName } from './cardActs'
 import { symbolLabel, zoneLabel } from './tableUtils'
 
 export type T = (s: string, v?: Record<string, string | number>) => string
@@ -33,7 +34,17 @@ export function actionText(t: T, e: LogItem): string {
 }
 
 /** Resumo do atalho de carta no log */
-function actShort(t: T, act: string, n: number, how?: string): string {
+function actShort(t: T, act: string, n: number, how?: string, e?: LogItem): string {
+  // +N/+N até o fim do turno: o registro traz quanto (p e t)
+  const pt = e?.p !== undefined && e?.t !== undefined ? ptText(e.p, e.t) : ''
+  if (how === 'pump') return t('{pt} until end of turn', { pt })
+  if (act === 'self')
+    return (
+      {
+        counters: t('{n} counter(s) on itself', { n }),
+        copy: t('token copy'),
+      }[how ?? ''] ?? act
+    )
   if (act === 'target')
     return (
       {
@@ -43,11 +54,18 @@ function actShort(t: T, act: string, n: number, how?: string): string {
         tap: t('tap the target'),
         untap: t('untap the target'),
         counters: t('{n} counter(s)', { n }),
+        copy: t('token copy'),
+        blink: t('exile and return'),
+        tuck: t('into the library'),
       }[how ?? ''] ?? act
     )
+  if (act === 'helper') return how === 'initiative' ? t('take the initiative') : t('become the monarch')
+  if (act === 'untap')
+    return t('untap all your: {what}', { what: (how ?? '').split('/').map((k) => typeName(t, k)).join(' / ') })
   return (
     {
       damage: t('{n} damage', { n }),
+      lose: t('lose {n} life', { n }),
       regrow: t('return from the graveyard'),
       look: t('look at the top {n}', { n }),
       search: t('search the library'),
@@ -60,6 +78,8 @@ function actShort(t: T, act: string, n: number, how?: string): string {
       gain: t('gain {n} life', { n }),
       drain: t('each opponent loses {n} life', { n }),
       wipe: t('board wipe'),
+      impulse: t('exile the top {n}', { n }),
+      counter: t('counter'),
     }[act] ?? act
   )
 }
@@ -145,10 +165,10 @@ export function logText(t: T, e: LogItem): string {
         return t('{who} used {card}: {action} → {target}', {
           who,
           card,
-          action: actShort(t, e.act ?? '', e.n ?? 0, e.do),
+          action: actShort(t, e.act ?? '', e.n ?? 0, e.do, e),
           target: e.to,
         })
-      return t('{who} used {card}: {action}', { who, card, action: actShort(t, e.act ?? '', e.n ?? 0, e.do) })
+      return t('{who} used {card}: {action}', { who, card, action: actShort(t, e.act ?? '', e.n ?? 0, e.do, e) })
     case 'regrow_put':
       return t('{who} returned {cards} from the graveyard', { who, cards: e.text ?? '' })
     case 'search_put':

@@ -47,6 +47,23 @@ export type PickMode = 'target' | 'attach' | 'act'
 /** Marcadores mais comuns no menu da carta (o nome em inglês é o que vai para o servidor) */
 export const COUNTER_KINDS = ['+1/+1', '-1/-1', 'Loyalty', 'Charge'] as const
 
+/** Nome do marcador no idioma do jogador (os de nome próprio ficam como vieram) */
+export const counterLabel = (t: (s: string) => string, kind: string) =>
+  (
+    ({
+      Loyalty: t('Loyalty'),
+      Charge: t('Charge'),
+      Tempted: t('Tempted'),
+      Energy: t('Energy'),
+      Rad: t('Rad'),
+      Experience: t('Experience'),
+      Speed: t('Speed'),
+      Time: t('Time'),
+      Silver: t('Silver'),
+      Midway: t('Midway'),
+    }) as Record<string, string>
+  )[kind] ?? kind
+
 /** Símbolos que dá para pôr numa carta do campo (mesma lista do servidor, tables/state.py) */
 /** Marcações rápidas (estado na partida) */
 export const MARK_KEYS = ['attack', 'block', 'sick', 'target', 'star', 'skull', 'shield', 'flame'] as const

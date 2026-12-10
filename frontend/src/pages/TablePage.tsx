@@ -54,8 +54,10 @@ import {
   tokenDraft,
   needsAmount,
   needsTarget,
+  targetsPlayer,
   type CardAct,
 } from '../components/table/cardActs'
+import { helperByName, loadHelperImages } from '../components/table/helpers'
 import { tokenImage, useTokenArts } from '../lib/tokenArts'
 import { findCustomToken } from '../lib/customTokens'
 import type { CardSpec } from '../lib/cardRender'
@@ -198,6 +200,7 @@ const ERRORS: Record<string, string> = {
   no_schemes: 'Your scheme deck is empty.',
   bad_schemes: 'Couldn’t load those schemes. Pick them again in the scheme deck window.',
   not_on_stack: 'That is no longer on the stack.',
+  stack_empty: 'The stack is empty: nothing to counter.',
   stack_full: 'The stack is full. Resolve something first.',
   bad_ability: 'Pick a card or write what the ability does.',
 }
@@ -598,14 +601,16 @@ function TableRoom({ code }: { code: string }) {
         setFlow({ card, index, act, stage: 'qty' })
         return
       }
+      // A quantidade só vai quando o atalho perguntou (X, "for each...")
+      const amount = needsAmount(act) ? n : undefined
       if (needsTarget(act)) {
-        // O próximo clique escolhe: uma carta do campo, ou um jogador (dano)
+        // O próximo clique escolhe: uma carta do campo, ou um jogador (dano, perder vida)
         setMenu(null)
         setChoosing({
           mode: 'act',
           card: card.id,
           name: card.name,
-          act: { index, n: act.n ? undefined : n, player: act.k === 'damage', label: actLabel(t, act) },
+          act: { index, n: amount, player: targetsPlayer(act), label: actLabel(t, act) },
         })
         return
       }
@@ -614,13 +619,21 @@ function TableRoom({ code }: { code: string }) {
         // Com a arte que o jogador escolheu para essa ficha, se tiver; o Scryfall não tem a ficha
         // (a Jellyfish da Cynette nunca foi impressa): uma ficha personalizada sua com o mesmo nome
         const image = found ? tokenImage(tokenArts, found.image, found.oracleId) : (await findCustomToken(queryClient, act.name))?.url
-        if (image) send({ type: 'card_action', card: card.id, index, n: act.n ? undefined : n, image })
+        if (image) send({ type: 'card_action', card: card.id, index, n: amount, image })
         // Não achou nenhuma: abre a janela de fichas já buscando pelo nome (e com o que o atalho
         // sabe dela, se o jogador for montar a sua)
         else setTokenQuery({ query: act.name, draft: tokenDraft(act) })
         return
       }
-      send({ type: 'card_action', card: card.id, index })
+      if (act.k === 'helper') {
+        // Monarca ou Iniciativa: a mesma carta de ajuda da janela de fichas (sem a imagem, o
+        // servidor recusa e o aviso manda criar pela janela)
+        const h = helperByName(act.name)
+        const img = h ? (await loadHelperImages())[h.key] : undefined
+        send({ type: 'card_action', card: card.id, index, image: img?.image, back: img?.back || undefined })
+        return
+      }
+      send({ type: 'card_action', card: card.id, index, n: amount })
     },
     [send, setFlow, setTokenQuery, tokenArts, queryClient, setChoosing, t],
   )

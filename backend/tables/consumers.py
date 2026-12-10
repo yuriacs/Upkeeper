@@ -63,9 +63,10 @@ cliente → servidor
   {"type": "set_afk", "player": 7, "afk": true}  (ausente: o turno pula; volta ao fazer qualquer coisa)
   {"type": "close_table"} (pede para fechar a mesa: outro jogador confirma; sozinho, fecha na hora)
   {"type": "close_vote", "approve": true|false}  (quem pediu, com false, desiste)
-  {"type": "card_action", "card", "index": 0, "pick": [...], "n": 3, "image": "<url>", "target": "<carta>", "player": 2}
+  {"type": "card_action", "card", "index": 0, "pick": [...], "n": 3, "image": "<url>", "back": "<url>", "target": "<carta>", "player": 2}
       (atalho da carta, tables/card_actions.py; busca e cemitério sem "pick" respondem {"type": "action_pick", ...};
-      "target": a carta do campo escolhida como alvo; "player": o jogador que leva o dano)
+      "target": a carta do campo escolhida como alvo; "player": o jogador que leva o dano; "back": verso
+      da carta de ajuda, no monarca e na iniciativa)
   {"type": "practice_switch"}  (mesa de treino: passa a jogar com o outro lugar; a visão desta conexão
       vira a dele, com o campo dele embaixo. Passar o turno já troca para quem joga em seguida)
   {"type": "abandon"} (sai de vez: o lugar fica livre; a resposta é {"type": "abandoned"} e a conexão fecha)
@@ -535,7 +536,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             card, index = str(msg.get("card")), msg.get("index")
             out = t.card_action(
                 uid, card, index, pick=msg.get("pick"), n=_int(msg.get("n")), image=msg.get("image"),
-                target=msg.get("target"), player=_int(msg.get("player")),
+                target=msg.get("target"), player=_int(msg.get("player")), back=msg.get("back"),
             )
             if out and "pick" in out:
                 await self.send_json({"type": "action_pick", "card": card, "index": index, "cards": out["pick"]})

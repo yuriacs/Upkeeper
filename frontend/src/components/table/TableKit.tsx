@@ -48,7 +48,7 @@ import { cardImage } from '../../lib/cardImage'
 import { isUploadedImage, reportImage } from '../../lib/moderation'
 import { forgetCounter, rememberCounter, useSavedCounters } from '../../lib/savedCounters'
 import { helperByName } from './helpers'
-import { actLabel, costLabel, isSpell } from './cardActs'
+import { actLabel, costLabel, isSpell, ptText } from './cardActs'
 import { useTypeFilter } from './typeFilter'
 import { toggleBackView, useBackView } from './backView'
 import { openRulings } from '../../lib/rulings'
@@ -67,6 +67,7 @@ import {
   useTable,
   zoneLabel,
   type MenuTarget,
+  counterLabel,
 } from './tableUtils'
 import { isDragging, startCardDrag, useDropTarget, type DragCard, type DropPoint } from './drag'
 import { CardImg } from './CardImg'
@@ -481,13 +482,16 @@ function StatBox({ card, small }: { card: FieldCard; small: boolean }) {
       </button>
     )
   }
+  // Atalho "+N/+N até o fim do turno": borda azul e o quanto no título (volta no próximo turno)
+  const eot = card.eot ? t('{pt} until end of turn', { pt: ptText(card.eot.p, card.eot.t) }) : undefined
   return (
     <div
       draggable={false}
       onDragStart={(e) => e.preventDefault()}
-      className={`font-display absolute top-[95%] right-[3%] z-10 flex items-center rounded-md bg-ink/95 leading-none text-parchment ring-1 ring-gold/70 ${
-        small ? 'px-0.5 py-px text-[0.55rem]' : 'px-0.5 py-px text-[0.72rem]'
-      }`}
+      title={eot}
+      className={`font-display absolute top-[95%] right-[3%] z-10 flex items-center rounded-md bg-ink/95 leading-none text-parchment ring-1 ${
+        eot ? 'ring-sky-300' : 'ring-gold/70'
+      } ${small ? 'px-0.5 py-px text-[0.55rem]' : 'px-0.5 py-px text-[0.72rem]'}`}
     >
       {part('p')}
       <span className="text-parchment/50">/</span>
@@ -496,21 +500,6 @@ function StatBox({ card, small }: { card: FieldCard; small: boolean }) {
   )
 }
 
-const counterLabel = (t: (s: string) => string, kind: string) =>
-  (
-    ({
-      Loyalty: t('Loyalty'),
-      Charge: t('Charge'),
-      Tempted: t('Tempted'),
-      Energy: t('Energy'),
-      Rad: t('Rad'),
-      Experience: t('Experience'),
-      Speed: t('Speed'),
-      Time: t('Time'),
-      Silver: t('Silver'),
-      Midway: t('Midway'),
-    }) as Record<string, string>
-  )[kind] ?? kind
 
 /**
  * Verso de carta (grimório e pilha virada): não usamos o verso oficial, só a marca do site. Apoiador

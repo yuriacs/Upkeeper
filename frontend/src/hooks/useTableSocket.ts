@@ -38,6 +38,8 @@ export type FieldCard = TableCard & {
   stats: { p: number; t: number } | null
   /** Força/resistência impressas na carta */
   base: { p: number; t: number } | null
+  /** Quanto de `stats` é "até o fim do turno" (atalho +N/+N): volta quando o próximo turno começa */
+  eot?: { p: number; t: number }
   /** Dono (id da conta) e quem controla, se for outro jogador */
   owner: number
   controller: number | null
@@ -377,6 +379,8 @@ export type TableAction =
       pick?: string[]
       n?: number
       image?: string
+      /** Verso da carta de ajuda (monarca, iniciativa) */
+      back?: string
       target?: string
       player?: number
     }
