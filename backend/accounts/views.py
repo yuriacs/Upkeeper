@@ -281,8 +281,13 @@ def oauth_providers(request):
 @api_view(["POST"])
 @throttle_classes([AuthThrottle])
 def oauth_start(request, provider):
-    """{"mode": "login" | "connect"} → {"url", "nonce"}. Ligar a uma conta exige estar logado."""
-    mode = "connect" if request.data.get("mode") == "connect" else "login"
+    """
+    {"mode": "login" | "connect" | "app"} → {"url", "nonce"}. Ligar a uma conta exige estar logado.
+    "app": login pelo app Android; a página de volta do site devolve o code ao app (upkeeper://oauth),
+    que completa com o nonce que só ele tem.
+    """
+    asked = request.data.get("mode")
+    mode = asked if asked in ("connect", "app") else "login"
     if mode == "connect" and not request.user.is_authenticated:
         return Response(status=status.HTTP_401_UNAUTHORIZED)
     try:

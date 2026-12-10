@@ -10,13 +10,27 @@ import type {
   CollectionPage,
   DeckDetail,
   DeckSummary,
+  Friends,
+  GlobalStats,
+  MyDraw,
+  MyStats,
+  Paginated,
+  PlaygroupDetail,
+  PlaygroupInvite,
+  PlaygroupSummary,
   Prelogin,
+  PublicProfile,
+  Season,
+  SocialProvider,
   User,
   UserDeckSaved,
+  Versus,
 } from '@site/types'
+import type { Registration } from './account'
 import { getLang, translate } from './i18n'
 
-export const API_URL = 'https://choose-at-random.onrender.com'
+/** Servidor da API; EXPO_PUBLIC_API_URL troca só em testes locais (o APK usa sempre a produção) */
+export const API_URL = process.env.EXPO_PUBLIC_API_URL || 'https://choose-at-random.onrender.com'
 export const SITE_URL = 'https://www.upkeeper.online'
 
 let token: string | null = null
@@ -78,7 +92,38 @@ const json = (method: string, body?: unknown): RequestInit => ({
 export const api = {
   prelogin: (login: string) => request<Prelogin>('/api/auth/prelogin/', json('POST', { login })),
   login: (login: string, authKey: string) => request<AuthResponse>('/api/auth/login/', json('POST', { login, auth_key: authKey })),
+  register: (body: Registration['body']) => request<AuthResponse>('/api/auth/register/', json('POST', body)),
+  forgotPassword: (email: string) => request<{ sent: true }>('/api/auth/password/forgot/', json('POST', { email })),
   me: () => request<User>('/api/auth/me/'),
+  // Login com Google e Discord pelo app (accounts/oauth.py, modo "app")
+  oauthProviders: () => request<{ providers: SocialProvider[] }>('/api/auth/oauth/providers/'),
+  oauthStart: (provider: SocialProvider) =>
+    request<{ url: string; nonce: string }>(`/api/auth/oauth/${provider}/start/`, json('POST', { mode: 'app' })),
+  oauthComplete: (provider: SocialProvider, body: { code: string; state: string; nonce: string }) =>
+    request<AuthResponse>(`/api/auth/oauth/${provider}/complete/`, json('POST', body)),
+
+  // Perfil, histórico e ranking
+  profile: (username: string) => request<PublicProfile>(`/api/users/${encodeURIComponent(username)}/`),
+  versus: (username: string) => request<Versus>(`/api/users/${encodeURIComponent(username)}/versus/`),
+  myStats: () => request<MyStats>('/api/auth/me/stats/'),
+  myDraws: (page: number) => request<Paginated<MyDraw>>(`/api/auth/me/draws/?page=${page}`),
+  stats: (source: 'draws' | 'tables') => request<GlobalStats>(`/api/stats/?source=${source}`),
+  season: () => request<Season>('/api/stats/season/'),
+
+  // Amigos
+  friends: () => request<Friends>('/api/auth/friends/'),
+  addFriend: (username: string) => request<Friends>('/api/auth/friends/', json('POST', { username })),
+  acceptFriend: (id: number) => request<Friends>(`/api/auth/friends/${id}/accept/`, json('POST')),
+  removeFriend: (id: number) => request<Friends>(`/api/auth/friends/${id}/`, json('DELETE')),
+  dismissInvite: (id: number) => request<Friends>(`/api/auth/friends/invites/${id}/`, json('DELETE')),
+
+  // Grupos de jogo
+  playgroups: () => request<PlaygroupSummary[]>('/api/playgroups/'),
+  createPlaygroup: (name: string) => request<PlaygroupSummary>('/api/playgroups/', json('POST', { name })),
+  playgroup: (id: string) => request<PlaygroupDetail>(`/api/playgroups/${encodeURIComponent(id)}/`),
+  leavePlaygroup: (id: number) => request<void>(`/api/playgroups/${id}/leave/`, json('POST')),
+  playgroupInvite: (code: string) => request<PlaygroupInvite>(`/api/playgroups/join/${encodeURIComponent(code)}/`),
+  joinPlaygroup: (code: string) => request<{ id: number }>(`/api/playgroups/join/${encodeURIComponent(code)}/`, json('POST')),
 
   myCollection: (params: Record<string, string>) => request<CollectionPage>(`/api/me/collection/?${new URLSearchParams(params)}`),
   importCollection: (rows: CollectionRow[]) =>

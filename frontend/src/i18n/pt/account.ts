@@ -78,6 +78,7 @@ export const account: Record<string, string> = {
   'Type your username ({name}) to confirm': 'Digite seu nome de usuário ({name}) para confirmar',
   'or with username and password': 'ou com usuário e senha',
   'Back to sign in': 'Voltar para o login',
+  'Back to the Upkeeper app': 'Voltar para o app do Upkeeper',
   'Signing in with {name}…': 'Entrando com o {name}…',
   'Deleting…': 'Excluindo…',
   'Delete my account': 'Excluir minha conta',

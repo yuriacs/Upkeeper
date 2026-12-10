@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { FlatList, Pressable, ScrollView, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import type { CollectionEntry } from '@site/types'
-import { Btn, Empty, ErrorBox, Loading, s, Sheet, Stepper, T } from '@/components/ui'
+import { Btn, Empty, ErrorBox, IconBtn, Loading, s, Sheet, Stepper, T } from '@/components/ui'
 import { api } from '@/lib/api'
 import { useLang, useT } from '@/lib/i18n'
 import { colors, usd } from '@/lib/theme'
@@ -65,9 +65,12 @@ export default function CollectionScreen() {
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
       <View style={{ padding: 16, paddingBottom: 8, gap: 10 }}>
-        <T bold size={24}>
-          {t('Collection')}
-        </T>
+        <View style={[s.row, { justifyContent: 'space-between' }]}>
+          <T bold size={24}>
+            {t('Collection')}
+          </T>
+          <IconBtn icon="cloud-upload-outline" label={t('Import collection')} onPress={() => router.push('/import')} />
+        </View>
         <View style={[s.row, s.input, { paddingVertical: 0 }]}>
           <Ionicons name="search" size={18} color={colors.muted} />
           <TextInput
@@ -153,8 +156,9 @@ export default function CollectionScreen() {
             filtering ? (
               <Empty icon="search" title={t('Nothing found.')} />
             ) : (
-              <Empty icon="albums-outline" title={t('Your collection is empty.')} text={t('Scan your cards with the camera, or import a list from ManaBox, Moxfield and others on the site.')}>
+              <Empty icon="albums-outline" title={t('Your collection is empty.')} text={t('Scan your cards with the camera, or import a list from ManaBox, Moxfield and others.')}>
                 <Btn icon="scan" label={t('Scan cards')} onPress={() => router.navigate('/')} />
+                <Btn kind="ghost" icon="cloud-upload-outline" label={t('Import collection')} onPress={() => router.push('/import')} />
               </Empty>
             )
           }

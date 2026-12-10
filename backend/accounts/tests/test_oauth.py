@@ -65,6 +65,16 @@ class OAuthTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(User.objects.count(), 1)
 
+    def test_app_login(self):
+        """Login pelo app Android: o state diz "app" (a página de volta repassa ao app) e loga igual."""
+        from django.core import signing
+
+        state, nonce, _ = self.begin(mode="app")
+        self.assertEqual(signing.loads(state, salt=oauth.STATE_SALT)["m"], "app")
+        res, _ = self.finish({"uid": "g-9", "email": "app@gmail.com", "name": "App"}, state=state, nonce=nonce)
+        self.assertEqual(res.status_code, 201)
+        self.assertIn("token", res.json())
+
     def test_state_needs_the_same_browser_nonce(self):
         state, _, _ = self.begin()
         res, fetch = self.finish({"uid": "x", "email": "", "name": "x"}, state=state, nonce="outro")

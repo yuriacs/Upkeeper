@@ -31,10 +31,23 @@ function Gate() {
       <Stack.Protected guard={!!user}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="deck/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="profile/[username]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="history" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="ranking" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="friends" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="playgroups/index" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="playgroups/[id]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="playgroups/join/[code]" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="import" options={{ headerShown: true, title: '' }} />
       </Stack.Protected>
       <Stack.Protected guard={!user}>
         <Stack.Screen name="login" />
+        <Stack.Screen name="signup" />
+        <Stack.Screen name="forgot" />
       </Stack.Protected>
+      {/* Abertos com ou sem conta: abrir boosters e a volta do login social */}
+      <Stack.Screen name="packs" options={{ animation: 'fade' }} />
+      <Stack.Screen name="oauth" />
     </Stack>
   )
 }

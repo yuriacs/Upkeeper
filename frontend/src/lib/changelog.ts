@@ -11,6 +11,21 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-12-10',
+    changes: [
+      {
+        tag: 'site',
+        en: 'Android app: sign in with Google or Discord, create an account and ask for a new password right in the app. New Community tab with your profile, history, ranking (rating, most wins and the season), friends and playgroups; a playgroup invite link opens straight in the app. You can also open booster packs (with vibration on the rares and mythics, no account needed) and import your collection from ManaBox, Moxfield and others.',
+        pt: 'App Android: entre com Google ou Discord, crie a conta e peça uma senha nova direto no app. Nova aba Comunidade com o seu perfil, histórico, ranking (rating, mais vitórias e a temporada), amigos e grupos de jogo; o link de convite de um grupo abre direto no app. Dá também para abrir boosters (com vibração nas raras e míticas, sem precisar de conta) e importar a coleção do ManaBox, Moxfield e outros.',
+      },
+      {
+        tag: 'privacy',
+        en: 'Privacy policy updated for the Android app: you can now create an account in it (your email is encrypted on the phone before it goes to the server, as on the site) and sign in with Google or Discord the same way as the site.',
+        pt: 'Política de privacidade atualizada para o app Android: agora dá para criar a conta nele (o email é criptografado no celular antes de ir para o servidor, como no site) e entrar com Google ou Discord do mesmo jeito que no site.',
+      },
+    ],
+  },
+  {
     date: '2026-12-09',
     changes: [
       {

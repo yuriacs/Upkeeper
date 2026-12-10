@@ -35,6 +35,10 @@ export default function TabsLayout() {
         options={{ title: t('Decks'), tabBarIcon: ({ color, size }) => <Ionicons name="layers-outline" color={color as string} size={size} /> }}
       />
       <Tabs.Screen
+        name="community"
+        options={{ title: t('Community'), tabBarIcon: ({ color, size }) => <Ionicons name="people-outline" color={color as string} size={size} /> }}
+      />
+      <Tabs.Screen
         name="more"
         options={{ title: t('More'), tabBarIcon: ({ color, size }) => <Ionicons name="menu" color={color as string} size={size} /> }}
       />

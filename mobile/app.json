@@ -26,7 +26,25 @@
       },
       "permissions": ["android.permission.CAMERA"],
       "blockedPermissions": ["android.permission.RECORD_AUDIO"],
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [
+            {
+              "scheme": "https",
+              "host": "www.upkeeper.online",
+              "pathPrefix": "/playgroups/join/"
+            },
+            {
+              "scheme": "https",
+              "host": "upkeeper.online",
+              "pathPrefix": "/playgroups/join/"
+            }
+          ]
+        }
+      ]
     },
     "plugins": [
       "expo-router",

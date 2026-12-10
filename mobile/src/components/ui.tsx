@@ -82,6 +82,7 @@ export function T({
   bold,
   size,
   numberOfLines,
+  selectable,
 }: {
   children: ReactNode
   style?: StyleProp<TextStyle>
@@ -89,9 +90,10 @@ export function T({
   bold?: boolean
   size?: number
   numberOfLines?: number
+  selectable?: boolean
 }) {
   return (
-    <Text numberOfLines={numberOfLines} style={[{ color: muted ? colors.muted : colors.parchment, fontSize: size ?? 15 }, bold && { fontWeight: '700' }, style]}>
+    <Text numberOfLines={numberOfLines} selectable={selectable} style={[{ color: muted ? colors.muted : colors.parchment, fontSize: size ?? 15 }, bold && { fontWeight: '700' }, style]}>
       {children}
     </Text>
   )

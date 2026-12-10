@@ -1,6 +1,7 @@
 /** Conta, idioma, atalhos para o site e o aviso de privacidade */
 import { Ionicons } from '@expo/vector-icons'
 import Constants from 'expo-constants'
+import { router } from 'expo-router'
 import { Image } from 'expo-image'
 import * as WebBrowser from 'expo-web-browser'
 import { Alert, Pressable, ScrollView, View } from 'react-native'
@@ -20,6 +21,16 @@ function Link({ icon, label, path }: { icon: IconName; label: string; path: stri
       <Ionicons name={icon} size={20} color={colors.gold} />
       <T style={{ flex: 1 }}>{label}</T>
       <Ionicons name="open-outline" size={16} color={colors.muted} />
+    </Pressable>
+  )
+}
+
+function AppLink({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [s.row, { paddingVertical: 13, borderBottomWidth: 1, borderColor: colors.line, opacity: pressed ? 0.6 : 1 }]}>
+      <Ionicons name={icon} size={20} color={colors.gold} />
+      <T style={{ flex: 1 }}>{label}</T>
+      <Ionicons name="chevron-forward" size={16} color={colors.muted} />
     </Pressable>
   )
 }
@@ -75,9 +86,14 @@ export default function MoreScreen() {
         </View>
 
         <View>
+          <T bold>{t('In the app')}</T>
+          <AppLink icon="cloud-upload-outline" label={t('Import collection')} onPress={() => router.push('/import')} />
+          <AppLink icon="gift-outline" label={t('Open booster packs')} onPress={() => router.push('/packs')} />
+        </View>
+
+        <View>
           <T bold>{t('On the site')}</T>
           <Link icon="person-outline" label={t('My account on the site')} path="/account" />
-          <Link icon="cloud-upload-outline" label={t('Import collection')} path="/my-pool/collection" />
           <Link icon="sparkles-outline" label={t('Deck generator')} path="/my-pool/generate" />
           <Link icon="game-controller-outline" label={t('Play on the virtual table')} path="/" />
           <Link icon="newspaper-outline" label={t('What’s new')} path="/changelog" />
@@ -88,7 +104,7 @@ export default function MoreScreen() {
           {t('Cards are read on your phone: photos are deleted right away and never leave it. Card data and images come from Scryfall.')}
         </T>
         <T muted size={12}>
-          Upkeeper Scanner {Constants.expoConfig?.version ?? ''}
+          Upkeeper {Constants.expoConfig?.version ?? ''}
         </T>
       </ScrollView>
     </SafeAreaView>

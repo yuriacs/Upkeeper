@@ -155,8 +155,10 @@ function BodyPt() {
             O <strong>app Upkeeper Scanner para Android</strong> faz o mesmo com a câmera: cada foto é lida no próprio
             celular pelo leitor de texto do Google (ML Kit) e apagada na hora, sem ser enviada a ninguém, e só o texto lido
             vai para a busca do Scryfall. O ML Kit manda ao Google estatísticas de uso e desempenho do leitor (sem as fotos
-            nem o texto lido). O app entra com a sua conta do Upkeeper (a senha não sai do celular, como no site) e guarda o
-            acesso no armazenamento seguro do Android; a lista escaneada fica no celular até você salvá-la.
+            nem o texto lido). O app entra com a sua conta do Upkeeper (a senha não sai do celular, como no site), ou pelo Google ou
+            Discord do mesmo jeito que o site, e guarda o acesso no armazenamento seguro do Android; a lista escaneada fica
+            no celular até você salvá-la. Criar a conta pelo app funciona como no site: o email é criptografado no próprio
+            celular antes de ir para o servidor. Abrir boosters no app só busca as cartas no Scryfall e não guarda nada.
           </li>
           <li>
             O e-mail de recuperação de senha é enviado pelo Resend (resend.com), que recebe o endereço só para fazer a
@@ -323,8 +325,10 @@ function BodyEn() {
             phone itself by Google's text reader (ML Kit) and deleted right away, never sent anywhere, and only the text
             read goes to the Scryfall search. ML Kit sends Google usage and performance statistics about the reader
             (without the photos or the text read). The app signs in with your Upkeeper account (your password never leaves
-            the phone, as on the site) and keeps the access in Android's secure storage; the scanned list stays on the phone
-            until you save it.
+            the phone, as on the site), or with Google or Discord the same way as the site, and keeps the access in
+            Android's secure storage; the scanned list stays on the phone until you save it. Creating an account in the app
+            works as on the site: your email is encrypted on the phone itself before it goes to the server. Opening boosters
+            in the app only fetches the cards from Scryfall and keeps nothing.
           </li>
           <li>
             Password reset emails are sent through Resend (resend.com), which receives the address only to deliver it.
