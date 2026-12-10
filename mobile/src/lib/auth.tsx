@@ -6,6 +6,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import * as Linking from 'expo-linking'
 import * as SecureStore from 'expo-secure-store'
+import { disablePush } from './push'
 import * as WebBrowser from 'expo-web-browser'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { AuthResponse, SocialProvider, User } from '@site/types'
@@ -28,6 +29,8 @@ type Auth = {
   /** Login pelo Google/Discord. false = a pessoa fechou a página sem entrar */
   social: (provider: SocialProvider) => Promise<boolean>
   logout: () => void
+  /** Troca os dados guardados da conta (depois de mudar a foto ou o nome) */
+  updateUser: (user: User) => void
 }
 
 const AuthContext = createContext<Auth | null>(null)
@@ -38,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
 
   const logout = useCallback(() => {
+    void disablePush(true) // sai do servidor antes de esquecer o token da sessão
     setToken(null)
     setUser(null)
     qc.clear()
@@ -113,9 +117,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [startSession],
   )
 
+  const updateUser = useCallback((next: User) => {
+    setUser(next)
+    void SecureStore.setItemAsync(USER, JSON.stringify(next))
+  }, [])
+
   const value = useMemo(
-    () => ({ ready, user, login, register, startSession, social, logout }),
-    [ready, user, login, register, startSession, social, logout],
+    () => ({ ready, user, login, register, startSession, social, logout, updateUser }),
+    [ready, user, login, register, startSession, social, logout, updateUser],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

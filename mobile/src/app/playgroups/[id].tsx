@@ -27,6 +27,12 @@ export default function PlaygroupScreen() {
     onError: (e) => Alert.alert(groupError(t, e)),
   })
 
+  const remove = useMutation({
+    mutationFn: (game: number) => api.deleteGame(Number(id), game),
+    onSuccess: (data) => qc.setQueryData(['playgroup', id], data),
+    onError: (e) => Alert.alert(groupError(t, e)),
+  })
+
   if (q.isPending) return <Loading />
   if (q.isError)
     return (
@@ -70,7 +76,9 @@ export default function PlaygroupScreen() {
 
       {tab === 'ranking' &&
         (g.ranking.length === 0 ? (
-          <Empty icon="trophy-outline" title={t('No games among the group yet.')} text={t('Play a table game with the group and confirm the winner at the end: it shows up here.')} />
+          <Empty icon="trophy-outline" title={t('No games among the group yet.')} text={t('Play a table game with the group and confirm the winner at the end, or record a game played in person with the life counter: it shows up here.')}>
+            <Btn small icon="heart-outline" label={t('Life counter')} onPress={() => router.push('/life')} />
+          </Empty>
         ) : (
           <View style={[s.card, { padding: 0 }]}>
             {g.ranking.map((r, i) => (
@@ -94,10 +102,28 @@ export default function PlaygroupScreen() {
           <Empty icon="game-controller-outline" title={t('No games among the group yet.')} />
         ) : (
           g.games.map((game) => (
-            <View key={game.id} style={[s.card, { gap: 10 }]}>
-              <T muted size={12}>
-                {shortDate(game.finished_at, lang)} · {t('{n} turns', { n: game.turns })}
-              </T>
+            <View key={`${game.in_person ? 'p' : 't'}${game.id}`} style={[s.card, { gap: 10 }]}>
+              <View style={[s.row, { justifyContent: 'space-between' }]}>
+                <T muted size={12} style={{ flex: 1 }}>
+                  {shortDate(game.finished_at, lang)}
+                  {game.turns ? ` · ${t('{n} turns', { n: game.turns })}` : ''}
+                  {game.in_person ? ` · ${t('in person')}` : ''}
+                </T>
+                {game.can_delete ? (
+                  <Pressable
+                    hitSlop={8}
+                    accessibilityLabel={t('Delete this game')}
+                    onPress={() =>
+                      Alert.alert(t('Delete this game?'), t('It leaves the group’s ranking.'), [
+                        { text: t('Cancel'), style: 'cancel' },
+                        { text: t('Delete'), style: 'destructive', onPress: () => remove.mutate(game.id) },
+                      ])
+                    }
+                  >
+                    <Ionicons name="trash-outline" size={18} color={colors.muted} />
+                  </Pressable>
+                ) : null}
+              </View>
               {game.players.map((p, i) => (
                 <View key={i} style={{ gap: 4 }}>
                   <View style={[s.row, { gap: 6 }]}>

@@ -15,13 +15,23 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
+        en: 'Android app, more for in-person games: a Commander life counter for 2 to 6 players (commander damage, poison, tax, energy, the d20 to see who starts, dice and coin) that can record the game in your playgroup ranking; card lookup by name or camera with rulings, price and how many you own; a value mode in the scanner that adds up a pile of cards without saving anything; deal precons for the table; and tournaments (sign up, see the bracket and go to your match). In the deck editor, the mana curve, bracket, power and card roles, plus sharing the list. New My account screen with photo, username and every achievement with its progress, and notifications on the phone for friend requests, table invites, playgroups and tournament matches.',
+        pt: 'App Android, mais para o jogo presencial: contador de vida de Commander de 2 a 6 jogadores (dano de comandante, veneno, taxa, energia, o d20 de quem começa, dados e moeda) que pode registrar a partida no ranking do seu grupo de jogo; consulta de carta pelo nome ou pela câmera, com regras, preço e quantas você tem; modo valor no scanner, que soma uma pilha de cartas sem salvar nada; sorteio de precons para a mesa; e torneios (inscrição, chave e ir para a sua partida). No editor de deck, curva de mana, bracket, poder e funções das cartas, e compartilhar a lista. Nova tela Minha conta com foto, nome de usuário e todas as conquistas com o progresso, e notificações no celular para pedido de amizade, convite para mesa, grupos e partidas de torneio.',
+      },
+      {
+        tag: 'site',
+        en: 'Playgroups: games recorded in person with the Android app’s life counter now count in the group ranking and show up in the group’s games as “in person”.',
+        pt: 'Grupos de jogo: as partidas registradas no presencial pelo contador de vida do app Android agora contam no ranking do grupo e aparecem nas partidas do grupo como “presencial”.',
+      },
+      {
+        tag: 'site',
         en: 'Android app: sign in with Google or Discord, create an account and ask for a new password right in the app. New Community tab with your profile, history, ranking (rating, most wins and the season), friends and playgroups; a playgroup invite link opens straight in the app. You can also open booster packs (with vibration on the rares and mythics, no account needed) and import your collection from ManaBox, Moxfield and others.',
         pt: 'App Android: entre com Google ou Discord, crie a conta e peça uma senha nova direto no app. Nova aba Comunidade com o seu perfil, histórico, ranking (rating, mais vitórias e a temporada), amigos e grupos de jogo; o link de convite de um grupo abre direto no app. Dá também para abrir boosters (com vibração nas raras e míticas, sem precisar de conta) e importar a coleção do ManaBox, Moxfield e outros.',
       },
       {
         tag: 'privacy',
-        en: 'Privacy policy updated for the Android app: you can now create an account in it (your email is encrypted on the phone before it goes to the server, as on the site) and sign in with Google or Discord the same way as the site.',
-        pt: 'Política de privacidade atualizada para o app Android: agora dá para criar a conta nele (o email é criptografado no celular antes de ir para o servidor, como no site) e entrar com Google ou Discord do mesmo jeito que no site.',
+        en: 'Privacy policy updated for the Android app: you can now create an account in it (your email is encrypted on the phone before it goes to the server, as on the site) and sign in with Google or Discord the same way as the site. Optional notifications go through the Expo push service and Google’s Firebase, carrying only a short title, a username and the screen to open.',
+        pt: 'Política de privacidade atualizada para o app Android: agora dá para criar a conta nele (o email é criptografado no celular antes de ir para o servidor, como no site) e entrar com Google ou Discord do mesmo jeito que no site. As notificações, opcionais, passam pelo serviço de push da Expo e pelo Firebase do Google, levando só um título curto, um nome de usuário e a tela a abrir.',
       },
     ],
   },

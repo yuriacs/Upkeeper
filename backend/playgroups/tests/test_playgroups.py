@@ -78,3 +78,71 @@ class PlaygroupTests(TestCase):
         r = self.client_for(self.caio).get("/api/playgroups/")
         self.assertEqual(r.data, [{"id": group.pk, "name": "Sexta à noite", "members": 3, "owner": False}])
         self.assertEqual(self.client_for(self.ana).post("/api/playgroups/", {"name": " "}, format="json").status_code, 400)
+
+
+class InPersonGameTests(TestCase):
+    """Partidas presenciais do contador de vida do app: só contam no grupo."""
+
+    def setUp(self):
+        self.ana, self.beto, self.caio, self.dani = (User.objects.create_user(n, "", "x") for n in ("ana", "beto", "caio", "dani"))
+        self.group = Playgroup.objects.create(name="Sexta")
+        PlaygroupMember.objects.create(group=self.group, user=self.ana, owner=True)
+        for u in (self.beto, self.caio):
+            PlaygroupMember.objects.create(group=self.group, user=u)
+
+    def client_for(self, user):
+        c = APIClient()
+        c.force_authenticate(user)
+        return c
+
+    def record(self, user, players, turns=9):
+        return self.client_for(user).post(
+            f"/api/playgroups/{self.group.pk}/games/",
+            {"players": [{"user": p.pk, "won": w} for p, w in players], "turns": turns},
+            format="json",
+        )
+
+    def test_record_counts_in_group_ranking_only(self):
+        r = self.record(self.beto, [(self.ana, False), (self.beto, True), (self.caio, False)])
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.data["games_total"], 1)
+        game = r.data["games"][0]
+        self.assertTrue(game["in_person"])
+        self.assertTrue(game["can_delete"])
+        self.assertEqual(game["turns"], 9)
+        self.assertEqual([(x["user"], x["wins"], x["games"]) for x in r.data["ranking"]][0], (self.beto.pk, 1, 1))
+        # Ranking geral e rating não mudam
+        self.assertFalse(TableResult.objects.exists())
+        # Mistura com as partidas de mesa, da mais nova para a mais antiga
+        mesa = TableResult.objects.create(turns=5)
+        TableResultEntry.objects.create(result=mesa, player=self.ana, won=True)
+        TableResultEntry.objects.create(result=mesa, player=self.caio, won=False)
+        r = self.client_for(self.caio).get(f"/api/playgroups/{self.group.pk}/")
+        self.assertEqual([g["in_person"] for g in r.data["games"]], [False, True])
+        self.assertFalse(r.data["games"][1]["can_delete"])
+
+    def test_rules(self):
+        self.assertEqual(self.record(self.ana, [(self.ana, True)]).data["code"], "bad_players")
+        self.assertEqual(self.record(self.ana, [(self.ana, True), (self.dani, False)]).data["code"], "bad_players")
+        self.assertEqual(self.record(self.ana, [(self.beto, True), (self.caio, False)]).data["code"], "bad_players")
+        self.assertEqual(self.record(self.ana, [(self.ana, True), (self.ana, False)]).data["code"], "bad_players")
+        self.assertEqual(self.record(self.ana, [(self.ana, True), (self.beto, True)]).data["code"], "one_winner")
+        self.assertEqual(self.record(self.ana, [(self.ana, False), (self.beto, False)]).data["code"], "one_winner")
+        self.assertEqual(self.record(self.dani, [(self.dani, True), (self.ana, False)]).status_code, 404)
+
+    def test_delete_by_recorder_or_owner(self):
+        gid = self.record(self.beto, [(self.beto, True), (self.caio, False)]).data["games"][0]["id"]
+        url = f"/api/playgroups/{self.group.pk}/games/{gid}/"
+        self.assertEqual(self.client_for(self.caio).delete(url).status_code, 403)
+        self.assertEqual(self.client_for(self.ana).delete(url).status_code, 200)
+        gid = self.record(self.beto, [(self.beto, True), (self.caio, False)]).data["games"][0]["id"]
+        r = self.client_for(self.beto).delete(f"/api/playgroups/{self.group.pk}/games/{gid}/")
+        self.assertEqual(r.data["games_total"], 0)
+
+    def test_leaving_member_drops_game_and_export(self):
+        self.record(self.beto, [(self.beto, True), (self.caio, False)])
+        export = self.client_for(self.caio).get("/api/auth/me/export/")
+        self.assertEqual(export.data["in_person_games"][0]["group"], "Sexta")
+        self.client_for(self.caio).post(f"/api/playgroups/{self.group.pk}/leave/")
+        r = self.client_for(self.ana).get(f"/api/playgroups/{self.group.pk}/")
+        self.assertEqual(r.data["games_total"], 0)

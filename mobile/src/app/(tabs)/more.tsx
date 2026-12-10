@@ -88,6 +88,9 @@ export default function MoreScreen() {
         <View>
           <T bold>{t('In the app')}</T>
           <AppLink icon="cloud-upload-outline" label={t('Import collection')} onPress={() => router.push('/import')} />
+          <AppLink icon="person-outline" label={t('My account')} onPress={() => router.push('/account')} />
+          <AppLink icon="heart-outline" label={t('Life counter')} onPress={() => router.push('/life')} />
+          <AppLink icon="book-outline" label={t('Card lookup')} onPress={() => router.push('/lookup')} />
           <AppLink icon="gift-outline" label={t('Open booster packs')} onPress={() => router.push('/packs')} />
         </View>
 

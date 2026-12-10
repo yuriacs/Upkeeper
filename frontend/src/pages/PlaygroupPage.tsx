@@ -174,9 +174,11 @@ export default function PlaygroupPage() {
         ) : (
           <ul className="space-y-3">
             {g.games.map((game) => (
-              <li key={game.id} className="rounded-lg border border-line bg-surface p-3">
+              <li key={`${game.in_person ? 'p' : 't'}${game.id}`} className="rounded-lg border border-line bg-surface p-3">
                 <p className="mb-2 text-xs text-parchment/50">
-                  {date(game.finished_at)} · {t('{n} turns', { n: game.turns })}
+                  {date(game.finished_at)}
+                  {game.turns > 0 && <> · {t('{n} turns', { n: game.turns })}</>}
+                  {game.in_person && <> · {t('in person (Android app)')}</>}
                 </p>
                 <ul className="space-y-2">
                   {game.players.map((p, i) => (
@@ -186,7 +188,11 @@ export default function PlaygroupPage() {
                         {name(p.user)}
                       </span>
                       <div className="min-w-0 flex-1">
-                        {p.deck ? <DeckRow deck={p.deck} /> : <span className="text-sm text-parchment/40">{t('Deleted deck')}</span>}
+                        {p.deck ? (
+                          <DeckRow deck={p.deck} />
+                        ) : game.in_person ? null : (
+                          <span className="text-sm text-parchment/40">{t('Deleted deck')}</span>
+                        )}
                       </div>
                     </li>
                   ))}

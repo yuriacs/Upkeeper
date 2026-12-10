@@ -64,6 +64,11 @@ export default function CommunityScreen() {
         </Pressable>
 
         <View style={{ gap: 10 }}>
+          <NavRow icon="ribbon-outline" label={t('My account and achievements')} hint={t('Photo, username and the progress of each achievement')} onPress={() => router.push('/account')} />
+          <NavRow icon="heart-outline" label={t('Life counter')} hint={t('For games in person: life, commander damage, poison and dice')} onPress={() => router.push('/life')} />
+          <NavRow icon="shuffle-outline" label={t('Deal decks')} hint={t('A random precon for each player at the table')} onPress={() => router.push('/deal')} />
+          <NavRow icon="book-outline" label={t('Card lookup')} hint={t('Text, rulings, price and your copies')} onPress={() => router.push('/lookup')} />
+          <NavRow icon="git-network-outline" label={t('Tournaments')} hint={t('Sign up and follow your matches')} onPress={() => router.push('/tournaments')} />
           <NavRow icon="trophy-outline" label={t('Ranking')} hint={t('Rating, most wins and the season of the month')} onPress={() => router.push('/ranking')} />
           <NavRow icon="time-outline" label={t('My history')} hint={t('Your games and the decks you played')} onPress={() => router.push('/history')} />
           <NavRow

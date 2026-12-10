@@ -282,6 +282,9 @@ PASSWORD_RESET_ENABLED = bool(RESEND_API_KEY) or DEBUG or TESTING
 # Link de redefinir senha vale 1 hora (e só uma vez: muda junto com a senha)
 PASSWORD_RESET_TIMEOUT = 60 * 60
 
+# Notificações no app Android pelo serviço de push da Expo (accounts/push.py). Nos testes, nada sai
+PUSH_ENABLED = env.bool("PUSH_ENABLED", default=not TESTING)
+
 # Quantos proxies escrevem no X-Forwarded-For na frente do servidor (Render): o IP do cliente é o
 # valor nessa posição, contando do fim (config/throttles.py). Veja /api/admin/request-info/.
 _proxies = env("TRUSTED_PROXIES", default="0").strip()

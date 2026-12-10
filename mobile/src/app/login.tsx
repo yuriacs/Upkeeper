@@ -134,6 +134,10 @@ export default function LoginScreen() {
             <Ionicons name="gift-outline" size={18} color={colors.gold} />
             <T style={{ color: colors.gold }}>{t('Open some booster packs, no account needed')}</T>
           </Pressable>
+          <Pressable onPress={() => router.push('/life')} style={[s.row, { justifyContent: 'center', paddingVertical: 6 }]}>
+            <Ionicons name="heart-outline" size={18} color={colors.gold} />
+            <T style={{ color: colors.gold }}>{t('Life counter, no account needed')}</T>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

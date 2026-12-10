@@ -30,6 +30,7 @@ export const playgroup: Record<string, string> = {
   'New link': 'Novo link',
   'No games among the group yet. Open a table, play with the group and confirm the winner at the end: the game shows up here.': 'Nenhuma partida entre o grupo ainda. Abra uma mesa, jogue com o grupo e confirme o vencedor no fim: a partida aparece aqui.',
   'No games among the group yet.': 'Nenhuma partida entre o grupo ainda.',
+  'in person (Android app)': 'presencial (app Android)',
   'Deleted deck': 'Deck apagado',
   'Showing the latest {n} of {total} games.': 'Mostrando as últimas {n} de {total} partidas.',
   'The decks each one plays in the group show up here after the first games.': 'Os decks que cada um joga no grupo aparecem aqui depois das primeiras partidas.',

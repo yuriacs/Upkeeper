@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { FlatList, Pressable, TextInput, View } from 'react-native'
 import { suggest, type NameIndex } from '@site/scan/names'
+import type { ScanCard } from '@site/scan/scryfall'
 import PrintingList from '@/components/PrintingList'
 import { s, Sheet, T } from '@/components/ui'
 import { useT } from '@/lib/i18n'
@@ -10,7 +11,18 @@ import { usePrefs } from '@/lib/prefs'
 import { scanList, type ScanItem } from '@/lib/scanList'
 import { colors } from '@/lib/theme'
 
-export default function ManualSearch({ open, onClose, onAdded }: { open: boolean; onClose: () => void; onAdded?: (item: ScanItem) => void }) {
+export default function ManualSearch({
+  open,
+  onClose,
+  onAdded,
+  onPick,
+}: {
+  open: boolean
+  onClose: () => void
+  onAdded?: (item: ScanItem) => void
+  /** No lugar de pôr na lista do scanner (modo valor do scanner) */
+  onPick?: (card: ScanCard) => void
+}) {
   const t = useT()
   const prefs = usePrefs()
   const [index, setIndex] = useState<NameIndex | null>(null)
@@ -37,8 +49,8 @@ export default function ManualSearch({ open, onClose, onAdded }: { open: boolean
           <PrintingList
             name={name}
             onPick={(card) => {
-              const item = scanList.add(card, prefs.foil)
-              onAdded?.(item)
+              if (onPick) onPick(card)
+              else onAdded?.(scanList.add(card, prefs.foil))
               close()
             }}
           />

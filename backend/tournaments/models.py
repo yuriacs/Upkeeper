@@ -81,6 +81,8 @@ class Match(models.Model):
     winner = models.ForeignKey(Entry, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     done = models.BooleanField("encerrada", default=False)
     finished_at = models.DateTimeField(null=True, blank=True)
+    # Quando os jogadores foram avisados no celular de que a mesa está pronta (accounts/push.py)
+    notified_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         verbose_name = "partida do torneio"

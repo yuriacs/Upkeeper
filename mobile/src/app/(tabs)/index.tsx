@@ -2,22 +2,25 @@
  * Scanner: a câmera tira fotos seguidas (sem som), o ML Kit lê o texto no aparelho e a carta entra
  * na lista. Leitura firme entra na hora; duvidosa só se a próxima foto confirmar. Depois de uma
  * carta entrar, a mesma não entra de novo até aparecer outra (ou o botão +1).
+ * Modos: coleção (a lista que vai para a coleção ou um deck), consulta (abre a carta) e valor
+ * (soma o preço de uma pilha sem guardar nada).
  */
 import { Ionicons } from '@expo/vector-icons'
 import { CameraView, useCameraPermissions } from 'expo-camera'
 import { File } from 'expo-file-system'
 import * as Haptics from 'expo-haptics'
 import { Image } from 'expo-image'
-import { useFocusEffect, useLocalSearchParams } from 'expo-router'
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AppState, Linking, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native'
+import { AppState, Linking, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { identify, type Identified } from '@site/scan/identify'
-import { copyPrice } from '@site/scan/scryfall'
+import { copyPrice, type ScanCard } from '@site/scan/scryfall'
 import ManualSearch from '@/components/ManualSearch'
 import ScanListSheet from '@/components/ScanListSheet'
 import ScanSettings from '@/components/ScanSettings'
-import { Btn, IconBtn, T } from '@/components/ui'
+import { Segments } from '@/components/social'
+import { Btn, IconBtn, Sheet, T } from '@/components/ui'
 import { useLang, useT } from '@/lib/i18n'
 import { loadNames } from '@/lib/names'
 import { setPrefs, usePrefs } from '@/lib/prefs'
@@ -26,6 +29,9 @@ import { copies, scanList, useScanList, type ScanItem } from '@/lib/scanList'
 import { colors, usd } from '@/lib/theme'
 
 type Status = 'fit' | 'reading' | 'almost' | 'got' | 'next' | 'fail' | 'offline'
+type Mode = 'collect' | 'lookup' | 'value'
+/** Carta do modo valor: só na memória, some ao limpar ou fechar o app */
+type ValueItem = { key: string; card: ScanCard; foil: boolean; qty: number }
 
 const CARD = 88 / 63
 
@@ -47,7 +53,11 @@ export default function ScanScreen() {
   const t = useT()
   const lang = useLang()
   const insets = useSafeAreaInsets()
-  const { deck } = useLocalSearchParams<{ deck?: string }>()
+  const params = useLocalSearchParams<{ deck?: string; mode?: Mode }>()
+  const deck = params.deck
+  const [modeState, setMode] = useState<Mode>(params.mode ?? 'collect')
+  const mode: Mode = deck ? 'collect' : modeState
+  const [values, setValues] = useState<ValueItem[]>([])
   const prefs = usePrefs()
   const list = useScanList()
   const [permission, requestPermission] = useCameraPermissions()
@@ -61,7 +71,7 @@ export default function ScanScreen() {
   const [foreground, setForeground] = useState(AppState.currentState === 'active')
   const [paused, setPaused] = useState(false)
   const [torch, setTorch] = useState(false)
-  const [sheet, setSheet] = useState<null | 'list' | 'manual' | 'settings'>(null)
+  const [sheet, setSheet] = useState<null | 'list' | 'manual' | 'settings' | 'value'>(null)
   const [status, setStatus] = useState<Status>('fit')
   const [lastKey, setLastKey] = useState<string | null>(null)
 
@@ -78,6 +88,24 @@ export default function ScanScreen() {
   useEffect(() => {
     if (deck) setSheet(null)
   }, [deck])
+  useEffect(() => {
+    if (params.mode) setMode(params.mode)
+  }, [params.mode])
+  // Voltando da carta consultada: a câmera continua
+  useFocusEffect(
+    useCallback(() => {
+      if (mode === 'lookup') setPaused(false)
+    }, [mode]),
+  )
+
+  const addValue = useCallback((card: ScanCard, foil: boolean) => {
+    const key = `${card.id}:${foil ? 'f' : ''}`
+    setValues((cur) => {
+      const found = cur.find((v) => v.key === key)
+      return found ? cur.map((v) => (v.key === key ? { ...v, qty: v.qty + 1 } : v)) : [...cur, { key, card, foil, qty: 1 }]
+    })
+    setLastKey(key)
+  }, [])
 
   useEffect(() => {
     let alive = true
@@ -99,9 +127,9 @@ export default function ScanScreen() {
       })()
     : null
 
-  const live = useRef({ prefs, guide, view })
+  const live = useRef({ prefs, guide, view, mode, addValue })
   useEffect(() => {
-    live.current = { prefs, guide, view }
+    live.current = { prefs, guide, view, mode, addValue }
   })
 
   const active = focused && foreground && !paused && !sheet && ready && namesReady === 'ready' && !!permission?.granted
@@ -116,8 +144,12 @@ export default function ScanScreen() {
     let empty = 0
 
     const accept = (found: Identified) => {
-      const item = scanList.add(found.card, live.current.prefs.foil)
-      setLastKey(item.key)
+      const { mode: m, prefs: p } = live.current
+      if (m === 'lookup') {
+        setPaused(true)
+        router.push(`/card/${encodeURIComponent(found.name)}`)
+      } else if (m === 'value') live.current.addValue(found.card, p.foil)
+      else setLastKey(scanList.add(found.card, p.foil).key)
       setStatus('got')
       lastName = found.name
       armed = false
@@ -205,8 +237,13 @@ export default function ScanScreen() {
     }
   }
 
-  const last: ScanItem | null = list.find((i) => i.key === lastKey) ?? null
-  const total = list.reduce((n, i) => n + (copyPrice(i.card, i.foil) ?? 0) * i.qty, 0)
+  const shown: (ScanItem | ValueItem)[] = mode === 'value' ? values : list
+  const last = mode === 'lookup' ? null : (shown.find((i) => i.key === lastKey) ?? null)
+  const total = shown.reduce((n, i) => n + (copyPrice(i.card, i.foil) ?? 0) * i.qty, 0)
+  const setQty = (key: string, qty: number) =>
+    mode === 'value'
+      ? setValues((cur) => (qty <= 0 ? cur.filter((v) => v.key !== key) : cur.map((v) => (v.key === key ? { ...v, qty } : v))))
+      : scanList.setQty(key, qty)
   const statusText: Record<Status, string> = {
     fit: t('Fit a card inside the frame'),
     reading: t('Reading…'),
@@ -260,9 +297,28 @@ export default function ScanScreen() {
       ) : null}
 
       <View style={[st.top, { paddingTop: insets.top + 8 }]}>
-        <T bold size={18} style={{ flex: 1 }}>
-          {deck ? t('Scanning for a deck') : 'Scanner'}
-        </T>
+        {deck ? (
+          <T bold size={18} style={{ flex: 1 }}>
+            {t('Scanning for a deck')}
+          </T>
+        ) : (
+          <View style={{ flex: 1 }}>
+            <Segments
+              small
+              value={mode}
+              onChange={(m) => {
+                setMode(m)
+                setLastKey(null)
+                setPaused(false)
+              }}
+              items={[
+                ['collect', t('Collection')],
+                ['lookup', t('Look up')],
+                ['value', t('Value')],
+              ]}
+            />
+          </View>
+        )}
         <IconBtn icon="sparkles" label="Foil" active={prefs.foil} onPress={() => setPrefs({ foil: !prefs.foil })} />
         <IconBtn icon={torch ? 'flashlight' : 'flashlight-outline'} label={torch ? t('Turn off the flashlight') : t('Turn on the flashlight')} active={torch} onPress={() => setTorch(!torch)} />
         <IconBtn icon="settings-outline" label={t('Scanner settings')} onPress={() => setSheet('settings')} />
@@ -303,26 +359,32 @@ export default function ScanScreen() {
                 {usd(copyPrice(last.card, last.foil), lang)}
               </T>
             </View>
-            <Pressable accessibilityLabel={t('One less')} onPress={() => scanList.setQty(last.key, last.qty - 1)} style={st.round}>
+            <Pressable accessibilityLabel={t('One less')} onPress={() => setQty(last.key, last.qty - 1)} style={st.round}>
               <Ionicons name={last.qty <= 1 ? 'trash-outline' : 'remove'} size={18} color={colors.parchment} />
             </Pressable>
             <Text style={st.qty}>{last.qty}</Text>
-            <Pressable accessibilityLabel={t('One more')} onPress={() => scanList.setQty(last.key, last.qty + 1)} style={st.round}>
+            <Pressable accessibilityLabel={t('One more')} onPress={() => setQty(last.key, last.qty + 1)} style={st.round}>
               <Ionicons name="add" size={18} color={colors.parchment} />
             </Pressable>
           </View>
         ) : null}
 
         <View style={st.actions}>
-          <Btn small kind="ghost" icon="search" label={t('Search')} onPress={() => setSheet('manual')} />
+          <Btn small kind="ghost" icon="search" label={t('Search')} onPress={() => (mode === 'lookup' ? router.push('/lookup') : setSheet('manual'))} />
           <IconBtn icon={paused ? 'play' : 'pause'} label={paused ? t('Resume') : t('Pause')} onPress={() => setPaused(!paused)} />
-          <Btn
-            small
-            icon="list"
-            label={`${t('List')} ${copies(list)} · ${usd(total, lang)}`}
-            style={{ flex: 1 }}
-            onPress={() => setSheet('list')}
-          />
+          {mode === 'lookup' ? (
+            <T muted size={13} style={{ flex: 1 }}>
+              {t('Point at a card to see its text, rulings and price.')}
+            </T>
+          ) : (
+            <Btn
+              small
+              icon={mode === 'value' ? 'calculator-outline' : 'list'}
+              label={`${mode === 'value' ? t('Value') : t('List')} ${copies(shown as ScanItem[])} · ${usd(total, lang)}`}
+              style={{ flex: 1 }}
+              onPress={() => setSheet(mode === 'value' ? 'value' : 'list')}
+            />
+          )}
         </View>
       </View>
 
@@ -333,7 +395,41 @@ export default function ScanScreen() {
           setLastKey(item.key)
           setStatus('got')
         }}
+        onPick={mode === 'value' ? (card) => (addValue(card, prefs.foil), setStatus('got'), setSheet(null)) : undefined}
       />
+      <Sheet open={sheet === 'value'} onClose={() => setSheet(null)} title={t('Value: {total}', { total: usd(total, lang) })} full>
+        <View style={{ flex: 1, gap: 10 }}>
+          <T muted size={13}>
+            {t('Just adds up the prices (Scryfall, in dollars): nothing goes to your collection.')}
+          </T>
+          <ScrollView style={{ flex: 1 }}>
+            {[...values].reverse().map((v) => (
+              <View key={v.key} style={[st.last, { marginBottom: 8 }]}>
+                {v.card.small ? <Image source={{ uri: v.card.small }} style={st.lastImg} contentFit="cover" /> : null}
+                <View style={{ flex: 1 }}>
+                  <T bold numberOfLines={1}>
+                    {v.card.printedName ?? v.card.name}
+                  </T>
+                  <T muted size={12}>
+                    {(v.card.setName ?? v.card.set.toUpperCase()) + (v.foil ? ' · foil' : '')}
+                  </T>
+                  <T size={13} style={{ color: colors.gold }}>
+                    {v.qty > 1 ? `${v.qty} × ` : ''}
+                    {usd(copyPrice(v.card, v.foil), lang)}
+                  </T>
+                </View>
+                <Pressable accessibilityLabel={t('One less')} onPress={() => setQty(v.key, v.qty - 1)} style={st.round}>
+                  <Ionicons name={v.qty <= 1 ? 'trash-outline' : 'remove'} size={18} color={colors.parchment} />
+                </Pressable>
+                <Pressable accessibilityLabel={t('One more')} onPress={() => setQty(v.key, v.qty + 1)} style={st.round}>
+                  <Ionicons name="add" size={18} color={colors.parchment} />
+                </Pressable>
+              </View>
+            ))}
+          </ScrollView>
+          <Btn kind="danger" icon="trash-outline" label={t('Clear')} disabled={!values.length} onPress={() => (setValues([]), setLastKey(null))} />
+        </View>
+      </Sheet>
       <ScanListSheet open={sheet === 'list'} onClose={() => setSheet(null)} deck={deck} />
       <ScanSettings open={sheet === 'settings'} onClose={() => setSheet(null)} />
     </View>

@@ -142,9 +142,26 @@ def export_account(user) -> dict:
             {"name": m.group.name, "owner": m.owner, "joined_at": m.joined_at.isoformat()}
             for m in user.playgroups.select_related("group")
         ],
+        "in_person_games": _in_person_export(user),
+        # Celulares com notificações do app (o token fica de fora: só serve para a Expo)
+        "push_devices": [
+            {"lang": d.lang, "created_at": d.created_at.isoformat(), "last_seen": d.last_seen.isoformat()}
+            for d in user.push_devices.all()
+        ],
         "cubes": _cubes_export(user),
         "table_games": _table_games_export(user),
     }
+
+
+def _in_person_export(user) -> list[dict]:
+    """Partidas presenciais (contador de vida do app) em que a pessoa jogou."""
+    from playgroups.models import PlaygroupGamePlayer
+
+    rows = PlaygroupGamePlayer.objects.filter(user=user).select_related("game__group")
+    return [
+        {"group": r.game.group.name, "finished_at": r.game.finished_at.isoformat(), "turns": r.game.turns, "won": r.won}
+        for r in rows
+    ]
 
 
 def _cubes_export(user) -> list[dict]:

@@ -212,7 +212,16 @@ export type PlaygroupDetail = {
   members: { id: number; username: string; owner: boolean; joined_at: string }[]
   ranking: { user: number; games: number; wins: number }[]
   games_total: number
-  games: { id: number; finished_at: string; turns: number; players: { user: number; deck: DeckSummary | null; won: boolean }[] }[]
+  /** Partidas de mesa e presenciais (in_person: contador de vida do app, só contam no grupo) */
+  games: {
+    id: number
+    finished_at: string
+    turns: number
+    in_person: boolean
+    /** Presencial: quem registrou ou o dono pode apagar */
+    can_delete: boolean
+    players: { user: number; deck: DeckSummary | null; won: boolean }[]
+  }[]
   decks: Record<string, { deck: DeckSummary; games: number; wins: number }[]>
 }
 

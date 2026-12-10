@@ -304,6 +304,8 @@ SNAPSHOT = {
     "accounts.PrivateProfile": {"email_digest", "kdf_salt", "key_by_secret", "key_by_recovery", "vault"},
     # Apoiador: cor de sleeve e título de Fundador escolhidos em listas fixas, vistos por todos
     "accounts.Supporter": {"sleeve", "title"},
+    # Celular com notificações: token aleatório do serviço de push da Expo e idioma do app (nada pessoal)
+    "accounts.PushDevice": {"lang", "token"},
     # Catálogo de cartas e decks oficiais (nada pessoal)
     "decks.Card": {
         "category", "collector_number", "color_identity", "colors", "image_art_crop", "image_back", "image_normal",

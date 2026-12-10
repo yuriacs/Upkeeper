@@ -19,7 +19,7 @@ from rest_framework.response import Response
 
 from config.throttles import FriendThrottle
 
-from . import presence
+from . import presence, push
 from .models import Friendship
 
 User = get_user_model()
@@ -124,12 +124,14 @@ def friends(request):
             return _error("already_sent")
         existing.accepted, existing.accepted_at = True, timezone.now()  # ela já tinha pedido: aceita
         existing.save(update_fields=["accepted", "accepted_at"])
+        push.notify([other.id], "friend_accepted", "/friends", name=me.username)
         return Response(_listing(me))
     if Friendship.objects.filter(Q(from_user=me) | Q(to_user=me)).count() >= MAX_FRIENDS:
         return _error("too_many")
     try:
         with transaction.atomic():
             Friendship.objects.create(from_user=me, to_user=other)
+        push.notify([other.id], "friend_request", "/friends", name=me.username)
     except IntegrityError:
         pass  # dois cliques ao mesmo tempo: o pedido já existe
     return Response(_listing(me), status=status.HTTP_201_CREATED)
@@ -145,6 +147,7 @@ def accept_friend(request, pk: int):
         return _error("not_found", status.HTTP_404_NOT_FOUND)
     row.accepted, row.accepted_at = True, timezone.now()
     row.save(update_fields=["accepted", "accepted_at"])
+    push.notify([row.from_user_id], "friend_accepted", "/friends", name=request.user.username)
     return Response(_listing(request.user))
 
 
@@ -182,6 +185,7 @@ def invite_friend(request):
     if table.seat_of(other.id) and table.online.get(other.id, 0) > 0:
         return _error("already_at_table")
     presence.invite(me, other.id, code)
+    push.notify([other.id], "table_invite", f"table:{code}", name=me.username)
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 

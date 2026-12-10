@@ -31,6 +31,7 @@ import {
   type Problem,
 } from '@site/deckbuilder'
 import AddCardSheet from '@/components/AddCardSheet'
+import DeckStats from '@/components/DeckStats'
 import { Btn, ColorPips, ErrorBox, Loading, s, Sheet, Stepper, T } from '@/components/ui'
 import { api } from '@/lib/api'
 import { openDeck, savedDeck } from '@/lib/decks'
@@ -285,6 +286,8 @@ function Editor({ id, initial, startDirty }: { id: string | null; initial: Build
           <Btn icon="add" label={t('Add cards')} style={{ flex: 1 }} onPress={() => setAdding('card')} />
           <Btn kind="ghost" icon="scan" label={t('Scan cards')} style={{ flex: 1 }} onPress={() => router.navigate({ pathname: '/', params: { deck: id ?? 'new' } })} />
         </View>
+
+        <DeckStats deck={deck} />
 
         {issues.length ? (
           <View style={[s.card, { gap: 4, borderColor: 'rgba(228,87,46,0.5)' }]}>

@@ -444,6 +444,25 @@ def set_result(t: Tournament, match: Match, order: list[Entry]) -> None:
     _bracket_win(t, match, winner)
 
 
+def notify_ready(t: Tournament) -> None:
+    """
+    Avisa no celular quem tem partida pronta (todos os lados definidos, ainda em aberto) e ainda
+    não foi avisado. Chamado depois de cada mudança no torneio.
+    """
+    from accounts import push
+
+    if t.status != Tournament.RUNNING:
+        return
+    for match in t.matches.filter(done=False, notified_at__isnull=True).prefetch_related("seats__entry"):
+        seats = list(match.seats.all())
+        if len(seats) < 2:
+            continue
+        users = [uid for s in seats if not s.entry.dropped for uid in s.entry.user_ids()]
+        push.notify(users, "match_ready", f"/tournaments/{t.pk}", tournament=t.name)
+        match.notified_at = timezone.now()
+        match.save(update_fields=["notified_at"])
+
+
 def report_from_table(match_id: int, winner_uid: int | None, placings: list[int] | None) -> bool:
     """
     Fim de partida confirmado na mesa do torneio (tables/consumers.py). Vale só para partida ainda
@@ -464,6 +483,8 @@ def report_from_table(match_id: int, winner_uid: int | None, placings: list[int]
         set_result(match.tournament, match, order)
     except TournamentError:
         return False
+    match.tournament.refresh_from_db()
+    notify_ready(match.tournament)
     return True
 
 

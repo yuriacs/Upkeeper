@@ -165,6 +165,13 @@ function BodyPt() {
             entrega.
           </li>
           <li>
+            Se você ligar as notificações no app Android, o celular recebe um código aleatório do serviço de push da Expo
+            (expo.dev), que entrega os avisos pelo Firebase Cloud Messaging do Google. Guardamos esse código e o idioma do
+            app para mandar avisos de pedido de amizade, convite para mesa, membro novo no grupo e partida de torneio
+            pronta. Cada aviso leva só um título curto, o nome de usuário de quem causou o aviso e a tela que ele abre.
+            O código é apagado quando você desliga as notificações, sai da conta no app ou desinstala o app.
+          </li>
+          <li>
             Os dados ficam em provedores de hospedagem contratados para rodar o site, que não os usam para outros fins.
           </li>
         </ul>
@@ -332,6 +339,14 @@ function BodyEn() {
           </li>
           <li>
             Password reset emails are sent through Resend (resend.com), which receives the address only to deliver it.
+          </li>
+          <li>
+            If you turn on notifications in the Android app, the phone gets a random code from the Expo push service
+            (expo.dev), which delivers the notifications through Google's Firebase Cloud Messaging. We keep that code and
+            the app's language to notify you about friend requests, table invites, new members in your playgroups and
+            tournament matches ready to play. Each notification carries only a short title, the username of whoever caused
+            it and the screen it opens. The code is deleted when you turn notifications off, sign out in the app or
+            uninstall it.
           </li>
           <li>
             The data is kept with hosting providers hired to run the site, who don't use it for any other purpose.

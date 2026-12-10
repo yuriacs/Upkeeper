@@ -211,6 +211,7 @@ def _act(request, t: Tournament, action) -> Response:
     except services.TournamentError as err:
         return _error(err.code)
     t.refresh_from_db()
+    services.notify_ready(t)
     return Response(_detail(t, request))
 
 

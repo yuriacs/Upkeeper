@@ -401,3 +401,32 @@ class TournamentTableTests(TransactionTestCase):
         await self.until_closed(ws[b1])
         winner = await sync_to_async(lambda: Match.objects.get(pk=match.pk).winner.user_ids())()
         self.assertIn(a1, winner)
+
+
+class MatchReadyPushTests(TestCase):
+    """Partida com os dois lados definidos: os jogadores são avisados no celular uma vez só."""
+
+    def test_each_ready_match_notified_once(self):
+        from unittest import mock
+
+        users = make_users(4, "n")
+        t = make_tournament(users[0])
+        fill(t, users)
+        services.start(t, random.Random(3))
+        t.refresh_from_db()
+        with mock.patch("accounts.push.notify") as notify:
+            services.notify_ready(t)
+            self.assertEqual(notify.call_count, 2)  # as 2 semifinais
+            for call in notify.call_args_list:
+                self.assertEqual(call.args[1], "match_ready")
+                self.assertEqual(call.args[2], f"/tournaments/{t.pk}")
+                self.assertEqual(len(call.args[0]), 2)
+            services.notify_ready(t)
+            self.assertEqual(notify.call_count, 2)  # já avisados
+            semis = bracket(t, 1)
+            win(t, semis[0])
+            services.notify_ready(t)
+            self.assertEqual(notify.call_count, 2)  # final ainda sem o outro lado
+            win(t, semis[1])
+            services.notify_ready(t)
+            self.assertEqual(notify.call_count, 3)  # a final

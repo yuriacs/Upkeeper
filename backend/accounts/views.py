@@ -847,3 +847,28 @@ def supporters_credits(request):
     from . import supporter
 
     return Response({"founders": supporter.credits()})
+
+
+@api_view(["POST", "DELETE"])
+@permission_classes([IsAuthenticated])
+def me_push(request):
+    """
+    Notificações no app Android: POST {"token", "lang"} guarda o celular; DELETE {"token"} tira
+    (sair da conta no app ou desligar as notificações). Ver accounts/push.py.
+    """
+    from . import push
+    from .models import PushDevice
+
+    token = str(request.data.get("token", "")).strip()
+    if not token.startswith("ExponentPushToken[") or len(token) > 200:
+        return Response({"detail": "bad_token", "code": "bad_token"}, status=status.HTTP_400_BAD_REQUEST)
+    if request.method == "DELETE":
+        PushDevice.objects.filter(user=request.user, token=token).delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+    lang = "pt" if str(request.data.get("lang", "pt")).startswith("pt") else "en"
+    # O mesmo celular com outra conta: passa para a conta atual
+    PushDevice.objects.update_or_create(token=token, defaults={"user": request.user, "lang": lang})
+    extra = PushDevice.objects.filter(user=request.user).order_by("-last_seen")[push.MAX_DEVICES:]
+    PushDevice.objects.filter(pk__in=[d.pk for d in extra]).delete()
+    return Response({"ok": True})
+

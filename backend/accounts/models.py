@@ -292,3 +292,25 @@ class DbAwakeDay(models.Model):
 
     def __str__(self):
         return f"{self.day}: {self.seconds / 3600:.1f} h"
+
+
+class PushDevice(models.Model):
+    """
+    Celular com o app Android que aceitou notificações: o token do serviço de push da Expo
+    (accounts/push.py). Sai ao sair da conta no app, ao desligar as notificações ou quando a Expo
+    diz que o app foi desinstalado.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_devices")
+    token = models.CharField(max_length=200, unique=True)
+    # Idioma do app, para o texto do aviso
+    lang = models.CharField(max_length=5, default="pt")
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_seen = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "celular com notificações"
+        verbose_name_plural = "celulares com notificações"
+
+    def __str__(self):
+        return f"celular de {self.user_id}"

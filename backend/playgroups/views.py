@@ -4,22 +4,26 @@ código vê só o nome e quantos são, para decidir se entra.
 """
 
 from collections import defaultdict
+from datetime import timedelta
 
 from django.db import transaction
 from django.db.models import Count, Prefetch
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from .models import CODE_LENGTH, Playgroup, PlaygroupMember, new_code
+from .models import CODE_LENGTH, Playgroup, PlaygroupGame, PlaygroupGamePlayer, PlaygroupMember, new_code
 
 MAX_MEMBERS = 30
 MAX_GROUPS = 10  # grupos de que uma pessoa participa
 NAME_MAX = 40
 GAMES_SHOWN = 30  # partidas no histórico do grupo
 GAMES_COUNTED = 500  # partidas mais recentes que entram no ranking e nos decks
+GAME_PLAYERS = (2, 8)  # jogadores numa partida presencial
+GAMES_PER_DAY = 30  # partidas presenciais registradas por grupo em 24 horas
 
 
 def _error(code: str, http=status.HTTP_400_BAD_REQUEST):
@@ -83,7 +87,12 @@ def join(request, code):
             return _error("group_full")
         if PlaygroupMember.objects.filter(user=request.user).count() >= MAX_GROUPS:
             return _error("too_many_groups")
-        PlaygroupMember.objects.get_or_create(group=group, user=request.user)
+        _, created = PlaygroupMember.objects.get_or_create(group=group, user=request.user)
+        if created:
+            from accounts import push
+
+            owners = group.members.filter(owner=True).values_list("user_id", flat=True)
+            push.notify(owners, "group_join", f"/playgroups/{group.pk}", name=request.user.username, group=group.name)
     return Response({"id": group.pk})
 
 
@@ -151,6 +160,52 @@ def new_invite(request, pk):
     return Response(group_detail(group, me))
 
 
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def record_game(request, pk):
+    """
+    Registra uma partida presencial (contador de vida do app): {"players": [{"user", "won"}], "turns"}.
+    Todos são membros, quem registra jogou e só um ganhou. Conta só no ranking do grupo.
+    """
+    group, me = _membership(request, pk)
+    players = request.data.get("players") if isinstance(request.data, dict) else None
+    if not isinstance(players, list) or not GAME_PLAYERS[0] <= len(players) <= GAME_PLAYERS[1]:
+        return _error("bad_players")
+    try:
+        rows = [(int(p["user"]), bool(p.get("won"))) for p in players]
+    except (KeyError, TypeError, ValueError):
+        return _error("bad_players")
+    ids = [u for u, _ in rows]
+    members = set(group.members.values_list("user_id", flat=True))
+    if len(set(ids)) != len(ids) or not set(ids) <= members or me.user_id not in ids:
+        return _error("bad_players")
+    if sum(won for _, won in rows) != 1:
+        return _error("one_winner")
+    since = timezone.now() - timedelta(days=1)
+    if group.games.filter(finished_at__gte=since).count() >= GAMES_PER_DAY:
+        return _error("too_many_games", status.HTTP_429_TOO_MANY_REQUESTS)
+    try:
+        turns = max(0, min(int(request.data.get("turns") or 0), 999))
+    except (TypeError, ValueError):
+        turns = 0
+    with transaction.atomic():
+        game = PlaygroupGame.objects.create(group=group, recorded_by=request.user, turns=turns)
+        PlaygroupGamePlayer.objects.bulk_create(PlaygroupGamePlayer(game=game, user_id=u, won=won) for u, won in rows)
+    return Response(group_detail(group, me), status=status.HTTP_201_CREATED)
+
+
+@api_view(["DELETE"])
+@permission_classes([IsAuthenticated])
+def delete_game(request, pk, game_id):
+    """Apaga uma partida presencial (quem registrou ou o dono do grupo)."""
+    group, me = _membership(request, pk)
+    game = get_object_or_404(PlaygroupGame, pk=game_id, group=group)
+    if not me.owner and game.recorded_by_id != me.user_id:
+        return _error("not_owner", status.HTTP_403_FORBIDDEN)
+    game.delete()
+    return Response(group_detail(group, me))
+
+
 # ---- ranking, partidas e decks ------------------------------------------------------------------
 
 
@@ -185,7 +240,12 @@ def group_detail(group: Playgroup, me: PlaygroupMember) -> dict:
 
     members = list(group.members.select_related("user"))
     ids = {m.user_id for m in members}
-    games = group_games(ids)
+    table_games = group_games(ids)
+    in_person = [
+        g
+        for g in group.games.prefetch_related("players")[:GAMES_COUNTED]
+        if all(p.user_id in ids for p in g.players.all())
+    ]
     deck_of = DrawEntrySerializer().get_deck
     decks_cache: dict[tuple, dict | None] = {}
 
@@ -195,17 +255,44 @@ def group_detail(group: Playgroup, me: PlaygroupMember) -> dict:
             decks_cache[key] = deck_of(entry)
         return decks_cache[key]
 
+    # As duas fontes no mesmo formato: id, data, turnos, presencial, jogadores (conta, deck, ganhou)
+    games = sorted(
+        [
+            {
+                "id": r.pk,
+                "finished_at": r.finished_at,
+                "turns": r.turns,
+                "in_person": False,
+                "can_delete": False,
+                "players": [{"user": e.player_id, "deck": deck(e), "won": e.won} for e in r.entries.all()],
+            }
+            for r in table_games
+        ]
+        + [
+            {
+                "id": g.pk,
+                "finished_at": g.finished_at,
+                "turns": g.turns,
+                "in_person": True,
+                "can_delete": me.owner or g.recorded_by_id == me.user_id,
+                "players": [{"user": p.user_id, "deck": None, "won": p.won} for p in g.players.all()],
+            }
+            for g in in_person
+        ],
+        key=lambda g: g["finished_at"],
+        reverse=True,
+    )
     played, won = defaultdict(int), defaultdict(int)
     by_deck: dict[int, dict] = defaultdict(dict)  # jogador → {slug: {"deck", "games", "wins"}}
     for r in games:
-        for e in r.entries.all():
-            played[e.player_id] += 1
-            won[e.player_id] += e.won
-            d = deck(e)
+        for e in r["players"]:
+            played[e["user"]] += 1
+            won[e["user"]] += e["won"]
+            d = e["deck"]
             if d:
-                row = by_deck[e.player_id].setdefault(d["slug"], {"deck": d, "games": 0, "wins": 0})
+                row = by_deck[e["user"]].setdefault(d["slug"], {"deck": d, "games": 0, "wins": 0})
                 row["games"] += 1
-                row["wins"] += e.won
+                row["wins"] += e["won"]
     ranking = sorted(
         (
             {"user": m.user_id, "games": played[m.user_id], "wins": won[m.user_id]}
@@ -227,15 +314,7 @@ def group_detail(group: Playgroup, me: PlaygroupMember) -> dict:
         ],
         "ranking": ranking,
         "games_total": len(games),
-        "games": [
-            {
-                "id": r.pk,
-                "finished_at": r.finished_at.isoformat(),
-                "turns": r.turns,
-                "players": [{"user": e.player_id, "deck": deck(e), "won": e.won} for e in r.entries.all()],
-            }
-            for r in games[:GAMES_SHOWN]
-        ],
+        "games": [{**g, "finished_at": g["finished_at"].isoformat()} for g in games[:GAMES_SHOWN]],
         "decks": {
             str(uid): sorted(rows.values(), key=lambda x: (-x["games"], -x["wins"])) for uid, rows in by_deck.items()
         },

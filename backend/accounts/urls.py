@@ -17,6 +17,7 @@ urlpatterns = [
     path("me/social/", views.me_social, name="me-social"),
     path("me/vault/", views.me_vault, name="me-vault"),
     path("me/avatar/", views.me_avatar, name="me-avatar"),
+    path("me/push/", views.me_push, name="me-push"),
     path("me/supporter/", views.me_supporter, name="me-supporter"),
     path("me/playmat/", views.me_playmat, name="me-playmat"),
     path("me/decks/<int:pk>/playmat/", views.me_deck_playmat, name="me-deck-playmat"),
