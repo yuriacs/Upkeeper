@@ -359,8 +359,10 @@ export type User = {
 /** Apoiador (doação ativada pelo admin): só enfeites, nada de Magic fica pago */
 export type SupporterInfo = {
   active: boolean
-  /** Até quando vale (ISO); null = nunca apoiou */
+  /** Até quando vale (ISO); null = nunca apoiou. Não vale se `lifetime` */
   until: string | null
+  /** Vitalício (o admin escolhe): nunca vence nem pede renovação */
+  lifetime: boolean
   /** Já apoiou alguma vez */
   ever: boolean
   sleeve: string
@@ -392,12 +394,17 @@ export type SupporterInfo = {
 export type AdminSupporter = {
   username: string
   until: string
+  /** Vitalício: nunca vence (`until` não vale) */
+  lifetime: boolean
   since: string
   times: number
   active: boolean
   total_cents: number
   founder: boolean
 }
+
+/** Até quando vale o apoio, escolhido pelo admin: vitalício ou até o fim de um dia (AAAA-MM-DD) */
+export type SupporterTerm = { lifetime: true } | { until: string }
 
 /** Aviso de doação por Pix: centavos reservados para a conta e, depois do "Já doei", o presenteado */
 export type DonationClaim = { cents: number; reserved_until: string; claimed_at: string | null; gift: string | null }

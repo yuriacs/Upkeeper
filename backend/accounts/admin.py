@@ -30,6 +30,6 @@ class UploadBlockAdmin(admin.ModelAdmin):
 
 @admin.register(Supporter)
 class SupporterAdmin(admin.ModelAdmin):
-    list_display = ["user", "until", "since", "times", "total_cents", "founder_at", "sleeve", "foil", "title"]
+    list_display = ["user", "until", "lifetime", "since", "times", "total_cents", "founder_at", "sleeve", "foil", "title"]
     search_fields = ["user__username"]
     raw_id_fields = ["user"]

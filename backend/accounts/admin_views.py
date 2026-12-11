@@ -275,12 +275,15 @@ def upload_block(request, username):
 
 
 def _supporter_row(row) -> dict:
+    from .supporter import _active
+
     return {
         "username": row.user.username,
         "until": row.until,
+        "lifetime": row.lifetime,
         "since": row.since,
         "times": row.times,
-        "active": row.until > timezone.now(),
+        "active": _active(row),
         "total_cents": row.total_cents,
         "founder": row.founder_at is not None,
     }
@@ -317,13 +320,38 @@ def _find_user(name: str):
     return hits[0] if len(hits) == 1 else None
 
 
+def _term(data):
+    """
+    Até quando vale, se o admin escolheu: {"lifetime": true} ou {"until": "AAAA-MM-DD"} (vale até o fim
+    desse dia, horário de Brasília). Devolve (lifetime, date), None se não escolheu, ou "bad" se for inválido.
+    """
+    from datetime import date
+
+    from .supporter import BRT, MAX_TERM_YEARS
+
+    if data.get("lifetime") is True:
+        return True, None
+    raw = data.get("until")
+    if raw in (None, ""):
+        return None
+    try:
+        day = date.fromisoformat(str(raw)[:10])
+    except ValueError:
+        return "bad"
+    today = timezone.now().astimezone(BRT).date()
+    if day < today or day.year > today.year + MAX_TERM_YEARS:
+        return "bad"
+    return False, day
+
+
 @api_view(["GET", "POST"])
 @permission_classes([IsAdminUser])
 def supporters(request):
     """
     GET: apoiadores ativos e os que venceram nos últimos 60 dias (para lembrar de renovar).
     POST {"username", "days"?, "amount"?}: ativa ou renova (padrão 30 dias, somados ao que faltava);
-    "amount" (centavos) entra no total doado, que conta para o selo de Fundador.
+    "amount" (centavos) entra no total doado, que conta para o selo de Fundador. Em vez dos dias, o admin
+    pode escolher {"lifetime": true} (nunca vence) ou {"until": "AAAA-MM-DD"} (vale até esse dia).
     """
     from . import supporter
     from .models import Supporter
@@ -335,19 +363,30 @@ def supporters(request):
         user = _find_user(name) if name else None
         if user is None:
             return Response({"detail": "not_found"}, status=404)
+        term = _term(request.data)
+        if term == "bad":
+            return Response({"detail": "bad_until"}, status=400)
         days = request.data.get("days", supporter.DAYS)
         if not isinstance(days, int) or isinstance(days, bool) or not 1 <= days <= 366:
             return Response({"detail": "bad_days"}, status=400)
         amount = _amount(request.data)
         if amount is None:
             return Response({"detail": "bad_amount"}, status=400)
-        row = supporter.grant(user, days, amount)
+        if term is None:
+            row = supporter.grant(user, days, amount)
+        else:
+            row = supporter.grant(user, 0, amount)  # soma o valor e conta a ativação; a data vem a seguir
+            row = supporter.set_term(user, *term)
         return Response(_supporter_row(row), status=201)
     since = timezone.now() - timedelta(days=60)
-    rows = Supporter.objects.filter(until__gte=since).select_related("user").order_by("-until")[:200]
+    rows = (
+        Supporter.objects.filter(Q(lifetime=True) | Q(until__gte=since))
+        .select_related("user")
+        .order_by("-lifetime", "-until")[:200]
+    )
     return Response({
         "days": supporter.DAYS,
-        "active": Supporter.objects.filter(until__gt=timezone.now()).count(),
+        "active": Supporter.objects.filter(supporter.active_q()).count(),
         "supporters": [_supporter_row(r) for r in rows],
     })
 
@@ -398,14 +437,22 @@ def resolve_donation(request, pk):
     return Response(_supporter_row(granted), status=201)
 
 
-@api_view(["DELETE"])
+@api_view(["PATCH", "DELETE"])
 @permission_classes([IsAdminUser])
 def supporter_revoke(request, username):
-    """Encerra o apoio de uma conta agora (ativado por engano, estorno)."""
+    """
+    PATCH {"lifetime": true} ou {"until": "AAAA-MM-DD"}: muda até quando vale o apoio de uma conta.
+    DELETE: encerra o apoio agora (ativado por engano, estorno).
+    """
     from . import supporter
 
     user = User.objects.filter(username__iexact=username).first()
     if user is None:
         return Response({"detail": "not_found"}, status=404)
+    if request.method == "PATCH":
+        term = _term(request.data)
+        if term is None or term == "bad":
+            return Response({"detail": "bad_until"}, status=400)
+        return Response(_supporter_row(supporter.set_term(user, *term)))
     supporter.revoke(user)
     return Response(status=204)

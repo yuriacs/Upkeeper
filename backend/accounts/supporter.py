@@ -2,7 +2,8 @@
 Apoiadores: quem doa por Pix paga com os centavos reservados para a conta e clica em "Já doei"
 (o aviso entra na fila do admin); no Ko-fi, escreve o nome de usuário na mensagem. O admin ativa no
 painel com um clique. Cada ativação vale DAYS dias, somados ao que ainda faltava, e pode ser presente
-para outra conta.
+para outra conta. O admin também pode escolher até quando vale (`set_term`): uma data, ou vitalício
+(nunca vence nem pede renovação).
 
 Os perks são só enfeites, nada de Magic fica pago (Fan Content Policy da Wizards):
 - selo e nome dourado (perfil, ranking e mesa virtual);
@@ -27,6 +28,7 @@ from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.cache import cache
+from django.db.models import Q
 from django.utils import timezone
 
 DAYS = 30
@@ -45,10 +47,17 @@ CREDITS_CACHE = "supporters:credits"
 FOUNDER_UNTIL = datetime(2026, 12, 31, 23, 59, 59, tzinfo=ZoneInfo("America/Sao_Paulo"))
 FOUNDER_TOTAL_CENTS = 10_000
 MAX_AMOUNT_CENTS = 10_000_000  # R$ 100 mil numa doação: acima disso é erro de digitação
+BRT = ZoneInfo("America/Sao_Paulo")
+MAX_TERM_YEARS = 50  # data escolhida pelo admin: mais longe que isso, use o vitalício
 
 
 def _active(row) -> bool:
-    return row is not None and row.until > timezone.now()
+    return row is not None and (row.lifetime or row.until > timezone.now())
+
+
+def active_q(now=None) -> Q:
+    """Filtro de apoio ativo agora: vitalício ou com a data no futuro."""
+    return Q(lifetime=True) | Q(until__gt=now or timezone.now())
 
 
 def row_of(user):
@@ -77,7 +86,7 @@ def active_ids(user_ids) -> set[int]:
     ids = [i for i in user_ids if i]
     if not ids:
         return set()
-    return set(Supporter.objects.filter(user_id__in=ids, until__gt=timezone.now()).values_list("user_id", flat=True))
+    return set(Supporter.objects.filter(active_q(), user_id__in=ids).values_list("user_id", flat=True))
 
 
 def founder_ids(user_ids) -> set[int]:
@@ -112,6 +121,7 @@ def grant(user, days: int = DAYS, amount_cents: int = 0):
     """
     Ativa ou renova: soma `days` dias ao que faltava (ou a partir de agora, se já venceu) e
     `amount_cents` ao total doado. Num presente, quem pagou recebe o valor por `credit`.
+    Quem é vitalício continua vitalício (a doação só soma no total).
     """
     from .models import Supporter
 
@@ -121,6 +131,31 @@ def grant(user, days: int = DAYS, amount_cents: int = 0):
     row.times += 1
     _donated(row, amount_cents, now)
     row.save(update_fields=["until", "times", "total_cents", "founder_at"])
+    _forget(user)
+    return row
+
+
+def end_of_day(day) -> datetime:
+    """Uma data escolhida pelo admin vale até o fim daquele dia, no horário de Brasília."""
+    return datetime(day.year, day.month, day.day, 23, 59, 59, tzinfo=BRT)
+
+
+def set_term(user, lifetime: bool = False, until=None):
+    """
+    O admin escolhe até quando vale: vitalício (nunca vence) ou até o fim do dia `until` (uma date).
+    Não mexe no total doado; numa conta que nunca apoiou, conta como a primeira ativação.
+    """
+    from .models import Supporter
+
+    now = timezone.now()
+    row, _ = Supporter.objects.get_or_create(user=user, defaults={"until": now})
+    row.lifetime = lifetime
+    if not lifetime:
+        row.until = end_of_day(until)
+    elif row.until < now:
+        row.until = now  # a data guardada não vale enquanto for vitalício
+    row.times = max(row.times, 1)
+    row.save(update_fields=["until", "lifetime", "times"])
     _forget(user)
     return row
 
@@ -138,10 +173,10 @@ def credit(user, amount_cents: int = 0):
 
 
 def revoke(user) -> None:
-    """Encerra o apoio agora (as escolhas ficam guardadas)."""
+    """Encerra o apoio agora, vitalício inclusive (as escolhas ficam guardadas)."""
     from .models import Supporter
 
-    Supporter.objects.filter(user=user).update(until=timezone.now())
+    Supporter.objects.filter(user=user).update(until=timezone.now(), lifetime=False)
     _forget(user)
 
 
@@ -368,6 +403,8 @@ def info(user) -> dict:
     return {
         "active": _active(row),
         "until": row.until.isoformat() if row else None,
+        # Vitalício: nunca vence (o site não mostra data nem pede para renovar)
+        "lifetime": row is not None and row.lifetime,
         "ever": row is not None and (row.times > 0 or row.total_cents > 0 or row.founder_at is not None),
         "sleeve": row.sleeve if row else "",
         "on_wall": row.on_wall if row else False,
@@ -395,7 +432,7 @@ def wall() -> list[dict]:
     if data is not None:
         return data
     rows = list(
-        Supporter.objects.filter(on_wall=True, until__gt=timezone.now(), user__is_active=True)
+        Supporter.objects.filter(active_q(), on_wall=True, user__is_active=True)
         .select_related("user")
         .order_by("since")[:300]
     )

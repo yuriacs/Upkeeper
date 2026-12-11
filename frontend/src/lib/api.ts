@@ -55,6 +55,7 @@ import type {
   ScoreRow,
   SocialProvider,
   SupporterInfo,
+  SupporterTerm,
   TournamentDetail,
   SealedDeck,
   SealedKit,
@@ -254,9 +255,12 @@ export const api = {
   /** Denúncias de imagens abertas (uma linha por imagem) e a decisão do admin */
   adminSupporters: () =>
     request<{ days: number; active: number; supporters: AdminSupporter[] }>('/api/admin/supporters/'),
-  /** `amount` em centavos: entra no total doado (selo de Fundador) */
-  grantSupporter: (username: string, amount = 0) =>
-    request<AdminSupporter>('/api/admin/supporters/', json('POST', { username, amount })),
+  /** `amount` em centavos: entra no total doado (selo de Fundador); sem `term`, soma os 30 dias */
+  grantSupporter: (username: string, amount = 0, term?: SupporterTerm) =>
+    request<AdminSupporter>('/api/admin/supporters/', json('POST', { username, amount, ...term })),
+  /** Muda até quando vale: vitalício ou até uma data */
+  setSupporterTerm: (username: string, term: SupporterTerm) =>
+    request<AdminSupporter>(`/api/admin/supporters/${encodeURIComponent(username)}/`, json('PATCH', term)),
   revokeSupporter: (username: string) =>
     request<void>(`/api/admin/supporters/${encodeURIComponent(username)}/`, json('DELETE')),
   adminDonations: () => request<{ days: number; donations: AdminDonation[] }>('/api/admin/donations/'),

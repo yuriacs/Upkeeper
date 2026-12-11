@@ -252,7 +252,9 @@ export default function SupporterCard() {
       </div>
     )
 
-  const until = info.until ? new Date(info.until).toLocaleDateString(locale, { day: 'numeric', month: 'long' }) : ''
+  const until = info.until
+    ? new Date(info.until).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' })
+    : ''
   const error = upload.error ? uploadError(upload.error, t) : (choose.error?.message ?? remove.error?.message ?? '')
   const busy = upload.isPending || remove.isPending
 
@@ -264,14 +266,18 @@ export default function SupporterCard() {
             <SupporterBadge className="h-4 w-4" /> {t('Supporter perks')}
           </p>
           <p className={`text-sm ${info.active ? 'text-emerald-300' : 'text-parchment/60'}`}>
-            {info.active
+            {info.lifetime
+              ? t('Lifetime supporter: your perks never expire. Thank you!')
+              : info.active
               ? t('Active until {date}. Thank you!', { date: until })
               : t('Expired on {date}. Your choices are saved and come back when you support again.', { date: until })}
           </p>
         </div>
-        <Link to="/support" className="rounded-lg border border-gold/50 px-3 py-1.5 text-sm text-gold hover:bg-gold/10">
-          {info.active ? t('Renew') : t('Support again')}
-        </Link>
+        {!info.lifetime && (
+          <Link to="/support" className="rounded-lg border border-gold/50 px-3 py-1.5 text-sm text-gold hover:bg-gold/10">
+            {info.active ? t('Renew') : t('Support again')}
+          </Link>
+        )}
       </div>
 
       <FounderBox info={info} onCredits={(v) => choose.mutate({ in_credits: v })} busy={choose.isPending} />

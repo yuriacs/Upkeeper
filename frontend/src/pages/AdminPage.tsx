@@ -12,7 +12,15 @@ import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
 import { useI18n, useT, type Vars } from '../lib/i18n'
 import { formatReais, parseReais } from '../lib/pix'
-import type { AdminDonation, AdminReport, AdminSupporter, AdminUser, AdminUserOrdering, DbUsage } from '../lib/types'
+import type {
+  AdminDonation,
+  AdminReport,
+  AdminSupporter,
+  AdminUser,
+  AdminUserOrdering,
+  DbUsage,
+  SupporterTerm,
+} from '../lib/types'
 
 function ago(iso: string | null, locale: string, t: (text: string, vars?: Vars) => string): string {
   if (!iso) return t('never')
@@ -334,12 +342,34 @@ function Reports() {
   )
 }
 
+/** Data de hoje no fuso do navegador (AAAA-MM-DD), mínimo do campo de data */
+function todayIso() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function supporterError(message: string, t: (key: string, vars?: Vars) => string) {
+  if (message === 'not_found') return t('No account with that username.')
+  if (message === 'bad_until') return t('Pick a date from today on.')
+  return message
+}
+
 function SupporterRow({ s }: { s: AdminSupporter }) {
   const { t, locale } = useI18n()
   const queryClient = useQueryClient()
+  const [editing, setEditing] = useState(false)
+  const [day, setDay] = useState('')
   const done = () => queryClient.invalidateQueries({ queryKey: ['admin', 'supporters'] })
   const renew = useMutation({ mutationFn: () => api.grantSupporter(s.username), onSuccess: done })
   const revoke = useMutation({ mutationFn: () => api.revokeSupporter(s.username), onSuccess: done })
+  const term = useMutation({
+    mutationFn: (value: SupporterTerm) => api.setSupporterTerm(s.username, value),
+    onSuccess: () => {
+      setEditing(false)
+      setDay('')
+      done()
+    },
+  })
   const until = new Date(s.until).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })
   return (
     <li className="flex flex-wrap items-center gap-3 py-2 text-sm">
@@ -351,16 +381,28 @@ function SupporterRow({ s }: { s: AdminSupporter }) {
         {s.founder && <FounderBadge />}
       </Link>
       {s.total_cents > 0 && <span className="text-parchment/60 tabular-nums">{formatReais(s.total_cents, locale)}</span>}
-      <span className={s.active ? 'text-emerald-300' : 'text-parchment/45'}>
-        {s.active ? t('until {date}', { date: until }) : t('expired on {date}', { date: until })}
+      <span className={s.lifetime ? 'font-semibold text-gold' : s.active ? 'text-emerald-300' : 'text-parchment/45'}>
+        {s.lifetime ? t('lifetime') : s.active ? t('until {date}', { date: until }) : t('expired on {date}', { date: until })}
       </span>
       <span className="text-parchment/45">{t(s.times === 1 ? '{n} time' : '{n} times', { n: s.times })}</span>
+      {!s.lifetime && (
+        <button
+          onClick={() => renew.mutate()}
+          disabled={renew.isPending}
+          className="rounded-lg border border-gold/50 px-3 py-1 text-gold hover:bg-gold/10 disabled:opacity-50"
+        >
+          {t('+30 days')}
+        </button>
+      )}
       <button
-        onClick={() => renew.mutate()}
-        disabled={renew.isPending}
-        className="rounded-lg border border-gold/50 px-3 py-1 text-gold hover:bg-gold/10 disabled:opacity-50"
+        onClick={() => {
+          setEditing((v) => !v)
+          term.reset()
+        }}
+        aria-expanded={editing}
+        className="rounded-lg border border-line px-3 py-1 text-parchment/70 hover:border-gold/50 hover:text-gold"
       >
-        {t('+30 days')}
+        {t('Change term')}
       </button>
       {s.active && (
         <button
@@ -370,6 +412,45 @@ function SupporterRow({ s }: { s: AdminSupporter }) {
         >
           {t('End')}
         </button>
+      )}
+      {editing && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (day) term.mutate({ until: day })
+          }}
+          className="flex w-full flex-wrap items-center gap-2"
+        >
+          {!s.lifetime && (
+            <button
+              type="button"
+              onClick={() => term.mutate({ lifetime: true })}
+              disabled={term.isPending}
+              className="rounded-lg border border-gold/50 px-3 py-1 text-gold hover:bg-gold/10 disabled:opacity-50"
+            >
+              {t('Make lifetime')}
+            </button>
+          )}
+          <span className="text-parchment/50">{s.lifetime ? t('Valid until') : t('or valid until')}</span>
+          <input
+            type="date"
+            value={day}
+            min={todayIso()}
+            onChange={(e) => {
+              setDay(e.target.value)
+              term.reset()
+            }}
+            aria-label={t('Valid until')}
+            className="rounded-lg border border-line bg-ink px-2 py-1 text-sm focus:border-gold focus:outline-none"
+          />
+          <button
+            disabled={!day || term.isPending}
+            className="rounded-lg bg-gold px-3 py-1 font-semibold text-ink hover:brightness-110 disabled:opacity-40"
+          >
+            {t('Set date')}
+          </button>
+          {term.isError && <span className="text-red-400">{supporterError(term.error.message, t)}</span>}
+        </form>
       )}
     </li>
   )
@@ -479,13 +560,22 @@ function Supporters() {
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [value, setValue] = useState('')
+  // Até quando vale: os 30 dias de sempre (somados ao que faltava), vitalício ou até uma data
+  const [mode, setMode] = useState<'days' | 'lifetime' | 'until'>('days')
+  const [day, setDay] = useState('')
   const amount = parseReais(value)
   const list = useQuery({ queryKey: ['admin', 'supporters'], queryFn: api.adminSupporters })
   const grant = useMutation({
-    mutationFn: () => api.grantSupporter(name.trim(), amount ?? 0),
+    mutationFn: () =>
+      api.grantSupporter(
+        name.trim(),
+        amount ?? 0,
+        mode === 'lifetime' ? { lifetime: true } : mode === 'until' ? { until: day } : undefined,
+      ),
     onSuccess: () => {
       setName('')
       setValue('')
+      setDay('')
       queryClient.invalidateQueries({ queryKey: ['admin', 'supporters'] })
     },
   })
@@ -521,18 +611,44 @@ function Supporters() {
             amount === null ? 'border-red-400/60' : 'border-line focus:border-gold'
           }`}
         />
+        <select
+          value={mode}
+          onChange={(e) => {
+            setMode(e.target.value as typeof mode)
+            grant.reset()
+          }}
+          aria-label={t('How long')}
+          className="rounded-lg border border-line bg-ink px-2 py-2 text-sm focus:border-gold focus:outline-none"
+        >
+          <option value="days">{t('{n} days', { n: list.data?.days ?? 30 })}</option>
+          <option value="lifetime">{t('Lifetime (never expires)')}</option>
+          <option value="until">{t('Until a date')}</option>
+        </select>
+        {mode === 'until' && (
+          <input
+            type="date"
+            value={day}
+            min={todayIso()}
+            onChange={(e) => {
+              setDay(e.target.value)
+              grant.reset()
+            }}
+            aria-label={t('Valid until')}
+            className="rounded-lg border border-line bg-ink px-2 py-2 text-sm focus:border-gold focus:outline-none"
+          />
+        )}
         <button
-          disabled={!name.trim() || grant.isPending || amount === null}
+          disabled={!name.trim() || grant.isPending || amount === null || (mode === 'until' && !day)}
           className="rounded-lg bg-gold px-4 py-2 text-sm font-semibold text-ink hover:brightness-110 disabled:opacity-40"
         >
-          {t('Activate {n} days', { n: list.data?.days ?? 30 })}
+          {mode === 'lifetime'
+            ? t('Activate for life')
+            : mode === 'until'
+              ? t('Activate until the date')
+              : t('Activate {n} days', { n: list.data?.days ?? 30 })}
         </button>
       </form>
-      {grant.isError && (
-        <p className="text-sm text-red-400">
-          {grant.error.message === 'not_found' ? t('No account with that username.') : grant.error.message}
-        </p>
-      )}
+      {grant.isError && <p className="text-sm text-red-400">{supporterError(grant.error.message, t)}</p>}
       {grant.isSuccess && (
         <p className="text-sm text-emerald-300">{t('Perks active for {name}.', { name: grant.data.username })}</p>
       )}

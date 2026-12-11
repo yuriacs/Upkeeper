@@ -172,13 +172,15 @@ class UploadBlock(models.Model):
 class Supporter(models.Model):
     """
     Apoiador do site (accounts/supporter.py): quem doou por Pix ou Ko-fi e o admin ativou à mão.
-    Cada ativação vale 30 dias (somados ao que faltava). Só libera enfeites (selo, nome dourado,
+    Cada ativação vale 30 dias (somados ao que faltava), ou o admin escolhe a data ou o vitalício. Só libera enfeites (selo, nome dourado,
     sleeve, fundo da mesa, mural): nada de Magic fica pago (Fan Content Policy da Wizards).
     Do pagamento, só o total somado (para o selo de Fundador): sem cada doação, nome no banco ou e-mail.
     """
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="supporter")
     until = models.DateTimeField("apoiador até", db_index=True)
+    # Vitalício (o admin escolhe): nunca vence, `until` não vale enquanto estiver ligado
+    lifetime = models.BooleanField("vitalício", default=False)
     since = models.DateTimeField("apoiou pela primeira vez", auto_now_add=True)
     times = models.PositiveIntegerField("ativações", default=0)
     # Escolhas do próprio apoiador (ficam guardadas se o apoio vencer e voltam quando renovar)
@@ -199,6 +201,8 @@ class Supporter(models.Model):
         verbose_name_plural = "apoiadores"
 
     def __str__(self):
+        if self.lifetime:
+            return f"apoiador {self.user_id} vitalício"
         return f"apoiador {self.user_id} até {self.until:%d/%m/%Y}"
 
 

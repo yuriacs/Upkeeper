@@ -75,6 +75,65 @@ class SupporterTests(TestCase):
                                **self.auth)
         self.assertEqual(res.status_code, 403)
 
+    def test_admin_grants_lifetime(self):
+        self.assertEqual(self.grant(lifetime=True, amount=500).status_code, 201)
+        row = Supporter.objects.get(user=self.ana)
+        self.assertEqual((row.lifetime, row.times, row.total_cents), (True, 1, 500))
+        # Nem com a data guardada no passado vence: continua ativo, no mural e na mesa
+        Supporter.objects.filter(user=self.ana).update(until=timezone.now() - timedelta(days=400), on_wall=True)
+        info = self.me()
+        self.assertEqual((info["active"], info["lifetime"]), (True, True))
+        self.assertTrue(supporter.is_active(self.ana))
+        self.assertEqual(supporter.active_ids([self.ana.pk]), {self.ana.pk})
+        self.assertEqual([w["username"] for w in self.client.get("/api/supporters/").json()["supporters"]], ["ana"])
+        listed = self.client.get("/api/admin/supporters/", **self.admin).json()
+        self.assertEqual((listed["active"], listed["supporters"][0]["lifetime"]), (1, True))
+        # Renovar não tira o vitalício (a doação só soma no total)
+        self.grant(amount=300)
+        row = Supporter.objects.get(user=self.ana)
+        self.assertEqual((row.lifetime, row.total_cents), (True, 800))
+        # Encerrar vale também para o vitalício
+        self.client.delete("/api/admin/supporters/ana/", **self.admin)
+        self.assertEqual((self.me()["active"], self.me()["lifetime"]), (False, False))
+
+    def test_admin_grants_until_a_date(self):
+        day = (timezone.now().astimezone(supporter.BRT) + timedelta(days=100)).date()
+        res = self.grant(until=day.isoformat())
+        self.assertEqual(res.status_code, 201)
+        until = Supporter.objects.get(user=self.ana).until.astimezone(supporter.BRT)
+        self.assertEqual((until.date(), until.hour, until.minute), (day, 23, 59))  # até o fim do dia em Brasília
+        self.assertFalse(res.json()["lifetime"])
+        # Passou a data: vence como sempre
+        Supporter.objects.filter(user=self.ana).update(until=timezone.now() - timedelta(seconds=1))
+        self.assertFalse(self.me()["active"])
+        # Datas inválidas
+        past = (timezone.now().astimezone(supporter.BRT) - timedelta(days=1)).date()
+        for bad in (past.isoformat(), "2026-13-01", "amanhã", "2999-01-01"):
+            self.assertEqual(self.grant(until=bad).status_code, 400, bad)
+
+    def test_admin_edits_the_term(self):
+        patch = lambda data, auth=None: self.client.patch(  # noqa: E731
+            "/api/admin/supporters/ana/", data, content_type="application/json", **(auth or self.admin)
+        )
+        self.grant()
+        res = patch({"lifetime": True})
+        self.assertEqual((res.status_code, res.json()["lifetime"], res.json()["active"]), (200, True, True))
+        self.assertTrue(self.me()["lifetime"])
+        day = (timezone.now().astimezone(supporter.BRT) + timedelta(days=10)).date()
+        res = patch({"until": day.isoformat()}).json()  # volta a ter data
+        self.assertFalse(res["lifetime"])
+        self.assertEqual(Supporter.objects.get(user=self.ana).until.astimezone(supporter.BRT).date(), day)
+        self.assertEqual(patch({}).status_code, 400)
+        self.assertEqual(patch({"until": "ontem"}).status_code, 400)
+        self.assertEqual(patch({"lifetime": True}, self.auth).status_code, 403)  # só admin
+        self.assertEqual(self.client.patch("/api/admin/supporters/ninguem/", {"lifetime": True},
+                                           content_type="application/json", **self.admin).status_code, 404)
+        # Conta que nunca apoiou: vira apoiadora vitalícia
+        User.objects.create_user("bia", "", "x")
+        res = self.client.patch("/api/admin/supporters/bia/", {"lifetime": True}, content_type="application/json",
+                                **self.admin).json()
+        self.assertEqual((res["active"], res["times"]), (True, 1))
+
     def test_choices_sleeve_and_wall(self):
         patch = lambda data: self.client.patch(  # noqa: E731
             "/api/auth/me/supporter/", data, content_type="application/json", **self.auth

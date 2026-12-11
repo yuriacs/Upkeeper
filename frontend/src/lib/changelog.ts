@@ -14,6 +14,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-11',
     changes: [
       {
+        tag: 'account',
+        en: 'Supporter perks can now be for life: a lifetime supporter never needs to renew, and the perks card on your account says “Lifetime supporter” instead of a date. Supporters with a date now see the full date (year included) until which their perks are active.',
+        pt: 'Os perks de apoiador agora podem ser vitalícios: o apoiador vitalício nunca precisa renovar, e o cartão de perks na sua conta mostra “Apoiador vitalício” em vez de uma data. Quem tem data agora vê até quando os perks valem com o dia completo (com o ano).',
+      },
+      {
         tag: 'table',
         en: 'Peek at the other face of a double-faced card on the battlefield without turning it: Shift + L on the card (or “Peek at the other face” in its menu). Only you see it, with a blue outline and an eye on the card; for everyone else it stays as it is on the table. Shift + L again goes back, and turning the card for real (L) ends the peek.',
         pt: 'Espie a outra face de uma carta de duas faces no campo sem virar ela na mesa: Shift + L sobre a carta (ou “Espiar a outra face” no menu dela). Só você vê, com contorno azul e um olho na carta; para os outros ela continua como está na mesa. Shift + L de novo volta, e virar a carta de verdade (L) acaba com a espiada.',
