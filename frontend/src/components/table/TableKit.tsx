@@ -8,6 +8,7 @@ import {
   CirclePlus,
   Copy,
   Crosshair,
+  Eye,
   EyeOff,
   Flag,
   FlipVertical2,
@@ -50,7 +51,7 @@ import { forgetCounter, rememberCounter, useSavedCounters } from '../../lib/save
 import { helperByName } from './helpers'
 import { actLabel, costLabel, isSpell, ptText } from './cardActs'
 import { useTypeFilter } from './typeFilter'
-import { toggleBackView, useBackView } from './backView'
+import { clearBackView, peekKey, toggleBackView, useBackView } from './backView'
 import { openRulings } from '../../lib/rulings'
 import { useTableSettings } from '../../lib/tableSettings'
 import { LogoMark } from '../Logo'
@@ -167,11 +168,17 @@ function CardViewBase({
   selected?: boolean
   className?: string
 }) {
+  const t = useT()
   const { preview, openMenu, pickCard, toggleSelect, players, you } = useTable()
   const field = isField(card) ? card : null
   const hidden = !card.image // virada para baixo e você não pode ver
-  // Na mão, o L mostra o verso da carta de duas faces só para você (backView.ts)
-  const back = useBackView(zone === 'hand' && card.back ? card.id : undefined)
+  // Outra face da carta de duas faces só para você: L na mão, Shift+L no campo (backView.ts)
+  const peek =
+    card.back && (zone === 'hand' || (field && !field.face_down)) ? peekKey(card.id, zone, field?.flipped) : undefined
+  const back = useBackView(peek)
+  // Carta do campo que sai da tela: a espiada acaba (se voltar, volta do lado que está na mesa)
+  const onField = !!field
+  useEffect(() => (onField && peek ? () => clearBackView(peek) : undefined), [onField, peek])
   // Sleeve do dono da carta (apoiador): no campo, o dono vem na carta; nas outras zonas, é sua
   const ownerId = field ? field.owner : mine ? you : null
   const look = sleeveLook(hidden ? players.find((p) => p.id === ownerId) : null)
@@ -241,6 +248,17 @@ function CardViewBase({
           decoding="async"
           className={`h-full w-full rounded-[6%] object-cover ${field?.face_down ? 'opacity-45 grayscale' : ''}`}
         />
+      )}
+      {/* Espiando a outra face no campo: só você vê; para os outros a carta segue como está */}
+      {back && field && (
+        <span
+          title={t('Other face, only you see it (Shift+L to go back)')}
+          className="pointer-events-none absolute inset-0 grid place-items-start justify-end rounded-[6%] ring-2 ring-sky-300/80"
+        >
+          <span className="m-[4%] rounded-full bg-sky-950/90 p-0.5 text-sky-200 ring-1 ring-sky-300/80">
+            <Eye className={width < 60 ? 'h-2.5 w-2.5' : 'h-3 w-3'} aria-label={t('Other face, only you see it (Shift+L to go back)')} />
+          </span>
+        </span>
       )}
       {field ? (
         <CardBadges card={field} tax={tax} small={width < 60} />
@@ -530,8 +548,10 @@ export function CardPreviewPanel({ card, side }: { card: TableCard | null; side:
   const t = useT()
   const { previewEnabled, previewWidth, previewSide, previewText, reduceMotion } = useTableSettings()
   const field = card && isField(card) ? card : null
-  // Carta da mão mostrando o verso (L): a prévia também mostra
-  const back = useBackView(card && !field && card.back ? card.id : undefined)
+  // Carta mostrando a outra face só para você (L na mão, Shift+L no campo): a prévia também mostra
+  const back = useBackView(
+    !card?.back || field?.face_down ? undefined : field ? peekKey(card.id, 'battlefield', field.flipped) : card.id,
+  )
   if (!card?.image || !previewEnabled) return null
   const where = previewSide === 'auto' ? side : previewSide
   // Nome original e texto oficial embaixo (fichas e cartas de ajuda não: o nome delas não é de carta)
@@ -558,12 +578,22 @@ export function CardPreviewPanel({ card, side }: { card: TableCard | null; side:
           {back ? t('Showing the back (only you see it)') : t('Two faces: see the back')}
         </p>
       )}
+      {field && card.back && !field.face_down && (
+        <p
+          className={`mx-auto mt-2 w-fit rounded-md bg-ink/95 px-2 py-1 text-center text-xs ring-1 ${
+            back ? 'text-sky-200 ring-sky-300/70' : 'text-parchment/80 ring-line'
+          }`}
+        >
+          <kbd className="rounded border border-line bg-ink px-1 font-mono text-[0.65rem]">Shift L</kbd>{' '}
+          {back ? t('Other face, only you see it (on the table it has not turned)') : t('Peek at the other face (only you)')}
+        </p>
+      )}
       {field?.note && (
         <p className="mt-2 rounded-md bg-amber-200 px-3 py-2 text-sm font-semibold break-words text-ink shadow-lg">
           {field.note}
         </p>
       )}
-      {text && <CardText name={card.name} back={field ? field.flipped : back} className="mt-2" />}
+      {text && <CardText name={card.name} back={field ? field.flipped !== back : back} className="mt-2" />}
       {text && (
         <p className="mt-1.5 text-center text-[0.7rem] text-parchment/50">
           <kbd className="rounded border border-line bg-ink px-1 font-mono text-[0.6rem]">Q</kbd> {t('Official rulings')}
@@ -1229,6 +1259,8 @@ export function CardMenu({
           'J',
         )}
         {card.back && !field.face_down && item(t('Other face'), Repeat2, () => act({ type: 'flip' }), 'L')}
+        {card.back && !field.face_down &&
+          item(t('Peek at the other face (only you)'), Eye, () => toggleBackView(peekKey(id, 'battlefield', field.flipped)), '⇧L')}
         {card.name && !field.token && !field.helper && item(t('Official rulings'), BookOpen, () => openRulings(card.name), 'Q')}
         {field.slot != null && field.owner === you && !field.controller &&
           item(t('Cast (put on the stack)'), Layers, () => send({ type: 'cast', card: id }))}

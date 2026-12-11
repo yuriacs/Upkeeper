@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { toggleBackView } from '../components/table/backView'
+import { peekKey, toggleBackView } from '../components/table/backView'
 import { pointer, type HoverTarget, type PickMode } from '../components/table/tableUtils'
-import type { EachAction, TableAction, TableCard, TablePlayer, ZoneName } from './useTableSocket'
+import type { EachAction, FieldCard, TableAction, TableCard, TablePlayer, ZoneName } from './useTableSocket'
 import { openRulings } from '../lib/rulings'
 
 type Handlers = {
@@ -128,6 +128,14 @@ export function useTableHotkeys(handlers: Handlers) {
       const send = h.send
       let handled = true
 
+      // Shift+L sobre uma carta de duas faces do campo: espia a outra face só para você (na mesa ela
+      // não vira; o L sem Shift vira para todos)
+      if (card?.zone === 'battlefield' && e.code === 'KeyL' && e.shiftKey) {
+        const field = card.card as FieldCard
+        if (field.back && !field.face_down) toggleBackView(peekKey(field.id, 'battlefield', field.flipped))
+        e.preventDefault()
+        return
+      }
       // Várias cartas selecionadas (e o mouse sobre uma delas, ou sobre nada): o atalho vale para todas
       const selection = h.selection()
       if (selection.length && (!card || selection.includes(card.card.id))) {

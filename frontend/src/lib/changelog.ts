@@ -11,6 +11,16 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-12-11',
+    changes: [
+      {
+        tag: 'table',
+        en: 'Peek at the other face of a double-faced card on the battlefield without turning it: Shift + L on the card (or “Peek at the other face” in its menu). Only you see it, with a blue outline and an eye on the card; for everyone else it stays as it is on the table. Shift + L again goes back, and turning the card for real (L) ends the peek.',
+        pt: 'Espie a outra face de uma carta de duas faces no campo sem virar ela na mesa: Shift + L sobre a carta (ou “Espiar a outra face” no menu dela). Só você vê, com contorno azul e um olho na carta; para os outros ela continua como está na mesa. Shift + L de novo volta, e virar a carta de verdade (L) acaba com a espiada.',
+      },
+    ],
+  },
+  {
     date: '2026-12-10',
     changes: [
       {

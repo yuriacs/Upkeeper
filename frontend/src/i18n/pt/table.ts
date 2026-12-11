@@ -10,6 +10,11 @@ export const table: Record<string, string> = {
   'Showing the back (only you see it)': 'Mostrando o verso (só você vê)',
   'Two faces: see the back': 'Duas faces: ver o verso',
   'See the other face (only you)': 'Ver a outra face (só você)',
+  'Peek at the other face (only you)': 'Espiar a outra face (só você)',
+  'Other face, only you see it (Shift+L to go back)': 'Outra face, só você vê (Shift+L para voltar)',
+  'Other face, only you see it (on the table it has not turned)': 'Outra face, só você vê (na mesa ela não virou)',
+  'Peek at the other face of a battlefield card (only you see it; it does not turn on the table)':
+    'Espiar a outra face de uma carta do campo (só você vê; na mesa ela não vira)',
   'Target…': 'Mirar…',
   'Locked': 'Travada',
   'Face down': 'Virada para baixo',
