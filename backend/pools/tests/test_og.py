@@ -49,6 +49,35 @@ class DeckPreviewTests(TestCase):
             self.assertEqual(img.size, (1200, 630))
         self.assertEqual(fetch.call_count, 2)  # arte e carta, só na primeira vez
 
+    def test_custom_commander_art_and_deck_background_are_used(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        from accounts.models import DeckPlaymat, Supporter
+        from pools.models import CardArt, DeckCardArt
+
+        def webp(color, size):
+            out = io.BytesIO()
+            Image.new("RGB", size, color).save(out, "WEBP")
+            return out.getvalue()
+
+        cmd = self.deck.face_commander
+        cmd.oracle_id = "11111111-1111-1111-1111-111111111111"
+        cmd.save()
+        art = CardArt.objects.create(owner=self.deck.owner, oracle_id=cmd.oracle_id, image=webp((255, 0, 0), (488, 680)))
+        DeckCardArt.objects.create(deck=self.deck, oracle_id=cmd.oracle_id, art=art)
+        DeckPlaymat.objects.create(deck=self.deck, image=webp((0, 0, 255), (1920, 640)))
+        Supporter.objects.create(user=self.deck.owner, until=timezone.now() + timedelta(days=5),
+                                 founder_at=timezone.now())
+        with mock.patch.object(og, "_fetch", side_effect=AssertionError("não devia ir ao Scryfall")):
+            res = self.client.get(f"/api/og/user-deck/{self.deck.pk}.png")
+        with Image.open(io.BytesIO(res.content)) as img:
+            r, g, b = img.convert("RGB").getpixel((1000, 315))  # meio da carta: a arte personalizada (vermelha)
+            self.assertGreater(r, 200)
+            self.assertLess(b, 60)
+            self.assertGreater(img.convert("RGB").getpixel((600, 20))[2], img.convert("RGB").getpixel((600, 20))[0])  # fundo azul
+
     def test_image_without_scryfall_still_renders(self):
         with mock.patch.object(og, "_fetch", return_value=None):
             res = self.client.get(f"/api/og/user-deck/{self.deck.pk}.png")

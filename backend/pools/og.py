@@ -5,6 +5,9 @@ Os robôs das redes não rodam o JavaScript do site: a Vercel manda os que se id
 (frontend/vercel.json) para `og_page`, que devolve só as tags Open Graph, e a imagem 1200x630 sai de
 `og_image`: a arte do comandante de fundo, a carta ao lado e o resumo do deck (cores, cartas,
 bracket, poder, valor e de quem é). Só o que a página do deck já mostra para qualquer pessoa.
+Com imagens personalizadas, usa as do deck: a arte personalizada do comandante no lugar da carta do
+Scryfall e o fundo do campo do deck (Fundador com apoio ativo, como na mesa) de plano de fundo.
+Imagens escondidas pelo admin depois de denúncia não entram.
 """
 
 import io
@@ -82,6 +85,37 @@ def _wrap(draw, text: str, font, width: int, lines: int) -> list[str]:
     return out
 
 
+def _open(data):
+    from PIL import Image
+
+    try:
+        return Image.open(io.BytesIO(bytes(data))).convert("RGB")
+    except Exception:
+        return None
+
+
+def custom(deck: UserDeck, face, load: bool = True) -> dict:
+    """Imagens personalizadas do deck: {"card": arte do comandante, "bg": fundo do campo, "v": versão}."""
+    from accounts import supporter
+    from accounts.models import DeckPlaymat
+
+    from .models import DeckCardArt
+
+    out = {"card": None, "bg": None, "v": ""}
+    if face is not None and face.oracle_id:
+        row = (DeckCardArt.objects.filter(deck=deck, oracle_id=face.oracle_id, face=0, art__hidden_at__isnull=True)
+               .select_related("art").order_by("position", "pk").first())
+        if row:
+            out["card"] = _open(row.art.image) if load else None
+            out["v"] += str(row.art.key)[:8]
+    if supporter.has_founder_perks(deck.owner):
+        mat = DeckPlaymat.objects.filter(deck=deck, hidden_at__isnull=True).first()
+        if mat:
+            out["bg"] = _open(mat.image) if load else None
+            out["v"] += str(mat.key)[:8]
+    return out
+
+
 def summary(deck: UserDeck) -> dict:
     cards = list(deck.deck_cards.all())
     commanders = [dc.card for dc in cards if dc.is_commander]
@@ -102,13 +136,15 @@ def summary(deck: UserDeck) -> dict:
     }
 
 
-def render(deck: UserDeck) -> bytes:
+def render(deck: UserDeck, mine: dict | None = None) -> bytes:
     from PIL import Image, ImageDraw, ImageFilter
 
     info = summary(deck)
     face = info["face"]
+    mine = mine if mine is not None else custom(deck, face)
     canvas = Image.new("RGB", (W, H), INK)
-    art = _fetch(face.image_art_crop) if face else None
+    # Fundo: o do campo do deck; senão a arte personalizada do comandante; senão a arte do Scryfall
+    art = mine["bg"] or mine["card"] or (_fetch(face.image_art_crop) if face else None)
     if art is not None:
         bg = _cover(art, W, H).filter(ImageFilter.GaussianBlur(2))
         canvas.paste(bg, (0, 0))
@@ -121,7 +157,7 @@ def render(deck: UserDeck) -> bytes:
     draw = ImageDraw.Draw(canvas)
 
     # Carta do comandante à direita, com sombra e cantos arredondados
-    card = _fetch(face.image_normal) if face else None
+    card = mine["card"] or (_fetch(face.image_normal) if face else None)
     text_right = W - 70
     if card is not None:
         ch = 520
@@ -169,7 +205,8 @@ def _deck(pk: int) -> UserDeck:
 
 def og_image(request, pk: int):
     deck = _deck(pk)
-    key = f"og:user-deck:{pk}:{deck.updated_at.timestamp():.0f}"
+    face = summary(deck)["face"]
+    key = f"og:user-deck:{pk}:{deck.updated_at.timestamp():.0f}:{custom(deck, face, load=False)['v']}"
     data = cache.get(key)
     if data is None:
         data = render(deck)
@@ -187,7 +224,8 @@ def og_page(request, pk: int):
         raise
     info = summary(deck)
     url = f"{settings.FRONTEND_URL}/user-deck/{pk}"
-    image = f"{settings.PUBLIC_API_BASE}/api/og/user-deck/{pk}.png?v={deck.updated_at.timestamp():.0f}"
+    version = f"{deck.updated_at.timestamp():.0f}{custom(deck, info['face'], load=False)['v']}"
+    image = f"{settings.PUBLIC_API_BASE}/api/og/user-deck/{pk}.png?v={version}"
     title = f"{deck.name} · {info['commanders']}" if info["commanders"] else deck.name
     desc = f"{info['line']} · Deck de {info['owner']} no Upkeeper"
     tags = {

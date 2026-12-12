@@ -19,8 +19,8 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
-        en: 'Sharing a deck link on WhatsApp, Discord, X or Telegram now shows a preview with the commander and a summary of the deck (colors, cards, bracket, power and price).',
-        pt: 'Compartilhar o link de um deck no WhatsApp, Discord, X ou Telegram agora mostra uma prévia com o comandante e um resumo do deck (cores, cartas, bracket, poder e valor).',
+        en: 'Sharing a deck link on WhatsApp, Discord, X or Telegram now shows a preview with the commander and a summary of the deck (colors, cards, bracket, power and price). Custom commander art and the deck’s battlefield background show up there too.',
+        pt: 'Compartilhar o link de um deck no WhatsApp, Discord, X ou Telegram agora mostra uma prévia com o comandante e um resumo do deck (cores, cartas, bracket, poder e valor). A arte personalizada do comandante e o fundo do campo do deck aparecem nela também.',
       },
       {
         tag: 'site',
