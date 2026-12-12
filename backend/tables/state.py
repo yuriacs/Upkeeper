@@ -154,7 +154,7 @@ _random = secrets.SystemRandom()
 
 
 # Enfeites de apoiador que são sim/não (os outros são texto: cor do sleeve, endereços de imagem)
-_FLAG_PERKS = ("supporter", "foil", "frame")
+_FLAG_PERKS = ("supporter", "founder", "foil", "frame")
 
 
 # Lugar com o deck escondido (Table.hides_deck): o que os outros veem no lugar do deck de verdade
@@ -513,7 +513,7 @@ class Table:
         taken = {s["seat"] for s in self.data["seats"].values()}
         number = next(n for n in range(1, MAX_SEATS + 1) if n not in taken)
         seat = self.data["seats"][str(ghost)] = new_seat(ghost, f"{host['name']} (2)", number)
-        for field in ("avatar", "supporter", "sleeve", "playmat", "sleeve_image", "foil", "frame", "deck_playmats"):
+        for field in ("avatar", "supporter", "founder", "sleeve", "playmat", "sleeve_image", "foil", "frame", "deck_playmats"):
             if host.get(field):
                 seat[field] = host[field]
         self.mark_changed()
@@ -646,7 +646,7 @@ class Table:
             seat["avatar"] = avatar or ""  # trocou (ou tirou) a foto: idem
             self.mark_changed()
         # Enfeites de apoiador (accounts/supporter.py): atualizam a cada vez que a pessoa entra
-        for field in ("supporter", "sleeve", "playmat", "sleeve_image", "foil", "frame"):
+        for field in ("supporter", "founder", "sleeve", "playmat", "sleeve_image", "foil", "frame"):
             empty = False if field in _FLAG_PERKS else ""
             value = (cosmetics or {}).get(field) or empty
             if value != (seat.get(field) or empty):
@@ -3398,6 +3398,7 @@ class Table:
                 "name": seat["name"],
                 "avatar": seat.get("avatar") or None,
                 "supporter": bool(seat.get("supporter")),
+                "founder": bool(seat.get("founder")),
                 "sleeve": seat.get("sleeve") or None,
                 "playmat": _seat_playmat(seat),
                 "sleeve_image": seat.get("sleeve_image") or None,

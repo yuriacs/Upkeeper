@@ -276,14 +276,16 @@ def global_stats(source: str = "draws", size: int | None = None) -> dict:
         key=lambda r: (-r["wins"], r["games"], r["username"].casefold()),
     )[:TOP]
     # Selo de apoiador ao lado do nome (accounts/supporter.py); o id não sai na resposta
-    from accounts.supporter import active_ids
+    from accounts.supporter import badge_ids
 
     # Rating (decks/services/ratings.py): contra quem ganhou, não só quantas vezes
     from . import ratings
 
     rated = ratings.top(source, size, TOP)
-    backers = active_ids([r["id"] for r in players] + [r["id"] for r in rated])
+    ids = [r["id"] for r in players] + [r["id"] for r in rated]
+    backers, founders = badge_ids(ids)
     for r in [*players, *rated]:
+        r["founder"] = r["id"] in founders
         r["supporter"] = r.pop("id") in backers
 
     data = {

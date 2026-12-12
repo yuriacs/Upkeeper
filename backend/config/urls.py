@@ -7,7 +7,7 @@ from accounts import discord_views
 from accounts import views as account_views
 from accounts.profile import public_profile, versus
 from accounts.recap import my_recap, site_recap
-from accounts.views import avatar_image, playmat_image, sleeve_image, supporters_credits, supporters_wall
+from accounts.views import avatar_image, banner_image, playmat_image, sleeve_image, supporters_credits, supporters_wall
 from tables.sound_views import sound_file, sound_list
 from decks.views import (
     DeckViewSet,
@@ -50,6 +50,7 @@ urlpatterns = [
     path("api/recap/<int:year>/me/", my_recap, name="my-recap"),
     path("api/avatar/<uuid:key>/", avatar_image, name="avatar"),
     path("api/playmat/<uuid:key>/", playmat_image, name="playmat"),
+    path("api/banner/<uuid:key>/", banner_image, name="banner"),
     path("api/sleeve/<uuid:key>/", sleeve_image, name="sleeve"),
     # Soundboard da mesa: a lista e os arquivos (só o admin envia, em api/admin/sounds/)
     path("api/sounds/", sound_list, name="sounds"),

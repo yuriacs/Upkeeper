@@ -4,7 +4,7 @@ import { CircleHelp } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import DeckRow, { WinRate } from '../components/DeckRow'
 import LoadError from '../components/LoadError'
-import SupporterBadge from '../components/SupporterBadge'
+import SupporterBadge, { FounderBadge } from '../components/SupporterBadge'
 import SeasonBoard from '../components/SeasonBoard'
 import Trophy from '../components/Trophy'
 import { useTitle } from '../hooks/useTitle'
@@ -197,6 +197,7 @@ export default function RankingPage() {
                       {p.username}
                     </Link>
                     {p.supporter && <SupporterBadge />}
+                    {p.founder && <FounderBadge />}
                   </span>
                   <WinRate rate={p.win_rate} games={p.games} wins={p.wins} />
                 </li>
@@ -220,6 +221,7 @@ export default function RankingPage() {
                       {p.username}
                     </Link>
                     {p.supporter && <SupporterBadge />}
+                    {p.founder && <FounderBadge />}
                   </span>
                   <p className="w-24 shrink-0 text-right text-sm tabular-nums">
                     <span className="font-semibold text-gold">{p.rating}</span>{' '}

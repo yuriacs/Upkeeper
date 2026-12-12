@@ -930,6 +930,55 @@ def me_sleeve(request):
     return Response({"sleeve_image": supporter.sleeve_url_for(row.key)}, status=status.HTTP_201_CREATED)
 
 
+@api_view(["POST", "DELETE"])
+@permission_classes([IsAuthenticated])
+@throttle_classes([AvatarThrottle])
+def me_banner(request):
+    """POST (multipart, campo "file"): envia ou troca o banner do perfil (apoiador). DELETE: remove."""
+    from pools.services import card_art
+
+    from . import supporter
+    from .models import ProfileBanner
+    from .moderation import uploads_blocked
+
+    current = ProfileBanner.objects.filter(user=request.user).first()
+    if request.method == "DELETE":
+        if current:
+            supporter.forget_banner(current.key)
+            current.delete()
+            cache.delete(f"profile:{request.user.pk}")
+        return Response({"banner": None})
+    if not supporter.is_active(request.user):
+        return Response({"detail": "not_supporter", "code": "not_supporter"}, status=status.HTTP_403_FORBIDDEN)
+    if uploads_blocked(request.user):
+        return Response({"detail": "uploads_blocked", "code": "uploads_blocked"}, status=status.HTTP_403_FORBIDDEN)
+    upload = request.FILES.get("file")
+    if upload is None or upload.size > card_art.MAX_UPLOAD:
+        return Response({"detail": "too_big", "code": "too_big"}, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        data, _, _ = card_art.process(upload.read(), supporter.BANNER_SIZE)
+    except card_art.BadImage as exc:
+        return Response({"detail": str(exc), "code": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+    if current:
+        supporter.forget_banner(current.key)
+        current.delete()  # chave nova: o navegador guarda cada endereço para sempre
+    row = ProfileBanner.objects.create(user=request.user, image=data)
+    cache.delete(f"profile:{request.user.pk}")
+    return Response({"banner": supporter.banner_url_for(row.key)}, status=status.HTTP_201_CREATED)
+
+
+def banner_image(request, key):
+    """O banner do perfil de um apoiador (público)."""
+    from django.http import Http404
+
+    from . import supporter
+
+    data = supporter.cached_banner(key)
+    if data is None:
+        raise Http404
+    return _webp(data)
+
+
 def _webp(data):
     from django.http import HttpResponse
 
@@ -1005,3 +1054,22 @@ def me_push(request):
     PushDevice.objects.filter(pk__in=[d.pk for d in extra]).delete()
     return Response({"ok": True})
 
+
+
+@api_view(["GET", "POST"])
+@permission_classes([AllowAny])
+def supporter_poll(request):
+    """GET: a enquete do mês dos apoiadores ({"poll": ...} ou null). POST {"option": n}: vota (apoiador)."""
+    from . import polls
+
+    poll = polls.current()
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return Response({"detail": "login", "code": "login"}, status=status.HTTP_401_UNAUTHORIZED)
+        if poll is None:
+            return Response({"detail": "no_poll", "code": "no_poll"}, status=status.HTTP_404_NOT_FOUND)
+        try:
+            polls.vote(poll, request.user, request.data.get("option"))
+        except polls.PollError as err:
+            return Response({"detail": str(err), "code": str(err)}, status=status.HTTP_400_BAD_REQUEST)
+    return Response({"poll": polls.view(poll, request.user)})

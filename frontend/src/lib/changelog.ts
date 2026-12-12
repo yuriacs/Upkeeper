@@ -6,13 +6,22 @@
 
 export type ChangeTag = 'table' | 'deal' | 'site' | 'account' | 'privacy' | 'security' | 'speed' | 'fix'
 
-export type Change = { tag: ChangeTag; en: string; pt: string }
+/**
+ * `by`: nome de usuário de quem deu a ideia (crédito "ideia de fulano"), quando um apoiador sugeriu
+ * e topou aparecer. Aparece aqui e no post do #novidades.
+ */
+export type Change = { tag: ChangeTag; en: string; pt: string; by?: string }
 export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
     date: '2026-12-12',
     changes: [
+      {
+        tag: 'site',
+        en: 'New for supporters: a banner on your public profile, the poll of the month on the Support page (the result goes to #novidades), a supporters-only channel on Discord, the Founder badge in the ranking and at the table, and credit here in the news when your idea becomes a feature.',
+        pt: 'Novidades para apoiadores: banner no perfil público, enquete do mês na página Apoie (o resultado sai no #novidades), canal só de apoiadores no Discord, selo de Fundador no ranking e na mesa, e crédito aqui nas novidades quando a sua ideia vira recurso.',
+      },
       {
         tag: 'site',
         en: 'Your username in Upkeeper posts (social media and Discord) and on the supporters wall is now on by default. Don’t want to appear? Turn it off in My account.',

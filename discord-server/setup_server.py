@@ -217,8 +217,11 @@ def overwrites(access: str, gid: str, roles: dict[str, str]) -> list[dict]:
     out = []
     if access == "readonly":
         out.append({"id": gid, "type": 0, "allow": str(L.P["ADD_REACTIONS"]), "deny": str(READONLY_DENY)})
-    elif access == "staff":
+    elif access in ("staff", "supporters"):
         out.append({"id": gid, "type": 0, "allow": "0", "deny": str(L.P["VIEW_CHANNEL"])})
+    if access == "supporters":  # canal dos apoiadores: os cargos dados pelo site (accounts/discord_roles.py)
+        for name in ("Apoiador", "Fundador"):
+            out.append({"id": roles[name], "type": 0, "allow": str(L.P["VIEW_CHANNEL"]), "deny": "0"})
     for name in L.STAFF:
         out.append({"id": roles[name], "type": 0, "allow": str(STAFF_ALLOW), "deny": "0"})
     return out

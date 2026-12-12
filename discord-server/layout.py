@@ -285,6 +285,19 @@ MODLOG = [
     )]},
 ]
 
+SUPPORTERS = [
+    {"embeds": [embed(
+        "💛 Canto dos apoiadores",
+        "Valeu por manter o Upkeeper no ar! Este canal é só de quem apoia (cargos **Apoiador** e **Fundador**) "
+        "e da equipe.\n\n"
+        "• Toda virada de mês sai aqui a **enquete dos apoiadores**: vote no site, na página Apoie, no que entra "
+        "a seguir; o resultado sai no {#novidades}.\n"
+        "• Ideia sua que virar recurso aparece nas novidades com o seu nome.\n"
+        "• Recursos novos às vezes aparecem aqui antes para testar.\n\n"
+        f"O cargo chega sozinho para quem conectou o Discord em Minha conta: {SITE}/account",
+    )]},
+]
+
 # Postagens fixadas no topo dos fóruns
 HELP_POST = {"name": "Como pedir ajuda", "embeds": [embed(
     "Como pedir ajuda",
@@ -389,6 +402,12 @@ CATEGORIES = [
         {"name": "Mesa 3", "type": "voice", "access": "public", "user_limit": 6},
         {"name": "Mesa 4", "type": "voice", "access": "public", "user_limit": 6},
         {"name": "Bate-papo", "type": "voice", "access": "public"},
+    ]},
+    {"name": "💛 Apoiadores", "access": "supporters", "channels": [
+        {"name": "apoiadores", "type": "text", "access": "supporters",
+         "topic": "Só para apoiadores e Fundadores: enquete do mês, novidades antes e papo com a equipe.",
+         "messages": SUPPORTERS},
+        {"name": "Apoiadores (voz)", "type": "voice", "access": "supporters"},
     ]},
     {"name": "🔒 Equipe", "access": "staff", "channels": [
         {"name": "equipe", "type": "text", "access": "staff", "topic": "Conversa da equipe."},

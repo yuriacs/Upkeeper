@@ -141,6 +141,11 @@ function BodyPt() {
             quem tem conta e já jogou pelo menos 3 partidas com resultado marcado. E-mail e outros dados nunca aparecem.
           </li>
           <li>
+            Apoiadores podem pôr um <strong>banner</strong> no perfil público (some quando o apoio vence; outros
+            jogadores podem denunciar) e votar na <strong>enquete do mês</strong>: o site guarda só a opção escolhida
+            por cada conta, e o resultado publicado tem só os totais.
+          </li>
+          <li>
             <strong>Nome nos posts do Upkeeper</strong> (redes sociais e servidor do Discord) e <strong>mural de
             apoiadores</strong> vêm ligados: seu nome de usuário (e, no mural, sua foto) pode aparecer neles. Para não
             aparecer, desligue em Minha conta a qualquer momento. Quando aparece abaixo “quem autorizou”, vale quem
@@ -351,6 +356,11 @@ function BodyEn() {
           <li>
             The public <strong>Ranking</strong> shows only the username and the number of games and wins of account
             holders who have played at least 3 games with a recorded result. Email and other data never appear.
+          </li>
+          <li>
+            Supporters can add a <strong>banner</strong> to their public profile (it goes away when the support
+            expires; other players can report it) and vote in the <strong>poll of the month</strong>: the site keeps
+            only the option each account chose, and the published result has only the totals.
           </li>
           <li>
             <strong>Name in Upkeeper posts</strong> (social media and the Discord server) and the <strong>supporters

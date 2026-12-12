@@ -105,7 +105,7 @@ def _key(month: date) -> str:
 
 def season(month: date | None = None) -> dict:
     """O ranking do mês (o atual sem `month`) e os últimos campeões."""
-    from accounts.supporter import active_ids
+    from accounts.supporter import badge_ids
 
     month = month or month_of(timezone.localdate())
     cached = cache.get(_key(month))
@@ -114,19 +114,20 @@ def season(month: date | None = None) -> dict:
     close_past()
     players = _ordered(_rows(month))[:TOP]
     champions = list(SeasonChampion.objects.filter(user__isnull=False).select_related("user")[:CHAMPIONS])
-    backers = active_ids([r["id"] for r in players] + [c.user_id for c in champions])
+    ids = [r["id"] for r in players] + [c.user_id for c in champions]
+    backers, founders = badge_ids(ids)
     data = {
         "month": month.isoformat(),
         "current": month == month_of(timezone.localdate()),
         "min_wins": MIN_WINS,
         "players": [
             {"username": r["username"], "games": r["games"], "wins": r["wins"], "win_rate": _rate(r["wins"], r["games"]),
-             "supporter": r["id"] in backers}
+             "supporter": r["id"] in backers, "founder": r["id"] in founders}
             for r in players
         ],
         "champions": [
             {"month": c.month.isoformat(), "username": c.user.username, "wins": c.wins, "games": c.games,
-             "supporter": c.user_id in backers}
+             "supporter": c.user_id in backers, "founder": c.user_id in founders}
             for c in champions
         ],
     }

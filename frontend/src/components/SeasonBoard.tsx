@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
 import { monthLabel } from '../lib/duration'
 import { useI18n } from '../lib/i18n'
-import SupporterBadge from './SupporterBadge'
+import SupporterBadge, { FounderBadge } from './SupporterBadge'
 import Trophy from './Trophy'
 import { WinRate } from './DeckRow'
 
@@ -51,6 +51,7 @@ export default function SeasonBoard() {
                   {p.username}
                 </Link>
                 {p.supporter && <SupporterBadge />}
+                    {p.founder && <FounderBadge />}
               </span>
               <WinRate rate={p.win_rate} games={p.games} wins={p.wins} />
             </li>

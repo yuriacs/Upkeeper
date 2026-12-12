@@ -15,15 +15,16 @@ from django.conf import settings
 from django.core.cache import cache
 from django.utils import timezone
 
-from .models import Avatar, DeckPlaymat, ImageReport, Playmat, SleeveArt, UploadBlock
+from .models import Avatar, DeckPlaymat, ImageReport, Playmat, ProfileBanner, SleeveArt, UploadBlock
 
 _UUID = r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"
-_URL = re.compile(re.escape(settings.PUBLIC_API_BASE) + r"/api/(avatar|card-art|playmat|sleeve)/" + _UUID + "/")
+_URL = re.compile(re.escape(settings.PUBLIC_API_BASE) + r"/api/(avatar|card-art|playmat|sleeve|banner)/" + _UUID + "/")
 _KINDS = {
     "avatar": ImageReport.Kind.AVATAR,
     "card-art": ImageReport.Kind.ART,
     "playmat": ImageReport.Kind.PLAYMAT,
     "sleeve": ImageReport.Kind.SLEEVE,
+    "banner": ImageReport.Kind.BANNER,
 }
 
 
@@ -42,6 +43,8 @@ def url_for(kind: int, key) -> str:
         return supporter.playmat_url_for(key)
     if kind == ImageReport.Kind.SLEEVE:
         return supporter.sleeve_url_for(key)
+    if kind == ImageReport.Kind.BANNER:
+        return supporter.banner_url_for(key)
     return avatar.url_for(key) if kind == ImageReport.Kind.AVATAR else art_url(key)
 
 
@@ -55,6 +58,8 @@ def owner_id(kind: int, key) -> int | None:
             qs = DeckPlaymat.objects.filter(key=key, hidden_at__isnull=True).values_list("deck__owner_id", flat=True)
     elif kind == ImageReport.Kind.SLEEVE:
         qs = SleeveArt.objects.filter(key=key, hidden_at__isnull=True).values_list("user_id", flat=True)
+    elif kind == ImageReport.Kind.BANNER:
+        qs = ProfileBanner.objects.filter(key=key, hidden_at__isnull=True).values_list("user_id", flat=True)
     else:
         from pools.models import CardArt
 
@@ -84,6 +89,13 @@ def hide(kind: int, key) -> None:
 
         SleeveArt.objects.filter(key=key).update(hidden_at=now)
         supporter.forget_sleeve(key)
+    elif kind == ImageReport.Kind.BANNER:
+        from . import supporter
+
+        for user_id in ProfileBanner.objects.filter(key=key).values_list("user_id", flat=True):
+            cache.delete(f"profile:{user_id}")
+        ProfileBanner.objects.filter(key=key).update(hidden_at=now)
+        supporter.forget_banner(key)
     else:
         from pools.models import CardArt
         from pools.views import forget_art

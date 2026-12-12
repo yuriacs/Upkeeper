@@ -149,7 +149,7 @@ def hourly() -> None:
     from . import discord_posts, discord_tables
 
     for job in (sweep, sync_boosts, discord_posts.sync_changelog, discord_posts.check_neon, discord_tables.sweep,
-                discord_posts.weekly_summary):
+                discord_posts.weekly_summary, discord_posts.poll_results):
         try:
             job()
         except Exception:

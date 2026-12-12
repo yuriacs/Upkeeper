@@ -100,6 +100,8 @@ export type TablePlayer = {
   avatar?: string | null
   /** Apoiador do site: selo e nome dourado */
   supporter?: boolean
+  /** Fundador (selo permanente) */
+  founder?: boolean
   /** Cor do verso das cartas dele (apoiador; lib/sleeves.ts) */
   sleeve?: string | null
   /** Fundo do campo dele (apoiador; endereço da imagem) */

@@ -61,7 +61,7 @@ def _supporter_export(user):
     if not data["ever"]:
         return None
     keys = ("until", "lifetime", "sleeve", "on_wall", "playmat", "total_cents", "founder", "in_credits", "sleeve_image", "foil",
-            "frame", "title")
+            "frame", "title", "banner")
     return {k: data[k] for k in keys}
 
 

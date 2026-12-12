@@ -376,6 +376,8 @@ export default function SupporterCard() {
         </div>
       </div>
 
+      <BannerUpload info={info} onBanner={(banner) => merge({ banner })} />
+
       {info.founder && (
         <FounderPerks
           info={info}
@@ -405,6 +407,83 @@ export default function SupporterCard() {
       <p className="text-xs text-parchment/45">
         {t('Perks are cosmetic only: everything about Magic on the site stays free for everyone. Tables you are already sitting at update when you come back.')}
       </p>
+    </div>
+  )
+}
+
+/** Banner no topo do perfil público (apoiador): enquadrado em 4:1, moderado por denúncia */
+function BannerUpload({ info, onBanner }: { info: SupporterInfo; onBanner: (url: string | null) => void }) {
+  const t = useT()
+  const file = useRef<HTMLInputElement>(null)
+  const [picked, setPicked] = useState<File | null>(null)
+  const upload = useMutation({ mutationFn: (f: File) => api.uploadBanner(f), onSuccess: (r) => onBanner(r.banner) })
+  const remove = useMutation({ mutationFn: () => api.removeBanner(), onSuccess: (r) => onBanner(r.banner) })
+  const busy = upload.isPending || remove.isPending
+  return (
+    <div className={`space-y-2 ${info.active ? '' : 'opacity-60'}`}>
+      <p className="text-sm font-semibold text-parchment">{t('Profile banner')}</p>
+      <p className="text-xs text-parchment/55">
+        {t('A wide image at the top of your public profile while your perks are active. Use only images you are allowed to share: other players can report it.')}
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        {info.banner ? (
+          <img src={info.banner} alt="" className="aspect-[4/1] w-72 rounded-md object-cover ring-1 ring-line" />
+        ) : (
+          <span className="grid aspect-[4/1] w-72 place-items-center rounded-md border border-dashed border-line text-xs text-parchment/40">
+            {t('No banner')}
+          </span>
+        )}
+        <input
+          ref={file}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+          className="hidden"
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            if (f) {
+              upload.reset()
+              setPicked(f)
+            }
+            e.target.value = ''
+          }}
+        />
+        {picked && (
+          <ImageCropper
+            file={picked}
+            aspect={4}
+            out={[1600, 400]}
+            title={t('Frame your banner')}
+            help={t('Drag to choose the part that shows and zoom in or out.')}
+            confirmLabel={t('Use this banner')}
+            onCancel={() => setPicked(null)}
+            onConfirm={(image) => {
+              setPicked(null)
+              upload.mutate(image)
+            }}
+          />
+        )}
+        <div className="flex flex-wrap gap-2">
+          <button
+            onClick={() => file.current?.click()}
+            disabled={busy || !info.active}
+            className="inline-flex items-center gap-2 rounded-lg bg-gold px-3 py-1.5 text-sm font-semibold text-ink hover:brightness-110 disabled:opacity-50"
+          >
+            <ImagePlus className="h-4 w-4" aria-hidden />
+            {upload.isPending ? t('Sending…') : info.banner ? t('Change image') : t('Choose image')}
+          </button>
+          {info.banner && (
+            <button
+              onClick={() => remove.mutate()}
+              disabled={busy}
+              className="inline-flex items-center gap-2 rounded-lg border border-line px-3 py-1.5 text-sm hover:border-red-400/50 hover:text-red-300 disabled:opacity-50"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden />
+              {t('Remove')}
+            </button>
+          )}
+        </div>
+      </div>
+      {upload.isError && <p className="text-xs text-red-400">{uploadError(upload.error, t)}</p>}
     </div>
   )
 }

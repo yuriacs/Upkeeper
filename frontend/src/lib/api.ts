@@ -80,6 +80,19 @@ import { getLang, translate } from './i18n'
 const API_URL = import.meta.env.VITE_API_URL ?? ''
 
 /** Endereço completo de um caminho do backend (/api/...), para áudio e imagens fora do fetch */
+/** Enquete do mês dos apoiadores */
+export type SupporterPollView = {
+  id: number
+  month: string
+  question: string
+  options: string[]
+  /** Votos por opção: só depois de votar (ou para o admin) */
+  counts: number[] | null
+  /** Opção em que esta conta votou */
+  voted: number | null
+  can_vote: boolean
+}
+
 export const apiUrl = (path: string) => (path.startsWith('/') ? `${API_URL}${path}` : path)
 
 let authToken: string | null = null
@@ -226,6 +239,13 @@ export const api = {
   },
   // Painel de administração (só contas com acesso)
   adminOverview: () => request<AdminOverview>('/api/admin/overview/'),
+  adminSupporterPoll: () => request<{ poll: SupporterPollView | null }>('/api/admin/supporter-poll/'),
+  saveSupporterPoll: (question: string, options: string[]) =>
+    request<{ poll: SupporterPollView | null }>('/api/admin/supporter-poll/', json('PUT', { question, options })),
+  /** Enquete do mês dos apoiadores (todos veem; só apoiador vota) */
+  supporterPoll: () => request<{ poll: SupporterPollView | null }>('/api/auth/supporter-poll/'),
+  voteSupporterPoll: (option: number) =>
+    request<{ poll: SupporterPollView | null }>('/api/auth/supporter-poll/', json('POST', { option })),
   // Redes sociais (só admin): feed de dados e fila de posts
   socialFeed: () => request<SocialFeed>('/api/admin/social/feed/'),
   socialPosts: (status?: SocialStatus) =>
@@ -619,6 +639,13 @@ export const api = {
     return request<{ playmat: string | null }>('/api/auth/me/playmat/', { method: 'POST', body })
   },
   removePlaymat: () => request<{ playmat: string | null }>('/api/auth/me/playmat/', json('DELETE')),
+  /** Banner do perfil público (só apoiador): envia (troca) ou remove */
+  uploadBanner: (file: File) => {
+    const body = new FormData()
+    body.append('file', file)
+    return request<{ banner: string | null }>('/api/auth/me/banner/', { method: 'POST', body })
+  },
+  removeBanner: () => request<{ banner: string | null }>('/api/auth/me/banner/', json('DELETE')),
   /** Fundo do campo de um deck montado (só Fundador com apoio ativo): o atual, envia (troca) ou remove */
   deckPlaymat: (deckId: string) =>
     request<{ playmat: string | null }>(`/api/auth/me/decks/${encodeURIComponent(deckId)}/playmat/`),

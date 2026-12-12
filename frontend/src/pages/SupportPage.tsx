@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { useAuthDialog } from '../components/auth/AuthDialog'
 import { LogoMark } from '../components/Logo'
 import { AutoPixBox } from '../components/AutoPixBox'
+import SupporterPoll from '../components/SupporterPoll'
 import { PixBox } from '../components/PixBox'
 import { useTitle } from '../hooks/useTitle'
 import { api, ApiError } from '../lib/api'
@@ -401,6 +402,8 @@ export default function SupportPage() {
         )}
         <HowToGetPerks username={user?.username ?? null} auto={auto} />
       </div>
+
+      <SupporterPoll />
 
       <FounderPromo />
 

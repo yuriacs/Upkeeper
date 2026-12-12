@@ -9,7 +9,7 @@ import { CARD_RATIO, dragInfo, shownStats, useTable, zoneLabel } from './tableUt
 import { type FieldCard, type TableCard, type TablePlayer, type ZoneName } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
 import { isUploadedImage } from '../../lib/moderation'
-import SupporterBadge from '../SupporterBadge'
+import SupporterBadge, { FounderBadge } from '../SupporterBadge'
 import { Avatar, ManaBox, PerkImageReport } from './PlayerPanel'
 import { CMD_LABEL, CMD_PAD, CMD_STAT, REF_BOARD, SEAT_TINT, SMALL_MIN, clamp01 } from './tableLook'
 import { CardImg } from './CardImg'
@@ -300,6 +300,7 @@ function BoardBase({
         {player && (
           <>
             {player.supporter && <SupporterBadge className={large ? 'h-4 w-4' : 'h-3 w-3'} />}
+            {player.founder && <FounderBadge className={large ? 'h-4 w-4' : 'h-3 w-3'} />}
             {active && (
               <span className="rounded bg-gold px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide text-ink uppercase">
                 {t('Turn')}

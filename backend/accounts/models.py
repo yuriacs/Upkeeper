@@ -135,6 +135,7 @@ class ImageReport(models.Model):
         ART = 2, "arte personalizada"
         PLAYMAT = 3, "fundo da mesa"
         SLEEVE = 4, "sleeve com imagem"
+        BANNER = 5, "banner do perfil"
 
     class Status(models.IntegerChoices):
         OPEN = 0, "aberta"
@@ -249,6 +250,35 @@ class DiscordRoleLink(models.Model):
         verbose_name_plural = "Linked Roles do Discord"
 
 
+class SupporterPoll(models.Model):
+    """
+    Enquete do mês dos apoiadores (accounts/polls.py): o admin escreve a pergunta e as opções, quem
+    apoia vota uma vez, e na virada do mês o resultado sai no #novidades do Discord.
+    """
+
+    month = models.DateField("mês", unique=True)  # sempre o dia 1
+    question = models.CharField("pergunta", max_length=200)
+    options = models.JSONField("opções", default=list)  # lista de textos, na ordem
+    created_at = models.DateTimeField(auto_now_add=True)
+    announced_at = models.DateTimeField(null=True, blank=True)  # aviso no #apoiadores
+    posted_at = models.DateTimeField(null=True, blank=True)  # resultado no #novidades
+
+    class Meta:
+        ordering = ["-month"]
+        verbose_name = "enquete dos apoiadores"
+        verbose_name_plural = "enquetes dos apoiadores"
+
+
+class SupporterPollVote(models.Model):
+    poll = models.ForeignKey(SupporterPoll, on_delete=models.CASCADE, related_name="votes")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    option = models.PositiveSmallIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["poll", "user"], name="one_vote_per_poll")]
+
+
 class PixCharge(models.Model):
     """
     Pix de uma doação, gerado pelo Mercado Pago (accounts/mercadopago.py). Some ao ser pago (o apoio é
@@ -287,6 +317,23 @@ class Playmat(models.Model):
 
     def __str__(self):
         return f"fundo da mesa de {self.user_id}"
+
+
+class ProfileBanner(models.Model):
+    """
+    Banner no topo do perfil público (perk de apoiador, aparece enquanto o apoio estiver ativo). Como o
+    fundo do campo: guardado já tratado (4:1, WebP, sem metadados), chave nova a cada envio e moderado
+    por denúncia.
+    """
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="banner")
+    key = models.UUIDField(default=uuid.uuid4, unique=True)
+    image = models.BinaryField(editable=False)
+    updated_at = models.DateTimeField(auto_now=True)
+    hidden_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"banner de {self.user_id}"
 
 
 class DeckPlaymat(models.Model):

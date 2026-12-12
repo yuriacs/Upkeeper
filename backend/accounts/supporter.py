@@ -89,6 +89,29 @@ def active_ids(user_ids) -> set[int]:
     return set(Supporter.objects.filter(active_q(), user_id__in=ids).values_list("user_id", flat=True))
 
 
+def badge_ids(user_ids) -> tuple[set[int], set[int]]:
+    """(apoiadores agora, Fundadores) destas contas numa consulta só: os selos das listas."""
+    from django.db.models import Case, Q, Value, When
+
+    from .models import Supporter
+
+    ids = [i for i in user_ids if i]
+    if not ids:
+        return set(), set()
+    rows = (
+        Supporter.objects.filter(Q(active_q()) | Q(founder_at__isnull=False), user_id__in=ids)
+        .annotate(on=Case(When(active_q(), then=Value(True)), default=Value(False)))
+        .values_list("user_id", "on", "founder_at")
+    )
+    active, founders = set(), set()
+    for uid, on, founder_at in rows:
+        if on:
+            active.add(uid)
+        if founder_at is not None:
+            founders.add(uid)
+    return active, founders
+
+
 def founder_ids(user_ids) -> set[int]:
     """Quais destas contas são Fundadoras (uma consulta só, para listas)."""
     from .models import Supporter
@@ -366,6 +389,32 @@ def deck_playmats(user) -> dict[str, str]:
     return {str(deck_id): playmat_url_for(key) for deck_id, key in rows}
 
 
+# ---- banner do perfil ------------------------------------------------------------------------------
+
+BANNER_SIZE = (1600, 400)  # 4:1
+
+
+def banner_url_for(key) -> str:
+    return f"{settings.PUBLIC_API_BASE}/api/banner/{key}/"
+
+
+def banner_url(user) -> str | None:
+    from .models import ProfileBanner
+
+    key = ProfileBanner.objects.filter(user=user, hidden_at__isnull=True).values_list("key", flat=True).first()
+    return banner_url_for(key) if key else None
+
+
+def forget_banner(key) -> None:
+    _CACHE.pop(f"ProfileBanner:{key}", None)
+
+
+def cached_banner(key) -> bytes | None:
+    from .models import ProfileBanner
+
+    return _cached(ProfileBanner, key)
+
+
 # ---- sleeve com imagem (Fundador) -----------------------------------------------------------------
 
 
@@ -397,14 +446,16 @@ def cached_sleeve(key) -> bytes | None:
 def cosmetics(user) -> dict:
     """Enfeites que os outros veem (mesa virtual). Vazio se não for apoiador agora."""
     row = row_of(user)
+    founder = row is not None and row.founder_at is not None  # selo permanente: vale sem apoio ativo
     if not _active(row):
         return {
-            "supporter": False, "sleeve": "", "playmat": "", "sleeve_image": "", "foil": False, "frame": False,
-            "deck_playmats": {},
+            "supporter": False, "founder": founder, "sleeve": "", "playmat": "", "sleeve_image": "", "foil": False,
+            "frame": False, "deck_playmats": {},
         }
     perks = _founder_perks(row)
     return {
         "supporter": True,
+        "founder": founder,
         "sleeve": row.sleeve,
         "playmat": playmat_url(user) or "",
         "sleeve_image": (sleeve_url(user) or "") if perks else "",
@@ -424,6 +475,8 @@ def public(user) -> dict:
         "founder": row is not None and row.founder_at is not None,
         "title": row.title if perks else "",
         "frame": perks and row.frame,
+        # Banner no topo do perfil: só enquanto o apoio estiver ativo (a imagem fica guardada)
+        "banner": banner_url(user) if _active(row) else None,
     }
 
 
@@ -439,6 +492,7 @@ def info(user) -> dict:
         "sleeve": row.sleeve if row else "",
         "on_wall": row.on_wall if row else True,
         "playmat": playmat_url(user),
+        "banner": banner_url(user),
         "days": DAYS,
         "total_cents": row.total_cents if row else 0,
         "founder": row is not None and row.founder_at is not None,

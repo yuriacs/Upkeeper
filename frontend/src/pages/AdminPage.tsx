@@ -270,7 +270,9 @@ function ReportRow({ r }: { r: AdminReport }) {
                 ? t('Battlefield background')
                 : r.kind === 'sleeve'
                   ? t('Sleeve with your image')
-                  : t('Custom art')}
+                  : r.kind === 'banner'
+                    ? t('Profile banner')
+                    : t('Custom art')}
           </span>
           {' · '}
           <Link to={`/u/${encodeURIComponent(r.owner)}`} className="font-medium hover:text-gold">
@@ -555,6 +557,76 @@ function Donations() {
  * Apoiadores: os avisos "Já doei" do Pix chegam numa fila; no Ko-fi (ou sem aviso), o admin cola o
  * nome de usuário da mensagem e ativa (ou renova) 30 dias de enfeites com um clique.
  */
+/** Enquete do mês dos apoiadores: escreve a pergunta e as opções (troca só enquanto ninguém votou) */
+function SupporterPollEditor() {
+  const t = useT()
+  const qc = useQueryClient()
+  const current = useQuery({ queryKey: ['admin-supporter-poll'], queryFn: api.adminSupporterPoll })
+  const [question, setQuestion] = useState('')
+  const [options, setOptions] = useState('')
+  const save = useMutation({
+    mutationFn: () => api.saveSupporterPoll(question, options.split('\n').map((o) => o.trim()).filter(Boolean)),
+    onSuccess: (r) => {
+      qc.setQueryData(['admin-supporter-poll'], r)
+      setQuestion('')
+      setOptions('')
+    },
+  })
+  const p = current.data?.poll
+  const total = p?.counts?.reduce((a, b) => a + b, 0) ?? 0
+  return (
+    <Panel title={t('Supporters’ poll of the month')}>
+      {p ? (
+        <div className="space-y-1 text-sm">
+          <p className="font-semibold">{p.question}</p>
+          <ul className="space-y-0.5 text-parchment/70">
+            {p.options.map((o, i) => (
+              <li key={o}>
+                {o}: <span className="tabular-nums text-gold">{p.counts?.[i] ?? 0}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-parchment/50">{t('{n} votes. The result goes to #novidades when the month ends.', { n: total })}</p>
+        </div>
+      ) : (
+        <p className="text-sm text-parchment/60">{t('No poll this month yet.')}</p>
+      )}
+      {(!p || total === 0) && (
+        <form
+          className="space-y-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            save.mutate()
+          }}
+        >
+          <input
+            value={question}
+            onChange={(e) => setQuestion(e.target.value)}
+            maxLength={200}
+            placeholder={t('Question')}
+            className="w-full rounded-md border border-line bg-ink px-3 py-1.5 text-sm"
+          />
+          <textarea
+            value={options}
+            onChange={(e) => setOptions(e.target.value)}
+            rows={4}
+            placeholder={t('One option per line (2 to 6)')}
+            className="w-full rounded-md border border-line bg-ink px-3 py-1.5 text-sm"
+          />
+          <button
+            disabled={save.isPending || !question.trim()}
+            className="rounded-md bg-gold px-3 py-1.5 text-sm font-semibold text-ink disabled:opacity-50"
+          >
+            {p ? t('Replace the poll') : t('Create the poll')}
+          </button>
+          {save.isError && <p className="text-xs text-red-400">{save.error.message}</p>}
+          <p className="text-xs text-parchment/50">{t('The bot announces it in #apoiadores on Discord.')}</p>
+        </form>
+      )}
+    </Panel>
+  )
+}
+
 function Supporters() {
   const t = useT()
   const queryClient = useQueryClient()
@@ -872,6 +944,7 @@ function Dashboard() {
       <Reports />
 
       <Supporters />
+      <SupporterPollEditor />
 
       <div className="grid gap-4 md:grid-cols-2">
         <Panel title={t('New accounts per day · {n} days', { n: o.days })}>

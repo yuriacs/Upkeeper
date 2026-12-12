@@ -222,6 +222,7 @@ def reports(request):
                     ImageReport.Kind.AVATAR: "avatar",
                     ImageReport.Kind.PLAYMAT: "playmat",
                     ImageReport.Kind.SLEEVE: "sleeve",
+                    ImageReport.Kind.BANNER: "banner",
                 }.get(r["kind"], "art"),
                 "url": moderation.url_for(r["kind"], r["key"]),
                 "owner": r["owner__username"],
@@ -456,3 +457,17 @@ def supporter_revoke(request, username):
         return Response(_supporter_row(supporter.set_term(user, *term)))
     supporter.revoke(user)
     return Response(status=204)
+
+
+@api_view(["GET", "PUT"])
+@permission_classes([IsAdminUser])
+def supporter_poll(request):
+    """Enquete do mês dos apoiadores: GET a atual (com contagens), PUT {"question", "options": [...]} cria ou troca."""
+    from . import polls
+
+    if request.method == "PUT":
+        try:
+            polls.save(request.data.get("question"), request.data.get("options"))
+        except polls.PollError as err:
+            return Response({"detail": str(err), "code": str(err)}, status=400)
+    return Response({"poll": polls.view(polls.current(), request.user)})

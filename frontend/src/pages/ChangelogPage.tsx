@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useTitle } from '../hooks/useTitle'
 import { CHANGELOG, type ChangeTag } from '../lib/changelog'
 import { useI18n } from '../lib/i18n'
@@ -79,7 +80,17 @@ export default function ChangelogPage() {
                   >
                     {TAG_LABEL[c.tag][lang]}
                   </span>
-                  <span>{lang === 'pt' ? c.pt : c.en}</span>
+                  <span>
+                    {lang === 'pt' ? c.pt : c.en}
+                    {c.by && (
+                      <>
+                        {' '}
+                        <Link to={`/u/${encodeURIComponent(c.by)}`} className="text-gold/90 hover:underline">
+                          {t('idea by {name}', { name: c.by })}
+                        </Link>
+                      </>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>

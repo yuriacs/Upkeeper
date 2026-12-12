@@ -93,7 +93,7 @@ def fetch_changelog() -> list[dict]:
     with urllib.request.urlopen(req, timeout=15) as res:
         data = json.loads(res.read())
     return [
-        {"date": day["date"], "tag": c.get("tag", "site"), "pt": c["pt"], "en": c["en"]}
+        {"date": day["date"], "tag": c.get("tag", "site"), "pt": c["pt"], "en": c["en"], "by": c.get("by")}
         for day in data for c in day.get("changes", [])
     ]
 
@@ -114,7 +114,8 @@ def sync_changelog(items: list[dict] | None = None) -> int:
     if not new:
         return 0
     new.sort(key=lambda i: i["date"])
-    lines = [f"{TAG_EMOJI.get(i['tag'], '✨')} {i['pt']}" for i in new]
+    lines = [f"{TAG_EMOJI.get(i['tag'], '✨')} {i['pt']}" + (f" *(ideia de **{i['by']}**)*" if i.get("by") else "")
+             for i in new]
     chunks, cur = [], ""
     for line in lines:  # embeds de até 4096 caracteres
         if cur and len(cur) + len(line) + 2 > 4000:
@@ -637,3 +638,72 @@ def weekly_summary(now=None) -> bool:
         _unclaim(key)
         raise
     return True
+
+
+# ---- enquete dos apoiadores (accounts/polls.py) ----------------------------------------------
+
+
+def poll_announce(poll) -> None:
+    """Enquete nova do mês: avisa uma vez no #apoiadores (numa thread)."""
+    from django.utils import timezone
+
+    from . import discord_roles
+    from .models import SupporterPoll
+
+    if not discord_api.enabled() or poll.announced_at:
+        return
+    if not SupporterPoll.objects.filter(pk=poll.pk, announced_at__isnull=True).update(announced_at=timezone.now()):
+        return  # outro processo já avisou
+
+    def send():
+        lines = "\n".join(f"• {o}" for o in poll.options)
+        body = {
+            "embeds": [{"title": "🗳️ Enquete dos apoiadores", "url": f"{site()}/support",
+                        "description": f"**{poll.question}**\n\n{lines}\n\nVote na página Apoie até o fim do mês.",
+                        "color": GOLD}],
+            "components": [{"type": 1, "components": [
+                {"type": 2, "style": 5, "label": "Votar", "url": f"{site()}/support#poll"}]}],
+        }
+        try:
+            discord_api.post("apoiadores", body)
+        except Exception:
+            SupporterPoll.objects.filter(pk=poll.pk).update(announced_at=None)
+            raise
+
+    discord_roles._in_background(send)
+
+
+def poll_results() -> int:
+    """De hora em hora: enquetes de meses que acabaram ganham o resultado no #novidades (uma vez)."""
+    from django.utils import timezone
+
+    from . import polls
+    from .models import SupporterPoll
+
+    if not discord_api.enabled():
+        return 0
+    posted = 0
+    for poll in SupporterPoll.objects.filter(month__lt=polls.this_month(), posted_at__isnull=True):
+        if not SupporterPoll.objects.filter(pk=poll.pk, posted_at__isnull=True).update(posted_at=timezone.now()):
+            continue
+        votes = polls.counts(poll)
+        total = sum(votes)
+        if not total:
+            continue  # ninguém votou: não posta nada
+        order = sorted(range(len(votes)), key=lambda i: -votes[i])
+        lines = [f"{'🏆 ' if votes[i] == votes[order[0]] else '• '}{poll.options[i]}: "
+                 f"{votes[i]} voto{'s' if votes[i] != 1 else ''} ({round(100 * votes[i] / total)}%)" for i in order]
+        month = f"{MONTHS_PT[poll.month.month - 1]} de {poll.month.year}"
+        body = {"embeds": [{
+            "title": f"🗳️ Resultado da enquete dos apoiadores ({month})",
+            "description": f"**{poll.question}**\n\n" + "\n".join(lines),
+            "color": GOLD,
+            "footer": {"text": "Quem apoia o Upkeeper vota todo mês: upkeeper.online/support"},
+        }], "allowed_mentions": {"parse": []}}
+        try:
+            discord_api.post("novidades", body)
+        except Exception:
+            SupporterPoll.objects.filter(pk=poll.pk).update(posted_at=None)
+            raise
+        posted += 1
+    return posted

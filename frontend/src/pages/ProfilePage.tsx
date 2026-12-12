@@ -69,6 +69,12 @@ export default function ProfilePage() {
 
   return (
     <section className="space-y-10">
+      {p.banner && (
+        <div className="space-y-1">
+          <img src={p.banner} alt="" className="aspect-[4/1] w-full rounded-xl object-cover ring-1 ring-gold/30" />
+          {user && !mine && isUploadedImage(p.banner) && <ReportImageButton url={p.banner} className="text-xs" />}
+        </div>
+      )}
       <header className="flex flex-wrap items-end gap-4">
         {p.avatar && (
           <div className="flex shrink-0 flex-col items-center gap-1.5">

@@ -308,6 +308,7 @@ SNAPSHOT = {
     "accounts.PushDevice": {"lang", "token"},
     # Chave do que o bot já postou no Discord ("cl:<hash>" de novidade, "t:12:open" de torneio): sem dado pessoal
     "accounts.DiscordPost": {"key"},
+    "accounts.SupporterPoll": {"question", "options"},  # escritas pelo admin, públicas na página Apoie
     "accounts.PixCharge": {"mp_id"},  # id numérico do pagamento no Mercado Pago, some ao pagar ou vencer
     # Catálogo de cartas e decks oficiais (nada pessoal)
     "decks.Card": {

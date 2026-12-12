@@ -7,6 +7,7 @@ from . import admin_views
 
 urlpatterns = [
     path("overview/", admin_views.overview, name="admin-overview"),
+    path("supporter-poll/", admin_views.supporter_poll, name="admin-supporter-poll"),
     path("users/", admin_views.users, name="admin-users"),
     path("request-info/", admin_views.request_info, name="admin-request-info"),
     path("reports/", admin_views.reports, name="admin-reports"),

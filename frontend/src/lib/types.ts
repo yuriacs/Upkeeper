@@ -264,9 +264,9 @@ export type GlobalStats = {
   most_wins: DeckRanking[]
   best_rate: DeckRanking[]
   unlucky: DeckRanking[]
-  players: (WinRecord & { username: string; supporter?: boolean })[]
+  players: (WinRecord & { username: string; supporter?: boolean; founder?: boolean })[]
   /** Rating estilo Elo (contra quem ganhou); só quem tem `rated_min` partidas ou mais */
-  rated?: { username: string; rating: number; games: number; supporter?: boolean }[]
+  rated?: { username: string; rating: number; games: number; supporter?: boolean; founder?: boolean }[]
   rated_min?: number
 }
 
@@ -276,8 +276,8 @@ export type Season = {
   month: string
   current: boolean
   min_wins: number
-  players: (WinRecord & { username: string; supporter?: boolean })[]
-  champions: { month: string; username: string; wins: number; games: number; supporter?: boolean }[]
+  players: (WinRecord & { username: string; supporter?: boolean; founder?: boolean })[]
+  champions: { month: string; username: string; wins: number; games: number; supporter?: boolean; founder?: boolean }[]
 }
 
 /** Confronto direto: as partidas de quem está vendo com o dono do perfil */
@@ -371,6 +371,8 @@ export type SupporterInfo = {
   on_wall: boolean
   /** Fundo do campo na mesa (endereço público) */
   playmat: string | null
+  /** Banner no topo do perfil público (endereço público) */
+  banner?: string | null
   /** Quantos dias cada ativação vale */
   days: number
   /** Soma das doações em centavos (o admin digita ao ativar) */
@@ -525,7 +527,7 @@ export type AdminGame = {
 /** Imagem denunciada na fila do admin (as denúncias abertas dela somadas) */
 export type AdminReport = {
   key: string
-  kind: 'avatar' | 'art' | 'playmat' | 'sleeve'
+  kind: 'avatar' | 'art' | 'playmat' | 'sleeve' | 'banner'
   url: string
   owner: string
   owner_blocked: boolean
@@ -720,6 +722,8 @@ export type PublicProfile = {
   /** Fundador com apoio ativo: título abaixo do nome (lib/titles.ts) e moldura animada na foto */
   title?: string
   frame?: boolean
+  /** Banner do apoiador (null sem banner ou com o apoio vencido) */
+  banner?: string | null
   joined: string
   stats: {
     games: number
