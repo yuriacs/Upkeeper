@@ -29,7 +29,8 @@ def _games(source: str):
     from .stats import _bucket, finished_entries
 
     if source == "tables":
-        rows = (TableResultEntry.objects.filter(player__isnull=False)
+        # Mesas abertas com "Contar rating" desligado ficam de fora (só o ranking de vitórias conta)
+        rows = (TableResultEntry.objects.filter(player__isnull=False, result__rated=True)
                 .values_list("result_id", "player_id", "won").order_by("result__finished_at", "result_id"))
         sizes = dict(TableResultEntry.objects.values_list("result_id").annotate(n=Count("id")).order_by())
     else:

@@ -565,6 +565,8 @@ export type TableOptions = {
   allow_watch: boolean
   /** Decks escondidos (nome, comandante, fundo do campo) até alguém começar a partida; false depois do 1º turno */
   hide_decks?: boolean
+  /** false: a partida não mexe no rating (ainda conta no ranking de vitórias) */
+  rated?: boolean
   /** Treino: um contra um contra você mesmo, controlando os dois lugares; não conta para nada */
   practice?: boolean
   rules?: TableRules

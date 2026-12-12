@@ -19,6 +19,8 @@ export type TableSetup = {
   allow_watch: boolean
   /** Ninguém vê o deck dos outros (nome, comandante, fundo do campo) até o primeiro turno */
   hide_decks: boolean
+  /** A partida mexe no rating (Elo) dos jogadores; desligado, ainda conta no ranking de vitórias */
+  rated: boolean
   /** Regras para os decks (null = livre): bracket máximo, tutores no máximo, valor máximo em US$ */
   max_bracket: number | null
   max_tutors: number | null
@@ -34,6 +36,7 @@ const DEFAULT: TableSetup = {
   friends_only: false,
   allow_watch: true,
   hide_decks: false,
+  rated: true,
   max_bracket: null,
   max_tutors: null,
   max_price: null,
@@ -62,6 +65,7 @@ export default function NewTableDialog({
       players: saved.players === 2 || saved.players === 5 ? saved.players : 4,
       practice: saved.practice === true,
       hide_decks: saved.hide_decks === true,
+      rated: saved.rated !== false,
       max_bracket: oneOf(saved.max_bracket, RULE_BRACKETS),
       max_tutors: oneOf(saved.max_tutors, RULE_TUTORS),
       max_price: oneOf(saved.max_price, RULE_PRICES),
@@ -249,7 +253,15 @@ export default function NewTableDialog({
                   onChange={(v) => set({ hide_decks: v })}
                 />
               )}
+              {!setup.practice && (
+                <Switch label={t('Count rating')} checked={setup.rated} onChange={(v) => set({ rated: v })} />
+              )}
             </div>
+            {!setup.rated && !setup.practice && (
+              <p className="text-sm text-parchment/60">
+                {t('The win still counts in the rankings, but nobody’s rating goes up or down.')}
+              </p>
+            )}
             {setup.hide_decks && !setup.practice && (
               <p className="text-sm text-parchment/60">
                 {t(

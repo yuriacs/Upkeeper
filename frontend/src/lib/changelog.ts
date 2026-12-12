@@ -11,6 +11,16 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-12-12',
+    changes: [
+      {
+        tag: 'table',
+        en: 'New table option: “Count rating”. Turn it off for a casual game: the win still counts in the rankings, but nobody’s rating goes up or down. Tables without rating show “No rating” in the list and at the table.',
+        pt: 'Opção nova ao abrir a mesa: “Contar rating”. Desligue para uma partida sem compromisso: a vitória ainda conta no ranking, mas o rating de ninguém sobe nem desce. Mesas sem rating mostram “Sem rating” na lista e na mesa.',
+      },
+    ],
+  },
+  {
     date: '2026-12-11',
     changes: [
       {

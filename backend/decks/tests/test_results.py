@@ -84,13 +84,13 @@ class ResultTests(TestCase):
         # Recorde na página do deck
         self.assertEqual(self.client.get("/api/decks/d0/").json()["record"], {"games": 3, "wins": 3, "win_rate": 1.0})
 
-    def table_game(self, winner, previous=None, *, a=0, b=1, beto_deck=True):
+    def table_game(self, winner, previous=None, *, a=0, b=1, beto_deck=True, rated=True):
         """Partida numa mesa sem sorteio: ana (deck a) x beto (deck b), como a mesa grava ao encerrar."""
         from asgiref.sync import async_to_sync
 
         from tables import state, store
 
-        data = state.new_table("LIVRE")
+        data = state.new_table("LIVRE", setup=state.table_setup({"rated": rated}, self.ana.id))
         for user, ref in ((self.ana, f"d{a}"), (self.beto, f"d{b}")):
             seat = data["seats"][str(user.id)] = state.new_seat(user.id, user.username, len(data["seats"]) + 1)
             if user is self.ana or beto_deck:
@@ -141,6 +141,24 @@ class ResultTests(TestCase):
         # Resultado novo apaga o cache de todos os tamanhos
         self.table_game(self.beto)
         self.assertEqual(get("/api/stats/?source=tables&players=2")["games"], 2)
+
+    def test_table_without_rating_counts_wins_only(self):
+        """Mesa aberta com "Contar rating" desligado: entra no ranking de vitórias, o rating não muda."""
+        from decks.models import PlayerRating
+
+        def rating(user):
+            row = PlayerRating.objects.filter(source=RankingRow.SOURCE_TABLES, size=0, user=user).first()
+            return row.rating if row else None
+
+        self.table_game(self.ana, rated=False)
+        tables = self.client.get("/api/stats/?source=tables").json()
+        self.assertEqual(tables["games"], 1)
+        self.assertEqual(tables["players"][0]["username"], "ana")
+        self.assertIsNone(rating(self.ana))
+        self.table_game(self.ana)
+        self.assertGreater(rating(self.ana), 1500)
+        self.assertLess(rating(self.beto), 1500)
+        self.assertEqual(PlayerRating.objects.get(source=RankingRow.SOURCE_TABLES, size=0, user=self.ana).games, 1)
 
     def test_pool_decks_show_in_the_ranking(self):
         from asgiref.sync import async_to_sync

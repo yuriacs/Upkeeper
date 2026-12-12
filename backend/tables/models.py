@@ -63,6 +63,9 @@ class TableResult(models.Model):
 
     finished_at = models.DateTimeField("encerrada em", auto_now_add=True, db_index=True)
     turns = models.PositiveIntegerField("turnos", default=0)
+    # Mesa aberta com "Contar rating" desligado: entra no ranking de vitórias, mas não mexe no
+    # rating de ninguém (decks/services/ratings.py)
+    rated = models.BooleanField("conta rating", default=True)
 
     class Meta:
         verbose_name = "partida de mesa"

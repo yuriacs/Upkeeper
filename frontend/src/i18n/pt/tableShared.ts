@@ -184,6 +184,10 @@ export const tableShared: Record<string, string> = {
   'Nobody sees the other players’ decks, commanders or battlefield backgrounds until someone clicks “Start: I go first”. Then every deck is revealed.':
     'Ninguém vê o deck, o comandante nem o fundo do campo dos outros até alguém clicar em “Começar: eu sou o primeiro”. Aí todos os decks são revelados.',
   'Hidden decks': 'Decks escondidos',
+  'Count rating': 'Contar rating',
+  'The win still counts in the rankings, but nobody’s rating goes up or down.':
+    'A vitória ainda conta no ranking, mas o rating de ninguém sobe nem desce.',
+  'No rating': 'Sem rating',
   'Deck hidden until the game starts': 'Deck escondido até a partida começar',
   'Manage friends': 'Gerenciar amigos',
   'Open table': 'Abrir mesa',

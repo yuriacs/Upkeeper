@@ -297,6 +297,8 @@ def table_setup(setup, host_id: int | None) -> dict:
     Table.add_practice_seat). Não conta para nada: ranking, horas jogadas, conquistas, rever.
     `hide_decks`: ninguém vê o deck dos outros (nome, comandante, fundo do campo) até alguém
     começar a partida ("Eu vou primeiro"); ver Table.hides_deck.
+    `rated`: a partida mexe no rating dos jogadores (padrão). Desligado, ela ainda conta para o
+    ranking de vitórias (store.save_table_result, TableResult.rated).
     """
     setup = setup if isinstance(setup, dict) else {}
     practice = setup.get("practice") is True and host_id is not None
@@ -318,6 +320,7 @@ def table_setup(setup, host_id: int | None) -> dict:
         "practice": practice,
         "allow_watch": setup.get("allow_watch") is not False,
         "hide_decks": setup.get("hide_decks") is True and not practice,
+        "rated": setup.get("rated") is not False,
         "host": host_id,
         "rules": deck_rules(setup),
     }
@@ -3558,6 +3561,7 @@ class Table:
             "practice": bool(d.get("practice")),
             "allow_watch": d.get("allow_watch", True) is not False,
             "hide_decks": self.decks_hidden,
+            "rated": d.get("rated", True) is not False,
             "rules": dict(d.get("rules") or deck_rules(None)),
             "tournament": _tournament_view(d.get("tournament")),
         }
