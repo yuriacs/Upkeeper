@@ -336,6 +336,9 @@ export type MyStats = WinRecord & {
 
 export type SocialProvider = 'google' | 'discord'
 
+/** A IA da conta (Minha conta → Minha IA); a chave em si só vem na resposta de criar */
+export type PilotKey = { name: string; prefix: string; created_at: string }
+
 export type User = {
   id: number
   username: string
@@ -577,6 +580,8 @@ export type TableOptions = {
   rated?: boolean
   /** Treino: um contra um contra você mesmo, controlando os dois lugares; não conta para nada */
   practice?: boolean
+  /** Treino contra a sua IA (pilot/): o segundo lugar é dela; online = ela chamou o servidor há pouco */
+  pilot?: { name: string; online: boolean; hold: boolean } | null
   /** Two-Headed Giant: duas duplas, vida dividida (60) e turno da dupla */
   teams?: boolean
   rules?: TableRules

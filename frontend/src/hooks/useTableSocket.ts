@@ -401,6 +401,7 @@ export type TableAction =
   | { type: 'sound'; sound: string }
   | { type: 'chat'; text: string }
   | { type: 'pass_turn' | 'new_game' | 'keep_alive' | 'close_table' | 'undo' | 'abandon' | 'practice_switch' }
+  | { type: 'pilot'; on: boolean }
   | { type: 'undo_vote'; approve: boolean }
   | { type: 'rewind'; to: number }
   | { type: 'end_game'; winner: number | null; placings?: number[] }

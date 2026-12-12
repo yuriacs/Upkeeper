@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'My AI (beta): play practice games against your own AI. Create it in My account, connect Claude, ChatGPT or any assistant that supports MCP, and press “Hand this seat to my AI” at a practice table. It plays the second seat with the deck you load for it, sees only what an opponent would see, tells you the damage instead of changing your life, and waits when you press Alert. It uses your own AI subscription.',
+        pt: 'Minha IA (beta): jogue treinos contra a sua própria IA. Crie a sua em Minha conta, conecte o Claude, o ChatGPT ou qualquer assistente com MCP e aperte “Entregar este lugar à minha IA” numa mesa de treino. Ela joga no segundo lugar com o deck que você carregar para ela, vê só o que um oponente veria, avisa o dano em vez de mexer na sua vida e espera quando você aperta Alerta. Ela usa a sua própria assinatura de IA.',
+      },
+      {
+        tag: 'table',
         en: 'Concede: the flag button on the left bar takes you out of the game (or say you were eliminated). You get an OUT badge with your place, your turns are skipped and the game goes on with whoever is left; when only one player (or team) remains, the game ends with them winning, no confirmation needed. Every player’s place is saved and shows in the game summary and in My history.',
         pt: 'Desistir: o botão da bandeira na barra da esquerda tira você da partida (ou avisa que você foi eliminado). Você ganha o selo OUT com a sua colocação, os seus turnos são pulados e a partida segue com quem sobrou; quando resta um jogador (ou uma dupla), a partida acaba com a vitória dele, sem precisar de confirmação. A colocação de cada um fica guardada e aparece no resumo da partida e em Meu histórico.',
       },

@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AvatarCard from '../components/AvatarCard'
 import { useDiscordPosts } from '../components/DiscordButtons'
 import SupporterCard from '../components/SupporterCard'
+import PilotCard from '../components/PilotCard'
 import PrivateProfileCard, { vaultErrorText } from '../components/PrivateProfileCard'
 import { SocialButtons } from '../components/SocialButtons'
 import { useTitle } from '../hooks/useTitle'
@@ -196,6 +197,8 @@ export default function AccountPage() {
       <SocialOptInCard />
 
       <PrivateProfileCard vault={vault} />
+
+      <PilotCard />
 
       {!!providers.data?.providers.length && (
         <div className="space-y-3 rounded-lg border border-line bg-surface/60 p-4">

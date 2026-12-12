@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "achievements",
     "playgroups",
     "cubes",
+    "pilot",
     "channels",
 ]
 

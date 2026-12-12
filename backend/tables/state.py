@@ -75,6 +75,7 @@ MAX_TOKENS = 200
 # Estas só existem uma na mesa: quem cria pega para si (a de outro jogador sai do campo).
 UNIQUE_HELPERS = {"The Monarch", "The Initiative", "Day // Night"}
 CHAT_MAX = 300
+PILOT_ONLINE = 25  # segundos: a IA do treino conta como conectada se chamou o servidor há menos que isso
 SHAKE_COOLDOWN = 0.5  # segundos entre duas sacudidas (ou setas de alvo) do mesmo jogador
 SOUND_COOLDOWN = 2.0  # segundos entre dois sons do soundboard do mesmo jogador
 NOTE_MAX = 120
@@ -435,6 +436,8 @@ class Table:
         # já mostrou o resultado para todos e não aceita mais ações
         self.finishing = False
         self._watch_since: dict[int, float] = {}
+        # Treino com a IA: quando ela chamou o servidor pela última vez (online na mesa; não é salvo)
+        self.pilot_seen = 0.0
         # Turnos já fechados (para rever): fora do estado, que é regravado a cada poucos segundos;
         # vão para o banco à parte, uma vez cada (TableReplayTurn). `turns_dirty`: o primeiro que
         # ainda não foi gravado (None: todos gravados). Mesa de versão anterior: "replay" no estado
@@ -507,12 +510,45 @@ class Table:
         host = self.data.get("host")
         return -host if self.practice and isinstance(host, int) else None
 
+    @property
+    def pilot(self) -> dict | None:
+        """
+        Treino contra a própria IA (pilot/): o segundo lugar passa a ser jogado pela IA de quem
+        abriu, pela chave dela (`{"owner", "name", "hold"}`). Quem abriu deixa de ver e de mexer
+        nesse lugar, como um oponente de verdade.
+        """
+        pilot = self.data.get("pilot")
+        return pilot if self.practice and isinstance(pilot, dict) else None
+
     def mates(self, user_id: int) -> set[int]:
-        """Lugares que esta conta controla: no treino, os dois; senão, só o dela."""
+        """Lugares que esta conta controla: no treino, os dois (com a IA, só o seu); senão, só o dela."""
         ghost = self.practice_ghost
-        if ghost is not None and user_id in (ghost, -ghost):
+        if ghost is not None and user_id in (ghost, -ghost) and self.pilot is None:
             return {ghost, -ghost}
         return {user_id}
+
+    def set_pilot(self, user_id: int, name: str | None) -> None:
+        """
+        Treino: entrega o segundo lugar à IA de quem abriu (`name`, o nome dela) ou pega de volta
+        (None). Só quem abriu a mesa, com o segundo lugar já sentado.
+        """
+        ghost = self.practice_ghost
+        if ghost is None or user_id != -ghost:
+            raise ActionError("not_practice")
+        seat, host = self.seat_of(ghost), self.seat_of(user_id)
+        if seat is None or host is None:
+            raise ActionError("not_practice")
+        if name:
+            self.data["pilot"] = {"owner": user_id, "name": name, "hold": False}
+            seat["name"] = name[:30]
+        else:
+            self.data.pop("pilot", None)
+            seat["name"] = f"{host['name']} (2)"
+        self.pilot_seen = 0.0
+
+    def pilot_online(self, now: float | None = None) -> bool:
+        """A IA chamou o servidor há pouco (ela espera em ciclos de poucos segundos)."""
+        return (now if now is not None else time.time()) - self.pilot_seen < PILOT_ONLINE
 
     def add_practice_seat(self, host_id: int) -> None:
         """Quem abriu o treino sentou: o segundo lugar, controlado por ele, aparece ao lado."""
@@ -664,6 +700,8 @@ class Table:
         """Conexões abertas do lugar (o segundo lugar do treino está online com quem o controla)."""
         ghost = self.practice_ghost
         if ghost is not None and user_id == ghost:
+            if self.pilot is not None:
+                return 1 if self.pilot_online() else 0
             user_id = -ghost
         return self.online.get(user_id, 0)
 
@@ -3732,6 +3770,12 @@ class Table:
             "style": d.get("style"),
             "friends_only": bool(d.get("friends_only")),
             "practice": bool(d.get("practice")),
+            # Treino contra a IA: o nome dela, se está conectada e se está esperando (Alerta)
+            "pilot": (
+                {"name": self.pilot["name"], "online": self.pilot_online(), "hold": bool(self.pilot.get("hold"))}
+                if self.pilot is not None
+                else None
+            ),
             "allow_watch": d.get("allow_watch", True) is not False,
             "hide_decks": self.decks_hidden,
             "rated": d.get("rated", True) is not False,

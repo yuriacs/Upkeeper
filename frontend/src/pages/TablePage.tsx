@@ -2,6 +2,7 @@ import '../i18n/ptTable' // traduções da mesa (carregam junto com esta página
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeftRight,
+  Bot,
   ArrowDownFromLine,
   ArrowUpFromLine,
   Ban,
@@ -154,6 +155,7 @@ function useCountdown(seconds: number | null | undefined, source?: object | null
 
 const ERRORS: Record<string, string> = {
   offline: 'Reconnecting to the table… Try again in a moment.',
+  no_pilot_key: 'Create your AI first: My account → My AI.',
   library_empty: 'Your library is empty.',
   deck_not_found: 'Deck not found.',
   sealed_only: 'In a pre-release game you play the deck you built with your kit.',
@@ -599,8 +601,9 @@ function TableRoom({ code }: { code: string }) {
 
   // Treino: Tab troca o lugar com que você joga (fora de campos de texto e janelas abertas)
   const practice = !!table?.options.practice && !!me
+  const piloted = practice && !!table?.options.pilot
   useEffect(() => {
-    if (!practice) return
+    if (!practice || piloted) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return
       const el = e.target as HTMLElement | null
@@ -611,7 +614,7 @@ function TableRoom({ code }: { code: string }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [practice, send])
+  }, [practice, piloted, send])
 
   // Atalhos de carta: quantidade (X) e confirmação antes; a ficha procura a própria imagem no Scryfall
   const [flow, setFlow] = useState<{ card: TableCard; index: number; act: CardAct; stage: 'qty' | 'confirm' } | null>(
@@ -1283,12 +1286,15 @@ function TableRoom({ code }: { code: string }) {
                     </button>
                   </div>
                 )}
-                {table?.options.practice && me && (
+                {table?.options.practice && me && !table.options.pilot && (
                   <PracticeSwitch
                     players={table.players}
                     you={me.id}
                     onSwitch={() => send({ type: 'practice_switch' })}
                   />
+                )}
+                {table?.options.practice && me && (
+                  <PilotSwitch pilot={table.options.pilot ?? null} onToggle={(on) => send({ type: 'pilot', on })} />
                 )}
                 {!activePlayer && table?.start_lock && startLocked && (
                   <StartWait lock={table.start_lock} left={startLeft} />
@@ -1723,6 +1729,48 @@ function liveMenu(menu: MenuTarget, table: TableState | null): MenuTarget {
  * Mesa de treino: com qual dos seus dois lugares você está jogando agora e o botão para trocar. O
  * lugar de que você está jogando fica embaixo, com a mão; passar o turno troca sozinho.
  */
+/** Treino: entregar o segundo lugar à sua IA (Minha conta → Minha IA) ou pegar de volta */
+function PilotSwitch({
+  pilot,
+  onToggle,
+}: {
+  pilot: { name: string; online: boolean; hold: boolean } | null
+  onToggle: (on: boolean) => void
+}) {
+  const t = useT()
+  if (!pilot)
+    return (
+      <div className="mt-1.5 flex items-center gap-2 px-2 text-xs text-parchment/60">
+        <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <button onClick={() => onToggle(true)} className="text-left text-sky-300 hover:underline">
+          {t('Hand this seat to my AI')}
+        </button>
+        <Link to="/account" className="ml-auto shrink-0 text-parchment/45 hover:text-gold" title={t('My AI')}>
+          {t('Set up')}
+        </Link>
+      </div>
+    )
+  return (
+    <div className="mt-2 flex items-center gap-2 rounded-md bg-sky-400/10 px-2 py-1 text-xs text-sky-200">
+      <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      <span className="min-w-0">
+        <span className="block truncate" title={pilot.name}>
+          {t('{name} plays the other seat', { name: pilot.name })}
+        </span>
+        <span className={`block text-[11px] ${pilot.hold ? 'text-amber-300' : pilot.online ? 'text-emerald-300' : 'text-parchment/50'}`}>
+          {pilot.hold ? t('waiting for you') : pilot.online ? t('connected') : t('not connected')}
+        </span>
+      </span>
+      <button
+        onClick={() => onToggle(false)}
+        className="ml-auto shrink-0 rounded-full border border-sky-300/50 px-2.5 py-0.5 font-semibold hover:bg-sky-300/15"
+      >
+        {t('Take it back')}
+      </button>
+    </div>
+  )
+}
+
 function PracticeSwitch({
   players,
   you,

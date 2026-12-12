@@ -2,6 +2,7 @@ import type { Recap, SiteRecap } from './recap'
 import type { Replay, ReplaySummary } from './replay'
 import type {
   NewAchievement,
+  PilotKey,
   AdminOverview,
   AdminReport,
   AdminDonation,
@@ -272,6 +273,11 @@ export const api = {
     request<{ url: string }>(`/api/admin/social/posts/${id}/media/`, json('POST', { index, image })),
   setSocialOptIn: (opt_in: boolean) => request<User>('/api/auth/me/social/', json('PUT', { opt_in })),
   setDiscordDm: (on: boolean) => request<User>('/api/auth/me/discord-dm/', json('PUT', { on })),
+  /** A IA da conta (treino contra ela, pelo MCP em /api/mcp): a chave aparece só ao criar */
+  pilotKey: () => request<{ pilot: PilotKey | null }>('/api/pilot/key/'),
+  createPilotKey: (name: string) => request<PilotKey & { key: string }>('/api/pilot/key/', json('POST', { name })),
+  renamePilotKey: (name: string) => request<PilotKey>('/api/pilot/key/', json('PATCH', { name })),
+  revokePilotKey: () => request<void>('/api/pilot/key/', json('DELETE')),
   /** Denúncias de imagens abertas (uma linha por imagem) e a decisão do admin */
   adminSupporters: () =>
     request<{ days: number; active: number; supporters: AdminSupporter[] }>('/api/admin/supporters/'),

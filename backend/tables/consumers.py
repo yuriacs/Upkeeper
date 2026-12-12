@@ -67,6 +67,7 @@ cliente → servidor
       (atalho da carta, tables/card_actions.py; busca e cemitério sem "pick" respondem {"type": "action_pick", ...};
       "target": a carta do campo escolhida como alvo; "player": o jogador que leva o dano; "back": verso
       da carta de ajuda, no monarca e na iniciativa)
+  {"type": "pilot", "on": true|false}  (treino: o outro lugar passa a ser jogado pela sua IA, ver pilot/, ou volta)
   {"type": "practice_switch"}  (mesa de treino: passa a jogar com o outro lugar; a visão desta conexão
       vira a dele, com o campo dele embaixo. Passar o turno já troca para quem joga em seguida)
   {"type": "concede"}  (desistir / fui eliminado: o seu lado sai da partida com a colocação; sobrou um
@@ -207,7 +208,9 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
     @property
     def uid(self) -> int:
         """O lugar que esta conexão comanda: o da conta ou, no treino, o outro lugar que ela controla."""
-        return self.acting if self.acting is not None else self.user.id
+        if self.acting is not None and self.acting in self.table.mates(self.user.id):
+            return self.acting
+        return self.user.id  # (o outro lugar do treino passou para a IA: volta ao da conta)
 
     async def dispatch(self, message):
         """
@@ -356,6 +359,10 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                 self.table.track_achievements()
             if undoable:
                 self.table.record_undo(self.uid, kind, before, seq_before)
+            pilot = self.table.pilot
+            if pilot is not None and not quiet and kind not in ("keep_alive", "peek", "pilot"):
+                # Treino com a IA: "Alerta" a faz esperar; qualquer outra coisa de quem abriu a libera
+                pilot["hold"] = kind == "signal" and content.get("what") == "alert"
         except state.ActionError as err:
             await self.send_json({"type": "error", "code": err.code, "ack": self.last_cid})
             return
@@ -385,6 +392,17 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             self.switch_to(mates[0])
             await self._send_state()
             return True
+        if kind == "pilot":
+            name = None
+            if msg.get("on") is True:
+                from pilot.keys import pilot_name
+
+                name = await pilot_name(self.user.id)
+                if not name:
+                    raise state.ActionError("no_pilot_key")
+            t.set_pilot(self.user.id, name)
+            self.switch_to(self.user.id)
+            return False
         if kind == "load_deck":
             await self.load_deck(msg.get("kind"), str(msg.get("ref", "")))
         elif kind == "draw":
@@ -690,8 +708,9 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         """Sai da mesa de vez (o lugar fica livre). Sem ninguém sentado, a mesa fecha."""
         t = self.table
         try:
-            for mate in sorted(t.mates(self.user.id) - {self.user.id}):
-                t.abandon(mate)  # treino: o outro lugar sai junto (a mesa fecha)
+            ghost = t.practice_ghost if t.practice and t.practice_ghost == -self.user.id else None
+            for mate in sorted((t.mates(self.user.id) | ({ghost} if ghost and t.seat_of(ghost) else set())) - {self.user.id}):
+                t.abandon(mate)  # treino: o outro lugar sai junto (a mesa fecha), mesmo com a IA
             t.abandon(self.user.id)
         except state.ActionError as err:
             await self.send_json({"type": "error", "code": err.code, "ack": self.last_cid})

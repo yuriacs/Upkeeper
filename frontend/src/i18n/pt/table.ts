@@ -1109,4 +1109,12 @@ export const table: Record<string, string> = {
   'Pen: draw on the battlefield (Esc puts it away)': 'Caneta: desenhar no campo (Esc guarda)',
   '{names} win!': '{names} venceram!',
   '{who} ended the game: {winner} win!': '{who} encerrou a partida: {winner} venceram!',
+  'Hand this seat to my AI': 'Entregar este lugar à minha IA',
+  'Set up': 'Configurar',
+  '{name} plays the other seat': '{name} joga no outro lugar',
+  'waiting for you': 'esperando você',
+  'connected': 'conectada',
+  'not connected': 'desconectada',
+  'Take it back': 'Pegar de volta',
+  'Create your AI first: My account → My AI.': 'Crie a sua IA antes: Minha conta → Minha IA.',
 }
