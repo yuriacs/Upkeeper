@@ -163,6 +163,33 @@ def set_term(user, lifetime: bool = False, until=None):
     return row
 
 
+BOOST_GRACE = timedelta(days=3)  # impulso no Discord: o apoio vale até 3 dias depois da última conferência
+
+
+def boost(user_id: int) -> bool:
+    """
+    Impulso (boost) no servidor do Upkeeper no Discord (accounts/discord_roles.py): apoiador enquanto
+    durar. A cada conferência o apoio vai até agora + BOOST_GRACE; quando o impulso acaba, vence
+    sozinho. Não mexe em quem já tem apoio por mais tempo (vitalício ou data mais longe), não soma no
+    total doado e não torna Fundador (o dinheiro do impulso vai para o Discord). True se mudou.
+    """
+    from django.contrib.auth import get_user_model
+
+    from .models import Supporter
+
+    now = timezone.now()
+    target = now + BOOST_GRACE
+    row, created = Supporter.objects.get_or_create(user_id=user_id, defaults={"until": target, "times": 1})
+    if not created:
+        if row.lifetime or row.until >= target - timedelta(hours=12):  # já cobre: não grava de novo
+            return False
+        row.until = target
+        row.times = max(row.times, 1)
+        row.save(update_fields=["until", "times"])
+    _forget(get_user_model()(pk=user_id))
+    return True
+
+
 def credit(user, amount_cents: int = 0):
     """Quem pagou um presente: o valor entra no total dele (e conta para Fundador), sem ativar dias."""
     from .models import Supporter

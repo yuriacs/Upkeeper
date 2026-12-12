@@ -15,6 +15,7 @@ urlpatterns = [
     path("me/email/", views.me_email, name="me-email"),
     path("me/username/", views.me_username, name="me-username"),
     path("me/social/", views.me_social, name="me-social"),
+    path("me/discord-dm/", views.me_discord_dm, name="me-discord-dm"),
     path("me/vault/", views.me_vault, name="me-vault"),
     path("me/avatar/", views.me_avatar, name="me-avatar"),
     path("me/push/", views.me_push, name="me-push"),

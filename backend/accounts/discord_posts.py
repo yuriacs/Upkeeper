@@ -374,3 +374,134 @@ def post_image(user, kind: str, raw: bytes) -> None:
         "attachments": [{"id": 0, "filename": filename}],
     }
     discord_api.post("resultados-e-replays", body, files=[(filename, "image/png", raw)])
+
+
+# ---- alertas para a equipe (#mod-log) --------------------------------------------------------
+
+ALERT_EVERY = 30 * 60  # o mesmo alerta (mesa travada) no máximo uma vez a cada 30 minutos
+
+
+def alert(title: str, text: str, once_key: str | None = None) -> None:
+    """
+    Aviso para a equipe no #mod-log, numa thread. Não toca no banco (serve até com a fila de banco
+    travada). `once_key`: não repete o mesmo alerta por ALERT_EVERY.
+    """
+    from . import discord_roles
+
+    if not discord_api.enabled():
+        return
+    if once_key and not cache.add(f"discord:alert:{once_key}", 1, ALERT_EVERY):
+        return
+    body = {"embeds": [{"title": title, "description": text, "color": 0xE4572E}]}
+    discord_roles._in_background(discord_api.post, "mod-log", body)
+
+
+def report_alert(kind_label: str) -> None:
+    """Denúncia de imagem nova (accounts/views.py report_image)."""
+    alert("🚩 Denúncia de imagem", f"Nova denúncia de **{kind_label}**. Veja a fila em {site()}/admin.")
+
+
+def tables_stuck_alert() -> None:
+    """A fila de banco da mesa parou de responder (tables/watchdog.py)."""
+    alert("🧊 Mesa virtual travada", "A fila de banco da mesa parou de responder. Se não voltar em alguns "
+          "minutos, o servidor reinicia sozinho.", once_key="tables-stuck")
+
+
+NEON_STEPS = (80, 90, 100)
+
+
+def check_neon() -> int:
+    """Uso do banco no mês: avisa uma vez quando passa de 80%, 90% e 100% do limite (ou da projeção)."""
+    from config import dbawake
+
+    usage = dbawake.month_usage()
+    limit = usage.get("limit") or 0
+    if not usage.get("tracking") or not limit:
+        return 0
+    used = (usage.get("cu_hours") or 0) + (usage.get("before") or 0)
+    sent = 0
+    for step in NEON_STEPS:
+        if used >= limit * step / 100 and _claim(f"neon:{usage['month']}:{step}"):
+            projected = usage.get("projected")
+            discord_api.post("mod-log", {"embeds": [{
+                "title": f"🗄️ Banco em {step}% do limite do mês",
+                "description": f"{used:.1f} de {limit} CU-horas usadas"
+                               + (f", projeção de {projected:.0f} até o fim do mês" if projected else "")
+                               + f". Detalhes no painel: {site()}/admin.",
+                "color": 0xE4572E,
+            }]})
+            sent += 1
+    projected = usage.get("projected")
+    if projected and projected > limit and used < limit * NEON_STEPS[0] / 100 \
+            and _claim(f"neon:{usage['month']}:projected"):
+        discord_api.post("mod-log", {"embeds": [{
+            "title": "🗄️ Banco deve passar do limite este mês",
+            "description": f"Projeção de {projected:.0f} CU-horas para um limite de {limit} ({used:.1f} usadas até agora).",
+            "color": 0xE4572E,
+        }]})
+        sent += 1
+    return sent
+
+
+# ---- mensagens diretas -----------------------------------------------------------------------
+
+DM_KINDS = {"match_ready", "table_invite"}  # os avisos do celular (accounts/push.py) que também vão por DM
+
+
+def dm_targets(user_ids) -> dict[int, str]:
+    """{conta: id do Discord} de quem ligou o Discord e pediu os avisos por mensagem direta."""
+    from .models import PrivateProfile
+
+    wanted = set(PrivateProfile.objects.filter(user_id__in=list(user_ids), discord_dm=True).values_list("user_id", flat=True))
+    return {uid: did for uid, did in discord_api.discord_ids(wanted).items()}
+
+
+def send_dm(discord_id: str, body: dict) -> bool:
+    """Manda a mensagem direta. False se a pessoa fechou as DMs ou saiu do servidor."""
+    key = f"discord:dm-channel:{discord_id}"
+    channel = cache.get(key)
+    if channel is None:
+        status, data = discord_api.call("POST", "/users/@me/channels", {"recipient_id": discord_id})
+        if status not in (200, 201):
+            return False
+        channel = data["id"]
+        cache.set(key, channel, 7 * 24 * 3600)
+    status, _ = discord_api.call("POST", f"/channels/{channel}/messages", {"allowed_mentions": {"parse": []}, **body})
+    return status in (200, 201)
+
+
+def dm_notify(user_ids, kind: str, url: str, **params) -> None:
+    """Chamado por push.notify: os mesmos avisos, por DM, para quem ativou na conta."""
+    from . import discord_roles, push
+
+    if kind not in DM_KINDS or not discord_api.enabled():
+        return
+    targets = dm_targets({u for u in user_ids if u})
+    if not targets:
+        return
+    title, text = push.MESSAGES[kind]["pt"]
+    link = f"{site()}/table/{url.removeprefix('table:')}" if url.startswith("table:") else f"{site()}{url}"
+    body = {
+        "embeds": [{"title": title.format(**params)[:200], "description": text.format(**params)[:1000], "color": GOLD,
+                    "footer": {"text": "Para parar, desligue os avisos no Discord em Minha conta no site."}}],
+        "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": "Abrir no Upkeeper", "url": link}]}],
+    }
+
+    def send_all():
+        for did in targets.values():
+            send_dm(did, body)
+
+    transaction.on_commit(lambda: discord_roles._in_background(send_all))
+
+
+def boost_thanks(linked: bool) -> dict:
+    """Mensagem direta para quem começou a impulsionar o servidor."""
+    if linked:
+        text = ("Valeu demais pelo impulso no servidor do Upkeeper! 💛\n\nEnquanto o impulso durar, você é "
+                "**apoiador no site** também: selo, nome dourado, sleeves e fundo do campo já estão liberados "
+                f"em {site()}/account.")
+    else:
+        text = ("Valeu demais pelo impulso no servidor do Upkeeper! 💛\n\nVocê já ganhou o cargo **Apoiador** aqui. "
+                f"Para ser apoiador **no site** também (selo, nome dourado, sleeves e fundo do campo), entre em "
+                f"{site()}/account e conecte o Discord em **Formas de entrar**: em até uma hora o apoio aparece lá.")
+    return {"embeds": [{"title": "Obrigado pelo impulso!", "description": text, "color": GOLD}]}

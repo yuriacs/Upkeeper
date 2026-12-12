@@ -460,4 +460,15 @@ COMMANDS = [
      "options": [{"type": 3, "name": "usuario", "description": "Nome de usuário no site (vazio: o seu, se ligou o Discord)",
                   "required": False}]},
     {"name": "ranking", "description": "Os melhores do ranking das mesas do Upkeeper"},
+    {"name": "mesa", "description": "Abre uma mesa no Upkeeper e mostra o link (precisa do Discord ligado na conta)",
+     "options": [
+         {"type": 4, "name": "jogadores", "description": "Quantos lugares", "required": False,
+          "choices": [{"name": "2 (um contra um)", "value": 2}, {"name": "4", "value": 4}, {"name": "5", "value": 5}]},
+         {"type": 3, "name": "titulo", "description": "Nome da mesa", "required": False, "max_length": 60},
+         {"type": 3, "name": "estilo", "description": "Clima da mesa", "required": False,
+          "choices": [{"name": "Iniciante", "value": "beginner"}, {"name": "Deck diferentão", "value": "janky"},
+                      {"name": "Tranquila", "value": "relaxed"}, {"name": "Otimizada", "value": "optimized"},
+                      {"name": "Competitiva", "value": "competitive"}]},
+         {"type": 5, "name": "rating", "description": "A partida conta rating? (padrão: sim)", "required": False},
+     ]},
 ]

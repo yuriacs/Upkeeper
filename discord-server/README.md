@@ -70,7 +70,15 @@ O que o site faz no servidor:
 - **#torneios**: inscrições abertas, começo e campeão de cada torneio aberto a todos, e o cargo Campeão.
 - **#procurando-mesa**: botão "Chamar no Discord" na janela de convidar amigos da mesa.
 - **#resultados-e-replays**: botão "Postar no Discord" no resumo da partida e na retrospectiva.
-- **/carta**, **/perfil** e **/ranking**: comandos do bot (o script registra no servidor).
+- **/carta**, **/perfil**, **/ranking** e **/mesa**: comandos do bot (o script registra no servidor).
+- **#mod-log**: denúncia de imagem nova, mesa virtual travada e banco do Neon em 80%, 90% e 100% do mês.
+- **Mensagens diretas**: quem ativa em Minha conta recebe "sua partida do torneio está pronta" e
+  "fulano te convidou para a mesa".
+- **Impulso (boost)**: quem impulsiona e ligou o Discord no site vira apoiador no site enquanto durar
+  (até 3 dias depois da última conferência, de hora em hora); sem conta ligada, ganha só o cargo
+  Apoiador no Discord, que sai quando o impulso acaba. Os dois recebem um obrigado por mensagem direta.
+  **Precisa ligar o "Server Members Intent"** em Developer Portal > Bot > Privileged Gateway Intents:
+  sem ele o Discord não deixa o site listar quem está impulsionando.
 
 Não renomeie esses canais nem os cargos Apoiador, Fundador, Campeão, Novidades, Torneios e
 Procurando mesa: o site procura pelo nome.

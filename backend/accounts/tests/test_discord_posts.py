@@ -11,13 +11,13 @@ from PIL import Image
 from rest_framework.authtoken.models import Token
 
 from accounts import discord_api, discord_commands, discord_posts, discord_roles
-from accounts.models import DiscordPost, PrivateProfile, SocialAccount
+from accounts.models import DiscordPost, PrivateProfile, SocialAccount, Supporter
 from tables import state
 from tournaments import services
 from tournaments.models import Tournament
 
 User = get_user_model()
-CHANNELS = [{"id": f"c-{n}", "name": n} for n in ("novidades", "torneios", "procurando-mesa", "resultados-e-replays")]
+CHANNELS = [{"id": f"c-{n}", "name": n} for n in ("novidades", "torneios", "procurando-mesa", "resultados-e-replays", "mod-log")]
 ROLES = [{"id": i, "name": n} for i, n in (("r-news", "Novidades"), ("r-tour", "Torneios"), ("r-lfg", "Procurando mesa"),
                                            ("r-champ", "Campeão"))]
 
@@ -35,6 +35,8 @@ class FakeDiscord:
             return 200, CHANNELS
         if path.endswith("/roles") and method == "GET":
             return 200, ROLES
+        if path == "/users/@me/channels":
+            return 200, {"id": f"dm-{body['recipient_id']}"}
         if method == "POST" and path.endswith("/messages"):
             cid = path.split("/")[2]
             self.posts.append((cid.removeprefix("c-"), body, files))
@@ -268,3 +270,145 @@ class InteractionsTests(TestCase):
         (method, path, body), kwargs = sent[0]
         self.assertEqual((method, path), ("PATCH", "/webhooks/app/tk/messages/@original"))
         self.assertFalse(kwargs["auth"])
+
+
+@override_settings(DISCORD_BOT_TOKEN="tok", DISCORD_GUILD_ID="g1", FRONTEND_URL="https://www.upkeeper.online")
+class DiscordAlertsDmBoostTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.fake = FakeDiscord()
+        patcher = mock.patch.object(discord_api, "call", self.fake)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.ana = User.objects.create_user("ana", password="x" * 12)
+        self.bia = User.objects.create_user("bia", password="x" * 12)
+
+    # ---- #mod-log ----------------------------------------------------------------------------
+
+    def test_alerts_go_to_mod_log_and_stuck_alert_does_not_repeat(self):
+        with mock.patch.object(discord_roles, "_in_background") as bg:
+            discord_posts.tables_stuck_alert()
+            discord_posts.tables_stuck_alert()
+            discord_posts.report_alert("foto de perfil")
+        self.assertEqual(bg.call_count, 2)
+        self.assertEqual(bg.call_args_list[0].args[1], "mod-log")
+        self.assertIn("foto de perfil", bg.call_args_list[1].args[2]["embeds"][0]["description"])
+
+    def test_new_image_report_alerts_once(self):
+        from accounts import moderation
+
+        token, _ = Token.objects.get_or_create(user=self.bia)
+        with mock.patch.object(moderation, "parse_url", return_value=(1, "11111111-1111-1111-1111-111111111111")), \
+                mock.patch.object(moderation, "owner_id", return_value=self.ana.pk), \
+                mock.patch.object(discord_posts, "report_alert") as alert:
+            for _ in range(2):
+                self.client.post("/api/auth/report-image/", {"url": "x"}, content_type="application/json",
+                                 HTTP_AUTHORIZATION=f"Token {token}")
+        alert.assert_called_once_with("foto de perfil")
+
+    def test_neon_steps_once_per_month(self):
+        usage = {"tracking": True, "month": "2026-12-01", "limit": 100, "cu_hours": 85, "before": 0, "projected": 120}
+        from config import dbawake
+
+        with mock.patch.object(dbawake, "month_usage", return_value=usage):
+            self.assertEqual(discord_posts.check_neon(), 1)
+            self.assertEqual(discord_posts.check_neon(), 0)
+            usage["cu_hours"] = 101
+            self.assertEqual(discord_posts.check_neon(), 2)  # 90% e 100%
+        self.assertEqual(len(self.fake.in_channel("mod-log")), 3)
+
+    # ---- mensagens diretas -------------------------------------------------------------------
+
+    def test_dm_only_for_linked_and_opted_in(self):
+        from accounts import push
+
+        SocialAccount.objects.create(user=self.ana, provider="discord", uid="d-ana")
+        SocialAccount.objects.create(user=self.bia, provider="discord", uid="d-bia")
+        PrivateProfile.objects.filter(user=self.ana).update(discord_dm=True)
+        with self.captureOnCommitCallbacks(execute=True), \
+                mock.patch.object(discord_roles, "_in_background", lambda fn, *a: fn(*a)):
+            push.notify([self.ana.pk, self.bia.pk], "table_invite", "table:ABC123", name="carla")
+        dm_opens = [c for c in self.fake.calls if c == ("POST", "/users/@me/channels")]
+        self.assertEqual(len(dm_opens), 1)
+        sent = [b for c, b, _ in self.fake.posts]
+        self.assertEqual(sent[0]["components"][0]["components"][0]["url"], "https://www.upkeeper.online/table/ABC123")
+        self.assertIn("carla", sent[0]["embeds"][0]["description"])
+
+    def test_dm_setting_needs_discord(self):
+        token, _ = Token.objects.get_or_create(user=self.ana)
+        put = lambda on: self.client.put("/api/auth/me/discord-dm/", {"on": on}, content_type="application/json",  # noqa: E731
+                                         HTTP_AUTHORIZATION=f"Token {token}")
+        self.assertEqual(put(True).json()["code"], "discord_not_linked")
+        SocialAccount.objects.create(user=self.ana, provider="discord", uid="d-ana")
+        self.assertTrue(put(True).json()["discord_dm"])
+        self.assertFalse(put(False).json()["discord_dm"])
+
+    # ---- impulso -----------------------------------------------------------------------------
+
+    def members(self, boosting: dict[str, bool], roles=None):
+        roles = roles or {}
+        return [{"user": {"id": did}, "roles": roles.get(did, []),
+                 "premium_since": "2026-12-12T10:00:00.000000+00:00" if on else None}
+                for did, on in boosting.items()]
+
+    def run_boosts(self, members):
+        fake = FakeDiscord()
+        roles = [{"id": "r-sup", "name": "Apoiador"}, {"id": "r-fun", "name": "Fundador"}]
+
+        def api(method, path, body=None, files=None, auth=True):
+            if "/members?" in path:
+                return 200, members
+            if path.endswith("/roles") and method == "GET":
+                return 200, roles
+            return fake(method, path, body, files, auth)
+
+        with mock.patch.object(discord_roles, "_api", api), mock.patch.object(discord_api, "call", api), \
+                mock.patch.object(discord_roles, "schedule"):
+            counts = discord_roles.sync_boosts()
+        return counts, fake
+
+    def test_linked_booster_becomes_site_supporter_without_founder(self):
+        from accounts import supporter
+
+        SocialAccount.objects.create(user=self.ana, provider="discord", uid="d-ana")
+        counts, fake = self.run_boosts(self.members({"d-ana": True}))
+        self.assertEqual(counts["site"], 1)
+        self.assertTrue(supporter.is_active(self.ana))
+        self.assertFalse(supporter.is_founder(self.ana))
+        self.assertEqual(counts["thanked"], 1)
+        counts, _ = self.run_boosts(self.members({"d-ana": True}))
+        self.assertEqual((counts["site"], counts["thanked"]), (0, 0))  # já coberto, já agradecido
+
+    def test_boost_does_not_shorten_longer_support(self):
+        from accounts import supporter
+
+        supporter.set_term(self.ana, lifetime=True)
+        self.assertFalse(supporter.boost(self.ana.pk))
+        self.assertTrue(Supporter.objects.get(user=self.ana).lifetime)
+
+    def test_unlinked_booster_gets_role_only_while_boosting(self):
+        counts, fake = self.run_boosts(self.members({"d-x": True}))
+        self.assertEqual(counts["role_only"], 1)
+        self.assertIn(("PUT", "/guilds/g1/members/d-x/roles/r-sup"), fake.calls)
+        counts, fake = self.run_boosts(self.members({"d-x": False}, roles={"d-x": ["r-sup"]}))
+        self.assertEqual(counts["removed"], 1)
+        self.assertIn(("DELETE", "/guilds/g1/members/d-x/roles/r-sup"), fake.calls)
+
+    # ---- /mesa -------------------------------------------------------------------------------
+
+    def test_mesa_command_opens_table_for_linked_user(self):
+        from tables.models import TableGame
+
+        reply = discord_commands.open_table("d-none", {})
+        self.assertIn("conecte o Discord", reply["content"])
+        SocialAccount.objects.create(user=self.ana, provider="discord", uid="d-ana")
+        opts = {"options": [{"name": "jogadores", "value": 2}, {"name": "titulo", "value": "Duelo"},
+                            {"name": "rating", "value": False}]}
+        reply = discord_commands.open_table("d-ana", opts)
+        url = reply["components"][0]["components"][0]["url"]
+        code = url.rsplit("/", 1)[1]
+        data = TableGame.objects.get(code=code).data
+        self.assertEqual((data["max_seats"], data["title"], data["rated"], data["host"]), (2, "Duelo", False, self.ana.pk))
+        for _ in range(2):
+            discord_commands.open_table("d-ana", {})
+        self.assertIn("várias mesas", discord_commands.open_table("d-ana", {})["content"])

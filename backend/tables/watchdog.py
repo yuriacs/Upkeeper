@@ -51,6 +51,12 @@ async def probe() -> bool:
         if stuck_since is None:
             stuck_since = time.time() - PROBE_TIMEOUT
             log.error("Fila de banco da mesa virtual sem responder")
+            try:
+                from accounts import discord_posts
+
+                discord_posts.tables_stuck_alert()  # aviso no #mod-log do Discord (não usa o banco)
+            except Exception:
+                log.warning("discord: falha no alerta de mesa travada", exc_info=True)
         return False
     if stuck_since is not None:
         log.warning("Fila de banco da mesa virtual voltou depois de %.0f s", time.time() - stuck_since)

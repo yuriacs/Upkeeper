@@ -252,6 +252,7 @@ export const api = {
   uploadSocialImage: (id: number, index: number, image: string) =>
     request<{ url: string }>(`/api/admin/social/posts/${id}/media/`, json('POST', { index, image })),
   setSocialOptIn: (opt_in: boolean) => request<User>('/api/auth/me/social/', json('PUT', { opt_in })),
+  setDiscordDm: (on: boolean) => request<User>('/api/auth/me/discord-dm/', json('PUT', { on })),
   /** Denúncias de imagens abertas (uma linha por imagem) e a decisão do admin */
   adminSupporters: () =>
     request<{ days: number; active: number; supporters: AdminSupporter[] }>('/api/admin/supporters/'),

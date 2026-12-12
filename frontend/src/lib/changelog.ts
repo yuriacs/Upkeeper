@@ -14,6 +14,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-12',
     changes: [
       {
+        tag: 'site',
+        en: 'More Discord: boost the Upkeeper server and, with Discord connected to your account, you are a supporter on the site while the boost lasts. Turn on Discord direct messages in My account to hear when your tournament match is ready or a friend invites you to a table. And the bot’s new /mesa command opens a table and gives you the link.',
+        pt: 'Mais Discord: impulsione o servidor do Upkeeper e, com o Discord conectado na conta, você é apoiador no site enquanto o impulso durar. Ative os avisos por mensagem direta em Minha conta para saber quando sua partida de torneio está pronta ou quando um amigo te convida para uma mesa. E o comando novo /mesa do bot abre uma mesa e te dá o link.',
+      },
+      {
         tag: 'account',
         en: 'Upkeeper now has a Discord server! Connect Discord in My account and join it from there: supporters and founders get their role in the server automatically.',
         pt: 'O Upkeeper agora tem servidor no Discord! Conecte o Discord em Minha conta e entre por lá: apoiadores e fundadores recebem o cargo no servidor sozinhos.',

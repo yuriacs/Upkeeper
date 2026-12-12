@@ -41,6 +41,7 @@ class UserSerializer(serializers.ModelSerializer):
     username_next_change = serializers.SerializerMethodField()
     # Aceitou aparecer (pelo nome de usuário) nos posts do Upkeeper nas redes sociais
     social_opt_in = serializers.SerializerMethodField()
+    discord_dm = serializers.SerializerMethodField()
     # Foto de perfil (endereço público; null sem foto)
     avatar = serializers.SerializerMethodField()
     # Apoiador (accounts/supporter.py): situação e escolhas dos enfeites
@@ -50,7 +51,7 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             "id", "username", "is_admin", "has_password", "social", "auth_scheme", "has_email", "has_vault",
-            "username_next_change", "social_opt_in", "avatar", "supporter",
+            "username_next_change", "social_opt_in", "discord_dm", "avatar", "supporter",
         ]  # fmt: skip
 
     def get_supporter(self, user):
@@ -80,6 +81,9 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_social_opt_in(self, user) -> bool:
         return profile_of(user).social_opt_in
+
+    def get_discord_dm(self, user) -> bool:
+        return profile_of(user).discord_dm
 
     def get_username_next_change(self, user):
         changed = profile_of(user).username_changed_at

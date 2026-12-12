@@ -350,6 +350,8 @@ export type User = {
   username_next_change?: string | null
   /** Aceitou aparecer (pelo nome de usuário) nos posts do Upkeeper nas redes sociais */
   social_opt_in?: boolean
+  /** Avisos por mensagem direta no Discord (partida de torneio pronta, convite para mesa) */
+  discord_dm?: boolean
   /** Foto de perfil (endereço público; null sem foto) */
   avatar?: string | null
   /** Apoiador do site: situação e escolhas dos enfeites */

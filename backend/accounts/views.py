@@ -375,6 +375,24 @@ def me_social(request):
 @api_view(["PUT"])
 @permission_classes([IsAuthenticated])
 @throttle_classes([AccountThrottle])
+def me_discord_dm(request):
+    """PUT {"on": true|false}: avisos por mensagem direta no Discord (precisa do Discord ligado)."""
+    from .models import SocialAccount
+
+    on = request.data.get("on")
+    if not isinstance(on, bool):
+        return Response({"on": ["true or false"]}, status=400)
+    if on and not SocialAccount.objects.filter(user=request.user, provider=SocialAccount.Provider.DISCORD).exists():
+        return Response({"detail": "discord_not_linked", "code": "discord_not_linked"}, status=400)
+    profile = profile_of(request.user)
+    profile.discord_dm = on
+    profile.save(update_fields=["discord_dm"])
+    return Response(UserSerializer(request.user).data)
+
+
+@api_view(["PUT"])
+@permission_classes([IsAuthenticated])
+@throttle_classes([AccountThrottle])
 def me_email(request):
     """
     Troca (ou adiciona) o e-mail da conta: o servidor guarda só a impressão digital. A cópia
@@ -586,7 +604,13 @@ def report_image(request):
     if owner == request.user.pk:
         return Response({"detail": "own_image", "code": "own_image"}, status=status.HTTP_400_BAD_REQUEST)
     kind, key = parsed
-    ImageReport.objects.get_or_create(reporter=request.user, key=key, defaults={"kind": kind, "owner_id": owner})
+    _, created = ImageReport.objects.get_or_create(
+        reporter=request.user, key=key, defaults={"kind": kind, "owner_id": owner}
+    )
+    if created:
+        from . import discord_posts
+
+        discord_posts.report_alert(ImageReport.Kind(kind).label)  # aviso no #mod-log do Discord
     return Response(status=status.HTTP_204_NO_CONTENT)
 
 

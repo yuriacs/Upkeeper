@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import AvatarCard from '../components/AvatarCard'
+import { useDiscordPosts } from '../components/DiscordButtons'
 import SupporterCard from '../components/SupporterCard'
 import PrivateProfileCard, { vaultErrorText } from '../components/PrivateProfileCard'
 import { SocialButtons } from '../components/SocialButtons'
@@ -87,6 +88,34 @@ function UsernameCard() {
   )
 }
 
+/** Avisos por mensagem direta no Discord (só com o Discord conectado e o bot configurado) */
+function DiscordDmToggle() {
+  const t = useT()
+  const { user, updateUser } = useAuth()
+  const posts = useDiscordPosts()
+  const save = useMutation({ mutationFn: (on: boolean) => api.setDiscordDm(on), onSuccess: updateUser })
+  if (!user || !posts || !(user.social ?? []).includes('discord')) return null
+  const on = save.isPending ? !!save.variables : !!user.discord_dm
+  return (
+    <label className="flex cursor-pointer items-start gap-3 border-t border-line pt-3">
+      <input
+        type="checkbox"
+        checked={on}
+        disabled={save.isPending}
+        onChange={(e) => save.mutate(e.target.checked)}
+        className="mt-1 h-4 w-4 accent-[#ecb93f]"
+      />
+      <span>
+        <span className="block font-semibold">{t('Notify me by Discord direct message')}</span>
+        <span className="block text-sm text-parchment/60">
+          {t('The Upkeeper bot tells you when your tournament match is ready and when a friend invites you to a table. You need to be in the Upkeeper server.')}
+        </span>
+        {save.isError && <span className="block text-sm text-red-400">{save.error.message}</span>}
+      </span>
+    </label>
+  )
+}
+
 /** Autorizar o nome de usuário nos posts do Upkeeper nas redes (desligado por padrão) */
 function SocialOptInCard() {
   const t = useT()
@@ -106,7 +135,7 @@ function SocialOptInCard() {
       <span>
         <span className="block font-semibold">{t('Show my name in Upkeeper’s social media posts')}</span>
         <span className="block text-sm text-parchment/60">
-          {t('Weekly rankings and highlights on Instagram and X can mention your username. Off by default; you can turn it off at any time.')}
+          {t('Weekly rankings, highlights and tournament champions on Instagram, X and the Upkeeper Discord server can mention your username. Off by default; you can turn it off at any time.')}
         </span>
         {save.isError && <span className="block text-sm text-red-400">{save.error.message}</span>}
       </span>
@@ -197,6 +226,7 @@ export default function AccountPage() {
               </a>
             </p>
           )}
+          <DiscordDmToggle />
         </div>
       )}
 

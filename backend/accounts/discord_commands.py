@@ -1,5 +1,5 @@
 """
-Comandos do bot no Discord (/carta, /perfil, /ranking), sem bot online: o Discord chama
+Comandos do bot no Discord (/carta, /perfil, /ranking, /mesa), sem bot online: o Discord chama
 POST /api/discord/interactions/ (a "Interactions Endpoint URL" do app no Developer Portal), com a
 mensagem assinada pela chave pública do app (DISCORD_PUBLIC_KEY).
 
@@ -176,6 +176,70 @@ def ranking() -> dict:
     }]}
 
 
+TABLE_LIMIT = (10 * 60, 3)  # /mesa: no máximo 3 mesas a cada 10 minutos por pessoa
+
+
+def open_table(discord_id: str | None, opts: dict) -> dict:
+    """
+    /mesa: abre uma mesa em nome de quem ligou o Discord na conta e devolve o link. A mesa fica
+    guardada como as outras (TableGame) e abre de verdade quando alguém entra pelo link; se ninguém
+    entrar em 10 minutos, fecha sozinha (tables/state.IDLE_CLOSE).
+    """
+    import time
+
+    from django.core.cache import cache
+
+    from tables import state
+    from tables.models import TableGame
+    from tables.views import _new_code
+
+    from .models import SocialAccount
+    from .discord_posts import STYLE_PT
+
+    link = SocialAccount.objects.filter(provider="discord", uid=discord_id).select_related("user").first()
+    if link is None or not link.user.is_active:
+        return {"content": f"Para abrir mesa pelo Discord, conecte o Discord na sua conta do site em {_site()}/account "
+                           "(Formas de entrar)."}
+    user = link.user
+    window, most = TABLE_LIMIT
+    key = f"discord:mesa:{user.pk}"
+    cache.add(key, 0, window)
+    if cache.incr(key) > most:
+        return {"content": "Você abriu várias mesas agora há pouco. Use uma delas ou tente de novo daqui a alguns minutos."}
+    try:
+        state.check_new_table(user.pk)
+    except state.ServerFull:
+        return {"content": "O servidor está cheio de mesas agora. Tente de novo daqui a pouco."}
+    except state.TooManyTables:
+        return {"content": "Você já tem mesas demais abertas. Feche uma antes de abrir outra."}
+    setup = {
+        "players": _option(opts, "jogadores"),
+        "title": _option(opts, "titulo") or "",
+        "style": _option(opts, "estilo"),
+        "rated": _option(opts, "rating") is not False,
+    }
+    code = _new_code()
+    data = state.new_table(code, [], state.table_setup(setup, user.pk))
+    data["created_by"] = user.pk
+    data["changed_at"] = time.time()
+    TableGame.objects.create(code=code, data=data)
+    url = f"{_site()}/table/{code}"
+    fields = [{"name": "Lugares", "value": str(data["max_seats"]), "inline": True},
+              {"name": "Rating", "value": "conta" if data["rated"] else "não conta", "inline": True}]
+    if data["style"] in STYLE_PT:
+        fields.append({"name": "Estilo", "value": STYLE_PT[data["style"]], "inline": True})
+    return {
+        "embeds": [{
+            "title": f"🎲 {user.username} abriu uma mesa",
+            "description": (f"**{data['title']}**\n" if data["title"] else "") + f"Mesa `{code}`. "
+                           "A mesa fecha se ninguém entrar em 10 minutos. Já sentado, use "
+                           "**Convidar amigos > Chamar no Discord** para marcar quem procura mesa.",
+            "url": url, "color": GOLD, "fields": fields,
+        }],
+        "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": "Entrar na mesa", "url": url}]}],
+    }
+
+
 def answer(data: dict) -> dict:
     name = data.get("data", {}).get("name")
     opts = data.get("data", {})
@@ -186,6 +250,9 @@ def answer(data: dict) -> dict:
         return profile(_option(opts, "usuario"), user.get("id"))
     if name == "ranking":
         return ranking()
+    if name == "mesa":
+        user = (data.get("member") or {}).get("user") or data.get("user") or {}
+        return open_table(user.get("id"), opts)
     return {"content": "Comando desconhecido."}
 
 

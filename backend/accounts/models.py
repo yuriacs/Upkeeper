@@ -64,6 +64,9 @@ class PrivateProfile(models.Model):
     username_changed_at = models.DateTimeField(null=True, blank=True, editable=False)
     # Autorizou o nome de usuário a aparecer nos posts do Upkeeper nas redes sociais (ranking etc.)
     social_opt_in = models.BooleanField(default=False)
+    # Quer receber avisos (partida de torneio pronta, convite para mesa) por mensagem direta no
+    # Discord, pelo bot do servidor do Upkeeper (accounts/discord_posts.py). Precisa do Discord ligado.
+    discord_dm = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "perfil privado (cifrado)"

@@ -91,6 +91,9 @@ export const account: Record<string, string> = {
   'Call players on Discord': 'Chamar no Discord',
   'Posts the image in the Upkeeper Discord server, with your username': 'Posta a imagem no servidor do Upkeeper no Discord, com o seu nome de usuário',
   'Post on Discord': 'Postar no Discord',
+  'Notify me by Discord direct message': 'Avisar por mensagem direta no Discord',
+  'The Upkeeper bot tells you when your tournament match is ready and when a friend invites you to a table. You need to be in the Upkeeper server.':
+    'O bot do Upkeeper avisa quando sua partida de torneio está pronta e quando um amigo te convida para uma mesa. Você precisa estar no servidor do Upkeeper.',
   'Your account has no password: sign in with the connected service.':
     'Sua conta não tem senha: entre pelo serviço conectado.',
   'Type your username ({name}) to confirm': 'Digite seu nome de usuário ({name}) para confirmar',
@@ -447,7 +450,8 @@ export const account: Record<string, string> = {
   'Open-table game': 'Mesa aberta',
   // pages/SocialPage e AccountPage (redes sociais: painel de posts e autorização do nome)
   'Show my name in Upkeeper’s social media posts': 'Mostrar meu nome nos posts do Upkeeper nas redes sociais',
-  'Weekly rankings and highlights on Instagram and X can mention your username. Off by default; you can turn it off at any time.': 'Rankings da semana e destaques no Instagram e no X podem citar seu nome de usuário. Desligado por padrão; dá para desligar quando quiser.',
+  'Weekly rankings, highlights and tournament champions on Instagram, X and the Upkeeper Discord server can mention your username. Off by default; you can turn it off at any time.':
+    'Rankings da semana, destaques e campeões de torneio no Instagram, no X e no servidor do Upkeeper no Discord podem citar seu nome de usuário. Desligado por padrão; dá para desligar quando quiser.',
   'Social media posts': 'Posts das redes sociais',
   'Social media': 'Redes sociais',
   'Drafts': 'Rascunhos',

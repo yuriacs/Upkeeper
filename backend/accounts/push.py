@@ -53,7 +53,12 @@ def notify(user_ids, kind: str, url: str, **vars) -> None:
     from .models import PushDevice
 
     ids = {u for u in user_ids if u}
-    if not ids or not enabled() or kind not in MESSAGES:
+    if not ids or kind not in MESSAGES:
+        return
+    from . import discord_posts
+
+    discord_posts.dm_notify(ids, kind, url, **vars)  # também por mensagem direta no Discord, a quem pediu
+    if not enabled():
         return
     devices = list(PushDevice.objects.filter(user_id__in=ids).values_list("token", "lang"))
     if not devices:

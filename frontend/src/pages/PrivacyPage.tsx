@@ -95,7 +95,10 @@ function BodyPt() {
             usuário do site não aparece lá por causa deles. O site também posta lá as novidades e os torneios abertos a
             todos (o nome do campeão só se você autorizou aparecer nos posts do Upkeeper), e o que você mesmo pedir:
             "Chamar no Discord" na mesa e "Postar no Discord" numa imagem saem com o seu nome de usuário. O comando
-            /perfil do bot mostra o mesmo que o seu perfil público no site.
+            /perfil do bot mostra o mesmo que o seu perfil público no site. Se você ativar os avisos por mensagem direta
+            em Minha conta, o bot te avisa no Discord quando sua partida de torneio fica pronta e quando um amigo te
+            convida para uma mesa. Quem impulsiona (boost) o servidor e conectou o Discord vira apoiador no site enquanto
+            o impulso durar: o site só confere se o impulso está ativo, sem receber nenhum dado de pagamento.
           </li>
           <li>
             <strong>No seu navegador</strong> (armazenamento local, não são cookies de rastreamento): sua sessão, a
@@ -293,7 +296,10 @@ function BodyEn() {
             your site username. The site also posts news and open tournaments there (the champion's name only if you
             allowed it in Upkeeper's posts), and what you ask for yourself: "Call players on Discord" at a table and
             "Post on Discord" on an image go out with your username. The bot's /perfil command shows the same as your
-            public profile on the site.
+            public profile on the site. If you turn on Discord direct messages in My account, the bot tells you when your
+            tournament match is ready and when a friend invites you to a table. Whoever boosts the server and connected
+            Discord is a supporter on the site while the boost lasts: the site only checks whether the boost is active and
+            never receives any payment data.
           </li>
           <li>
             <strong>In your browser</strong> (local storage, not tracking cookies): your session, the key to your private
