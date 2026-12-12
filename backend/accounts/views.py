@@ -275,7 +275,11 @@ def _oauth_error(code: str):
 @api_view(["GET"])
 def oauth_providers(request):
     """Serviços de login configurados no servidor (os botões só aparecem para estes)."""
-    return Response({"providers": oauth.enabled(), "password_reset": settings.PASSWORD_RESET_ENABLED})
+    return Response({
+        "providers": oauth.enabled(),
+        "password_reset": settings.PASSWORD_RESET_ENABLED,
+        "discord_invite": settings.DISCORD_INVITE_URL,
+    })
 
 
 @api_view(["POST"])

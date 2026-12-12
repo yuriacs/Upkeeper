@@ -45,7 +45,10 @@ def health(request):
     # health check do Render reiniciar o serviço.
     from tables import watchdog
 
+    from accounts import discord_roles
+
     ok = watchdog.healthy()
+    discord_roles.maybe_sweep()  # cargos do Discord, de hora em hora, com o banco já acordado
     return Response(
         {"status": "ok" if ok else "tables_stuck", "service": "upkeeper-api", "table_version": 2},
         status=200 if ok else 503,

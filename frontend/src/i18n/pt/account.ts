@@ -73,6 +73,9 @@ export const account: Record<string, string> = {
   'Something went wrong. Try again.': 'Algo deu errado. Tente de novo.',
   'Sign-in options': 'Formas de entrar',
   'Connect Google or Discord to sign in with one click.': 'Conecte o Google ou o Discord para entrar com um clique.',
+  'With Discord connected, join the Upkeeper server: supporters and founders get their role there automatically.':
+    'Com o Discord conectado, entre no servidor do Upkeeper: apoiadores e fundadores recebem o cargo lá sozinhos.',
+  'Join the server': 'Entrar no servidor',
   'Your account has no password: sign in with the connected service.':
     'Sua conta não tem senha: entre pelo serviço conectado.',
   'Type your username ({name}) to confirm': 'Digite seu nome de usuário ({name}) para confirmar',

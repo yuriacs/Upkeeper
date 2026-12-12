@@ -472,7 +472,9 @@ export const api = {
   }) => request<{ username: string }>('/api/auth/password/reset/', json('POST', body)),
   // Login com Google e Discord (backend: accounts/oauth.py)
   oauthProviders: () =>
-    request<{ providers: SocialProvider[]; password_reset?: boolean }>('/api/auth/oauth/providers/'),
+    request<{ providers: SocialProvider[]; password_reset?: boolean; discord_invite?: string }>(
+      '/api/auth/oauth/providers/',
+    ),
   oauthStart: (provider: SocialProvider, mode: 'login' | 'connect') =>
     request<{ url: string; nonce: string }>(`/api/auth/oauth/${provider}/start/`, json('POST', { mode })),
   oauthComplete: (provider: SocialProvider, body: { code: string; state: string; nonce: string }) =>

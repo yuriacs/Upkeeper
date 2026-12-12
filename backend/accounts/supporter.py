@@ -105,6 +105,9 @@ def is_founder(user) -> bool:
 
 
 def _forget(user) -> None:
+    from . import discord_roles
+
+    discord_roles.schedule(user.pk)  # cargo Apoiador/Fundador no servidor do Discord
     cache.delete(f"profile:{user.pk}")
     cache.delete(WALL_CACHE)
     cache.delete(CREDITS_CACHE)

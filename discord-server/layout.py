@@ -64,6 +64,9 @@ TEAM = MOD | perms("MANAGE_CHANNELS", "MANAGE_ROLES", "MANAGE_GUILD", "MANAGE_WE
 ROLES = [
     {"name": "Equipe Upkeeper", "color": 0xE4572E, "hoist": True, "mentionable": True, "permissions": TEAM},
     {"name": "Moderação", "color": 0x38BDF8, "hoist": True, "mentionable": True, "permissions": MOD},
+    # Fundador e Apoiador chegam sozinhos para quem ligou o Discord na conta do site
+    # (backend/accounts/discord_roles.py procura os cargos por estes nomes: não renomeie).
+    {"name": "Fundador", "color": 0xF59E0B, "hoist": True, "mentionable": False, "permissions": 0},
     {"name": "Apoiador", "color": GOLD, "hoist": True, "mentionable": False, "permissions": 0},
     {"name": "Campeão", "color": 0x10B981, "hoist": True, "mentionable": False, "permissions": 0},
     {"name": "Procurando mesa", "color": 0, "hoist": False, "mentionable": True, "permissions": 0},
@@ -105,6 +108,9 @@ WELCOME = [
              "Em **Canais e cargos**, no topo da lista de canais, você escolhe ser chamado quando alguém "
              "procura mesa ({@Procurando mesa}), quando abre torneio ({@Torneios}) e quando sai novidade no "
              "site ({@Novidades})."),
+            ("Apoiador do site?",
+             "Ligue o Discord na sua conta do Upkeeper (Minha conta > Formas de entrar) e os cargos "
+             "{@Apoiador} e {@Fundador} chegam sozinhos aqui."),
             ("Links",
              f"🎲 [Jogar]({SITE}/table) · 🎓 [Tutorial]({SITE}/tutorial) · 🏆 [Torneios]({SITE}/tournaments)\n"
              f"📈 [Ranking]({SITE}/ranking) · ✨ [Novidades]({SITE}/changelog) · 💛 [Apoie]({SITE}/support)"),

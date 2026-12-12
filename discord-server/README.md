@@ -41,7 +41,10 @@ Discord faz.
 ## Depois
 
 - Dê a você mesmo o cargo **Equipe Upkeeper** (Configurações do servidor > Membros).
-- **Apoiador** e **Campeão** são dados à mão: o Discord não sabe quem doou ou ganhou torneio no site.
+- **Apoiador** e **Fundador** chegam sozinhos para quem ligou o Discord na conta do site: o backend usa
+  o mesmo token do bot (variáveis `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` e `DISCORD_INVITE_URL` no
+  Render; ver `backend/accounts/discord_roles.py`). Não renomeie esses dois cargos.
+- **Campeão** é dado à mão.
 - Para mudar um texto ou um canal: edite `layout.py`, confira com `python setup_server.py --check` e
   rode `python setup_server.py` de novo.
 - O bot pode continuar no servidor sem fazer nada; ele só precisa de Administrador quando você roda o
@@ -59,7 +62,7 @@ Discord faz.
 | 🔊 Voz | Mesa 1–4 (até 6 pessoas), Bate-papo |
 | 🔒 Equipe | equipe, mod-log (só Equipe e Moderação veem) |
 
-Cargos: Equipe Upkeeper, Moderação, Apoiador, Campeão e três que cada um escolhe ao entrar:
+Cargos: Equipe Upkeeper, Moderação, Fundador, Apoiador, Campeão e três que cada um escolhe ao entrar:
 Procurando mesa (qualquer um pode marcar), Torneios e Novidades.
 
 AutoMod: golpes comuns (nitro grátis, links falsos), spam, conteúdo ofensivo e menções em massa

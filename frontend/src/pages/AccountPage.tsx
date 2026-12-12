@@ -184,6 +184,19 @@ export default function AccountPage() {
             )}
           </div>
           <SocialButtons mode="connect" linked={user.social ?? []} />
+          {providers.data.providers.includes('discord') && providers.data.discord_invite && (
+            <p className="text-sm text-parchment/60">
+              {t('With Discord connected, join the Upkeeper server: supporters and founders get their role there automatically.')}{' '}
+              <a
+                href={providers.data.discord_invite}
+                target="_blank"
+                rel="noreferrer"
+                className="text-gold underline-offset-2 hover:underline"
+              >
+                {t('Join the server')}
+              </a>
+            </p>
+          )}
         </div>
       )}
 

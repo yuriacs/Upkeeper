@@ -14,6 +14,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-12',
     changes: [
       {
+        tag: 'account',
+        en: 'Upkeeper now has a Discord server! Connect Discord in My account and join it from there: supporters and founders get their role in the server automatically.',
+        pt: 'O Upkeeper agora tem servidor no Discord! Conecte o Discord em Minha conta e entre por lá: apoiadores e fundadores recebem o cargo no servidor sozinhos.',
+      },
+      {
         tag: 'table',
         en: 'New table option: “Count rating”. Turn it off for a casual game: the win still counts in the rankings, but nobody’s rating goes up or down. Tables without rating show “No rating” in the list and at the table.',
         pt: 'Opção nova ao abrir a mesa: “Contar rating”. Desligue para uma partida sem compromisso: a vitória ainda conta no ranking, mas o rating de ninguém sobe nem desce. Mesas sem rating mostram “Sem rating” na lista e na mesa.',

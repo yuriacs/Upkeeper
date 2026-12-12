@@ -243,6 +243,12 @@ OAUTH_CLIENTS = {
     "google": {"id": env("GOOGLE_CLIENT_ID", default=""), "secret": env("GOOGLE_CLIENT_SECRET", default="")},
     "discord": {"id": env("DISCORD_CLIENT_ID", default=""), "secret": env("DISCORD_CLIENT_SECRET", default="")},
 }
+# Servidor do Upkeeper no Discord (accounts/discord_roles.py): o bot dá os cargos Apoiador e
+# Fundador a quem ligou o Discord na conta. Sem token e servidor, não roda. O convite aparece na conta.
+DISCORD_BOT_TOKEN = env("DISCORD_BOT_TOKEN", default="")
+DISCORD_GUILD_ID = env("DISCORD_GUILD_ID", default="")
+DISCORD_INVITE_URL = env("DISCORD_INVITE_URL", default="")
+
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173").rstrip("/")
 # Endereço público da API, para links que o navegador abre direto (artes personalizadas das cartas).
 # No Render vem do domínio do serviço; em desenvolvimento fica vazio (o Vite repassa /api).

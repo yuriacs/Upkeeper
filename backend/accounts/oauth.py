@@ -30,6 +30,7 @@ from django.db import IntegrityError, transaction
 
 from decks.services.http import USER_AGENT
 
+from . import discord_roles
 from .models import PrivateProfile, SocialAccount
 from .privacy import email_digest
 
@@ -173,6 +174,8 @@ def login_user(provider: str, profile: dict):
     if linked:
         if not linked.user.is_active:
             raise OAuthError("inactive")
+        if provider == "discord":
+            discord_roles.schedule(linked.user_id)  # entrou no servidor depois de ligar: o cargo chega no login
         return linked.user, False
     email = profile["email"]
     if email and PrivateProfile.objects.filter(email_digest=email_digest(email)).exists():
@@ -202,3 +205,5 @@ def connect_user(provider: str, profile: dict, user) -> None:
         SocialAccount.objects.create(user=user, provider=provider, uid=profile["uid"])
     except IntegrityError:
         raise OAuthError("already_linked")
+    if provider == "discord":
+        discord_roles.schedule(user.pk)  # apoiador que acabou de ligar: o cargo chega na hora
