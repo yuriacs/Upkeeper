@@ -394,6 +394,8 @@ CATEGORIES = [
         {"name": "equipe", "type": "text", "access": "staff", "topic": "Conversa da equipe."},
         {"name": "mod-log", "type": "text", "access": "staff",
          "topic": "Alertas do AutoMod e avisos do Discord para a equipe.", "messages": MODLOG},
+        {"name": "entradas", "type": "text", "access": "staff",
+         "topic": "Quem entrou no servidor e quem impulsionou (mensagens automáticas do Discord). Só a equipe vê."},
     ]},
 ]
 
@@ -404,7 +406,7 @@ CATEGORIES = [
 COMMUNITY = {
     "rules_channel": "regras",
     "updates_channel": "mod-log",   # avisos do Discord para os admins
-    "system_channel": "geral",      # "Fulano entrou no servidor"
+    "system_channel": "entradas",   # "Fulano entrou no servidor": só a equipe vê, fora do #geral
 }
 
 WELCOME_SCREEN = {

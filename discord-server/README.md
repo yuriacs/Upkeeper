@@ -97,7 +97,7 @@ Procurando mesa: o site procura pelo nome.
 | 🃏 Decks | decks (fórum), precons, cubos-e-draft |
 | 🛠️ Suporte | ajuda, bugs, sugestoes (fóruns com etiquetas e um post fixado explicando como usar) |
 | 🔊 Voz | Mesa 1–4 (até 6 pessoas), Bate-papo |
-| 🔒 Equipe | equipe, mod-log (só Equipe e Moderação veem) |
+| 🔒 Equipe | equipe, mod-log, entradas ("fulano entrou" e impulsos; só Equipe e Moderação veem) |
 
 Cargos: Equipe Upkeeper, Moderação, Fundador, Apoiador, Campeão e três que cada um escolhe ao entrar:
 Procurando mesa (qualquer um pode marcar), Torneios e Novidades.
