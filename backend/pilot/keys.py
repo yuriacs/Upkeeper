@@ -69,13 +69,18 @@ def revoke(user) -> None:
 
 def _lookup(key_hash: str) -> dict | None:
     row = PilotKey.objects.select_related("user").filter(key_hash=key_hash).first()
-    if row is None or not row.user.is_active or not allowed(row.user):
+    if row is None or not row.user.is_active:
         return None
+    if not allowed(row.user):
+        return {"not_supporter": True}
     return {"user_id": row.user_id, "username": row.user.username, "name": row.name}
 
 
 async def owner_of(key: str) -> dict | None:
-    """Conta dona da chave: {"user_id", "username", "name"} ou None (chave errada ou apagada)."""
+    """
+    Conta dona da chave: {"user_id", "username", "name"}; None (chave errada ou apagada); ou
+    {"not_supporter": True} (chave certa, mas a conta está sem apoio ativo).
+    """
     if not isinstance(key, str) or not key.startswith(PREFIX) or len(key) > 100:
         return None
     h = digest(key)

@@ -120,6 +120,11 @@ async def app(scope, receive, send) -> None:
         await _send(send, 401, _error(None, -32001, "Unknown or revoked key. Create one in My account → My AI."),
                     [(b"www-authenticate", b'Bearer realm="upkeeper"')])  # fmt: skip
         return
+    if user.get("not_supporter"):
+        # A chave é válida: 403 sem WWW-Authenticate, para o cliente não tentar outro login
+        await _send(send, 403, _error(None, -32003, "My AI is for Upkeeper supporters, and this account's support "
+                                      "is not active. Your key is kept: it works again when the support is renewed."))  # fmt: skip
+        return
     body = await _read(receive)
     if body is None:
         await _send(send, 413, _error(None, -32600, "Request too large."))
