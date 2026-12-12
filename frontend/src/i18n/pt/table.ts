@@ -615,6 +615,7 @@ export const table: Record<string, string> = {
   '{who} stopped showing their hand': '{who} parou de mostrar a mão',
   'Watch the game': 'Assistir a partida',
   'You are watching': 'Você está assistindo',
+  'Game over: you are looking at the final table.': 'Partida encerrada: você está vendo a mesa final.',
   'Watch instead of playing': 'Assistir em vez de jogar',
   'Take the free seat': 'Sentar no lugar livre',
   'Watching: {names}': 'Assistindo: {names}',

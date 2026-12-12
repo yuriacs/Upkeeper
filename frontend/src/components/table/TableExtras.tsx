@@ -398,7 +398,8 @@ export function GameOverOverlay({
   winner: string | null
   fromDraw: boolean
   summary?: GameSummary
-  onNewGame: () => void
+  /** Sem: a mesa já fechou (partida confirmada), não dá para jogar de novo nela */
+  onNewGame?: () => void
   onClose: () => void
 }) {
   const t = useT()
@@ -427,12 +428,14 @@ export function GameOverOverlay({
           <p className="mt-2 text-xs text-parchment/50">{t('Result saved to the deal and the ranking.')}</p>
         )}
         <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={onNewGame}
-            className="rounded-md btn-ember px-4 py-2 text-sm font-semibold text-ink hover:brightness-110"
-          >
-            {t('Play again (same decks)')}
-          </button>
+          {onNewGame && (
+            <button
+              onClick={onNewGame}
+              className="rounded-md btn-ember px-4 py-2 text-sm font-semibold text-ink hover:brightness-110"
+            >
+              {t('Play again (same decks)')}
+            </button>
+          )}
           {summary && (
             <button
               onClick={() => setSharing(true)}

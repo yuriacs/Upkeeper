@@ -701,7 +701,10 @@ function TableRoom({ code }: { code: string }) {
     [send, table?.you, playerList, startPick, pickCard, toggleSelect, cardAction, hoverKeys],
   )
 
-  if (status === 'closed') {
+  // Partida confirmada: a mesa fecha no servidor, mas a última imagem dela continua na tela (só
+  // para olhar), com o resumo para compartilhar
+  const finalView = status === 'closed' && closed?.reason === 'finished' && !!table
+  if (status === 'closed' && !finalView) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
         {closed?.reason === 'finished' ? (
@@ -895,6 +898,40 @@ function TableRoom({ code }: { code: string }) {
   return (
     <TableCtx.Provider value={ctx}>
       <RulingsDialog />
+      {finalView && (
+        <div className="fixed inset-x-0 top-2 z-30 mx-auto flex w-fit max-w-[95vw] flex-wrap items-center justify-center gap-2 rounded-xl border border-gold/50 bg-ink/95 px-4 py-2 text-sm shadow-2xl shadow-black">
+          <span className="font-semibold text-gold">
+            🏆 {closed?.by ? t('{name} won!', { name: closed.by }) : t('No winner')}
+          </span>
+          <span className="text-parchment/60">{t('Game over: you are looking at the final table.')}</span>
+          {table?.result?.summary && (
+            <button
+              onClick={() => setResultSeen('')}
+              className="rounded-md border border-gold/60 px-3 py-1 text-gold hover:bg-gold/10"
+            >
+              {t('Share summary')}
+            </button>
+          )}
+          {table?.options.tournament ? (
+            <Link
+              to={`/tournaments/${table.options.tournament.id}`}
+              className="rounded-md btn-ember px-3 py-1 font-semibold text-ink hover:brightness-110"
+            >
+              {t('Back to the tournament')}
+            </Link>
+          ) : (
+            <button
+              onClick={() => navigate('/?nova=1')}
+              className="rounded-md btn-ember px-3 py-1 font-semibold text-ink hover:brightness-110"
+            >
+              {t('Open a new table')}
+            </button>
+          )}
+          <Link to="/" className="rounded-md border border-parchment/30 px-3 py-1 hover:bg-parchment/10">
+            {t('Back to tables')}
+          </Link>
+        </div>
+      )}
       <div className="flex flex-col lg:h-dvh lg:min-h-[40rem] lg:flex-row">
         {/* Barra lateral da mesa (em telas pequenas, uma faixa em cima): sair, convite e opções */}
         <nav
@@ -1081,7 +1118,9 @@ function TableRoom({ code }: { code: string }) {
                         ? t('Connected')
                         : status === 'reconnecting'
                           ? t('Reconnecting…')
-                          : t('Connecting…')
+                          : finalView
+                            ? t('Table closed')
+                            : t('Connecting…')
                     }
                     className="ml-auto flex items-center gap-1.5 text-[0.7rem] text-parchment/50"
                   >
@@ -1092,7 +1131,9 @@ function TableRoom({ code }: { code: string }) {
                       ? t('Connected')
                       : status === 'reconnecting'
                         ? t('Reconnecting…')
-                        : t('Connecting…')}
+                        : finalView
+                          ? t('Table closed')
+                          : t('Connecting…')}
                   </span>
                 </div>
                 {table && (table.options.style || table.options.friends_only || table.options.hide_decks || table.options.rated === false || table.options.practice || table.options.title || table.options.tournament || hasRules(table.options.rules)) && (
@@ -1333,7 +1374,7 @@ function TableRoom({ code }: { code: string }) {
           winner={table.result.winner_name}
           fromDraw={table.dealt.length > 0}
           summary={table.result.summary}
-          onNewGame={() => send({ type: 'new_game' })}
+          onNewGame={finalView ? undefined : () => send({ type: 'new_game' })}
           onClose={() => setResultSeen(JSON.stringify(table.result))}
         />
       )}

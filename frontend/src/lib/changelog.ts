@@ -15,6 +15,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'When a game is confirmed, the final table stays on screen to look at, with the summary to share as an image or post on Discord, instead of jumping straight to the result page.',
+        pt: 'Quando a partida é confirmada, a mesa final continua na tela para olhar, com o resumo para compartilhar como imagem ou postar no Discord, em vez de pular direto para a página do resultado.',
+      },
+      {
+        tag: 'table',
         en: 'Watch a table even when it has free seats: the eye button next to Join in the open tables list, "Just watch" on Discord posts, and, already seated before the game starts, "Watch instead of playing" frees your seat and keeps you watching.',
         pt: 'Dá para assistir a uma mesa mesmo com lugar livre: o botão de olho ao lado de Entrar na lista de mesas abertas, "Só assistir" nos posts do Discord e, já sentado antes de a partida começar, "Assistir em vez de jogar" libera o seu lugar e você continua assistindo.',
       },

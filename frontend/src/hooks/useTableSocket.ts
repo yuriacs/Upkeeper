@@ -623,6 +623,7 @@ export function useTableSocket(code: string, watchFirst = false) {
   // Hora (relógio deste navegador) em que a mesa fecha se ninguém mexer nela
   const [closesAt, setClosesAt] = useState<number | null>(null)
   const [closed, setClosed] = useState<TableClosed | null>(null)
+  const closedRef = useRef(false)
   // Mesa cheia: entrar como espectador (vê a mesa, sem as mãos, sem mexer)
   const [spectating, setSpectating] = useState(watchFirst)
   // Mesa cheia ou já começada: o servidor diz se ela aceita espectadores
@@ -731,6 +732,7 @@ export function useTableSocket(code: string, watchFirst = false) {
         } else if (msg.type === 'abandoned') {
           finish(sock, 'left')
         } else if (msg.type === 'closed') {
+          closedRef.current = true
           setClosed({
             reason: msg.reason === 'closed' || msg.reason === 'finished' ? msg.reason : 'idle',
             by: msg.by ?? null,
@@ -809,6 +811,8 @@ export function useTableSocket(code: string, watchFirst = false) {
   const send = useCallback(
     (action: TableAction) => {
       if (ws.current?.readyState !== WebSocket.OPEN) {
+        // Mesa encerrada (só olhando a mesa final): nada sai, sem aviso
+        if (closedRef.current) return
         // Reconectando: a ação não sai (avisa, em vez de o clique não fazer nada)
         setError({ code: 'offline', at: Date.now() })
         return
