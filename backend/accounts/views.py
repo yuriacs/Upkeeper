@@ -713,6 +713,40 @@ def me_donation(request):
     return Response(supporter.claim_info(supporter.reserve(request.user)))
 
 
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def user_search(request):
+    """
+    GET ?q=: até 8 contas cujo nome de usuário começa com q (mínimo 2 letras), para escolher o
+    amigo do presente. Só nome e foto, que já são públicos no perfil.
+    """
+    from django.core.cache import cache
+    from django.db.models.functions import Length
+
+    from .avatar import url_for
+    from .models import Avatar
+
+    q = str(request.query_params.get("q") or "").strip().lstrip("@")[:150]
+    if len(q) < 2:
+        return Response({"results": []})
+    key = f"user-search:{request.user.pk}"  # 60 buscas por minuto por conta (uma por letra digitada)
+    cache.add(key, 0, 60)
+    if cache.incr(key) > 60:
+        return Response({"detail": "too_many", "code": "too_many"}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+    users = list(
+        User.objects.filter(username__istartswith=q, is_active=True)
+        .exclude(pk=request.user.pk)
+        .order_by(Length("username"), "username")
+        .values_list("pk", "username")[:8]
+    )
+    avatars = dict(
+        Avatar.objects.filter(user_id__in=[pk for pk, _ in users], hidden_at__isnull=True).values_list("user_id", "key")
+    )
+    return Response({"results": [
+        {"username": name, "avatar": url_for(avatars[pk]) if pk in avatars else None} for pk, name in users
+    ]})
+
+
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 @throttle_classes([FriendThrottle])

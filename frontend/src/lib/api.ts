@@ -270,6 +270,10 @@ export const api = {
   // Pix do Mercado Pago com ativação automática (backend: accounts/mercadopago.py)
   createPix: (amount_cents: number, gift: string) =>
     request<PixCharge>('/api/auth/me/donation/pix/', json('POST', { amount_cents, gift })),
+  searchUsers: (q: string) =>
+    request<{ results: { username: string; avatar: string | null }[] }>(
+      `/api/auth/users/search/?${new URLSearchParams({ q })}`,
+    ),
   pixStatus: (id: number) =>
     request<{ status: 'pending' | 'approved' | 'expired' | 'done' }>(`/api/auth/me/donation/pix/${id}/`),
   claimDonation: (gift: string) => request<DonationClaim>('/api/auth/me/donation/', json('POST', { gift })),

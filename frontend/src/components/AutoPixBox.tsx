@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, Gift } from 'lucide-react'
+import { CheckCircle2, Gift, UserRound, X } from 'lucide-react'
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../lib/api'
@@ -22,9 +22,9 @@ export function AutoPixBox() {
   const [amount, setAmount] = useState<number | null>(10)
   const [other, setOther] = useState('')
   const [giving, setGiving] = useState(false)
-  const [gift, setGift] = useState('')
+  const [gift, setGift] = useState<string | null>(null)
   const create = useMutation({
-    mutationFn: (cents: number) => api.createPix(cents, giving ? gift.trim() : ''),
+    mutationFn: (cents: number) => api.createPix(cents, giving && gift ? gift : ''),
   })
   const cents = amount !== null ? amount * 100 : Math.round(Number(other.replace(',', '.')) * 100)
   const valid = Number.isFinite(cents) && cents >= 500 && cents <= 100_000
@@ -90,26 +90,21 @@ export function AutoPixBox() {
             <Gift className="h-4 w-4 text-gold" aria-hidden />
             {t("It's a gift: the 30 days go to a friend")}
           </label>
-          {giving && (
-            <input
-              value={gift}
-              onChange={(e) => setGift(e.target.value)}
-              placeholder={t("Friend's username")}
-              spellCheck={false}
-              autoCapitalize="none"
-              className="w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm focus:border-gold focus:outline-none"
-            />
-          )}
+          {giving && <GiftPicker selected={gift} onSelect={setGift} />}
           {create.isError && <p className="text-sm text-red-400">{errorText}</p>}
           <button
             type="button"
             onClick={() => create.mutate(cents)}
-            disabled={!valid || create.isPending || (giving && !gift.trim())}
+            disabled={!valid || create.isPending || (giving && !gift)}
             className="w-full rounded-lg btn-ember px-4 py-3 font-display text-lg font-bold text-ink transition hover:brightness-110 disabled:opacity-40"
           >
-            {valid
-              ? t('Generate Pix of {amount}', { amount: formatReais(cents, locale) })
-              : t('Choose an amount from R$ 5 to R$ 1,000.')}
+            {!valid
+              ? t('Choose an amount from R$ 5 to R$ 1,000.')
+              : giving && !gift
+                ? t('Choose the friend who gets the gift')
+                : giving && gift
+                  ? t('Generate Pix of {amount} for {name}', { amount: formatReais(cents, locale), name: gift })
+                  : t('Generate Pix of {amount}', { amount: formatReais(cents, locale) })}
           </button>
         </>
       ) : (
@@ -241,5 +236,128 @@ function PixPayment({ charge, onBack }: { charge: PixCharge; onBack: () => void 
         {state === 'expired' ? t('Generate a new Pix') : t('Change the amount')}
       </button>
     </div>
+  )
+}
+
+/**
+ * Amigo do presente: sugere contas enquanto digita (a partir de 2 letras) e só vale uma conta
+ * escolhida da lista, para o presente nunca ir para um nome digitado errado.
+ */
+function GiftPicker({ selected, onSelect }: { selected: string | null; onSelect: (name: string | null) => void }) {
+  const { t } = useI18n()
+  const [text, setText] = useState('')
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState(0)
+  useEffect(() => {
+    const id = setTimeout(() => setQuery(text.trim().replace(/^@/, '')), 200)
+    return () => clearTimeout(id)
+  }, [text])
+  const search = useQuery({
+    queryKey: ['user-search', query],
+    queryFn: () => api.searchUsers(query),
+    enabled: query.length >= 2 && !selected,
+    staleTime: 60_000,
+  })
+  const results = search.data?.results ?? []
+
+  if (selected) {
+    const person = results.find((r) => r.username === selected)
+    return (
+      <div className="flex items-center gap-3 rounded-lg border border-emerald-400/40 bg-emerald-400/5 px-3 py-2">
+        <AvatarDot url={person?.avatar ?? null} />
+        <div className="min-w-0 flex-1 text-sm">
+          <p className="text-parchment/60">{t('The 30 days go to')}</p>
+          <p className="truncate font-semibold text-parchment">{selected}</p>
+        </div>
+        <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-300" aria-hidden />
+        <button
+          type="button"
+          onClick={() => {
+            onSelect(null)
+            setText('')
+          }}
+          aria-label={t('Change friend')}
+          className="rounded p-1 text-parchment/50 hover:text-parchment"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+    )
+  }
+
+  const pick = (name: string) => {
+    onSelect(name)
+    setText(name)
+  }
+  const open = query.length >= 2
+  return (
+    <div className="relative">
+      <input
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value)
+          setActive(0)
+        }}
+        onKeyDown={(e) => {
+          if (!results.length) return
+          if (e.key === 'ArrowDown') {
+            e.preventDefault()
+            setActive((a) => (a + 1) % results.length)
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault()
+            setActive((a) => (a - 1 + results.length) % results.length)
+          } else if (e.key === 'Enter') {
+            e.preventDefault()
+            pick(results[Math.min(active, results.length - 1)].username)
+          }
+        }}
+        placeholder={t("Friend's username")}
+        spellCheck={false}
+        autoCapitalize="none"
+        autoComplete="off"
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="gift-results"
+        className="w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm focus:border-gold focus:outline-none"
+      />
+      {open && (
+        <ul
+          id="gift-results"
+          role="listbox"
+          className="absolute z-20 mt-1 max-h-72 w-full overflow-y-auto rounded-lg border border-line bg-surface shadow-xl"
+        >
+          {results.map((r, i) => (
+            <li key={r.username} role="option" aria-selected={i === active}>
+              <button
+                type="button"
+                onMouseEnter={() => setActive(i)}
+                onClick={() => pick(r.username)}
+                className={`flex w-full items-center gap-3 px-3 py-2 text-left text-sm ${
+                  i === active ? 'bg-gold/10 text-gold' : 'text-parchment/85'
+                }`}
+              >
+                <AvatarDot url={r.avatar} />
+                <span className="truncate">{r.username}</span>
+              </button>
+            </li>
+          ))}
+          {!results.length && (
+            <li className="px-3 py-2 text-sm text-parchment/50">
+              {search.isFetching ? t('Searching…') : t('No account with that username.')}
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function AvatarDot({ url }: { url: string | null }) {
+  return url ? (
+    <img src={url} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
+  ) : (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-parchment/40">
+      <UserRound className="h-4 w-4" aria-hidden />
+    </span>
   )
 }

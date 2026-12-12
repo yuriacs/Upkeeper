@@ -155,6 +155,16 @@ class MercadoPagoPixTests(TestCase):
         self.assertEqual(self.client.post("/api/mercadopago/webhook/?id=9000&topic=payment").status_code, 200)
         self.assertTrue(supporter.is_active(self.ana))
 
+    def test_user_search_for_gift(self):
+        User.objects.create_user("bianca", password="x" * 12)
+        User.objects.create_user("bob", password="x" * 12, is_active=False)
+        url = "/api/auth/users/search/?q="
+        self.assertEqual(self.client.get(url + "b", **self.auth).json()["results"], [])  # 2 letras no mínimo
+        names = [r["username"] for r in self.client.get(url + "BI", **self.auth).json()["results"]]
+        self.assertEqual(names, ["bia", "bianca"])  # sem inativos, o mais curto primeiro
+        self.assertEqual(self.client.get(url + "an", **self.auth).json()["results"], [])  # não acha a própria conta (ana)
+        self.assertEqual(self.client.get(url + "bi").status_code, 401)
+
     def test_providers_flag(self):
         self.assertTrue(self.client.get("/api/auth/oauth/providers/").json()["pix_auto"])
 

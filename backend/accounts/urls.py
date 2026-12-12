@@ -25,6 +25,7 @@ urlpatterns = [
     path("me/sleeve/", views.me_sleeve, name="me-sleeve"),
     path("me/donation/", views.me_donation, name="me-donation"),
     path("me/donation/pix/", views.me_pix, name="me-pix"),
+    path("users/search/", views.user_search, name="user-search"),
     path("me/donation/pix/<int:pk>/", views.me_pix_status, name="me-pix-status"),
     path("report-image/", views.report_image, name="report-image"),
     path("password/forgot/", views.password_forgot, name="password-forgot"),
