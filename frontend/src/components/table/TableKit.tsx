@@ -290,7 +290,9 @@ export const CardView = memo(CardViewBase, (a, b) => {
 function CardBadges({ card, tax, small }: { card: FieldCard; tax?: number; small: boolean }) {
   const t = useT()
   const pill = `rounded bg-ink/90 font-bold leading-none ring-1 ring-gold/60 ${small ? 'px-0.5 py-px text-[0.5rem]' : 'px-1 py-0.5 text-[0.62rem]'}`
-  const counters = Object.entries(card.counters)
+  const allCounters = Object.entries(card.counters)
+  const loyalty = card.counters['Loyalty']
+  const counters = allCounters.filter(([kind]) => kind !== 'Loyalty')
   const icon = small ? 'h-2.5 w-2.5' : 'h-3 w-3'
   return (
     <>
@@ -310,6 +312,17 @@ function CardBadges({ card, tax, small }: { card: FieldCard; tax?: number; small
           {card.commander && !!tax && <span className={`${pill} text-gold`}>{t('Tax +{n}', { n: tax * 2 })}</span>}
         </div>
       )}
+      {/* Lealdade: só o número, no canto de baixo à direita (onde a carta imprime a lealdade) */}
+      {loyalty !== undefined && (
+        <span
+          title={counterLabel(t, 'Loyalty')}
+          className={`pointer-events-none absolute right-[3%] bottom-[3%] grid place-items-center rounded-full bg-ink/95 leading-none font-bold text-gold shadow shadow-black/70 ring-1 ring-gold/70 ${
+            small ? 'h-3 min-w-3 px-0.5 text-[0.5rem]' : 'h-4 min-w-4 px-1 text-[0.65rem]'
+          }`}
+        >
+          {loyalty}
+        </span>
+      )}
       {/* Canto de cima à esquerda: marcadores (pequenos) e travas */}
       {(counters.length > 0 || card.locked || card.face_down) && (
         <div
@@ -319,7 +332,7 @@ function CardBadges({ card, tax, small }: { card: FieldCard; tax?: number; small
             <span
               key={kind}
               title={counterLabel(t, kind)}
-              className={`rounded leading-none font-bold shadow shadow-black/70 ring-1 ${
+              className={`rounded leading-none font-bold whitespace-nowrap shadow shadow-black/70 ring-1 ${
                 small ? 'px-0.5 py-px text-[0.5rem]' : 'px-1 py-0.5 text-[0.62rem]'
               } ${
                 kind === '+1/+1'

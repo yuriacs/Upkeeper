@@ -18,6 +18,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-12',
     changes: [
       {
+        tag: 'table',
+        en: 'Planeswalker loyalty on the battlefield is now a small number in the bottom corner, where the card prints it, instead of a label covering the whole card.',
+        pt: 'A lealdade dos planeswalkers no campo agora é um número pequeno no canto de baixo, onde a carta imprime, em vez de uma etiqueta cobrindo a carta inteira.',
+      },
+      {
         tag: 'site',
         en: 'Sharing a deck link on WhatsApp, Discord, X or Telegram now shows a preview with the commander and a summary of the deck (colors, cards, bracket, power and price). Custom commander art and the deck’s battlefield background show up there too.',
         pt: 'Compartilhar o link de um deck no WhatsApp, Discord, X ou Telegram agora mostra uma prévia com o comandante e um resumo do deck (cores, cartas, bracket, poder e valor). A arte personalizada do comandante e o fundo do campo do deck aparecem nela também.',
