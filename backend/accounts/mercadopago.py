@@ -152,7 +152,8 @@ def settle(mp_id: str) -> str:
     state = pay.get("status")
     with transaction.atomic():
         charge = (
-            PixCharge.objects.select_for_update().select_related("user", "gift_to")
+            # of=("self",): o Postgres não trava o lado opcional do JOIN (gift_to pode ser nulo)
+            PixCharge.objects.select_for_update(of=("self",)).select_related("user", "gift_to")
             .filter(pk=int(ref[4:]), mp_id=str(mp_id)).first()
         )
         if charge is None:
@@ -187,12 +188,13 @@ def check(charge) -> str:
     """A tela pergunta: ainda esperando, pago ou vencido? Confere no Mercado Pago no máximo a cada 8 s."""
     from django.core.cache import cache
 
-    if charge.expires_at < timezone.now() - timedelta(minutes=5):
-        return "expired"
+    expired = charge.expires_at < timezone.now() - timedelta(minutes=5)
     if not charge.mp_id or not cache.add(f"mp:check:{charge.pk}", 1, 8):
-        return "pending"
-    result = settle(charge.mp_id)
-    return {"approved": "approved", "closed": "expired"}.get(result, "pending")
+        return "expired" if expired else "pending"
+    result = settle(charge.mp_id)  # mesmo vencido: um Pix pago no último minuto ainda ativa
+    if result == "approved":
+        return "approved"
+    return "expired" if expired or result == "closed" else "pending"
 
 
 def valid_signature(header: str, request_id: str, data_id: str) -> bool:

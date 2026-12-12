@@ -131,6 +131,30 @@ class MercadoPagoPixTests(TestCase):
         self.assertEqual(self.webhook("9000", HTTP_X_SIGNATURE=f"ts=1,v1={sig}", HTTP_X_REQUEST_ID="r1").status_code, 200)
         self.assertTrue(supporter.is_active(self.ana))
 
+    def test_legacy_topic_notification_without_signature(self):
+        self.create()
+        self.mp.payments["9000"]["status"] = "approved"
+        res = self.client.post("/api/mercadopago/webhook/?id=9000&topic=payment")
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(supporter.is_active(self.ana))
+
+    def test_paid_after_expiry_still_activates(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        pk = self.create().json()["id"]
+        PixCharge.objects.update(expires_at=timezone.now() - timedelta(minutes=30))
+        self.mp.payments["9000"]["status"] = "approved"
+        self.assertEqual(self.client.get(f"/api/auth/me/donation/pix/{pk}/", **self.auth).json()["status"], "approved")
+
+    @override_settings(MERCADOPAGO_WEBHOOK_SECRET="segredo")
+    def test_legacy_topic_with_secret_still_checks_api(self):
+        self.create()
+        self.mp.payments["9000"]["status"] = "approved"
+        self.assertEqual(self.client.post("/api/mercadopago/webhook/?id=9000&topic=payment").status_code, 200)
+        self.assertTrue(supporter.is_active(self.ana))
+
     def test_providers_flag(self):
         self.assertTrue(self.client.get("/api/auth/oauth/providers/").json()["pix_auto"])
 

@@ -770,7 +770,12 @@ def mercadopago_webhook(request):
     data_id = request.query_params.get("data.id") or str((body.get("data") or {}).get("id") or request.query_params.get("id") or "")
     if kind != "payment" or not data_id.isdigit():
         return Response(status=status.HTTP_200_OK)  # outros avisos: só confirma o recebimento
-    if not mercadopago.valid_signature(request.headers.get("x-signature", ""), request.headers.get("x-request-id", ""), data_id):
+    # O aviso antigo (?id=&topic=payment) não vem assinado; os dois só levam o id, e o pagamento é
+    # sempre conferido no Mercado Pago antes de ativar
+    signed = "topic" not in request.query_params
+    if signed and not mercadopago.valid_signature(
+        request.headers.get("x-signature", ""), request.headers.get("x-request-id", ""), data_id
+    ):
         return Response(status=status.HTTP_401_UNAUTHORIZED)
     if mercadopago.enabled():
         mercadopago.settle(data_id)
