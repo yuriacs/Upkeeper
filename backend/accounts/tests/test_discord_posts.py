@@ -406,6 +406,7 @@ class DiscordAlertsDmBoostTests(TestCase):
                             {"name": "rating", "value": False}]}
         reply = discord_commands.open_table("d-ana", opts)
         url = reply["components"][0]["components"][0]["url"]
+        self.assertEqual(reply["components"][0]["components"][1]["url"], url + "?watch=1")  # botão Só assistir
         code = url.rsplit("/", 1)[1]
         data = TableGame.objects.get(code=code).data
         self.assertEqual((data["max_seats"], data["title"], data["rated"], data["host"]), (2, "Duelo", False, self.ana.pk))

@@ -302,8 +302,16 @@ def lfg_body(table, username: str) -> dict:
             "color": GOLD,
             "fields": fields,
         }],
-        "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": "Entrar na mesa", "url": link}]}],
+        "components": [table_buttons(link, opts["allow_watch"])],
     }
+
+
+def table_buttons(link: str, watch: bool) -> dict:
+    """Botões do post de mesa: entrar e, se a mesa aceita espectadores, só assistir (?watch=1)."""
+    buttons = [{"type": 2, "style": 5, "label": "Entrar na mesa", "url": link}]
+    if watch:
+        buttons.append({"type": 2, "style": 5, "label": "👁 Só assistir", "url": f"{link}?watch=1"})
+    return {"type": 1, "components": buttons}
 
 
 def post_lfg(table, user) -> None:

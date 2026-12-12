@@ -151,6 +151,7 @@ export const tableShared: Record<string, string> = {
   'Open tables': 'Mesas abertas',
   '{n} watching': '{n} assistindo',
   'Watch': 'Assistir',
+  'Watch without taking a seat': 'Assistir sem sentar',
   'No open tables right now.': 'Nenhuma mesa aberta agora.',
   'Your tables': 'Suas mesas',
   'Free seats': 'Lugares livres',

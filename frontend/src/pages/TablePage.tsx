@@ -244,10 +244,16 @@ function TableRoom({ code }: { code: string }) {
   } = useTableSocket(code, watchFirst)
   const chat = useCallback((text: string) => send({ type: 'chat', text }), [send])
   const navigate = useNavigate()
-  // Abandonou a mesa: o servidor confirmou e fechou a conexão
+  // Abandonou a mesa: o servidor confirmou e fechou a conexão. "Assistir em vez de jogar" também
+  // libera o lugar, mas em vez de sair volta à mesa como espectador
+  const toWatch = useRef(false)
   useEffect(() => {
-    if (status === 'left') navigate('/')
-  }, [status, navigate])
+    if (status !== 'left') return
+    if (toWatch.current) {
+      toWatch.current = false
+      watch()
+    } else navigate('/')
+  }, [status, navigate, watch])
   const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(leaveTimer.current), [])
   const [confirmClose, setConfirmClose] = useState(false)
@@ -1164,6 +1170,23 @@ function TableRoom({ code }: { code: string }) {
                 {!activePlayer && table?.start_lock && startLocked && (
                   <StartWait lock={table.start_lock} left={startLeft} />
                 )}
+                {me &&
+                  !table?.started &&
+                  !practice &&
+                  !table?.options.tournament &&
+                  table?.options.allow_watch !== false &&
+                  (table?.players.length ?? 0) > 1 && (
+                    <button
+                      onClick={() => {
+                        toWatch.current = true
+                        send({ type: 'abandon' })
+                      }}
+                      className="mt-2 flex w-full items-center gap-2 rounded-md border border-sky-400/40 px-2 py-1 text-xs text-sky-300 transition hover:bg-sky-400/10"
+                    >
+                      <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                      {t('Watch instead of playing')}
+                    </button>
+                  )}
                 {watching && (
                   <div className="mt-2 flex items-center gap-2 rounded-md bg-sky-400/10 px-2 py-1 text-xs text-sky-300">
                     <Eye className="h-3.5 w-3.5 shrink-0" aria-hidden />

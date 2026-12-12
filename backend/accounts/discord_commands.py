@@ -194,7 +194,7 @@ def open_table(discord_id: str | None, opts: dict) -> dict:
     from tables.views import _new_code
 
     from .models import SocialAccount
-    from .discord_posts import STYLE_PT
+    from .discord_posts import STYLE_PT, table_buttons
 
     link = SocialAccount.objects.filter(provider="discord", uid=discord_id).select_related("user").first()
     if link is None or not link.user.is_active:
@@ -236,7 +236,7 @@ def open_table(discord_id: str | None, opts: dict) -> dict:
                            "**Convidar amigos > Chamar no Discord** para marcar quem procura mesa.",
             "url": url, "color": GOLD, "fields": fields,
         }],
-        "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": "Entrar na mesa", "url": url}]}],
+        "components": [table_buttons(url, data.get("allow_watch", True) is not False)],
     }
 
 

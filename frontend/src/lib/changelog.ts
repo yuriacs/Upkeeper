@@ -14,6 +14,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-12',
     changes: [
       {
+        tag: 'table',
+        en: 'Watch a table even when it has free seats: the eye button next to Join in the open tables list, "Just watch" on Discord posts, and, already seated before the game starts, "Watch instead of playing" frees your seat and keeps you watching.',
+        pt: 'Dá para assistir a uma mesa mesmo com lugar livre: o botão de olho ao lado de Entrar na lista de mesas abertas, "Só assistir" nos posts do Discord e, já sentado antes de a partida começar, "Assistir em vez de jogar" libera o seu lugar e você continua assistindo.',
+      },
+      {
         tag: 'site',
         en: 'Donating by Pix is now instant: choose the amount, pay the Pix generated just for you and the supporter perks turn on by themselves in seconds, no more "I donated" and waiting. Gifts for a friend work the same way.',
         pt: 'Doar por Pix agora é na hora: escolha o valor, pague o Pix gerado só para você e os perks de apoiador ligam sozinhos em segundos, sem "Já doei" nem espera. Presente para um amigo funciona do mesmo jeito.',
