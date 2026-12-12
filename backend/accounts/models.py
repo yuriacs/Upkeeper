@@ -318,3 +318,20 @@ class PushDevice(models.Model):
 
     def __str__(self):
         return f"celular de {self.user_id}"
+
+
+class DiscordPost(models.Model):
+    """
+    O que o bot já postou no servidor do Discord (accounts/discord_posts.py), pela chave do evento
+    ("cl:..." item de novidades, "t:12:open" torneio): nunca posta a mesma coisa duas vezes.
+    """
+
+    key = models.CharField(max_length=80, unique=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "post no Discord"
+        verbose_name_plural = "posts no Discord"
+
+    def __str__(self):
+        return self.key

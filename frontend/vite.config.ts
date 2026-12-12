@@ -4,6 +4,7 @@ import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Connect, type Plugin } from 'vite'
+import { CHANGELOG } from './src/lib/changelog.ts'
 
 const require = createRequire(import.meta.url)
 
@@ -80,9 +81,22 @@ function ocrAssets(): Plugin {
   }
 }
 
+/**
+ * Novidades em JSON (/changelog.json): o backend lê de hora em hora e posta os itens novos no
+ * #novidades do servidor do Discord (backend/accounts/discord_posts.py).
+ */
+function changelogJson(): Plugin {
+  return {
+    name: 'changelog-json',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'changelog.json', source: JSON.stringify(CHANGELOG) })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), absoluteMetaUrls(mode), appEntry(), ocrAssets()],
+  plugins: [react(), tailwindcss(), absoluteMetaUrls(mode), appEntry(), ocrAssets(), changelogJson()],
   resolve: { alias: { '@': path.resolve(import.meta.dirname, 'src') } },
   define: { 'import.meta.env.VITE_OCR_PATH': JSON.stringify(OCR_PATH) },
   build: {

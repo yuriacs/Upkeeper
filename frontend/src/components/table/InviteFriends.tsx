@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { api } from '../../lib/api'
 import { useT } from '../../lib/i18n'
 import { whileActive } from '../../lib/idle'
+import { DiscordLfgButton } from '../DiscordButtons'
 
 /**
  * Convidar amigos para esta mesa: lista os amigos (online primeiro) e manda o convite, que aparece
@@ -77,6 +78,7 @@ export function InviteFriends({ code, seated, onClose }: { code: string; seated:
           })}
         </ul>
         {invite.isError && <p className="px-4 pb-3 text-sm text-red-400">{invite.error.message}</p>}
+        <DiscordLfgButton code={code} />
         <p className="border-t border-line px-4 py-2 text-xs text-parchment/45">
           {t('They get a notice on the site for the next 10 minutes.')}
         </p>

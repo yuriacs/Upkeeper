@@ -31,7 +31,7 @@ from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from django.utils.translation import gettext as _
 
-from . import oauth, privacy
+from . import discord_api, oauth, privacy
 from .mail import send_reset
 from .models import DonationClaim, PrivateProfile
 from .serializers import (
@@ -279,6 +279,7 @@ def oauth_providers(request):
         "providers": oauth.enabled(),
         "password_reset": settings.PASSWORD_RESET_ENABLED,
         "discord_invite": settings.DISCORD_INVITE_URL,
+        "discord_posts": discord_api.enabled(),  # botões "Chamar no Discord" e "Postar no Discord"
     })
 
 

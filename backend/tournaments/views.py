@@ -5,6 +5,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from accounts import discord_posts
 from accounts.friends import friend_ids
 
 from . import services
@@ -53,6 +54,7 @@ def tournaments(request):
             t = services.create(request.user, request.data)
         except services.TournamentError as err:
             return _error(err.code)
+        discord_posts.tournament_changed(t)  # inscrições abertas no #torneios do Discord
         return Response({"id": t.pk}, status=status.HTTP_201_CREATED)
     joined = set()
     if uid:
@@ -212,6 +214,7 @@ def _act(request, t: Tournament, action) -> Response:
         return _error(err.code)
     t.refresh_from_db()
     services.notify_ready(t)
+    discord_posts.tournament_changed(t)  # começo e campeão no #torneios do Discord
     return Response(_detail(t, request))
 
 

@@ -248,6 +248,8 @@ OAUTH_CLIENTS = {
 DISCORD_BOT_TOKEN = env("DISCORD_BOT_TOKEN", default="")
 DISCORD_GUILD_ID = env("DISCORD_GUILD_ID", default="")
 DISCORD_INVITE_URL = env("DISCORD_INVITE_URL", default="")
+# Comandos do bot (/carta, /perfil, /ranking): chave pública do app (Developer Portal > General Information)
+DISCORD_PUBLIC_KEY = env("DISCORD_PUBLIC_KEY", default="")
 
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173").rstrip("/")
 # Endereço público da API, para links que o navegador abre direto (artes personalizadas das cartas).

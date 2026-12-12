@@ -13,3 +13,5 @@ whitenoise>=6.8
 psycopg[binary]>=3.2
 # Artes personalizadas das cartas: confere, recorta e converte a imagem enviada (pools/services/card_art.py)
 Pillow>=11.0
+# Comandos do bot do Discord: confere a assinatura Ed25519 das chamadas (accounts/discord_commands.py)
+cryptography>=44.0

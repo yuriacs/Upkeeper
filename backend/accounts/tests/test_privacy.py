@@ -306,6 +306,8 @@ SNAPSHOT = {
     "accounts.Supporter": {"sleeve", "title"},
     # Celular com notificações: token aleatório do serviço de push da Expo e idioma do app (nada pessoal)
     "accounts.PushDevice": {"lang", "token"},
+    # Chave do que o bot já postou no Discord ("cl:<hash>" de novidade, "t:12:open" de torneio): sem dado pessoal
+    "accounts.DiscordPost": {"key"},
     # Catálogo de cartas e decks oficiais (nada pessoal)
     "decks.Card": {
         "category", "collector_number", "color_identity", "colors", "image_art_crop", "image_back", "image_normal",

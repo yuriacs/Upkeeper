@@ -449,3 +449,15 @@ SCAM_KEYWORDS = [
     "*free nitro*", "*nitro grátis*", "*nitro gratis*", "*discord-nitro*", "*discordnitro*",
     "*steamcommunity.ru*", "*steamcommunlty*", "*dlscord*", "*discorcl*", "*@everyone free*",
 ]
+
+# Comandos do bot. Quem responde é o backend do site (backend/accounts/discord_commands.py), pela
+# "Interactions Endpoint URL" do app no Developer Portal. Tipo 3 = texto.
+COMMANDS = [
+    {"name": "carta", "description": "Mostra uma carta de Magic (texto, imagem e se é legal no Commander)",
+     "options": [{"type": 3, "name": "nome", "description": "Nome da carta, em inglês", "required": True,
+                  "autocomplete": True}]},
+    {"name": "perfil", "description": "Mostra o perfil de alguém no Upkeeper",
+     "options": [{"type": 3, "name": "usuario", "description": "Nome de usuário no site (vazio: o seu, se ligou o Discord)",
+                  "required": False}]},
+    {"name": "ranking", "description": "Os melhores do ranking das mesas do Upkeeper"},
+]

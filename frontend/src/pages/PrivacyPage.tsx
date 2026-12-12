@@ -90,9 +90,12 @@ function BodyPt() {
           </li>
           <li>
             <strong>Servidor do Upkeeper no Discord:</strong> se você conectou o Discord e está no servidor, o bot do
-            Upkeeper usa o identificador do Discord já guardado para te dar os cargos de apoiador e de fundador (e tirar o
-            de apoiador quando o apoio vence). Quem está no servidor vê esses cargos; o seu nome de usuário do site não
-            aparece lá.
+            Upkeeper usa o identificador do Discord já guardado para te dar os cargos de apoiador, de fundador e de campeão
+            de torneio (e tirar o de apoiador quando o apoio vence). Quem está no servidor vê esses cargos; o seu nome de
+            usuário do site não aparece lá por causa deles. O site também posta lá as novidades e os torneios abertos a
+            todos (o nome do campeão só se você autorizou aparecer nos posts do Upkeeper), e o que você mesmo pedir:
+            "Chamar no Discord" na mesa e "Postar no Discord" numa imagem saem com o seu nome de usuário. O comando
+            /perfil do bot mostra o mesmo que o seu perfil público no site.
           </li>
           <li>
             <strong>No seu navegador</strong> (armazenamento local, não são cookies de rastreamento): sua sessão, a
@@ -285,8 +288,12 @@ function BodyEn() {
           </li>
           <li>
             <strong>Upkeeper's Discord server:</strong> if you connected Discord and are in the server, the Upkeeper bot
-            uses the Discord ID already stored to give you the supporter and founder roles (and to remove the supporter
-            role when your support ends). People in the server see these roles; your site username does not show there.
+            uses the Discord ID already stored to give you the supporter, founder and tournament champion roles (and to
+            remove the supporter role when your support ends). People in the server see these roles; they do not show
+            your site username. The site also posts news and open tournaments there (the champion's name only if you
+            allowed it in Upkeeper's posts), and what you ask for yourself: "Call players on Discord" at a table and
+            "Post on Discord" on an image go out with your username. The bot's /perfil command shows the same as your
+            public profile on the site.
           </li>
           <li>
             <strong>In your browser</strong> (local storage, not tracking cookies): your session, the key to your private

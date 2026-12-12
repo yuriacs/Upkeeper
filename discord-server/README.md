@@ -22,7 +22,7 @@ Discord faz.
    - desligue **Public Bot**, para só você poder adicioná-lo.
 3. **Convide o bot** com permissão de Administrador, trocando `ID_DO_APP` pelo *Application ID* da aba
    **General Information**:
-   `https://discord.com/oauth2/authorize?client_id=ID_DO_APP&scope=bot&permissions=8`
+   `https://discord.com/oauth2/authorize?client_id=ID_DO_APP&scope=bot+applications.commands&permissions=8`
 4. **Copie o ID do servidor**: no Discord, **Configurações do usuário > Avançado > Modo de desenvolvedor**;
    depois clique com o botão direito no servidor e **Copiar ID do servidor**.
 5. **Crie o arquivo `.env`** nesta pasta (ele não vai para o git):
@@ -40,11 +40,40 @@ Discord faz.
 
 ## Depois
 
+- **Deixe o cargo do bot no topo** (Configurações do servidor > Cargos, arraste o cargo com o nome do
+  bot para cima de todos). O Discord só deixa um bot mexer em cargos abaixo do dele, mesmo sendo
+  Administrador: sem isso o script não ordena os cargos e o site não consegue dar Apoiador e Fundador.
 - Dê a você mesmo o cargo **Equipe Upkeeper** (Configurações do servidor > Membros).
 - **Apoiador** e **Fundador** chegam sozinhos para quem ligou o Discord na conta do site: o backend usa
   o mesmo token do bot (variáveis `DISCORD_BOT_TOKEN`, `DISCORD_GUILD_ID` e `DISCORD_INVITE_URL` no
   Render; ver `backend/accounts/discord_roles.py`). Não renomeie esses dois cargos.
-- **Campeão** é dado à mão.
+- **Campeão** chega sozinho para quem ganha um torneio do site e ligou o Discord.
+
+## Integração com o site
+
+O backend usa o mesmo bot (sem ficar online). No Render, defina:
+
+| Variável | O que é |
+| --- | --- |
+| `DISCORD_BOT_TOKEN` | o token do bot (o mesmo do `.env`) |
+| `DISCORD_GUILD_ID` | o ID do servidor |
+| `DISCORD_INVITE_URL` | o convite permanente que o script mostra no fim |
+| `DISCORD_PUBLIC_KEY` | *Public Key* do app (Developer Portal > General Information), para os comandos |
+
+E no Developer Portal, em **General Information > Interactions Endpoint URL**, coloque
+`https://choose-at-random.onrender.com/api/discord/interactions/` (o Discord testa na hora: o backend
+precisa já estar com a `DISCORD_PUBLIC_KEY`).
+
+O que o site faz no servidor:
+- **#novidades**: os itens novos da página de novidades, de hora em hora (o build do site publica
+  `/changelog.json`). Na primeira vez só marca o que já existe.
+- **#torneios**: inscrições abertas, começo e campeão de cada torneio aberto a todos, e o cargo Campeão.
+- **#procurando-mesa**: botão "Chamar no Discord" na janela de convidar amigos da mesa.
+- **#resultados-e-replays**: botão "Postar no Discord" no resumo da partida e na retrospectiva.
+- **/carta**, **/perfil** e **/ranking**: comandos do bot (o script registra no servidor).
+
+Não renomeie esses canais nem os cargos Apoiador, Fundador, Campeão, Novidades, Torneios e
+Procurando mesa: o site procura pelo nome.
 - Para mudar um texto ou um canal: edite `layout.py`, confira com `python setup_server.py --check` e
   rode `python setup_server.py` de novo.
 - O bot pode continuar no servidor sem fazer nada; ele só precisa de Administrador quando você roda o

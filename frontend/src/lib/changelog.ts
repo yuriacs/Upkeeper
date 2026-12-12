@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
         pt: 'O Upkeeper agora tem servidor no Discord! Conecte o Discord em Minha conta e entre por lá: apoiadores e fundadores recebem o cargo no servidor sozinhos.',
       },
       {
+        tag: 'site',
+        en: 'The site and the Discord server now talk: “Call players on Discord” in the table’s Invite friends window, “Post on Discord” when sharing a game summary or your year recap, news and open tournaments posted automatically (the winner gets the Champion role), and the bot’s /carta, /perfil and /ranking commands.',
+        pt: 'O site e o servidor do Discord agora conversam: “Chamar no Discord” na janela de convidar amigos da mesa, “Postar no Discord” ao compartilhar o resumo da partida ou a retrospectiva, novidades e torneios abertos postados sozinhos (quem ganha leva o cargo Campeão) e os comandos /carta, /perfil e /ranking do bot.',
+      },
+      {
         tag: 'table',
         en: 'New table option: “Count rating”. Turn it off for a casual game: the win still counts in the rankings, but nobody’s rating goes up or down. Tables without rating show “No rating” in the list and at the table.',
         pt: 'Opção nova ao abrir a mesa: “Contar rating”. Desligue para uma partida sem compromisso: a vitória ainda conta no ranking, mas o rating de ninguém sobe nem desce. Mesas sem rating mostram “Sem rating” na lista e na mesa.',

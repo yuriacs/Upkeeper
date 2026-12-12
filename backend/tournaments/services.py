@@ -485,6 +485,9 @@ def report_from_table(match_id: int, winner_uid: int | None, placings: list[int]
         return False
     match.tournament.refresh_from_db()
     notify_ready(match.tournament)
+    from accounts import discord_posts
+
+    discord_posts.tournament_changed(match.tournament)
     return True
 
 

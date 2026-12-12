@@ -76,6 +76,21 @@ export const account: Record<string, string> = {
   'With Discord connected, join the Upkeeper server: supporters and founders get their role there automatically.':
     'Com o Discord conectado, entre no servidor do Upkeeper: apoiadores e fundadores recebem o cargo lá sozinhos.',
   'Join the server': 'Entrar no servidor',
+  // Botões do servidor do Discord (components/DiscordButtons.tsx)
+  'You already called people a moment ago. Try again later.': 'Você já chamou gente há pouco. Tente de novo mais tarde.',
+  'The table is full.': 'A mesa está cheia.',
+  'The game has already started.': 'A partida já começou.',
+  'Friends-only tables are not posted on Discord.': 'Mesas só de amigos não vão para o Discord.',
+  'Practice and tournament tables are not posted on Discord.': 'Mesas de treino e de torneio não vão para o Discord.',
+  'Sit at the table first.': 'Sente na mesa primeiro.',
+  'Could not send this image.': 'Não deu para enviar esta imagem.',
+  'Could not post on Discord. Try again in a moment.': 'Não deu para postar no Discord. Tente de novo daqui a pouco.',
+  'Not enough friends online? Call players in the Upkeeper Discord server (your username shows there).':
+    'Poucos amigos online? Chame jogadores no servidor do Upkeeper no Discord (seu nome de usuário aparece lá).',
+  'Posted on Discord': 'Postado no Discord',
+  'Call players on Discord': 'Chamar no Discord',
+  'Posts the image in the Upkeeper Discord server, with your username': 'Posta a imagem no servidor do Upkeeper no Discord, com o seu nome de usuário',
+  'Post on Discord': 'Postar no Discord',
   'Your account has no password: sign in with the connected service.':
     'Sua conta não tem senha: entre pelo serviço conectado.',
   'Type your username ({name}) to confirm': 'Digite seu nome de usuário ({name}) para confirmar',

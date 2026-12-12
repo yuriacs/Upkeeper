@@ -11,66 +11,28 @@ Quando roda:
 - na hora em que o apoio muda (o admin ativa, muda a validade ou encerra; supporter._forget);
 - quando alguém liga o Discord ou entra pela primeira vez com ele;
 - numa varredura de hora em hora (`maybe_sweep`, chamada pelo /api/health/), que pega quem entrou
-  no servidor depois de ligar a conta e quem venceu. Ela só roda com o banco já acordado, para não
+  no servidor depois de ligar a conta e quem venceu (e posta as novidades do site, discord_posts.py). Ela só roda com o banco já acordado, para não
   gastar compute do Neon à toa (config/dbawake.py).
 
 Sem DISCORD_BOT_TOKEN e DISCORD_GUILD_ID nada disso roda.
 """
 
-import json
 import logging
 import threading
 import time
-import urllib.error
-import urllib.request
 
 from django.conf import settings
 from django.core.cache import cache
 from django.db import close_old_connections, transaction
 
+from .discord_api import DiscordError, call as _api, enabled  # noqa: F401 (DiscordError: para quem importa daqui)
+
 log = logging.getLogger(__name__)
 
-API = "https://discord.com/api/v10"
 ROLES = {"supporter": "Apoiador", "founder": "Fundador"}  # nomes dos cargos no servidor
 ROLES_CACHE = "discord:role-ids"
 SWEEP_KEY = "discord:last-sweep"
 SWEEP_EVERY = 3600
-
-
-def enabled() -> bool:
-    return bool(settings.DISCORD_BOT_TOKEN and settings.DISCORD_GUILD_ID)
-
-
-class DiscordError(Exception):
-    pass
-
-
-def _api(method: str, path: str) -> tuple[int, object]:
-    """(status, json). 429 espera e tenta de novo; falha de rede vira DiscordError."""
-    headers = {
-        "Authorization": f"Bot {settings.DISCORD_BOT_TOKEN}",
-        "User-Agent": "DiscordBot (https://www.upkeeper.online, 1.0)",
-        "X-Audit-Log-Reason": "Upkeeper: cargos da conta do site",
-    }
-    for _ in range(3):
-        req = urllib.request.Request(API + path, method=method, headers=headers)
-        try:
-            with urllib.request.urlopen(req, timeout=10) as res:
-                raw = res.read()
-                return res.status, json.loads(raw) if raw else None
-        except urllib.error.HTTPError as err:
-            raw = err.read()
-            try:
-                body = json.loads(raw) if raw else None
-            except ValueError:
-                body = None
-            if err.code == 429:
-                time.sleep(min(float((body or {}).get("retry_after", 1)), 10) + 0.2)
-                continue
-            return err.code, body
-        except (urllib.error.URLError, TimeoutError, ValueError) as err:
-            raise DiscordError(str(err)) from None
-    raise DiscordError("rate limited")
 
 
 def role_ids() -> dict[str, str]:
@@ -168,6 +130,32 @@ def sweep() -> dict[str, int]:
     return counts
 
 
+def hourly() -> None:
+    """O que roda de hora em hora: os cargos de apoio e as novidades do site no #novidades."""
+    from . import discord_posts
+
+    for job in (sweep, discord_posts.sync_changelog):
+        try:
+            job()
+        except Exception:
+            log.warning("discord: falha em %s", job.__name__, exc_info=True)
+
+
+def give_role(user_ids, name: str) -> int:
+    """Dá o cargo `name` a quem destas contas ligou o Discord e está no servidor. Devolve quantos."""
+    from . import discord_api
+    from .discord_api import discord_ids, role_id
+
+    role = role_id(name)
+    if role is None:
+        return 0
+    given = 0
+    for uid in discord_ids(user_ids).values():
+        status, _ = discord_api.call("PUT", f"/guilds/{settings.DISCORD_GUILD_ID}/members/{uid}/roles/{role}")
+        given += status in (200, 204)
+    return given
+
+
 def maybe_sweep() -> None:
     """De hora em hora, e só com o banco acordado (a varredura não acorda o Neon sozinha)."""
     if not enabled():
@@ -179,4 +167,4 @@ def maybe_sweep() -> None:
         return
     if not cache.add(SWEEP_KEY, now, SWEEP_EVERY):  # outro processo já varreu nesta hora
         return
-    _in_background(sweep)
+    _in_background(hourly)

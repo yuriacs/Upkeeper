@@ -112,7 +112,7 @@ class DiscordRolesTests(TestCase):
             with mock.patch.object(dbawake, "_last", discord_roles.time.time()):
                 discord_roles.maybe_sweep()
                 discord_roles.maybe_sweep()
-        bg.assert_called_once_with(discord_roles.sweep)
+        bg.assert_called_once_with(discord_roles.hourly)
 
     def test_providers_endpoint_sends_invite(self):
         with override_settings(DISCORD_INVITE_URL="https://discord.gg/abc"):

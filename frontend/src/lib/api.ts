@@ -401,6 +401,15 @@ export const api = {
   /** Convida um amigo para a mesa em que você está sentado */
   inviteFriend: (username: string, code: string) =>
     request<void>('/api/auth/friends/invite/', json('POST', { username, code })),
+  /** Chama gente para a mesa no #procurando-mesa do servidor do Upkeeper no Discord */
+  discordLfg: (code: string) => request<{ posted: boolean }>(`/api/tables/${encodeURIComponent(code)}/discord/`, json('POST', {})),
+  /** Posta no #resultados-e-replays do Discord uma imagem gerada pelo site (resumo da partida, retrospectiva) */
+  discordShare: (kind: 'summary' | 'recap', image: Blob) => {
+    const body = new FormData()
+    body.append('kind', kind)
+    body.append('image', image, 'upkeeper.png')
+    return request<{ posted: boolean }>('/api/discord/share/', { method: 'POST', body })
+  },
   dismissInvite: (id: number) => request<Friends>(`/api/auth/friends/invites/${id}/`, json('DELETE')),
   profile: (username: string) => request<PublicProfile>(`/api/users/${encodeURIComponent(username)}/`),
   /** Conquistas ganhas que o site ainda não avisou, e marcar o aviso como visto */
@@ -472,7 +481,7 @@ export const api = {
   }) => request<{ username: string }>('/api/auth/password/reset/', json('POST', body)),
   // Login com Google e Discord (backend: accounts/oauth.py)
   oauthProviders: () =>
-    request<{ providers: SocialProvider[]; password_reset?: boolean; discord_invite?: string }>(
+    request<{ providers: SocialProvider[]; password_reset?: boolean; discord_invite?: string; discord_posts?: boolean }>(
       '/api/auth/oauth/providers/',
     ),
   oauthStart: (provider: SocialProvider, mode: 'login' | 'connect') =>

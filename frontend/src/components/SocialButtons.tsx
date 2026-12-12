@@ -6,7 +6,7 @@ import { beginOAuth, oauthErrorText, PROVIDER_NAMES } from '../lib/oauth'
 import type { SocialProvider } from '../lib/types'
 
 /** Logos oficiais (marcas de cada serviço, só para identificar o botão) */
-function ProviderLogo({ provider }: { provider: SocialProvider }) {
+export function ProviderLogo({ provider }: { provider: SocialProvider }) {
   if (provider === 'google')
     return (
       <svg viewBox="0 0 48 48" className="h-5 w-5 shrink-0" aria-hidden>

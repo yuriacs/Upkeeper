@@ -267,13 +267,24 @@ class Setup:
                 role = self.api.post(f"/guilds/{self.gid}/roles", body)
                 say(f"  + {spec['name']}")
             self.roles[spec["name"]] = role["id"]
-        # Ordem: o primeiro da lista fica mais alto, todos abaixo do cargo do bot
+        # Ordem: o primeiro da lista fica mais alto, todos abaixo do cargo do bot. O bot só mexe
+        # (e só dá a alguém) cargos abaixo do dele, mesmo sendo Administrador; e não pode subir o
+        # próprio cargo: isso só o dono do servidor faz, arrastando na lista.
+        all_roles = self.api.get(f"/guilds/{self.gid}/roles")
+        mine = [r for r in all_roles if r.get("tags", {}).get("bot_id") == self.me["id"]]
+        bot_role = max(mine, key=lambda r: (r["position"], -int(r["id"])), default=None)
         n = len(L.ROLES)
+        if bot_role is None or bot_role["position"] <= n:
+            name = bot_role["name"] if bot_role else self.me["username"]
+            warn(f"o cargo do bot ({name}) precisa ficar no topo: em Configurações do servidor > Cargos, "
+                 f"arraste \"{name}\" para cima de todos e rode o script de novo")
+            return
         positions = [{"id": self.roles[s["name"]], "position": n - i} for i, s in enumerate(L.ROLES)]
         try:
             self.api.patch(f"/guilds/{self.gid}/roles", positions)
+            say("  = ordem dos cargos")
         except ApiError as e:
-            warn(f"ordem dos cargos (arraste no Discord se precisar): {e}")
+            warn(f"ordem dos cargos: {e}")
 
     # --- canais ----------------------------------------------------------------------------
     def _existing(self) -> list[dict]:
@@ -522,6 +533,11 @@ class Setup:
             body = dict(rule, event_type=1, enabled=True, exempt_roles=staff)
             match = next((r for r in existing if r["trigger_type"] == rule["trigger_type"]
                           and (rule["trigger_type"] != 1 or r["name"] == rule["name"])), None)
+            if match and match.get("creator_id") != self.me["id"]:
+                # Regra criada pelo Discord (ao ligar a Comunidade) ou à mão: o bot não edita, e só
+                # cabe uma de cada tipo. Fica a que já existe.
+                say(f"  = AutoMod: {rule['name']} (mantida a regra \"{match['name']}\" que já existia)")
+                continue
             try:
                 if match:
                     self.api.patch(f"/guilds/{self.gid}/auto-moderation/rules/{match['id']}",
@@ -531,6 +547,16 @@ class Setup:
                 say(f"  = AutoMod: {rule['name']}")
             except ApiError as e:
                 warn(f"AutoMod '{rule['name']}': {e}")
+
+    def commands(self) -> None:
+        """Comandos do bot neste servidor (aparecem na hora). Quem responde é o backend do site."""
+        try:
+            app = self.api.get("/applications/@me")
+            self.api.put(f"/applications/{app['id']}/guilds/{self.gid}/commands", L.COMMANDS)
+            say(f"  = comandos: {', '.join('/' + c['name'] for c in L.COMMANDS)}")
+        except ApiError as e:
+            warn(f"comandos do bot: {e}. Se for 'Missing Access', convide o bot de novo com o link do README "
+                 "(ele inclui applications.commands)")
 
     def invite(self) -> str | None:
         channel = self.channels["boas-vindas"]["id"]
@@ -591,6 +617,7 @@ def main() -> int:
         s.welcome_screen()
         s.onboarding()
     s.automod()
+    s.commands()
     link = s.invite()
 
     say("\nPronto." + (f" Convite permanente: {link}" if link else ""))

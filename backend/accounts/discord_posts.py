@@ -1,0 +1,376 @@
+"""
+Posts do site no servidor do Upkeeper no Discord (com o token do bot, accounts/discord_api.py).
+
+- #novidades: os itens novos da página de novidades (o build do site publica /changelog.json),
+  conferidos de hora em hora (discord_roles.hourly). Na primeira vez só marca o que já existe.
+- #torneios: inscrições abertas, começo e campeão de cada torneio aberto a todos (os "só amigos" não
+  aparecem), e o cargo Campeão para quem ganhou e ligou o Discord. Nomes de jogadores só de quem
+  autorizou aparecer nos posts do Upkeeper (PrivateProfile.social_opt_in), como nas redes.
+- #procurando-mesa: o botão "Chamar no Discord" da mesa (quem clica aparece com o nome de usuário).
+- #resultados-e-replays: imagens que a própria pessoa escolhe compartilhar (resumo da partida,
+  retrospectiva), com o nome de usuário dela.
+
+Cada post tem uma chave em DiscordPost: o mesmo evento nunca sai duas vezes.
+"""
+
+import hashlib
+import io
+import json
+import logging
+import urllib.request
+from datetime import timedelta
+
+from django.conf import settings
+from django.core.cache import cache
+from django.db import IntegrityError, transaction
+from django.utils import timezone
+
+from . import discord_api
+from .discord_api import DiscordError
+
+log = logging.getLogger(__name__)
+
+SITE = "https://www.upkeeper.online"
+GOLD = 0xECB93F
+TAG_EMOJI = {"table": "🎲", "deal": "🃏", "site": "🌐", "account": "👤", "privacy": "🔒",
+             "security": "🛡️", "speed": "⚡", "fix": "🔧"}
+STYLE_PT = {"beginner": "Iniciante", "janky": "Deck diferentão", "relaxed": "Tranquila",
+            "optimized": "Otimizada", "competitive": "Competitiva"}
+FRESH = timedelta(days=1)  # evento de torneio mais velho que isso não é postado (nada de enxurrada)
+
+
+def site() -> str:
+    return (settings.FRONTEND_URL if settings.FRONTEND_URL.startswith("https://") else SITE).rstrip("/")
+
+
+def _claim(key: str) -> bool:
+    """Marca o evento como postado; False se já tinha sido (ou outro processo pegou antes)."""
+    from .models import DiscordPost
+
+    try:
+        with transaction.atomic():
+            DiscordPost.objects.create(key=key[:80])
+        return True
+    except IntegrityError:
+        return False
+
+
+def _unclaim(key: str) -> None:
+    from .models import DiscordPost
+
+    DiscordPost.objects.filter(key=key[:80]).delete()
+
+
+def _post_once(key: str, channel: str, body: dict) -> bool:
+    if not _claim(key):
+        return False
+    try:
+        discord_api.post(channel, body)
+    except Exception:
+        _unclaim(key)  # tenta de novo na próxima mudança
+        raise
+    return True
+
+
+def _ping(role_name: str) -> tuple[str, dict]:
+    """(texto da menção, allowed_mentions) para chamar quem tem o cargo."""
+    rid = discord_api.role_id(role_name)
+    if rid is None:
+        return "", {"parse": []}
+    return f"<@&{rid}>", {"parse": [], "roles": [rid]}
+
+
+# ---- novidades -------------------------------------------------------------------------------
+
+
+def changelog_key(item: dict) -> str:
+    digest = hashlib.sha1(f"{item['date']}|{item['en']}".encode()).hexdigest()[:24]
+    return f"cl:{digest}"
+
+
+def fetch_changelog() -> list[dict]:
+    req = urllib.request.Request(f"{site()}/changelog.json", headers={"User-Agent": "Upkeeper"})
+    with urllib.request.urlopen(req, timeout=15) as res:
+        data = json.loads(res.read())
+    return [
+        {"date": day["date"], "tag": c.get("tag", "site"), "pt": c["pt"], "en": c["en"]}
+        for day in data for c in day.get("changes", [])
+    ]
+
+
+def sync_changelog(items: list[dict] | None = None) -> int:
+    """Posta no #novidades os itens que ainda não saíram. Devolve quantos."""
+    from .models import DiscordPost
+
+    if not discord_api.enabled():
+        return 0
+    items = fetch_changelog() if items is None else items
+    keys = {changelog_key(i): i for i in items}
+    seen = set(DiscordPost.objects.filter(key__startswith="cl:").values_list("key", flat=True))
+    if not seen:  # primeira vez: o que já existe fica como postado
+        DiscordPost.objects.bulk_create([DiscordPost(key=k) for k in keys], ignore_conflicts=True)
+        return 0
+    new = [i for k, i in keys.items() if k not in seen and _claim(k)]  # _claim: outro processo não repete
+    if not new:
+        return 0
+    new.sort(key=lambda i: i["date"])
+    lines = [f"{TAG_EMOJI.get(i['tag'], '✨')} {i['pt']}" for i in new]
+    chunks, cur = [], ""
+    for line in lines:  # embeds de até 4096 caracteres
+        if cur and len(cur) + len(line) + 2 > 4000:
+            chunks.append(cur)
+            cur = ""
+        cur = f"{cur}\n\n{line}" if cur else line
+    chunks.append(cur)
+    mention, allowed = _ping("Novidades")
+    i = 0
+    try:
+        for i, text in enumerate(chunks):
+            embed = {"description": text, "color": GOLD,
+                     "footer": {"text": "Lista completa em upkeeper.online/changelog"}}
+            body = {"embeds": [embed]}
+            if i == 0:
+                embed.update(title="✨ Novidades no Upkeeper", url=f"{site()}/changelog")
+                body.update(content=mention, allowed_mentions=allowed)
+            _crosspost(discord_api.post("novidades", body))
+    except Exception:
+        if i == 0:  # nada saiu: tenta de novo na próxima hora
+            for item in new:
+                _unclaim(changelog_key(item))
+        raise
+    return len(new)
+
+
+def _crosspost(msg: dict) -> None:
+    """Canal de anúncios: publica para quem segue o canal em outros servidores (se der)."""
+    try:
+        discord_api.call("POST", f"/channels/{msg['channel_id']}/messages/{msg['id']}/crosspost")
+    except DiscordError:
+        pass
+
+
+# ---- torneios --------------------------------------------------------------------------------
+
+
+def _public_names(user_ids) -> dict[int, str]:
+    from django.contrib.auth import get_user_model
+
+    from .models import PrivateProfile
+
+    ok = set(PrivateProfile.objects.filter(user_id__in=user_ids, social_opt_in=True).values_list("user_id", flat=True))
+    return dict(get_user_model().objects.filter(pk__in=ok).values_list("pk", "username"))
+
+
+def _format(t) -> str:
+    if t.format == "prerelease":
+        name = (t.sealed or {}).get("name") or "selado"
+        return f"Pré-release de {name} (chave 1v1)"
+    if t.kind == "league":
+        return "Liga em pods de até 4"
+    return "Chave 2x2 (duplas sorteadas)" if t.team_size == 2 else "Chave 1v1"
+
+
+def _rules(rules: dict | None) -> str:
+    rules = rules or {}
+    out = []
+    if rules.get("bracket"):
+        out.append(f"bracket até {rules['bracket']}")
+    if rules.get("tutors") is not None:
+        out.append(f"até {rules['tutors']} tutores")
+    if rules.get("price"):
+        out.append(f"deck até US$ {rules['price']}")
+    return ", ".join(out) or "livres"
+
+
+def tournament_events(t) -> list[tuple[str, dict]]:
+    """Os posts que este torneio já deveria ter feito: [(chave, corpo)]."""
+    if t.friends_only:
+        return []
+    now = timezone.now()
+    link = f"{site()}/tournaments/{t.pk}"
+    entries = t.entries.filter(dropped=False).count()
+    events = []
+    mention, allowed = _ping("Torneios")
+    if now - t.created_at < FRESH:
+        fields = [{"name": "Formato", "value": _format(t), "inline": True},
+                  {"name": "Inscritos", "value": str(entries), "inline": True}]
+        if t.format != "prerelease":
+            fields.append({"name": "Decks", "value": _rules(t.rules), "inline": True})
+        events.append((f"t:{t.pk}:open", {
+            "content": mention, "allowed_mentions": allowed,
+            "embeds": [{"title": f"🏆 Inscrições abertas: {t.name}", "url": link, "color": GOLD,
+                        "description": f"Inscreva-se em **[upkeeper.online/tournaments]({link})**.",
+                        "fields": fields}],
+        }))
+    if t.started_at and now - t.started_at < FRESH:
+        what = f"{t.rounds} rodadas" if t.rounds else "chave montada"
+        events.append((f"t:{t.pk}:start", {
+            "embeds": [{"title": f"⚔️ Começou: {t.name}", "url": link, "color": GOLD,
+                        "description": f"{entries} {'duplas' if t.team_size == 2 else 'jogadores'}, {what}. "
+                                       f"Acompanhe a chave e as mesas na [página do torneio]({link})."}],
+        }))
+    if t.status == "finished" and t.finished_at and now - t.finished_at < FRESH:
+        champion = t.champion
+        ids = champion.user_ids() if champion else []
+        names = _public_names(ids)
+        shown = [names[i] for i in ids if i in names]
+        if not champion:
+            text = "O torneio terminou sem campeão."
+        elif shown:
+            text = f"🥇 Campeão: **{' e '.join(shown)}**! Parabéns!"
+        else:
+            text = "🥇 Parabéns ao campeão!"
+        events.append((f"t:{t.pk}:finish", {
+            "embeds": [{"title": f"🏁 {t.name} terminou", "url": link, "color": GOLD,
+                        "description": f"{text}\nVeja a chave completa na [página do torneio]({link})."}],
+        }))
+    return events
+
+
+def sync_tournament(tournament_id: int) -> int:
+    from tournaments.models import Tournament
+
+    from . import discord_roles
+
+    t = Tournament.objects.select_related("champion").filter(pk=tournament_id).first()
+    if t is None:
+        return 0
+    posted = 0
+    for key, body in tournament_events(t):
+        if _post_once(key, "torneios", body):
+            posted += 1
+            if key.endswith(":finish") and t.champion:
+                discord_roles.give_role(t.champion.user_ids(), "Campeão")
+    return posted
+
+
+def tournament_changed(t) -> None:
+    """Chamado depois de cada mudança num torneio: posta o que faltar, sem segurar a resposta."""
+    from . import discord_roles
+
+    if discord_api.enabled() and not t.friends_only:
+        pk = t.pk
+        transaction.on_commit(lambda: discord_roles._in_background(sync_tournament, pk))
+
+
+# ---- procurando mesa -------------------------------------------------------------------------
+
+LFG_EVERY = 30 * 60
+
+
+class LfgError(Exception):
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+
+def lfg_check(table, user_id: int) -> None:
+    """Pode chamar gente no Discord para esta mesa? Levanta LfgError com o motivo."""
+    opts = table.options()
+    if table.seat_of(user_id) is None:
+        raise LfgError("not_seated")
+    if opts["practice"] or opts["tournament"]:
+        raise LfgError("not_public")
+    if opts["friends_only"]:
+        raise LfgError("friends_only")
+    if table.started or table.data.get("result") is not None or table.data.get("closed"):
+        raise LfgError("started")
+    if len(table.data["seats"]) >= table.max_seats:
+        raise LfgError("full")
+
+
+def lfg_body(table, username: str) -> dict:
+    opts = table.options()
+    link = f"{site()}/table/{table.code}"
+    seated = len(table.data["seats"])
+    free = table.max_seats - seated
+    fields = [
+        {"name": "Vagas", "value": f"{free} de {table.max_seats}", "inline": True},
+        {"name": "Rating", "value": "conta" if opts["rated"] else "não conta", "inline": True},
+    ]
+    if opts["style"] in STYLE_PT:
+        fields.append({"name": "Estilo", "value": STYLE_PT[opts["style"]], "inline": True})
+    fields.append({"name": "Decks", "value": _rules(opts["rules"]), "inline": True})
+    mention, allowed = _ping("Procurando mesa")
+    return {
+        "content": mention,
+        "allowed_mentions": allowed,
+        "embeds": [{
+            "title": f"🎲 {username} procura {'jogador' if free == 1 else 'jogadores'}",
+            "description": (f"**{opts['title']}**\n" if opts["title"] else "") + f"Mesa `{table.code}`",
+            "url": link,
+            "color": GOLD,
+            "fields": fields,
+        }],
+        "components": [{"type": 1, "components": [{"type": 2, "style": 5, "label": "Entrar na mesa", "url": link}]}],
+    }
+
+
+def post_lfg(table, user) -> None:
+    lfg_check(table, user.pk)
+    # Uma chamada por mesa e por pessoa a cada 30 minutos
+    if not cache.add(f"discord:lfg:t:{table.code}", 1, LFG_EVERY):
+        raise LfgError("too_soon")
+    if not cache.add(f"discord:lfg:u:{user.pk}", 1, LFG_EVERY):
+        cache.delete(f"discord:lfg:t:{table.code}")
+        raise LfgError("too_soon")
+    try:
+        discord_api.post("procurando-mesa", lfg_body(table, user.username))
+    except Exception:
+        cache.delete_many([f"discord:lfg:t:{table.code}", f"discord:lfg:u:{user.pk}"])
+        raise
+
+
+# ---- imagens compartilhadas ------------------------------------------------------------------
+
+SHARE_MAX_BYTES = 5 * 1024 * 1024
+SHARE_KINDS = {
+    "summary": ("o resumo de uma partida", "upkeeper-partida.png"),
+    "recap": ("a retrospectiva do ano", "upkeeper-retrospectiva.png"),
+}
+SHARE_LIMITS = ((10 * 60, 3), (24 * 3600, 15))  # (janela em segundos, máximo)
+
+
+def check_image(raw: bytes) -> None:
+    """Só PNG de tamanho razoável, que abre de verdade (o site gera as imagens em PNG)."""
+    from PIL import Image
+
+    if len(raw) > SHARE_MAX_BYTES or not raw.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise LfgError("bad_image")
+    try:
+        with Image.open(io.BytesIO(raw)) as img:
+            img.verify()
+            w, h = img.size
+    except Exception:
+        raise LfgError("bad_image") from None
+    if not (200 <= w <= 3000 and 200 <= h <= 4000):
+        raise LfgError("bad_image")
+
+
+def _rate_ok(user_id: int) -> bool:
+    for window, limit in SHARE_LIMITS:
+        key = f"discord:share:{user_id}:{window}"
+        cache.add(key, 0, window)
+        try:
+            count = cache.incr(key)
+        except ValueError:
+            cache.set(key, 1, window)
+            count = 1
+        if count > limit:
+            return False
+    return True
+
+
+def post_image(user, kind: str, raw: bytes) -> None:
+    if kind not in SHARE_KINDS:
+        raise LfgError("bad_kind")
+    check_image(raw)
+    if not _rate_ok(user.pk):
+        raise LfgError("too_soon")
+    what, filename = SHARE_KINDS[kind]
+    link = f"{site()}/recap" if kind == "recap" else f"{site()}/u/{user.username}"
+    body = {
+        "content": f"📸 **{user.username}** compartilhou {what} · <{link}>",
+        "attachments": [{"id": 0, "filename": filename}],
+    }
+    discord_api.post("resultados-e-replays", body, files=[(filename, "image/png", raw)])

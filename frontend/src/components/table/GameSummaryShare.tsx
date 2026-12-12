@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Copy, Download, Share2, X } from 'lucide-react'
 import type { GameSummary } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
+import { DiscordShareButton } from '../DiscordButtons'
 
 /*
  * Resumo da partida para compartilhar (Discord, Instagram): uma imagem quadrada de 1080 px feita
@@ -338,6 +339,7 @@ export default function GameSummaryShare({
               {t('Share')}
             </button>
           )}
+          <DiscordShareButton kind="summary" blob={blob} />
         </div>
         {note && <p className="mt-2 text-center text-xs text-parchment/60">{note}</p>}
       </div>

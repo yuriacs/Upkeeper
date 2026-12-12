@@ -54,6 +54,7 @@ import {
   type RecapPerson,
 } from '../../lib/recap'
 import { SITE_NAME } from '../../lib/site'
+import { DiscordShareButton } from '../DiscordButtons'
 import { ColorIdentity } from '../Mana'
 import ColorShare from './ColorShare'
 import { renderStory, type StoryImage } from './recapImage'
@@ -881,6 +882,7 @@ function ShareSheet({ spec, file, onClose }: { spec: StoryImage; file: string; o
               {t('Share')}
             </button>
           )}
+          <DiscordShareButton kind="recap" blob={blob} />
         </div>
         {url && note && <p className="mt-2 text-center text-xs text-parchment/60">{note}</p>}
       </div>
