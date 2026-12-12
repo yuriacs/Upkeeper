@@ -12,10 +12,9 @@ import { useAuth } from '../lib/auth'
 import { useI18n, useT } from '../lib/i18n'
 import { formatReais, PIX_ENABLED } from '../lib/pix'
 import { KOFI_URL, SITE_NAME } from '../lib/site'
+import { FOUNDER_UNTIL } from '../lib/supporter'
 import type { DonationClaim } from '../lib/types'
 
-// Igual a FOUNDER_UNTIL em accounts/supporter.py (fim do dia, horário de Brasília)
-const FOUNDER_UNTIL = '2026-12-31T23:59:59-03:00'
 
 function KofiButton({ className = '' }: { className?: string }) {
   const t = useT()

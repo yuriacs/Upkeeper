@@ -14,6 +14,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-12',
     changes: [
       {
+        tag: 'site',
+        en: 'Supporting the site is easier to find: a "Support us" button at the top of every page (a heart on phones), a shortcut in the account menu and an invitation on the home page that you can hide.',
+        pt: 'Ficou mais fácil achar como apoiar o site: o botão "Apoie" no topo de todas as páginas (um coração no celular), um atalho no menu da conta e um convite na página inicial que dá para esconder.',
+      },
+      {
         tag: 'table',
         en: 'When a game is confirmed, the final table stays on screen to look at, with the summary to share as an image or post on Discord, instead of jumping straight to the result page.',
         pt: 'Quando a partida é confirmada, a mesa final continua na tela para olhar, com o resumo para compartilhar como imagem ou postar no Discord, em vez de pular direto para a página do resultado.',

@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Award, Boxes, ChevronDown, Dices, History, Layers, Library, LogOut, Medal, Package, Shield, Sparkles, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
+import { Award, Boxes, ChevronDown, Dices, Heart, History, Layers, Library, LogOut, Medal, Package, Shield, Sparkles, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Logo from './components/Logo'
 import { AuthDialogProvider, useAuthDialog } from './components/auth/AuthDialog'
@@ -121,14 +121,14 @@ function AccountNav({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           onClick={() => openAuth('register')}
-          className="rounded-full border border-gold/60 bg-ink/85 px-4 py-1.5 text-center text-[0.95rem] font-semibold text-gold backdrop-blur transition hover:border-gold hover:bg-[#1d1708]"
+          className="rounded-full border border-gold/60 bg-ink/85 px-4 py-1.5 text-center text-[0.95rem] font-semibold whitespace-nowrap text-gold backdrop-blur transition hover:border-gold hover:bg-[#1d1708]"
         >
           {t('Create account')}
         </button>
         <button
           type="button"
           onClick={() => openAuth('login')}
-          className="btn-ember rounded-full px-5 py-1.5 text-center text-[0.95rem] font-semibold transition hover:brightness-110"
+          className="btn-ember rounded-full px-5 py-1.5 text-center text-[0.95rem] font-semibold whitespace-nowrap transition hover:brightness-110"
         >
           {t('Sign in')}
         </button>
@@ -231,6 +231,10 @@ function UserMenu() {
               {t('{year} in review', { year: recapYear })}
             </NavLink>
           )}
+          <NavLink to="/support" role="menuitem" className={item}>
+            <Heart className="h-4 w-4 text-gold" fill={user.supporter?.active ? 'currentColor' : 'none'} aria-hidden />
+            {user.supporter?.active ? t('My support') : t('Support the project')}
+          </NavLink>
           <NavLink to="/history" role="menuitem" className={item}>
             <History className="h-4 w-4" aria-hidden />
             {t('My history')}
@@ -450,9 +454,13 @@ function Header({ overlay = false }: { overlay?: boolean }) {
           <Logo />
         </Link>
         <div className="hidden items-center gap-1 lg:flex">{links}</div>
-        <div className="hidden items-center justify-end gap-4 text-sm lg:flex">
+        <div className="hidden items-center justify-end gap-3 text-sm lg:flex">
+          <SupportButton />
           <LanguageSwitch />
           <AccountNav />
+        </div>
+        <div className="ml-auto lg:hidden">
+          <SupportButton icon />
         </div>
         <button
           onClick={() => setOpen((v) => !v)}
@@ -477,6 +485,44 @@ function Header({ overlay = false }: { overlay?: boolean }) {
         </div>
       )}
     </header>
+  )
+}
+
+/**
+ * Botão "Apoie" no topo do site (antes só existia no rodapé). Quem já apoia vê um coração cheio e
+ * "Apoiador"; quem ainda não, o convite em dourado. `icon`: só o coração (celular, ao lado do menu).
+ */
+function SupportButton({ icon = false }: { icon?: boolean }) {
+  const t = useT()
+  const { user } = useAuth()
+  const { pathname } = useLocation()
+  if (pathname === '/support') return null
+  const active = !!user?.supporter?.active
+  const label = active ? t('Supporter') : t('Support us')
+  if (icon)
+    return (
+      <Link
+        to="/support"
+        aria-label={t('Support the project')}
+        title={t('Support the project')}
+        className="rounded-lg p-2 text-gold hover:brightness-125"
+      >
+        <Heart className="h-6 w-6" fill={active ? 'currentColor' : 'none'} aria-hidden />
+      </Link>
+    )
+  return (
+    <Link
+      to="/support"
+      title={t('Support the project')}
+      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${
+        active
+          ? 'border border-gold/60 text-gold hover:bg-gold/10'
+          : 'bg-gradient-to-r from-[#f5c84c] to-[#e0a52a] text-ink shadow-[0_0_18px_rgba(236,185,63,0.35)] hover:brightness-110'
+      }`}
+    >
+      <Heart className="h-3.5 w-3.5" fill="currentColor" aria-hidden />
+      {label}
+    </Link>
   )
 }
 

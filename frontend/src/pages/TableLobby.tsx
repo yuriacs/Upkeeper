@@ -13,6 +13,7 @@ import PlayGuide, { PlayStats, SectionHeading } from '../components/launcher/Pla
 import NewTableDialog, { type TableSetup } from '../components/table/NewTableDialog'
 import FindMatch from '../components/table/FindMatch'
 import RecapBanner from '../components/recap/RecapBanner'
+import SupportBanner from '../components/SupportBanner'
 import { useTitle } from '../hooks/useTitle'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -78,6 +79,7 @@ export default function TableLobby() {
 
       <div className="mx-auto max-w-[1600px] space-y-24 px-5 sm:px-8 lg:px-16">
         {recapYear && <RecapBanner year={recapYear} />}
+        <SupportBanner />
         {/* Mesas: um só lugar na página, com o status em cima e a lista em tabela */}
         <section aria-labelledby="open-tables" className="space-y-6">
           <SectionHeading

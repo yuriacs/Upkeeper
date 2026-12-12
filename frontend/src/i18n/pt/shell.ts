@@ -31,6 +31,14 @@ export const shell: Record<string, string> = {
   'Card data and images:': 'Dados e imagens de cartas:',
   'Brackets estimated with': 'Brackets estimados com o',
   'Support the project': 'Apoie o projeto',
+  'Support us': 'Apoie',
+  'Hide for now': 'Esconder por enquanto',
+  'Keep the Upkeeper free and online': 'Ajude a manter o Upkeeper grátis e no ar',
+  'No ads, no paid features. Support with any amount by Pix and get supporter perks in seconds; until {date} you also become a Founder forever.':
+    'Sem anúncios e sem nada pago. Apoie com qualquer valor pelo Pix e ganhe os perks de apoiador em segundos; até {date} você também vira Fundador para sempre.',
+  'No ads, no paid features. Support with any amount by Pix and get supporter perks in seconds.':
+    'Sem anúncios e sem nada pago. Apoie com qualquer valor pelo Pix e ganhe os perks de apoiador em segundos.',
+  'My support': 'Meu apoio',
   'Privacy policy': 'Política de privacidade',
 
   // HomePage
