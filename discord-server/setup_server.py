@@ -593,6 +593,9 @@ class Setup:
             app = self.api.get("/applications/@me")
             self.api.put(f"/applications/{app['id']}/guilds/{self.gid}/commands", L.COMMANDS)
             say(f"  = comandos: {', '.join('/' + c['name'] for c in L.COMMANDS)}")
+            # Linked Roles: os números que o site grava no perfil (accounts/discord_linked.py)
+            self.api.put(f"/applications/{app['id']}/role-connections/metadata", L.LINKED_ROLES)
+            say(f"  = Linked Roles: {', '.join(m['key'] for m in L.LINKED_ROLES)}")
         except ApiError as e:
             warn(f"comandos do bot: {e}. Se for 'Missing Access', convide o bot de novo com o link do README "
                  "(ele inclui applications.commands)")

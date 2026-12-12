@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Check } from 'lucide-react'
+import { Check, Mic } from 'lucide-react'
 import { api } from '../lib/api'
 import { useT } from '../lib/i18n'
 import { ProviderLogo } from './SocialButtons'
@@ -21,6 +21,7 @@ function errorText(t: ReturnType<typeof useT>, code: string): string {
     friends_only: t('Friends-only tables are not posted on Discord.'),
     not_public: t('Practice and tournament tables are not posted on Discord.'),
     not_seated: t('Sit at the table first.'),
+    practice: t('Practice tables have no voice room.'),
     bad_image: t('Could not send this image.'),
   }
   return texts[code] ?? t('Could not post on Discord. Try again in a moment.')
@@ -33,6 +34,21 @@ export function DiscordLfgButton({ code }: { code: string }) {
   const t = useT()
   const on = useDiscordPosts()
   const call = useMutation({ mutationFn: () => api.discordLfg(code) })
+  // A aba abre já no clique (senão o navegador bloqueia) e vai para o canal quando o site responde
+  const voice = useMutation({
+    mutationFn: async () => {
+      const tab = window.open('about:blank', '_blank')
+      try {
+        const { url } = await api.discordVoice(code)
+        if (tab) tab.location.href = url
+        else window.location.href = url
+        return url
+      } catch (err) {
+        tab?.close()
+        throw err
+      }
+    },
+  })
   if (!on) return null
   return (
     <div className="space-y-1.5 border-t border-line px-4 py-3">
@@ -44,6 +60,14 @@ export function DiscordLfgButton({ code }: { code: string }) {
         {call.isSuccess ? t('Posted on Discord') : t('Call players on Discord')}
       </button>
       {call.isError && <p className="text-xs text-red-400">{errorText(t, call.error.message)}</p>}
+      <button onClick={() => voice.mutate()} disabled={voice.isPending} className={`${DISCORD} ml-0`}>
+        <Mic className="h-4 w-4" aria-hidden />
+        {voice.data ? t('Open the voice room') : t('Create a voice room')}
+      </button>
+      {voice.isError && <p className="text-xs text-red-400">{errorText(t, voice.error.message)}</p>}
+      <p className="text-[0.7rem] text-parchment/45">
+        {t('A voice channel just for this table in the Upkeeper server. It disappears when the table closes.')}
+      </p>
     </div>
   )
 }

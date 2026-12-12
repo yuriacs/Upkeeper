@@ -233,6 +233,22 @@ class DonationClaim(models.Model):
         return f"aviso de doação {self.user_id} (,{self.cents:02d})"
 
 
+class DiscordRoleLink(models.Model):
+    """
+    Linked Roles do Discord (accounts/discord_linked.py): o refresh token do Discord, criptografado
+    com uma chave do servidor, para atualizar partidas, vitórias e rating no perfil do Discord depois
+    de cada partida. Some ao desligar o Discord da conta ou quando o Discord recusa o token.
+    """
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="discord_role_link")
+    token = models.BinaryField("refresh token criptografado")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Linked Roles do Discord"
+        verbose_name_plural = "Linked Roles do Discord"
+
+
 class PixCharge(models.Model):
     """
     Pix de uma doação, gerado pelo Mercado Pago (accounts/mercadopago.py). Some ao ser pago (o apoio é

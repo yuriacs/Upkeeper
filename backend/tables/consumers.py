@@ -102,6 +102,8 @@ from rest_framework.authtoken.models import Token
 from accounts.friends import friend_ids
 from achievements import services as achievements
 
+from accounts import discord_tables
+
 from . import closer, delta, sounds, state, store, watchdog
 
 log = logging.getLogger(__name__)
@@ -240,6 +242,9 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                 await database_sync_to_async(achievements.add_watch_time)(self.user.id, watched)
             return
         if self.joined:
+            conns = self.table.conns.get(self.user.id) or []
+            if self.channel_name in conns:
+                conns.remove(self.channel_name)
             self.table.leave(self.user.id)
             await self.channel_layer.group_discard(self.group, self.channel_name)
             await self.broadcast()
@@ -663,10 +668,19 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             return
         # Admin do site: assiste a qualquer mesa (só amigos, sem espectadores, treino, lotada)
         staff = spectate and user.is_staff
-        # A mesma conta aberta em muitas abas na mesma mesa (ou robô abrindo conexões)
-        if table.online.get(user.id, 0) >= state.MAX_TABS or (
-            spectate and not staff and len(table.spectators) >= state.MAX_SPECTATORS and user.id not in table.spectators
-        ):
+        # A mesma conta aberta em muitas abas na mesma mesa: a conexão nova derruba a mais antiga.
+        # Recusar a nova prendia quem caiu várias vezes seguidas (celular trocando de rede): as conexões
+        # mortas ainda contavam até o servidor perceber, e a pessoa não conseguia voltar.
+        if table.online.get(user.id, 0) >= state.MAX_TABS:
+            old = table.conns.get(user.id) or []
+            if old:
+                oldest = old.pop(0)
+                table.leave(user.id)
+                await self.channel_layer.send(oldest, {"type": "table.replaced"})
+            else:
+                await self.bye(4429)
+                return
+        if spectate and not staff and len(table.spectators) >= state.MAX_SPECTATORS and user.id not in table.spectators:
             await self.bye(4429)
             return
         seated = table.seat_of(user.id) is not None
@@ -713,6 +727,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             await self.bye(4409, watch=watchable)
             return
         self.user, self.table, self.joined = user, table, True
+        table.conns.setdefault(user.id, []).append(self.channel_name)
         self.auth_timer.cancel()
         closer.ensure_sweeper()
         if table.practice:
@@ -772,12 +787,24 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         # Nova atualização: a parte comum da visão é montada uma vez e serve a todas as conexões
         self.table.gen += 1
         await self.channel_layer.group_send(self.group, {"type": "table.state"})
+        try:
+            discord_tables.table_changed(self.table)  # post no Discord: vagas, começou, resultado
+        except Exception:
+            log.warning("discord: falha ao atualizar o post da mesa %s", self.code, exc_info=True)
 
     async def table_closed(self, event):
         self.joined = False  # nada de gravar de novo ao sair
         await self.channel_layer.group_discard(self.group, self.channel_name)
         await self.send_json({"type": "closed", "reason": event["reason"], "by": event.get("by")})
         await self.close(code=closer.CLOSE_CODE)
+
+    async def table_replaced(self, event):
+        """Esta conta abriu a mesa de novo em outro lugar (ver authenticate): esta conexão sai."""
+        if not self.joined:
+            return
+        self.joined = False  # a contagem já foi descontada por quem entrou
+        await self.channel_layer.group_discard(self.group, self.channel_name)
+        await self.bye(4429)
 
     async def table_state(self, event):
         try:

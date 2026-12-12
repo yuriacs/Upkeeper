@@ -50,6 +50,30 @@ def table_lfg(request, code: str):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+def table_voice(request, code: str):
+    """Sala de voz da mesa no servidor do Discord (cria na primeira vez): {"url"}."""
+    from django.core.cache import cache
+
+    from tables import state
+
+    from . import discord_tables
+
+    table = state.TABLES.get(code)
+    if table is None:
+        return _error("not_found", status.HTTP_404_NOT_FOUND)
+    if not cache.add(f"discord:voice:{request.user.pk}", 1, 5):  # clique duplo não cria duas salas
+        return _error("too_soon")
+    try:
+        return Response({"url": discord_tables.open_voice(table, request.user.pk)})
+    except discord_tables.VoiceError as err:
+        return _error(str(err), status.HTTP_404_NOT_FOUND if str(err) == "not_configured" else status.HTTP_400_BAD_REQUEST)
+    except discord_api.DiscordError:
+        log.warning("discord: falha ao criar a sala de voz", exc_info=True)
+        return _error("discord_error", status.HTTP_502_BAD_GATEWAY)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
 @throttle_classes([AccountThrottle])
 def share_image(request):
     """Posta no #resultados-e-replays uma imagem que o site gerou: {"kind", "image" (PNG)}."""
@@ -95,3 +119,27 @@ def interactions(request):
         discord_roles._in_background(discord_commands.follow_up, data)
         return JsonResponse({"type": discord_commands.DEFERRED})
     return HttpResponse(status=400)
+
+
+def linked_roles_start(request):
+    """Linked Roles Verification URL do Developer Portal: manda para o Discord pedir a permissão."""
+    from django.http import HttpResponseNotFound, HttpResponseRedirect
+
+    from . import discord_linked
+
+    if not discord_linked.enabled():
+        return HttpResponseNotFound("Linked Roles não configurado")
+    return HttpResponseRedirect(discord_linked.start_url())
+
+
+def linked_roles_callback(request):
+    """Volta do Discord: grava partidas, vitórias e rating e leva para Minha conta com o resultado."""
+    from django.conf import settings
+    from django.http import HttpResponseRedirect
+
+    from . import discord_linked
+
+    result = "error"
+    if discord_linked.enabled() and request.GET.get("code"):
+        result = discord_linked.complete(request.GET["code"], request.GET.get("state", ""))
+    return HttpResponseRedirect(f"{settings.FRONTEND_URL}/account?linked_roles={result}")

@@ -274,11 +274,18 @@ class AbuseLimitTests(TransactionTestCase):
             await (await self.open(beto, "MESA4")).receive_json_from()
             self.assertEqual(await self.bye_code(await self.open(beto, "MESA5")), 4503)
 
-    async def test_too_many_tabs_on_the_same_table(self):
+    async def test_new_tab_replaces_the_oldest(self):
+        # Conexões que caíram e o servidor ainda não percebeu não podem prender a pessoa fora da mesa
         ana = await sync_to_async(make_user)("ana")
+        tabs = []
         for _ in range(state.MAX_TABS):
-            await (await self.open(ana)).receive_json_from()
-        self.assertEqual(await self.bye_code(await self.open(ana)), 4429)
+            tab = await self.open(ana)
+            await tab.receive_json_from()
+            tabs.append(tab)
+        newest = await self.open(ana)
+        self.assertEqual((await newest.receive_json_from())["type"], "state")
+        self.assertEqual(await self.bye_code(tabs[0]), 4429)
+        self.assertEqual(state.TABLES["ABCD"].online[next(iter(state.TABLES["ABCD"].online))], state.MAX_TABS)
 
 
 class TableStateTests(TestCase):

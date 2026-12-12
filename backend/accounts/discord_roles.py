@@ -146,9 +146,10 @@ def sweep() -> dict[str, int]:
 
 def hourly() -> None:
     """O que roda de hora em hora: os cargos de apoio e as novidades do site no #novidades."""
-    from . import discord_posts
+    from . import discord_posts, discord_tables
 
-    for job in (sweep, sync_boosts, discord_posts.sync_changelog, discord_posts.check_neon):
+    for job in (sweep, sync_boosts, discord_posts.sync_changelog, discord_posts.check_neon, discord_tables.sweep,
+                discord_posts.weekly_summary):
         try:
             job()
         except Exception:

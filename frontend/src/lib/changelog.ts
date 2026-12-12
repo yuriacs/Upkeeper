@@ -14,6 +14,16 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-12',
     changes: [
       {
+        tag: 'table',
+        en: 'Fixed: whoever dropped connection several times in a row (phone switching networks) got stuck on "Too many actions or tabs" and could not get back to the table. Now the newest connection takes the place of the oldest.',
+        pt: 'Corrigido: quem caía várias vezes seguidas (celular trocando de rede) ficava preso em "Ações ou abas demais" e não conseguia voltar para a mesa. Agora a conexão nova toma o lugar da mais antiga.',
+      },
+      {
+        tag: 'site',
+        en: 'More Discord: a voice room for your table (Invite friends > Create a voice room), the "Call players" post now updates by itself with the seats, the game in progress and the result, the bot’s /desafiar opens a 1v1 and calls the person, Linked Roles show your games and rating on your Discord profile, and every Monday a summary of the week goes to #resultados-e-replays.',
+        pt: 'Mais Discord: sala de voz para a sua mesa (Convidar amigos > Criar sala de voz), o post do "Chamar no Discord" agora se atualiza sozinho com as vagas, a partida em andamento e o resultado, o /desafiar do bot abre um 1v1 e chama a pessoa, os Linked Roles mostram suas partidas e rating no perfil do Discord e toda segunda sai o resumo da semana no #resultados-e-replays.',
+      },
+      {
         tag: 'site',
         en: 'Supporting the site is easier to find: a "Support us" button at the top of every page (a heart on phones), a shortcut in the account menu and an invitation on the home page that you can hide.',
         pt: 'Ficou mais fácil achar como apoiar o site: o botão "Apoie" no topo de todas as páginas (um coração no celular), um atalho no menu da conta e um convite na página inicial que dá para esconder.',

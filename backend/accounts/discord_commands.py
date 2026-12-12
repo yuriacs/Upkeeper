@@ -1,5 +1,5 @@
 """
-Comandos do bot no Discord (/carta, /perfil, /ranking, /mesa), sem bot online: o Discord chama
+Comandos do bot no Discord (/carta, /perfil, /ranking, /mesa, /desafiar), sem bot online: o Discord chama
 POST /api/discord/interactions/ (a "Interactions Endpoint URL" do app no Developer Portal), com a
 mensagem assinada pela chave pública do app (DISCORD_PUBLIC_KEY).
 
@@ -240,6 +240,39 @@ def open_table(discord_id: str | None, opts: dict) -> dict:
     }
 
 
+def challenge(discord_id: str | None, opts: dict, resolved: dict) -> dict:
+    """
+    /desafiar @pessoa: abre uma mesa 1v1 e marca a pessoa no canal. Se ela ligou o Discord no site e
+    ativou os avisos por mensagem direta, o convite chega também por DM.
+    """
+    from . import discord_posts
+
+    target = str(_option(opts, "usuario") or "")
+    target_user = ((resolved.get("users") or {}).get(target)) or {}
+    if not target or target == discord_id:
+        return {"content": "Escolha outra pessoa para desafiar."}
+    if target_user.get("bot"):
+        return {"content": "Bots não jogam Commander (ainda)."}
+    options = [o for o in opts.get("options") or [] if o.get("name") in ("titulo", "rating")]
+    reply = open_table(discord_id, {"options": options + [{"name": "jogadores", "value": 2}]})
+    if "embeds" not in reply:
+        return reply  # conta não ligada, limite de mesas...
+    embed = reply["embeds"][0]
+    challenger = embed["title"].removeprefix("🎲 ").removesuffix(" abriu uma mesa")
+    embed["title"] = f"⚔️ {challenger} desafiou para um 1v1"
+    reply["content"] = f"<@{target}>, você foi desafiado! Clique em **Entrar na mesa**."
+    reply["allowed_mentions"] = {"users": [target]}
+    from .models import SocialAccount
+
+    linked = SocialAccount.objects.filter(provider="discord", uid=target).values_list("user_id", flat=True).first()
+    if linked and discord_posts.dm_targets([linked]):
+        discord_posts.send_dm(target, {
+            "embeds": [{**embed, "description": f"{challenger} te desafiou para um 1v1 no Upkeeper."}],
+            "components": reply["components"],
+        })
+    return reply
+
+
 def answer(data: dict) -> dict:
     name = data.get("data", {}).get("name")
     opts = data.get("data", {})
@@ -253,6 +286,9 @@ def answer(data: dict) -> dict:
     if name == "mesa":
         user = (data.get("member") or {}).get("user") or data.get("user") or {}
         return open_table(user.get("id"), opts)
+    if name == "desafiar":
+        user = (data.get("member") or {}).get("user") or data.get("user") or {}
+        return challenge(user.get("id"), opts, (data.get("data") or {}).get("resolved") or {})
     return {"content": "Comando desconhecido."}
 
 

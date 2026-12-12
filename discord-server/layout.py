@@ -473,4 +473,19 @@ COMMANDS = [
                       {"name": "Competitiva", "value": "competitive"}]},
          {"type": 5, "name": "rating", "description": "A partida conta rating? (padrão: sim)", "required": False},
      ]},
+    {"name": "desafiar", "description": "Desafia alguém para um 1v1 no Upkeeper (precisa do Discord ligado na conta)",
+     "options": [
+         {"type": 6, "name": "usuario", "description": "Quem você quer desafiar", "required": True},
+         {"type": 3, "name": "titulo", "description": "Nome da mesa", "required": False, "max_length": 60},
+         {"type": 5, "name": "rating", "description": "A partida conta rating? (padrão: sim)", "required": False},
+     ]},
+]
+
+
+# Linked Roles (accounts/discord_linked.py): números do Upkeeper que um cargo pode exigir.
+# type 2 = "maior ou igual a". As chaves precisam bater com discord_linked.stats().
+LINKED_ROLES = [
+    {"type": 2, "key": "partidas", "name": "Partidas", "description": "Partidas jogadas nas mesas do Upkeeper"},
+    {"type": 2, "key": "vitorias", "name": "Vitórias", "description": "Vitórias nas mesas do Upkeeper"},
+    {"type": 2, "key": "rating", "name": "Rating", "description": "Rating das mesas do Upkeeper"},
 ]

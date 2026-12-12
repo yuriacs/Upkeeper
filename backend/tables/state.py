@@ -401,6 +401,8 @@ class Table:
     def __init__(self, data: dict):
         self.data = data
         self.online: dict[int, int] = {}
+        # Conexões abertas de cada jogador, da mais antiga para a mais nova (canal do Channels)
+        self.conns: dict[int, list[str]] = {}
         self._shaken: dict[int, float] = {}  # última sacudida de cada jogador (não é salvo)
         self._sounded: dict[int, float] = {}  # último som do soundboard de cada jogador (não é salvo)
         # Desfazer (só na memória): pilha de cada jogador e o pedido aberto, se houver

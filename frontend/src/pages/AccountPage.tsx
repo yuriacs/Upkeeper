@@ -227,6 +227,18 @@ export default function AccountPage() {
             </p>
           )}
           <DiscordDmToggle />
+          {params.get('linked_roles') && (
+            <p
+              className={`text-sm ${params.get('linked_roles') === 'ok' ? 'text-emerald-300' : 'text-red-400'}`}
+              role="status"
+            >
+              {params.get('linked_roles') === 'ok'
+                ? t('Done! Your games, wins and rating now show on your Discord profile in the Upkeeper server.')
+                : params.get('linked_roles') === 'not_linked'
+                  ? t('This Discord is not connected to your account yet. Connect Discord above and try again from the server.')
+                  : t('Could not link with Discord. Try again in a moment.')}
+            </p>
+          )}
         </div>
       )}
 

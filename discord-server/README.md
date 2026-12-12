@@ -71,6 +71,16 @@ O que o site faz no servidor:
 - **#procurando-mesa**: botão "Chamar no Discord" na janela de convidar amigos da mesa.
 - **#resultados-e-replays**: botão "Postar no Discord" no resumo da partida e na retrospectiva.
 - **/carta**, **/perfil**, **/ranking** e **/mesa**: comandos do bot (o script registra no servidor).
+- **Sala de voz da mesa**: "Criar sala de voz" no Convidar amigos da mesa cria "Mesa ABC123" na
+  categoria 🔊 Voz; some quando a mesa fecha (e na varredura de hora em hora).
+- **Post ao vivo**: o post do "Chamar no Discord" é editado com vagas, partida em andamento e resultado.
+- **/desafiar @pessoa**: abre uma mesa 1v1 e marca a pessoa (DM se ela ativou os avisos).
+- **Resumo da semana**: toda segunda, a partir das 10h, no #resultados-e-replays.
+- **Linked Roles**: no Developer Portal > General Information, preencha **Linked Roles Verification URL** com
+  `https://choose-at-random.onrender.com/api/discord/linked-roles/` e, em OAuth2 > Redirects, adicione
+  `https://choose-at-random.onrender.com/api/discord/linked-roles/callback/`. Rode o script (ele registra
+  partidas, vitórias e rating). No servidor: Configurações > Cargos > um cargo > Links > Adicionar requisito >
+  Upkeeper (ex.: Partidas ≥ 10).
 - **#mod-log**: denúncia de imagem nova, mesa virtual travada e banco do Neon em 80%, 90% e 100% do mês.
 - **Mensagens diretas**: quem ativa em Minha conta recebe "sua partida do torneio está pronta" e
   "fulano te convidou para a mesa".

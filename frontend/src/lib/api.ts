@@ -411,6 +411,8 @@ export const api = {
   inviteFriend: (username: string, code: string) =>
     request<void>('/api/auth/friends/invite/', json('POST', { username, code })),
   /** Chama gente para a mesa no #procurando-mesa do servidor do Upkeeper no Discord */
+  discordVoice: (code: string) =>
+    request<{ url: string }>(`/api/tables/${encodeURIComponent(code)}/discord/voice/`, json('POST', {})),
   discordLfg: (code: string) => request<{ posted: boolean }>(`/api/tables/${encodeURIComponent(code)}/discord/`, json('POST', {})),
   /** Posta no #resultados-e-replays do Discord uma imagem gerada pelo site (resumo da partida, retrospectiva) */
   discordShare: (kind: 'summary' | 'recap', image: Blob) => {

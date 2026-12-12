@@ -98,7 +98,11 @@ function BodyPt() {
             /perfil do bot mostra o mesmo que o seu perfil público no site. Se você ativar os avisos por mensagem direta
             em Minha conta, o bot te avisa no Discord quando sua partida de torneio fica pronta e quando um amigo te
             convida para uma mesa. Quem impulsiona (boost) o servidor e conectou o Discord vira apoiador no site enquanto
-            o impulso durar: o site só confere se o impulso está ativo, sem receber nenhum dado de pagamento.
+            o impulso durar: o site só confere se o impulso está ativo, sem receber nenhum dado de pagamento. O post do
+            "Chamar no Discord" se atualiza com a mesa (vagas, partida em andamento, resultado); o nome do vencedor só
+            aparece se ele autorizou os posts ou foi quem chamou. O resumo da semana no servidor cita só quem autorizou.
+            Se você ligar os Linked Roles no Discord, o site guarda, criptografada, a permissão que o Discord dá para
+            atualizar suas partidas, vitórias e rating no seu perfil do servidor; ela some se você desligar no Discord.
           </li>
           <li>
             <strong>No seu navegador</strong> (armazenamento local, não são cookies de rastreamento): sua sessão, a
@@ -301,7 +305,11 @@ function BodyEn() {
             public profile on the site. If you turn on Discord direct messages in My account, the bot tells you when your
             tournament match is ready and when a friend invites you to a table. Whoever boosts the server and connected
             Discord is a supporter on the site while the boost lasts: the site only checks whether the boost is active and
-            never receives any payment data.
+            never receives any payment data. The "Call players on Discord" post updates with the table (seats, game in
+            progress, result); the winner's name only shows if they allowed posts or made the call. The weekly summary
+            on the server only names people who allowed it. If you turn on Linked Roles in Discord, the site keeps,
+            encrypted, the permission Discord gives to update your games, wins and rating on your server profile; it is
+            deleted if you turn it off in Discord.
           </li>
           <li>
             <strong>In your browser</strong> (local storage, not tracking cookies): your session, the key to your private

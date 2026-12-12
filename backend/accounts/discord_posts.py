@@ -323,10 +323,13 @@ def post_lfg(table, user) -> None:
         cache.delete(f"discord:lfg:t:{table.code}")
         raise LfgError("too_soon")
     try:
-        discord_api.post("procurando-mesa", lfg_body(table, user.username))
+        message = discord_api.post("procurando-mesa", lfg_body(table, user.username))
     except Exception:
         cache.delete_many([f"discord:lfg:t:{table.code}", f"discord:lfg:u:{user.pk}"])
         raise
+    from . import discord_tables
+
+    discord_tables.remember_lfg(table.code, message)  # o post se atualiza com a mesa
 
 
 # ---- imagens compartilhadas ------------------------------------------------------------------
@@ -513,3 +516,124 @@ def boost_thanks(linked: bool) -> dict:
                 f"Para ser apoiador **no site** também (selo, nome dourado, sleeves e fundo do campo), entre em "
                 f"{site()}/account e conecte o Discord em **Formas de entrar**: em até uma hora o apoio aparece lá.")
     return {"embeds": [{"title": "Obrigado pelo impulso!", "description": text, "color": GOLD}]}
+
+
+# ---- resumo da semana (#resultados-e-replays) ------------------------------------------------
+
+WEEKLY_HOUR = 10  # segunda-feira, a partir das 10h (horário de Brasília)
+MONTHS_PT = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro",
+             "outubro", "novembro", "dezembro"]
+
+
+def _week_bounds(now):
+    """Segunda 00:00 da semana passada e desta semana (horário local)."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    local = timezone.localtime(now)
+    this_monday = local.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=local.weekday())
+    return this_monday - timedelta(days=7), this_monday
+
+
+def weekly_data(start, end) -> dict:
+    """Os números da semana: partidas, top 5 em vitórias, a partida mais longa, o precon mais jogado e o líder do mês."""
+    from collections import Counter
+    from datetime import timedelta
+
+    from django.db.models import Count, Q
+
+    from tables.models import PlayerGameStats, TableResult, TableResultEntry
+
+    entries = TableResultEntry.objects.filter(result__finished_at__gte=start, result__finished_at__lt=end,
+                                              player__isnull=False)
+    top = list(
+        entries.values("player_id")
+        .annotate(wins=Count("id", filter=Q(won=True)), games=Count("id"))
+        .filter(wins__gt=0).order_by("-wins", "games")[:5]
+    )
+    longest, precons, seen = None, Counter(), set()
+    for row in PlayerGameStats.objects.filter(finished_at__gte=start, finished_at__lt=end).only("replay_id", "data"):
+        data = row.data or {}
+        deck = data.get("deck") or {}
+        if deck.get("kind") == "precon" and deck.get("name"):
+            precons[deck["name"]] += 1
+        if row.replay_id not in seen:
+            seen.add(row.replay_id)
+            if data.get("seconds") and (longest is None or data["seconds"] > longest["seconds"]):
+                longest = {"seconds": data["seconds"], "turns": data.get("turns") or 0}
+    # Líder do mês: o mês do fim da semana (na primeira semana do mês, o mês que acabou)
+    month_start = (end - timedelta(days=1)).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    leader = (
+        TableResultEntry.objects.filter(result__finished_at__gte=month_start, result__finished_at__lt=end,
+                                        player__isnull=False, won=True)
+        .values("player_id").annotate(wins=Count("id")).order_by("-wins").first()
+    )
+    return {
+        "games": TableResult.objects.filter(finished_at__gte=start, finished_at__lt=end).count(),
+        "top": top,
+        "longest": longest,
+        "precon": precons.most_common(1)[0] if precons else None,
+        "leader": leader,
+        "month": month_start.month,
+    }
+
+
+def weekly_body(start, end, data: dict) -> dict | None:
+    from datetime import timedelta
+
+    if not data["games"]:
+        return None
+    ids = [r["player_id"] for r in data["top"]] + ([data["leader"]["player_id"]] if data["leader"] else [])
+    names = _public_names(ids)
+
+    def who(uid):
+        return f"**{names[uid]}**" if uid in names else "*alguém que joga no anonimato*"
+
+    medals = ["🥇", "🥈", "🥉", "4º", "5º"]
+    lines = [f"{medals[i]} {who(r['player_id'])}: {r['wins']} vitória{'s' if r['wins'] != 1 else ''} em {r['games']} partida{'s' if r['games'] != 1 else ''}"
+             for i, r in enumerate(data["top"])]
+    fields = [{"name": "🏆 Mais vitórias", "value": "\n".join(lines) or "Ninguém venceu esta semana.", "inline": False}]
+    if data["longest"]:
+        minutes = round(data["longest"]["seconds"] / 60)
+        hours = f"{minutes // 60} h {minutes % 60:02d} min" if minutes >= 60 else f"{minutes} min"
+        fields.append({"name": "⏳ Partida mais longa", "value": f"{hours}, {data['longest']['turns']} turnos", "inline": True})
+    if data["precon"]:
+        fields.append({"name": "📦 Precon mais jogado", "value": f"{data['precon'][0]} ({data['precon'][1]}x)", "inline": True})
+    if data["leader"]:
+        fields.append({"name": f"👑 Líder de {MONTHS_PT[data['month'] - 1]}",
+                       "value": f"{who(data['leader']['player_id'])}, {data['leader']['wins']} vitórias", "inline": False})
+    last = end - timedelta(days=1)
+    return {
+        "embeds": [{
+            "title": f"📊 Resumo da semana ({start:%d/%m} a {last:%d/%m})",
+            "description": f"**{data['games']}** partida{'s' if data['games'] != 1 else ''} com vencedor nas mesas do Upkeeper.",
+            "url": f"{site()}/ranking", "color": GOLD, "fields": fields,
+            "footer": {"text": "Nomes só de quem autorizou em Minha conta. Ranking completo em upkeeper.online/ranking"},
+        }],
+        "allowed_mentions": {"parse": []},
+    }
+
+
+def weekly_summary(now=None) -> bool:
+    """De hora em hora: na segunda, a partir das 10h, posta o resumo da semana passada (uma vez)."""
+    from django.utils import timezone
+
+    now = now or timezone.now()
+    local = timezone.localtime(now)
+    if not discord_api.enabled() or local.weekday() != 0 or local.hour < WEEKLY_HOUR:
+        return False
+    start, end = _week_bounds(now)
+    year, week, _ = start.isocalendar()
+    key = f"weekly:{year}-{week:02d}"
+    if not _claim(key):
+        return False
+    body = weekly_body(start, end, weekly_data(start, end))
+    if body is None:
+        return False  # semana sem partidas: não posta nada (e não tenta de novo)
+    try:
+        discord_api.post("resultados-e-replays", body)
+    except Exception:
+        _unclaim(key)
+        raise
+    return True

@@ -91,6 +91,16 @@ export const account: Record<string, string> = {
   'Call players on Discord': 'Chamar no Discord',
   'Posts the image in the Upkeeper Discord server, with your username': 'Posta a imagem no servidor do Upkeeper no Discord, com o seu nome de usuário',
   'Post on Discord': 'Postar no Discord',
+  'Create a voice room': 'Criar sala de voz',
+  'Done! Your games, wins and rating now show on your Discord profile in the Upkeeper server.':
+    'Pronto! Suas partidas, vitórias e rating agora aparecem no seu perfil do Discord no servidor do Upkeeper.',
+  'This Discord is not connected to your account yet. Connect Discord above and try again from the server.':
+    'Este Discord ainda não está conectado à sua conta. Conecte o Discord aqui em cima e tente de novo pelo servidor.',
+  'Could not link with Discord. Try again in a moment.': 'Não deu para ligar com o Discord. Tente de novo daqui a pouco.',
+  'Open the voice room': 'Abrir a sala de voz',
+  'A voice channel just for this table in the Upkeeper server. It disappears when the table closes.':
+    'Um canal de voz só desta mesa no servidor do Upkeeper. Some quando a mesa fecha.',
+  'Practice tables have no voice room.': 'Mesa de treino não tem sala de voz.',
   'Notify me by Discord direct message': 'Avisar por mensagem direta no Discord',
   'The Upkeeper bot tells you when your tournament match is ready and when a friend invites you to a table. You need to be in the Upkeeper server.':
     'O bot do Upkeeper avisa quando sua partida de torneio está pronta e quando um amigo te convida para uma mesa. Você precisa estar no servidor do Upkeeper.',

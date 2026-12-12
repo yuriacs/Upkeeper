@@ -8,12 +8,15 @@ Mesas salvas que expiraram com o servidor parado são apagadas ao serem abertas 
 """
 
 import asyncio
+import logging
 import time
 
 from channels.db import database_sync_to_async
 from channels.layers import get_channel_layer
 
 from . import state, store
+
+log = logging.getLogger(__name__)
 
 SWEEP_EVERY = 30  # segundos
 CLOSE_CODE = 4410  # código de fechamento do WebSocket: mesa encerrada
@@ -46,6 +49,12 @@ async def close_table(code: str, reason: str, by: str | None = None) -> None:
     """Tira a mesa da memória e do banco e avisa quem está conectado (eles saem com o código 4410)."""
     table = state.TABLES.pop(code, None)
     if table is not None:
+        try:
+            from accounts import discord_tables
+
+            discord_tables.table_closed(table, reason)  # post do Discord com o resultado; sala de voz some
+        except Exception:
+            log.warning("discord: falha ao avisar o fim da mesa %s", code, exc_info=True)
         # Uma gravação que já esteja rodando em outra thread salva a marca e a mesa não volta
         table.data["closed"] = True
         # Treino não conta para nada (horas, rever); conquistas só numa partida com vencedor (finish_game)
