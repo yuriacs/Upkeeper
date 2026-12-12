@@ -141,6 +141,12 @@ function BodyPt() {
             quem tem conta e já jogou pelo menos 3 partidas com resultado marcado. E-mail e outros dados nunca aparecem.
           </li>
           <li>
+            <strong>Nome nos posts do Upkeeper</strong> (redes sociais e servidor do Discord) e <strong>mural de
+            apoiadores</strong> vêm ligados: seu nome de usuário (e, no mural, sua foto) pode aparecer neles. Para não
+            aparecer, desligue em Minha conta a qualquer momento. Quando aparece abaixo “quem autorizou”, vale quem
+            está com a opção ligada.
+          </li>
+          <li>
             O <strong>rever</strong> de uma partida é só de quem jogou, até um dos jogadores ligar o link público. Quem
             tiver esse link vê a partida (cartas, vida e o que aconteceu, sem o chat); aparecem o nome de usuário de
             quem ligou e o de quem autorizou o nome nos posts do Upkeeper, e os outros ficam como “Jogador 2”,
@@ -345,6 +351,12 @@ function BodyEn() {
           <li>
             The public <strong>Ranking</strong> shows only the username and the number of games and wins of account
             holders who have played at least 3 games with a recorded result. Email and other data never appear.
+          </li>
+          <li>
+            <strong>Name in Upkeeper posts</strong> (social media and the Discord server) and the <strong>supporters
+            wall</strong> are on by default: your username (and, on the wall, your photo) can appear there. To stay out,
+            turn them off in My account at any time. Wherever this page says someone “allowed” it, it means the option
+            is on.
           </li>
           <li>
             A game's <strong>replay</strong> is only for the people who played it, until one of them turns on the public

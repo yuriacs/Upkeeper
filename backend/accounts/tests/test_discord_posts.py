@@ -112,6 +112,7 @@ class DiscordPostsTests(TestCase):
         self.assertEqual(discord_posts.sync_tournament(t.pk), 0)
 
     def test_champion_name_only_with_opt_in(self):
+        PrivateProfile.objects.update(social_opt_in=False)  # padrão é ligado: o teste quer quem desligou
         t = self.bracket()
         services.start(t)
         t.refresh_from_db()

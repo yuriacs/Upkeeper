@@ -63,7 +63,7 @@ class PrivateProfile(models.Model):
     # Última troca do nome de usuário (no máximo uma a cada USERNAME_COOLDOWN, ver views.me_username)
     username_changed_at = models.DateTimeField(null=True, blank=True, editable=False)
     # Autorizou o nome de usuário a aparecer nos posts do Upkeeper nas redes sociais (ranking etc.)
-    social_opt_in = models.BooleanField(default=False)
+    social_opt_in = models.BooleanField(default=True)  # ligado por padrão (12/12); a pessoa desliga em Minha conta
     # Quer receber avisos (partida de torneio pronta, convite para mesa) por mensagem direta no
     # Discord, pelo bot do servidor do Upkeeper (accounts/discord_posts.py). Precisa do Discord ligado.
     discord_dm = models.BooleanField(default=False)
@@ -188,7 +188,7 @@ class Supporter(models.Model):
     times = models.PositiveIntegerField("ativações", default=0)
     # Escolhas do próprio apoiador (ficam guardadas se o apoio vencer e voltam quando renovar)
     sleeve = models.CharField("sleeve", max_length=20, blank=True)
-    on_wall = models.BooleanField("aparece no mural", default=False)
+    on_wall = models.BooleanField("aparece no mural", default=True)  # ligado por padrão (12/12)
     # Soma das doações em centavos (digitada pelo admin ao ativar): só o total, sem cada doação
     total_cents = models.PositiveIntegerField("total doado (centavos)", default=0)
     # Fundador: selo permanente, não vence (supporter.FOUNDER_UNTIL e FOUNDER_TOTAL_CENTS)

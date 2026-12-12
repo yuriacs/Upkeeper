@@ -135,7 +135,7 @@ function SocialOptInCard() {
       <span>
         <span className="block font-semibold">{t('Show my name in Upkeeper’s social media posts')}</span>
         <span className="block text-sm text-parchment/60">
-          {t('Weekly rankings, highlights and tournament champions on Instagram, X and the Upkeeper Discord server can mention your username. Off by default; you can turn it off at any time.')}
+          {t('Weekly rankings, highlights and tournament champions on Instagram, X and the Upkeeper Discord server can mention your username. On by default; you can turn it off at any time.')}
         </span>
         {save.isError && <span className="block text-sm text-red-400">{save.error.message}</span>}
       </span>

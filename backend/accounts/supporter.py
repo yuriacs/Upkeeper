@@ -437,7 +437,7 @@ def info(user) -> dict:
         "lifetime": row is not None and row.lifetime,
         "ever": row is not None and (row.times > 0 or row.total_cents > 0 or row.founder_at is not None),
         "sleeve": row.sleeve if row else "",
-        "on_wall": row.on_wall if row else False,
+        "on_wall": row.on_wall if row else True,
         "playmat": playmat_url(user),
         "days": DAYS,
         "total_cents": row.total_cents if row else 0,

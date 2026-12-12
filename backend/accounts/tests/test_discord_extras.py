@@ -102,6 +102,7 @@ class DiscordTablesTests(TestCase):
     # ---- post ao vivo ------------------------------------------------------------------------
 
     def test_lfg_post_follows_the_table(self):
+        PrivateProfile.objects.update(social_opt_in=False)  # padrão é ligado: o teste quer quem desligou
         t = self.table()
         self.assertEqual(self.post("/api/tables/VOZ1/discord/").status_code, 200)
         discord_tables.table_changed(t)
@@ -161,7 +162,7 @@ class WeeklySummaryTests(TestCase):
         self.addCleanup(p.stop)
         self.ana = User.objects.create_user("ana", password="x" * 12)
         self.bia = User.objects.create_user("bia", password="x" * 12)
-        PrivateProfile.objects.filter(user=self.ana).update(social_opt_in=True)
+        PrivateProfile.objects.filter(user=self.bia).update(social_opt_in=False)
 
     def game(self, when, winner, loser):
         r = TableResult.objects.create(turns=8)

@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.authtoken.models import Token
 
+from accounts.models import PrivateProfile
 from tables import state, store, views
 from tables.models import GameReplay
 
@@ -182,6 +183,7 @@ class ReplayTests(TestCase):
         self.assertEqual(new["players"], [{"name": "ana", "deck": "Deck de ana"}, {"name": "beto", "deck": "Deck de beto"}])
 
     def test_public_link(self):
+        PrivateProfile.objects.update(social_opt_in=False)  # padrão é ligado: o teste quer quem desligou
         from accounts.serializers import profile_of
 
         self.play()

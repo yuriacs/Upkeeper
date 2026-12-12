@@ -9,6 +9,7 @@ from django.test import TestCase
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
+from accounts.models import PrivateProfile
 from accounts.serializers import profile_of
 from achievements.models import UserAchievement
 from decks.models import Card, Deck, Draw, DrawEntry, Edition
@@ -179,6 +180,7 @@ class RecapApiTests(TestCase):
         self.auth = {"HTTP_AUTHORIZATION": f"Token {Token.objects.create(user=ana).key}"}
 
     def test_personal_recap(self):
+        PrivateProfile.objects.filter(user=self.beto).update(social_opt_in=False)  # padrão é ligado; o caio continua
         data = self.client.get("/api/recap/2026/me/", **self.auth).json()
         self.assertEqual((data["games"], data["wins"], data["seconds"], data["days"]), (6, 3, 7200, 6))
         self.assertEqual((data["opponents"], data["streak"], data["first_game"]), (3, 2, "2026-10-20"))

@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.authtoken.models import Token
 
+from accounts.models import PrivateProfile
 from accounts.serializers import profile_of
 from decks.models import Card, Deck, DeckCard, Edition
 from social import drafts
@@ -42,6 +43,7 @@ class SocialTests(TestCase):
         return {"HTTP_AUTHORIZATION": f"Token {Token.objects.get_or_create(user=user)[0].key}"}
 
     def test_feed_only_shows_players_who_opted_in(self):
+        PrivateProfile.objects.update(social_opt_in=False)  # padrão é ligado: o teste quer quem desligou
         data = week_feed()
         self.assertEqual(data["numbers"]["games"], 1)
         self.assertEqual(data["top_commanders"][0]["name"], "Giada, Font of Hope")
@@ -68,6 +70,7 @@ class SocialTests(TestCase):
         self.assertEqual(SocialPost.objects.count(), 2)
 
     def test_month_champion_post_only_with_consent(self):
+        PrivateProfile.objects.update(social_opt_in=False)  # padrão é ligado: o teste quer quem desligou
         from datetime import timedelta
 
         from django.utils import timezone

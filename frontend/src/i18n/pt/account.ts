@@ -461,8 +461,8 @@ export const account: Record<string, string> = {
   'Open-table game': 'Mesa aberta',
   // pages/SocialPage e AccountPage (redes sociais: painel de posts e autorização do nome)
   'Show my name in Upkeeper’s social media posts': 'Mostrar meu nome nos posts do Upkeeper nas redes sociais',
-  'Weekly rankings, highlights and tournament champions on Instagram, X and the Upkeeper Discord server can mention your username. Off by default; you can turn it off at any time.':
-    'Rankings da semana, destaques e campeões de torneio no Instagram, no X e no servidor do Upkeeper no Discord podem citar seu nome de usuário. Desligado por padrão; dá para desligar quando quiser.',
+  'Weekly rankings, highlights and tournament champions on Instagram, X and the Upkeeper Discord server can mention your username. On by default; you can turn it off at any time.':
+    'Rankings da semana, destaques e campeões de torneio no Instagram, no X e no servidor do Upkeeper no Discord podem citar seu nome de usuário. Ligado por padrão; dá para desligar quando quiser.',
   'Social media posts': 'Posts das redes sociais',
   'Social media': 'Redes sociais',
   'Drafts': 'Rascunhos',

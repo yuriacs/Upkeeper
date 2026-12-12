@@ -15,6 +15,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
+        en: 'Your username in Upkeeper posts (social media and Discord) and on the supporters wall is now on by default. Don’t want to appear? Turn it off in My account.',
+        pt: 'Seu nome de usuário nos posts do Upkeeper (redes sociais e Discord) e no mural de apoiadores agora vem ligado. Não quer aparecer? Desligue em Minha conta.',
+      },
+      {
+        tag: 'site',
         en: 'Leagues: all rounds are drawn when the tournament starts, so each pod plays whenever its players can, in any order. The page shows how many games have been played.',
         pt: 'Ligas: todas as rodadas são sorteadas quando o torneio começa, e cada pod joga quando o pessoal puder, em qualquer ordem. A página mostra quantas partidas já foram jogadas.',
       },
