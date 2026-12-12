@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
+        en: 'Sharing a deck link on WhatsApp, Discord, X or Telegram now shows a preview with the commander and a summary of the deck (colors, cards, bracket, power and price).',
+        pt: 'Compartilhar o link de um deck no WhatsApp, Discord, X ou Telegram agora mostra uma prévia com o comandante e um resumo do deck (cores, cartas, bracket, poder e valor).',
+      },
+      {
+        tag: 'site',
         en: 'New for supporters: a banner on your public profile, the poll of the month on the Support page (the result goes to #novidades), a supporters-only channel on Discord, the Founder badge in the ranking and at the table, and credit here in the news when your idea becomes a feature.',
         pt: 'Novidades para apoiadores: banner no perfil público, enquete do mês na página Apoie (o resultado sai no #novidades), canal só de apoiadores no Discord, selo de Fundador no ranking e na mesa, e crédito aqui nas novidades quando a sua ideia vira recurso.',
       },
