@@ -133,3 +133,12 @@ class MercadoPagoPixTests(TestCase):
 
     def test_providers_flag(self):
         self.assertTrue(self.client.get("/api/auth/oauth/providers/").json()["pix_auto"])
+
+
+class TokenTests(TestCase):
+    def test_token_is_cleaned_and_shape_hides_it(self):
+        with override_settings(MERCADOPAGO_ACCESS_TOKEN='  "Bearer APP_USR-123-456-abc-789"\n'):
+            self.assertEqual(mercadopago.token(), "APP_USR-123-456-abc-789")
+            self.assertNotIn("abc", mercadopago.token_shape())
+        with override_settings(MERCADOPAGO_ACCESS_TOKEN="APP_USR-1b2c3d4e-0000-4111-8222-123456789abc"):
+            self.assertIn("Public Key", mercadopago.token_shape())

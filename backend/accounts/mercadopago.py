@@ -39,11 +39,27 @@ class PixError(Exception):
 
 
 def enabled() -> bool:
-    return bool(settings.MERCADOPAGO_ACCESS_TOKEN)
+    return bool(token())
+
+
+def token() -> str:
+    """O Access Token como foi colado no Render, sem espaços, aspas ou um "Bearer" na frente."""
+    raw = settings.MERCADOPAGO_ACCESS_TOKEN.strip().strip("\"'").strip()
+    return raw[7:].strip() if raw.lower().startswith("bearer ") else raw
+
+
+def token_shape() -> str:
+    """Para o log, sem mostrar o token: o começo e o formato (Access Token ou Public Key)."""
+    import re
+
+    value = token()
+    if re.fullmatch(r"(APP_USR|TEST)-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", value):
+        return "parece a Public Key, não o Access Token"
+    return f"começa com {value[:8]!r}, {len(value)} caracteres"
 
 
 def _call(method: str, path: str, body: dict | None = None, idempotency: str | None = None) -> tuple[int, dict]:
-    headers = {"Authorization": f"Bearer {settings.MERCADOPAGO_ACCESS_TOKEN}", "Content-Type": "application/json"}
+    headers = {"Authorization": f"Bearer {token()}", "Content-Type": "application/json"}
     if idempotency:
         headers["X-Idempotency-Key"] = idempotency
     data = json.dumps(body).encode() if body is not None else None
@@ -103,7 +119,8 @@ def create_charge(user, amount_cents: int, gift_to=None) -> dict:
     status, data = _call("POST", "/v1/payments", body, idempotency=str(uuid.uuid4()))
     pix = (data.get("point_of_interaction") or {}).get("transaction_data") or {}
     if status not in (200, 201) or not pix.get("qr_code"):
-        log.error("mercadopago: Pix não criado (HTTP %s): %s", status, data.get("message") or data.get("error"))
+        log.error("mercadopago: Pix não criado (HTTP %s): %s%s", status, data.get("message") or data.get("error"),
+                  f" (token: {token_shape()})" if status == 401 else "")
         charge.delete()
         raise PixError("unavailable")
     charge.mp_id = str(data["id"])
