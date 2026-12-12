@@ -55,16 +55,24 @@ export function DiscordLfgButton({ code }: { code: string }) {
       <p className="text-xs text-parchment/55">
         {t('Not enough friends online? Call players in the Upkeeper Discord server (your username shows there).')}
       </p>
-      <button onClick={() => call.mutate()} disabled={call.isPending || call.isSuccess} className={DISCORD}>
-        {call.isSuccess ? <Check className="h-4 w-4" aria-hidden /> : <ProviderLogo provider="discord" />}
-        {call.isSuccess ? t('Posted on Discord') : t('Call players on Discord')}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button onClick={() => call.mutate()} disabled={call.isPending || call.isSuccess} className={DISCORD}>
+          {call.isSuccess ? <Check className="h-4 w-4" aria-hidden /> : <ProviderLogo provider="discord" />}
+          {call.isSuccess ? t('Posted on Discord') : t('Call players on Discord')}
+        </button>
+        <button onClick={() => voice.mutate()} disabled={voice.isPending} className={DISCORD}>
+          <Mic className="h-4 w-4" aria-hidden />
+          {voice.data ? t('Open the voice room') : t('Create a voice room')}
+        </button>
+      </div>
       {call.isError && <p className="text-xs text-red-400">{errorText(t, call.error.message)}</p>}
-      <button onClick={() => voice.mutate()} disabled={voice.isPending} className={`${DISCORD} ml-0`}>
-        <Mic className="h-4 w-4" aria-hidden />
-        {voice.data ? t('Open the voice room') : t('Create a voice room')}
-      </button>
-      {voice.isError && <p className="text-xs text-red-400">{errorText(t, voice.error.message)}</p>}
+      {voice.isError && (
+        <p className="text-xs text-red-400">
+          {['not_seated', 'practice'].includes(voice.error.message)
+            ? errorText(t, voice.error.message)
+            : t('Could not create the voice room now. Try again in a moment.')}
+        </p>
+      )}
       <p className="text-[0.7rem] text-parchment/45">
         {t('A voice channel just for this table in the Upkeeper server. It disappears when the table closes.')}
       </p>

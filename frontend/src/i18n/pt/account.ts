@@ -92,6 +92,7 @@ export const account: Record<string, string> = {
   'Posts the image in the Upkeeper Discord server, with your username': 'Posta a imagem no servidor do Upkeeper no Discord, com o seu nome de usuário',
   'Post on Discord': 'Postar no Discord',
   'Create a voice room': 'Criar sala de voz',
+  'Could not create the voice room now. Try again in a moment.': 'Não deu para criar a sala de voz agora. Tente de novo daqui a pouco.',
   'Done! Your games, wins and rating now show on your Discord profile in the Upkeeper server.':
     'Pronto! Suas partidas, vitórias e rating agora aparecem no seu perfil do Discord no servidor do Upkeeper.',
   'This Discord is not connected to your account yet. Connect Discord above and try again from the server.':

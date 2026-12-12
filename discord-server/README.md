@@ -81,6 +81,8 @@ O que o site faz no servidor:
   `https://choose-at-random.onrender.com/api/discord/linked-roles/callback/`. Rode o script (ele registra
   partidas, vitórias e rating). No servidor: Configurações > Cargos > um cargo > Links > Adicionar requisito >
   Upkeeper (ex.: Partidas ≥ 10).
+  Esses cargos ficam fora do `layout.py`: com requisito ligado o Discord marca o cargo como gerenciado por
+  conexão, o script não enxerga e criaria um repetido. Hoje: Partidas ≥ 10, Veterano, Vencedor, Elite.
 - **#mod-log**: denúncia de imagem nova, mesa virtual travada e banco do Neon em 80%, 90% e 100% do mês.
 - **Mensagens diretas**: quem ativa em Minha conta recebe "sua partida do torneio está pronta" e
   "fulano te convidou para a mesa".
