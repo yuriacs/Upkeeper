@@ -20,8 +20,15 @@ from tables import closer, state, store
 
 from . import board
 
-WAIT_MAX = 8.0
+WAIT_MAX = 45.0  # longo: cada volta do wait_for é uma resposta do modelo, que gasta a assinatura da pessoa
 WAIT_STEP = 0.4
+WAIT_EVENTS = 30
+# O que acorda a IA no wait_for: o que ela pode ter de responder. O resto (virar, comprar, mover...)
+# chega junto em "events" quando ela acorda; acordar a cada ação do dono gastava a assinatura à toa.
+WAKE = {
+    "chat", "turn", "signal", "cast", "ability", "target", "symbol", "life", "poison", "cmd_damage",
+    "control", "control_ask", "concede", "game_over", "new_game", "restart", "end_request", "close_request",
+}
 LOOK_MAX = 30
 ZONES = ("hand", "battlefield", "graveyard", "exile", "library", "command")
 
@@ -34,6 +41,10 @@ death is something you do with a tool, and every rule is yours to follow, like a
 
 How to play:
 - Start with get_assignment. Then loop: wait_for (it returns when something happens), get_board, act.
+- wait_for can take up to 45 seconds: call it ONE at a time, never several at once. It wakes you only \
+for things you may answer (your turn, chat, spells, attacks, targets, life changes, Alert); your \
+owner's other actions come along in its events. If nothing concerns you, call wait_for again \
+without reading the board.
 - Read get_board before every decision. It shows only what an opponent could see: your hand, every \
 battlefield, graveyards, exile, the stack, life totals and the recent log. Never guess hidden cards.
 - Card tools take the card id AND its exact name (title) from get_board. A wrong name is refused.
@@ -71,10 +82,10 @@ TOOLS = [
      _schema()),
     ("get_board", "The whole table from your seat, as text: at a glance (mana sources, land played), you, your "
      "opponent, the stack and the recent log. Read it before every decision.", _schema()),
-    ("wait_for", "Wait (up to timeout_s, at most 8) until something you should react to happens: your turn, your "
-     "owner acting or chatting, a hold. Pass the cursor from the previous result as since. Returns still_waiting "
-     "when nothing happened: call it again.",
-     _schema({"since": {"type": "integer", "minimum": 0}, "timeout_s": {"type": "number", "minimum": 0, "maximum": 8}})),
+    ("wait_for", "Wait (up to timeout_s, default and at most 45) until something you may react to happens: your "
+     "turn, chat, a spell, an attack or target, a life change, a hold. Call it one at a time, never in parallel. "
+     "Pass the cursor from the previous result as since. Returns still_waiting when nothing happened: call it again.",
+     _schema({"since": {"type": "integer", "minimum": 0}, "timeout_s": {"type": "number", "minimum": 0, "maximum": 45}})),
     ("draw", "Draw cards from your library to your hand.",
      _schema({"count": {"type": "integer", "minimum": 1, "maximum": 20}})),
     ("mulligan", "Shuffle your hand into your library and draw 7 again.", _schema()),
@@ -252,7 +263,8 @@ async def _wait(user: dict, since, timeout_s) -> dict:
         if first is None:
             first = hold
         events = [e for e in t.data["log"] if e["id"] > since and e.get("seat") != my_seat]
-        changed = since == 0 or bool(events) or hold != first
+        over = t.data.get("result") is not None
+        changed = since == 0 or over or hold != first or any(e["kind"] in WAKE for e in events)
         if changed or loop.time() >= deadline:
             turn = t.data["turn"]
             return {
@@ -263,7 +275,7 @@ async def _wait(user: dict, since, timeout_s) -> dict:
                 "turn": turn.get("number"),
                 "phase": turn.get("phase"),
                 "blocked": blocked(t),
-                "events": board.log_lines(events[-20:]) if since else [],
+                "events": board.log_lines(events[-WAIT_EVENTS:]) if since else [],
             }
         await asyncio.sleep(WAIT_STEP)
 
@@ -297,10 +309,13 @@ async def call(user: dict, name: str, args: dict) -> object:
         raise Refused(BLOCKED[why])
     if why == "finished":
         raise Refused(BLOCKED[why])
+    before = _field(t, seat_id)
     try:
         out = _act(t, seat_id, name, args)
     except state.ActionError as err:
         raise Refused(MESSAGES.get(err.code, f"Refused ({err.code}).")) from None
+    if name != "concede" and _field(t, seat_id) != before:
+        t.arrange(seat_id, log=False)  # carta entrou ou saiu: o campo da IA se organiza sozinho
     if name == "concede":
         if out is not None:  # sobrou um lado: a partida acabou, o dono venceu
             t.end_game(seat_id, out)
@@ -310,6 +325,16 @@ async def call(user: dict, name: str, args: dict) -> object:
     t.back_from_afk(seat_id)
     await _commit(t)
     return out if out is not None else "Done."
+
+
+def _field(t: state.Table, uid: int) -> set[str]:
+    """Cartas no campo controladas pela IA (fora da zona do comandante)."""
+    return {
+        i["id"]
+        for s in t.data["seats"].values()
+        for i in s["zones"]["battlefield"]
+        if (i.get("controller") or s["user_id"]) == uid and i.get("slot") is None
+    }
 
 
 def _act(t: state.Table, uid: int, name: str, a: dict):

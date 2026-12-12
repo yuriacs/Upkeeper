@@ -170,6 +170,15 @@ class PilotGameTests(TransactionTestCase):
         ok, _ = await tool(key, "resolve")
         self.assertTrue(ok)
         self.assertIn(bear, [i["id"] for i in seat["zones"]["battlefield"]])
+        # Mais cartas no campo: o campo da IA se organiza sozinho (nada empilhado), sem linha no registro
+        pool = seat["zones"]["hand"] + seat["zones"]["library"]
+        for c in [c for c in pool if seat["cards"][c]["name"] == "Forest"][:2]:
+            ok, _ = await tool(key, "move_card", card=c, title="Forest", to="battlefield")
+            self.assertTrue(ok)
+        spots = [(i["x"], i["y"]) for i in seat["zones"]["battlefield"] if i.get("slot") is None]
+        self.assertEqual(len(spots), 3)
+        self.assertEqual(len(set(spots)), 3)
+        self.assertNotIn("arrange", [e["kind"] for e in t.data["log"]])
         ok, _ = await tool(key, "tap_card", card=bear, title="Bear", tapped=True)
         self.assertTrue(ok)
         ok, _ = await tool(key, "target", card=bear, title="Bear", to_player="owner")
@@ -179,7 +188,13 @@ class PilotGameTests(TransactionTestCase):
         self.assertEqual(seat["life"], 37)
         await self.latest(a)
 
-        # Ana fala no chat: o wait_for acorda com a mensagem
+        # Ana compra uma carta: isso não acorda a IA (chega junto quando ela acordar)
+        cursor = t.data["seq"]
+        await a.send_json_to({"type": "draw", "n": 1})
+        await self.latest(a)
+        ok, out = await tool(key, "wait_for", since=cursor, timeout_s=0.5)
+        self.assertTrue(out["still_waiting"])
+        # Ana fala no chat: o wait_for acorda com a mensagem (e a compra de antes)
         await a.send_json_to({"type": "chat", "text": "bloqueio com nada"})
         await self.latest(a)
         ok, out = await tool(key, "wait_for", since=cursor, timeout_s=1)

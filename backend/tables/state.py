@@ -2843,11 +2843,12 @@ class Table:
         free = next((spot for spot in spots if not crowd(spot)), None)
         return free or min(spots, key=crowd)
 
-    def arrange(self, user_id: int) -> None:
+    def arrange(self, user_id: int, log: bool = True) -> None:
         """
         Organiza o seu campo: criaturas na fileira de cima (depois da zona do comandante), outras
         permanentes no meio e terrenos embaixo (perto de você), cada fileira centralizada, iguais
         lado a lado. Comandantes na zona do comandante, cartas travadas e presas ficam onde estão.
+        `log=False`: sem linha no registro (a IA do treino organiza o campo dela a cada jogada).
         """
         seat = self._require(user_id)
         owners = {s["user_id"]: s for s in self.data["seats"].values()}
@@ -2873,7 +2874,8 @@ class Table:
             blocked = [lx for lx, ly in locked if abs(ly - y) < LOCK_GAP_Y]
             for x, (_, item) in zip(_row_spots(len(row), x0, blocked), row):
                 item["x"], item["y"] = round(x, 4), y
-        self._log(seat, "arrange")
+        if log:
+            self._log(seat, "arrange")
 
     def _cmd_slot(self, seat: dict, skip: dict | None = None) -> int:
         """Primeira vaga livre na zona do comandante deste jogador."""
