@@ -224,7 +224,7 @@ function BodyPt() {
           o número do pagamento até ele ser pago ou vencer, e então ativa os enfeites sozinho e apaga tudo isso. O
           nome e o CPF de quem paga ficam com o Mercado Pago e o banco; o site não recebe, e manda ao Mercado Pago um
           e-mail do próprio site no lugar do seu. Da doação, guardamos só o total somado, para o selo de Fundador: nada de cada doação, nome no banco
-          ou e-mail. Doar só libera enfeites; tudo de Magic no site continua grátis para todos.
+          ou e-mail. Doar libera enfeites e a Minha IA (um oponente de treino jogado pela sua própria IA); todo o resto de Magic no site continua grátis para todos.
         </p>
       </Section>
 
@@ -443,7 +443,7 @@ function BodyEn() {
           and CPF stay with Mercado Pago and the bank; the site never receives them, and it gives Mercado Pago an email
           address of its own instead of yours. From donations
           we keep only the summed total, for the Founder badge: nothing about each donation, bank name or email.
-          Donating only unlocks cosmetics; everything about Magic on the site stays free for everyone.
+          Donating unlocks cosmetics and My AI (a practice opponent played by your own AI); everything else about Magic on the site stays free for everyone.
         </p>
       </Section>
 

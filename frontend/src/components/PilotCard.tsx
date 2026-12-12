@@ -1,8 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, Check, Copy, KeyRound, Trash2 } from 'lucide-react'
+import { Bot, Check, Copy, Heart, KeyRound, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api, apiUrl } from '../lib/api'
 import { useT } from '../lib/i18n'
+
+type PilotState = Awaited<ReturnType<typeof api.pilotKey>>
 
 /** Endereço do servidor MCP da IA (o backend; em desenvolvimento, o mesmo endereço do site) */
 const mcpUrl = () => new URL(apiUrl('/api/mcp'), window.location.origin).href
@@ -38,6 +41,8 @@ function CopyBox({ text, label }: { text: string; label: string }) {
 /**
  * Minha IA (beta): a chave com que o assistente da pessoa (Claude, ChatGPT...) joga o segundo lugar
  * da mesa de treino pelo servidor MCP do Upkeeper. A chave aparece uma vez só, ao criar.
+ * Só apoiadores com o apoio ativo (o servidor confere): com o apoio vencido a chave fica guardada,
+ * para de valer e volta a valer ao renovar.
  */
 export default function PilotCard() {
   const t = useT()
@@ -50,7 +55,10 @@ export default function PilotCard() {
     mutationFn: (n: string) => api.createPilotKey(n),
     onSuccess: (made) => {
       setFresh(made.key)
-      qc.setQueryData(['pilot-key'], { pilot: { name: made.name, prefix: made.prefix, created_at: made.created_at } })
+      qc.setQueryData(['pilot-key'], (old: PilotState | undefined) => ({
+        allowed: old?.allowed ?? true,
+        pilot: { name: made.name, prefix: made.prefix, created_at: made.created_at },
+      }))
     },
   })
   const revoke = useMutation({
@@ -58,10 +66,11 @@ export default function PilotCard() {
     onSuccess: () => {
       setFresh(null)
       setConfirmDelete(false)
-      qc.setQueryData(['pilot-key'], { pilot: null })
+      qc.setQueryData(['pilot-key'], (old: PilotState | undefined) => ({ allowed: old?.allowed ?? false, pilot: null }))
     },
   })
   const pilot = current.data?.pilot
+  const allowed = current.data?.allowed === true
   const key = fresh ?? 'upk_ai_…'
   const command = `claude mcp add --transport http upkeeper ${mcpUrl()} --header "Authorization: Bearer ${key}"`
 
@@ -82,7 +91,24 @@ export default function PilotCard() {
         </p>
       </div>
 
-      {!pilot && !current.isLoading && (
+      {current.data && !allowed && (
+        <div className="space-y-1.5 rounded-md border border-gold/30 bg-gold/5 p-3 text-sm">
+          <p className="text-parchment/80">
+            {pilot
+              ? t('Your support has ended, so your AI is paused. Your key is kept and works again when you renew.')
+              : t('My AI is for supporters: any donation unlocks it while your support lasts.')}
+          </p>
+          <Link
+            to="/support"
+            className="inline-flex items-center gap-1.5 font-semibold text-gold hover:underline"
+          >
+            <Heart className="h-3.5 w-3.5" aria-hidden />
+            {t('Become a supporter')}
+          </Link>
+        </div>
+      )}
+
+      {allowed && !pilot && (
         <form
           className="flex flex-wrap gap-2"
           onSubmit={(e) => {
@@ -113,14 +139,16 @@ export default function PilotCard() {
           <span className="font-semibold text-parchment">{pilot.name}</span>
           <code className="text-xs text-parchment/50">{pilot.prefix}…</code>
           <span className="ml-auto flex gap-2">
-            <button
-              type="button"
-              onClick={() => create.mutate(pilot.name)}
-              disabled={create.isPending}
-              className="rounded-md border border-line px-2.5 py-1 text-xs text-parchment/80 hover:border-gold hover:text-gold"
-            >
-              {t('New key')}
-            </button>
+            {allowed && (
+              <button
+                type="button"
+                onClick={() => create.mutate(pilot.name)}
+                disabled={create.isPending}
+                className="rounded-md border border-line px-2.5 py-1 text-xs text-parchment/80 hover:border-gold hover:text-gold"
+              >
+                {t('New key')}
+              </button>
+            )}
             {confirmDelete ? (
               <button
                 type="button"
@@ -159,7 +187,7 @@ export default function PilotCard() {
         <p className="text-sm text-red-400">{(create.error ?? revoke.error)?.message}</p>
       )}
 
-      {pilot && (
+      {pilot && allowed && (
         <details className="group text-sm">
           <summary className="cursor-pointer text-gold hover:underline">{t('How to play against it')}</summary>
           <ol className="mt-2 list-decimal space-y-2.5 pl-5 text-parchment/75">

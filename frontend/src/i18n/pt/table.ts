@@ -1117,4 +1117,5 @@ export const table: Record<string, string> = {
   'not connected': 'desconectada',
   'Take it back': 'Pegar de volta',
   'Create your AI first: My account → My AI.': 'Crie a sua IA antes: Minha conta → Minha IA.',
+  'My AI is for supporters: see the Support page.': 'A Minha IA é para apoiadores: veja a página Apoie.',
 }

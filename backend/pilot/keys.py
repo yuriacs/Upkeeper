@@ -4,6 +4,10 @@ Chave da IA: criar, trocar, apagar e achar a conta pela chave.
 A chave (`upk_ai_...`) só existe em texto na resposta de quem a criou; o banco guarda o SHA-256.
 Achar a conta pela chave passa por um cache na memória (o servidor tem um processo só): a IA chama
 o servidor a cada poucos segundos e não pode manter o Neon acordado.
+
+Só apoiadores com o apoio ativo usam a IA (criar a chave, entregar o lugar e chamar o servidor).
+Quando o apoio vence, a chave fica guardada mas para de valer (em até CACHE_SECONDS) e volta a
+valer se a pessoa renovar.
 """
 
 import hashlib
@@ -12,6 +16,8 @@ import time
 
 from channels.db import database_sync_to_async
 from django.db import transaction
+
+from accounts import supporter
 
 from .models import PilotKey
 
@@ -30,6 +36,11 @@ def clean_name(name) -> str | None:
         return None
     name = " ".join(name.split())[:NAME_MAX]
     return name or None
+
+
+def allowed(user) -> bool:
+    """Pode usar a Minha IA: apoiador com o apoio ativo."""
+    return supporter.is_active(user)
 
 
 def create(user, name: str) -> tuple[PilotKey, str]:
@@ -58,7 +69,7 @@ def revoke(user) -> None:
 
 def _lookup(key_hash: str) -> dict | None:
     row = PilotKey.objects.select_related("user").filter(key_hash=key_hash).first()
-    if row is None or not row.user.is_active:
+    if row is None or not row.user.is_active or not allowed(row.user):
         return None
     return {"user_id": row.user_id, "username": row.user.username, "name": row.name}
 
@@ -79,11 +90,18 @@ async def owner_of(key: str) -> dict | None:
     return found
 
 
+class NotAllowed(Exception):
+    """A conta não é apoiadora (ou o apoio venceu)."""
+
+
 @database_sync_to_async
 def _name_of(user_id: int) -> str | None:
-    return PilotKey.objects.filter(user_id=user_id).values_list("name", flat=True).first()
+    row = PilotKey.objects.select_related("user").filter(user_id=user_id).first()
+    if row is not None and not allowed(row.user):
+        raise NotAllowed
+    return row.name if row else None
 
 
 async def pilot_name(user_id: int) -> str | None:
-    """Nome da IA da conta (None: a conta não criou uma)."""
+    """Nome da IA da conta (None: a conta não criou uma; NotAllowed: não é apoiadora)."""
     return await _name_of(user_id)

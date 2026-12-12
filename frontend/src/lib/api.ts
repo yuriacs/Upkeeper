@@ -274,7 +274,8 @@ export const api = {
   setSocialOptIn: (opt_in: boolean) => request<User>('/api/auth/me/social/', json('PUT', { opt_in })),
   setDiscordDm: (on: boolean) => request<User>('/api/auth/me/discord-dm/', json('PUT', { on })),
   /** A IA da conta (treino contra ela, pelo MCP em /api/mcp): a chave aparece só ao criar */
-  pilotKey: () => request<{ pilot: PilotKey | null }>('/api/pilot/key/'),
+  /** A IA da conta; `allowed` = apoiador com o apoio ativo (só eles criam e usam a IA) */
+  pilotKey: () => request<{ pilot: PilotKey | null; allowed: boolean }>('/api/pilot/key/'),
   createPilotKey: (name: string) => request<PilotKey & { key: string }>('/api/pilot/key/', json('POST', { name })),
   renamePilotKey: (name: string) => request<PilotKey>('/api/pilot/key/', json('PATCH', { name })),
   revokePilotKey: () => request<void>('/api/pilot/key/', json('DELETE')),

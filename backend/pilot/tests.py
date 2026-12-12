@@ -5,6 +5,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase, TransactionTestCase
 from rest_framework.test import APIClient
 
+from accounts import supporter
 from decks.models import Card
 from tables import consumers, state
 from tables.tests import test_tables as tt
@@ -48,7 +49,18 @@ class PilotKeyApiTests(TestCase):
         self.client = APIClient()
         self.client.force_authenticate(self.user)
 
+    def test_only_supporters_create_a_key(self):
+        got = self.client.get("/api/pilot/key/").json()
+        self.assertFalse(got["allowed"])
+        res = self.client.post("/api/pilot/key/", {"name": "Bot"}, format="json")
+        self.assertEqual(res.status_code, 403)
+        self.assertEqual(res.json()["code"], "not_supporter")
+        supporter.grant(self.user)
+        self.assertTrue(self.client.get("/api/pilot/key/").json()["allowed"])
+        self.assertEqual(self.client.post("/api/pilot/key/", {"name": "Bot"}, format="json").status_code, 201)
+
     def test_create_rename_and_revoke(self):
+        supporter.grant(self.user)
         self.assertIsNone(self.client.get("/api/pilot/key/").json()["pilot"])
         self.assertEqual(self.client.post("/api/pilot/key/", {"name": "  "}, format="json").status_code, 400)
         made = self.client.post("/api/pilot/key/", {"name": "Robô  da Ana"}, format="json").json()
@@ -87,6 +99,7 @@ class PilotGameTests(TransactionTestCase):
         )
         ana = await sync_to_async(make_user)("ana")
         user = await sync_to_async(get_user_model().objects.get)(username="ana")
+        await sync_to_async(supporter.grant)(user)
         _, key = await sync_to_async(keys.create)(user, "Robô")
 
         status, body = await rpc(key, "initialize", {"protocolVersion": "2025-06-18"})
@@ -193,8 +206,26 @@ class PilotGameTests(TransactionTestCase):
 
     async def test_pilot_needs_a_key(self):
         ana = await sync_to_async(make_user)("ana")
+        user = await sync_to_async(get_user_model().objects.get)(username="ana")
+        await sync_to_async(supporter.grant)(user)
         a = await self.open(ana, {"practice": True})
         await self.latest(a)
         await a.send_json_to({"type": "pilot", "on": True})
         self.assertEqual((await self.latest(a))["code"], "no_pilot_key")
+        await a.disconnect()
+
+    async def test_lapsed_supporter_loses_the_ai(self):
+        """Apoio vencido: a chave guardada para de valer no servidor e o lugar não é entregue."""
+        ana = await sync_to_async(make_user)("ana")
+        user = await sync_to_async(get_user_model().objects.get)(username="ana")
+        await sync_to_async(supporter.grant)(user)
+        _, key = await sync_to_async(keys.create)(user, "Robô")
+        self.assertEqual((await rpc(key, "tools/list"))[0], 200)
+        await sync_to_async(supporter.revoke)(user)
+        keys._cache.clear()
+        self.assertEqual((await rpc(key, "tools/list"))[0], 401)
+        a = await self.open(ana, {"practice": True})
+        await self.latest(a)
+        await a.send_json_to({"type": "pilot", "on": True})
+        self.assertEqual((await self.latest(a))["code"], "not_supporter")
         await a.disconnect()

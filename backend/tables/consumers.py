@@ -395,9 +395,12 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         if kind == "pilot":
             name = None
             if msg.get("on") is True:
-                from pilot.keys import pilot_name
+                from pilot.keys import NotAllowed, pilot_name
 
-                name = await pilot_name(self.user.id)
+                try:
+                    name = await pilot_name(self.user.id)
+                except NotAllowed:
+                    raise state.ActionError("not_supporter") from None
                 if not name:
                     raise state.ActionError("no_pilot_key")
             t.set_pilot(self.user.id, name)

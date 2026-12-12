@@ -19,8 +19,8 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
-        en: 'My AI (beta): play practice games against your own AI. Create it in My account, connect Claude, ChatGPT or any assistant that supports MCP, and press “Hand this seat to my AI” at a practice table. It plays the second seat with the deck you load for it, sees only what an opponent would see, tells you the damage instead of changing your life, and waits when you press Alert. It uses your own AI subscription.',
-        pt: 'Minha IA (beta): jogue treinos contra a sua própria IA. Crie a sua em Minha conta, conecte o Claude, o ChatGPT ou qualquer assistente com MCP e aperte “Entregar este lugar à minha IA” numa mesa de treino. Ela joga no segundo lugar com o deck que você carregar para ela, vê só o que um oponente veria, avisa o dano em vez de mexer na sua vida e espera quando você aperta Alerta. Ela usa a sua própria assinatura de IA.',
+        en: 'My AI (beta), for supporters: play practice games against your own AI. Create it in My account, connect Claude, ChatGPT or any assistant that supports MCP, and press “Hand this seat to my AI” at a practice table. It plays the second seat with the deck you load for it, sees only what an opponent would see, tells you the damage instead of changing your life, and waits when you press Alert. It uses your own AI subscription.',
+        pt: 'Minha IA (beta), para apoiadores: jogue treinos contra a sua própria IA. Crie a sua em Minha conta, conecte o Claude, o ChatGPT ou qualquer assistente com MCP e aperte “Entregar este lugar à minha IA” numa mesa de treino. Ela joga no segundo lugar com o deck que você carregar para ela, vê só o que um oponente veria, avisa o dano em vez de mexer na sua vida e espera quando você aperta Alerta. Ela usa a sua própria assinatura de IA.',
       },
       {
         tag: 'table',

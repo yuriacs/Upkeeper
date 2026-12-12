@@ -607,7 +607,7 @@ export const account: Record<string, string> = {
   'Choose image': 'Escolher imagem',
   'Show me on the supporters wall': 'Aparecer no mural de apoiadores',
   'Your username and photo on the Support page while your perks are active.': 'Seu nome de usuário e sua foto na página de apoio enquanto os perks estiverem ativos.',
-  'Perks are cosmetic only: everything about Magic on the site stays free for everyone. Tables you are already sitting at update when you come back.': 'Os perks são só enfeites: tudo de Magic no site continua grátis para todos. Nas mesas em que você já está sentado, eles aparecem quando você voltar.',
+  'Perks are cosmetic, except My AI (a practice opponent run by your own AI): everything else about Magic on the site stays free for everyone. Tables you are already sitting at update when you come back.': 'Os perks são enfeites, menos a Minha IA (um oponente de treino jogado pela sua própria IA): todo o resto de Magic no site continua grátis para todos. Nas mesas em que você já está sentado, eles aparecem quando você voltar.',
   'until {date}': 'até {date}',
   'expired on {date}': 'venceu em {date}',
   'lifetime': 'vitalício',
@@ -709,6 +709,9 @@ export const account: Record<string, string> = {
   'Pick the color of the back of your cards at the table.': 'Escolha a cor do verso das suas cartas na mesa.',
   'Your own image behind your battlefield, for everyone at the table.': 'Uma imagem sua atrás do seu campo, para todos na mesa.',
   'Supporters wall': 'Mural de apoiadores',
+  'My AI (beta)': 'Minha IA (beta)',
+  'Practice games against your own AI (Claude, ChatGPT…), which plays the other seat at the table.':
+    'Treinos contra a sua própria IA (Claude, ChatGPT…), que joga no outro lugar da mesa.',
   'Your name and photo on this page, if you want.': 'Seu nome e sua foto nesta página, se você quiser.',
   'Any donation unlocks these for 30 days. Donating again adds 30 more.': 'Qualquer doação libera tudo isso por 30 dias. Doar de novo soma mais 30.',
   'How the perks reach your account': 'Como os perks chegam à sua conta',
@@ -781,8 +784,8 @@ export const account: Record<string, string> = {
   'Activation is done by hand, usually within a day. Your perks show up in My account.': 'A ativação é feita à mão, normalmente em até um dia. Os perks aparecem em Minha conta.',
   'Thank you!': 'Obrigado!',
   'The site is and will stay 100% free, with no ads. If it livens up your Commander tables, any amount helps keep it online, and you get a few cosmetic perks as a thank-you.': 'O site é e continuará 100% grátis, sem anúncios. Se ele anima as suas mesas de Commander, qualquer valor ajuda a mantê-lo no ar, e você ganha alguns enfeites como agradecimento.',
-  'Perks are cosmetic only.': 'Os perks são só enfeites.',
-  'Decks, deals, the virtual table and everything about Magic stay free for everyone, with or without a donation. Perks are a thank-you, not a subscription.': 'Decks, sorteios, a mesa virtual e tudo de Magic continuam grátis para todos, com ou sem doação. Os perks são um agradecimento, não uma assinatura.',
+  'Perks are cosmetic, with one exception.': 'Os perks são enfeites, com uma exceção.',
+  'Decks, deals, the virtual table and everything about Magic stay free for everyone, with or without a donation. The only exception is My AI, a practice opponent played by your own AI. Perks are a thank-you, not a subscription.': 'Decks, sorteios, a mesa virtual e tudo de Magic continuam grátis para todos, com ou sem doação. A única exceção é a Minha IA, um oponente de treino jogado pela sua própria IA. Os perks são um agradecimento, não uma assinatura.',
   'No minimum amount and no monthly commitment: it\'s a one-time contribution, when and if you want. Perks simply end after 30 days if you don\'t donate again.': 'Sem valor mínimo e sem compromisso mensal: é uma contribuição única, quando e se você quiser. Os perks só acabam depois de 30 dias se você não doar de novo.',
   // components/SupporterCard e ImageCropper (enquadrar o fundo do campo)
   'Preview as at the table': 'Ver como fica na mesa',
@@ -879,6 +882,11 @@ export const account: Record<string, string> = {
   'Create my AI': 'Criar minha IA',
   'New key': 'Nova chave',
   'Delete for real': 'Apagar de vez',
+  'Your support has ended, so your AI is paused. Your key is kept and works again when you renew.':
+    'O seu apoio venceu, então a sua IA está pausada. A chave fica guardada e volta a valer quando você renovar.',
+  'My AI is for supporters: any donation unlocks it while your support lasts.':
+    'A Minha IA é para apoiadores: qualquer doação libera enquanto o seu apoio durar.',
+  'Become a supporter': 'Seja apoiador',
   'Your key — copy it now, it is shown only once': 'Sua chave: copie agora, ela só aparece uma vez',
   'Anyone with this key can play your AI’s seat. Lost it or leaked it? Create a new key: the old one stops working.': 'Quem tiver esta chave joga pelo lugar da sua IA. Perdeu ou vazou? Crie uma nova chave: a antiga para de funcionar.',
   'How to play against it': 'Como jogar contra ela',

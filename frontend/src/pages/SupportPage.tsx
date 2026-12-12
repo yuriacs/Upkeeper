@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Gem, Gift, ImageIcon, Layers, Medal, UserRound, Users } from 'lucide-react'
+import { Bot, Gem, Gift, ImageIcon, Layers, Medal, UserRound, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuthDialog } from '../components/auth/AuthDialog'
@@ -147,7 +147,7 @@ function FounderPromo() {
   )
 }
 
-/** Perks de apoiador: só enfeites, nada de Magic fica pago */
+/** Perks de apoiador: enfeites, mais a Minha IA (a única função de jogo só de apoiador) */
 function Perks() {
   const t = useT()
   const perks = [
@@ -155,6 +155,7 @@ function Perks() {
     { Icon: Layers, title: t('Card sleeves'), text: t('Pick the color of the back of your cards at the table.') },
     { Icon: ImageIcon, title: t('Battlefield background'), text: t('Your own image behind your battlefield, for everyone at the table.') },
     { Icon: Users, title: t('Supporters wall'), text: t('Your name and photo on this page, if you want.') },
+    { Icon: Bot, title: t('My AI (beta)'), text: t('Practice games against your own AI (Claude, ChatGPT…), which plays the other seat at the table.') },
   ]
   return (
     <div className="space-y-3">
@@ -432,9 +433,9 @@ export default function SupportPage() {
           <li className="flex gap-2">
             <span className="text-gold">✦</span>
             <span>
-              <strong className="text-parchment">{t('Perks are cosmetic only.')}</strong>{' '}
+              <strong className="text-parchment">{t('Perks are cosmetic, with one exception.')}</strong>{' '}
               {t(
-                'Decks, deals, the virtual table and everything about Magic stay free for everyone, with or without a donation. Perks are a thank-you, not a subscription.',
+                'Decks, deals, the virtual table and everything about Magic stay free for everyone, with or without a donation. The only exception is My AI, a practice opponent played by your own AI. Perks are a thank-you, not a subscription.',
               )}
             </span>
           </li>

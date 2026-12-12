@@ -156,6 +156,7 @@ function useCountdown(seconds: number | null | undefined, source?: object | null
 const ERRORS: Record<string, string> = {
   offline: 'Reconnecting to the table… Try again in a moment.',
   no_pilot_key: 'Create your AI first: My account → My AI.',
+  not_supporter: 'My AI is for supporters: see the Support page.',
   library_empty: 'Your library is empty.',
   deck_not_found: 'Deck not found.',
   sealed_only: 'In a pre-release game you play the deck you built with your kit.',
