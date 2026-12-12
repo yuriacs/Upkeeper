@@ -6,7 +6,7 @@ import { IconButton } from './TableKit'
 import { useTable } from './tableUtils'
 import { MANA_COLORS, type ManaColor, type TablePlayer } from '../../hooks/useTableSocket'
 import { COLOR_NAMES } from '../../lib/colors'
-import { useT } from '../../lib/i18n'
+import { ordinal, useT } from '../../lib/i18n'
 import { reportImage } from '../../lib/moderation'
 import { SEAT_BORDER, SEAT_ICONS, SEAT_RING, SEAT_TEXT } from './tableLook'
 
@@ -144,7 +144,11 @@ export function PlayerPanel({
           </p>
           {player && (
             <p className="truncate text-xs text-parchment/45">
-              {player.afk ? (
+              {player.out != null ? (
+                <span className="font-semibold text-red-300">
+                  {t('out of the game')} · {ordinal(player.out)}
+                </span>
+              ) : player.afk ? (
                 <span className="font-semibold text-amber-300">{t('away')}</span>
               ) : !player.online ? (
                 t('offline')

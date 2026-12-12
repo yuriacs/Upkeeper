@@ -19,6 +19,21 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'Concede: the flag button on the left bar takes you out of the game (or say you were eliminated). You get an OUT badge with your place, your turns are skipped and the game goes on with whoever is left; when only one player (or team) remains, the game ends with them winning, no confirmation needed. Every player’s place is saved and shows in the game summary and in My history.',
+        pt: 'Desistir: o botão da bandeira na barra da esquerda tira você da partida (ou avisa que você foi eliminado). Você ganha o selo OUT com a sua colocação, os seus turnos são pulados e a partida segue com quem sobrou; quando resta um jogador (ou uma dupla), a partida acaba com a vitória dele, sem precisar de confirmação. A colocação de cada um fica guardada e aparece no resumo da partida e em Meu histórico.',
+      },
+      {
+        tag: 'table',
+        en: 'Two-Headed Giant: open a table with “2x2” for two teams of two. Each team shares 60 life (and poison), takes its turn together and wins or loses together; pick your team at the table before the first turn. The win counts for both partners.',
+        pt: 'Two-Headed Giant: abra uma mesa com “2x2” para duas duplas. Cada dupla divide 60 de vida (e o veneno), joga o turno junta e ganha ou perde junta; escolha a sua dupla na mesa antes do primeiro turno. A vitória conta para os dois parceiros.',
+      },
+      {
+        tag: 'table',
+        en: 'Pen: draw on any battlefield and everyone sees the line as you draw it (the pen button on the left bar, or Shift + O; Esc puts it away). Lines fade on their own after a few seconds.',
+        pt: 'Caneta: desenhe em qualquer campo e todos veem o traço enquanto você desenha (o botão da caneta na barra da esquerda, ou Shift + O; Esc guarda). Os traços somem sozinhos depois de alguns segundos.',
+      },
+      {
+        tag: 'table',
         en: 'Planeswalker loyalty on the battlefield is now a small number in the bottom corner, where the card prints it, instead of a label covering the whole card.',
         pt: 'A lealdade dos planeswalkers no campo agora é um número pequeno no canto de baixo, onde a carta imprime, em vez de uma etiqueta cobrindo a carta inteira.',
       },

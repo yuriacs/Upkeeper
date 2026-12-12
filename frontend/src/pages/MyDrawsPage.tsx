@@ -8,7 +8,7 @@ import { useTitle } from '../hooks/useTitle'
 import { api } from '../lib/api'
 import { deckPath } from '../lib/paths'
 import { useAuth } from '../lib/auth'
-import { useI18n, useT } from '../lib/i18n'
+import { ordinal, useI18n, useT } from '../lib/i18n'
 import { useAuthDialog } from '../components/auth/AuthDialog'
 import type { MyDraw } from '../lib/types'
 
@@ -43,7 +43,8 @@ function DrawItem({ d }: { d: MyDraw }) {
         {d.mode === 'table' ? (
           // Partida numa mesa aberta (sem sorteio): não tem página de sorteio
           <span>
-            {dateFmt.format(new Date(d.created_at))} · {t('Open-table game')}
+            {dateFmt.format(new Date(d.created_at))} · {d.teams ? 'Two-Headed Giant' : t('Open-table game')}
+            {d.place && d.result !== 'won' ? ` · ${ordinal(d.place)}` : ''}
           </span>
         ) : (
           <span>
@@ -66,7 +67,7 @@ function DrawItem({ d }: { d: MyDraw }) {
           {d.opponents.map((o, i) => (
             <span key={`${o.position}-${i}`}>
               {i > 0 && <span className="text-parchment/30"> · </span>}
-              <span className={o.player_name === d.winner ? 'text-gold' : ''}>
+              <span className={o.player_name === d.winner || d.winner?.split(' & ').includes(o.player_name) ? 'text-gold' : ''}>
                 {o.player_name}
               </span>
               {o.deck && (

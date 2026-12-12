@@ -34,6 +34,10 @@ MAX_SEATS = max(SEAT_SIZES)
 START_WAIT = 300
 END_TIMEOUT = 180  # segundos para alguém confirmar o fim da partida (ou o fechamento da mesa)
 STARTING_LIFE = 40
+# Two-Headed Giant de Commander: cada dupla divide 60 de vida (a convenção da comunidade; o 2HG
+# comum é 30). A vida e o veneno ficam iguais nos dois lugares da dupla (Table.sync_teams)
+TEAM_LIFE = 60
+INK_MAX_POINTS = 64  # caneta na mesa: pontos por mensagem (o traço vai em pedaços enquanto é desenhado)
 LIFE_LIMIT = 999
 # Mesa sem nenhuma alteração por 10 minutos é fechada (tables/closer.py); a variável serve para testar
 IDLE_CLOSE = int(os.environ.get("TABLE_IDLE_CLOSE", "600"))
@@ -102,7 +106,7 @@ UNDOABLE = {
     "note", "symbol", "face_down", "flip", "control", "attach", "draw_to", "top_revealed", "scoop", "reorder_top",
     "tap_many", "move_many", "place_many", "arrange", "card_action", "each", "zone_counter", "zone_note",
     "random_hand", "attractions", "open_attraction", "planes", "planeswalk", "planar_roll", "schemes", "scheme",
-    "abandon_scheme", "cast", "ability", "resolve", "unstack",
+    "abandon_scheme", "cast", "ability", "resolve", "unstack", "concede",
 }  # fmt: skip
 # Espaço livre e "organizar" no campo (coordenadas de 0 a 1): uma carta de 62 px num campo de
 # ~1000 px ocupa uns 0,06 na largura e uns 0,2 na altura
@@ -299,6 +303,8 @@ def table_setup(setup, host_id: int | None) -> dict:
     começar a partida ("Eu vou primeiro"); ver Table.hides_deck.
     `rated`: a partida mexe no rating dos jogadores (padrão). Desligado, ela ainda conta para o
     ranking de vitórias (store.save_table_result, TableResult.rated).
+    `teams`: Two-Headed Giant, duas duplas numa mesa de 4 (vida dividida, turno da dupla; ver
+    Table.units). Só com "3+" (4 lugares) e fora do treino.
     """
     setup = setup if isinstance(setup, dict) else {}
     practice = setup.get("practice") is True and host_id is not None
@@ -309,6 +315,9 @@ def table_setup(setup, host_id: int | None) -> dict:
         seats = players
     else:
         seats = DEFAULT_SEATS
+    teams = setup.get("teams") is True and not practice
+    if teams:
+        seats = 4
     title = setup.get("title")
     title = " ".join(title.split())[:TITLE_MAX] if isinstance(title, str) else ""
     style = setup.get("style") if setup.get("style") in PLAYSTYLES else None
@@ -321,6 +330,7 @@ def table_setup(setup, host_id: int | None) -> dict:
         "allow_watch": setup.get("allow_watch") is not False,
         "hide_decks": setup.get("hide_decks") is True and not practice,
         "rated": setup.get("rated") is not False,
+        "teams": teams,
         "host": host_id,
         "rules": deck_rules(setup),
     }
@@ -518,6 +528,138 @@ class Table:
                 seat[field] = host[field]
         self.mark_changed()
 
+    # ---- duplas (Two-Headed Giant) e quem saiu da partida ----------------------------------
+
+    @property
+    def teams(self) -> bool:
+        return bool(self.data.get("teams"))
+
+    def units(self) -> list[list[dict]]:
+        """
+        Os lados da partida, na ordem das cadeiras: no Two-Headed Giant, as duplas; na mesa de um
+        torneio 2x2, as duplas do torneio; senão, cada jogador sozinho. Quem desiste sai com o lado
+        inteiro, e o turno anda de lado em lado.
+        """
+        seats = sorted(self.data["seats"].values(), key=lambda s: s["seat"])
+        groups: dict = {}
+        tour_teams = (self.data.get("tournament") or {}).get("teams") or ()
+        for s in seats:
+            if self.teams:
+                key = ("team", s.get("team") or 1)
+            else:
+                key = next((("tour", i) for i, team in enumerate(tour_teams) if s["user_id"] in team), ("solo", s["user_id"]))
+            groups.setdefault(key, []).append(s)
+        return list(groups.values())
+
+    def unit_of(self, seat: dict) -> list[dict]:
+        return next((u for u in self.units() if seat in u), [seat])
+
+    def set_team(self, user_id: int, team) -> None:
+        """Two-Headed Giant: troca de dupla antes do primeiro turno (cabem dois em cada)."""
+        seat = self._require(user_id)
+        if not self.teams or team not in (1, 2) or isinstance(team, bool):
+            raise ActionError("bad_team")
+        if self.data["turn"]["number"]:
+            raise ActionError("already_started")
+        if seat.get("team") == team:
+            return
+        if sum(1 for s in self.data["seats"].values() if s.get("team") == team) >= 2:
+            raise ActionError("team_full")
+        seat["team"] = team
+        self._log(seat, "team", n=team)
+
+    def lives(self) -> dict[int, tuple[int, int]]:
+        """Vida e veneno de cada lugar (antes de uma ação, para sync_teams)."""
+        return {s["user_id"]: (s["life"], s["poison"]) for s in self.data["seats"].values()}
+
+    def sync_teams(self, before: dict[int, tuple[int, int]], adopt: int | None = None) -> None:
+        """
+        Two-Headed Giant: a dupla divide a vida e o veneno. Depois de cada ação, o que mudou num dos
+        lugares vai para o outro (mudou nos dois e ficou igual, como numa partida nova: fica). `adopt`:
+        o lugar que acabou de carregar um deck ou recomeçar no meio da partida pega a vida da dupla.
+        """
+        if not self.teams:
+            return
+        for unit in self.units():
+            if len(unit) < 2:
+                continue
+            for idx, key in ((0, "life"), (1, "poison")):
+                if adopt is not None:
+                    other = next((s for s in unit if s["user_id"] != adopt and s.get("deck")), None)
+                    mine = next((s for s in unit if s["user_id"] == adopt), None)
+                    if other and mine and self.data["turn"]["number"]:
+                        mine[key] = other[key]
+                    continue
+                if len({s[key] for s in unit}) == 1:
+                    continue
+                old = [before.get(s["user_id"], (s["life"], s["poison"]))[idx] for s in unit]
+                base = old[0] if len(set(old)) == 1 else min(old)
+                value = base + sum(s[key] - o for s, o in zip(unit, old))
+                limit = (-LIFE_LIMIT, LIFE_LIMIT) if key == "life" else (0, 99)
+                for s in unit:
+                    s[key] = max(limit[0], min(limit[1], value))
+
+    def players_left(self) -> list[list[dict]]:
+        """Lados ainda na partida (com deck e sem ter desistido)."""
+        return [u for u in self.units() if any(s.get("deck") for s in u) and not all(s.get("out") for s in u)]
+
+    def concede(self, user_id: int) -> int | None:
+        """
+        Desistir (ou "fui eliminado"): o lado do jogador sai da partida e fica com a colocação de
+        quantos lados ainda estavam jogando (numa mesa de 4, o primeiro a sair é o 4º). Os turnos
+        dele são pulados; se a vez era dele, passa ao próximo. Sobrou um lado só: a partida acabou,
+        e devolve o id do vencedor (alguém desse lado) para encerrar sem pedir confirmação, já que
+        quem perdeu é que avisou. Senão, None.
+        """
+        seat = self._require(user_id)
+        if not self.data["turn"]["number"] or self.data["result"] is not None:
+            raise ActionError("not_started")
+        if seat.get("out") or not seat.get("deck"):
+            raise ActionError("already_out")
+        left = self.players_left()
+        unit = self.unit_of(seat)
+        place = len(left)
+        for s in unit:
+            s["out"] = {"place": place, "turn": self.data["turn"]["number"]}
+            s.pop("afk", None)
+        self._log(seat, "concede", n=place, target=", ".join(s["name"] for s in unit if s is not seat) or None)
+        rest = self.players_left()
+        active = self.data["turn"]["player"]
+        if len(rest) == 1:
+            return rest[0][0]["user_id"]
+        if active is not None and any(s["user_id"] == active for s in unit) and rest:
+            self._start_turn(seat, self._next_in_ring(self.seat_of(active)), active)
+        return None
+
+    def _next_in_ring(self, current: dict) -> dict:
+        """Quem joga depois de `current`: o próximo lado na roda das cadeiras, pulando ausentes e quem saiu."""
+        units = self.units()
+        unit = self.unit_of(current)
+        idx = units.index(unit) if unit in units else 0
+        ring = units[idx + 1 :] + units[: idx + 1]
+        playing = [u for u in ring if not all(s.get("out") for s in u)] or ring
+
+        def first(u):
+            return next((s for s in u if not s.get("out") and not s.get("afk")), None)
+
+        for u in playing:
+            if (s := first(u)) is not None:
+                return s
+        u = playing[0]
+        return next((s for s in u if not s.get("out")), u[0])
+
+    def placings(self, winner_id: int | None) -> dict[int, int]:
+        """Colocação de cada um no fim: o lado vencedor em 1º, quem desistiu na posição em que saiu."""
+        places: dict[int, int] = {}
+        winner = self.seat_of(winner_id) if winner_id is not None else None
+        for s in self.data["seats"].values():
+            if s.get("out"):
+                places[s["user_id"]] = s["out"]["place"]
+        if winner is not None:
+            for s in self.unit_of(winner):
+                places[s["user_id"]] = 1
+        return places
+
     def online_count(self, user_id: int) -> int:
         """Conexões abertas do lugar (o segundo lugar do treino está online com quem o controla)."""
         ghost = self.practice_ghost
@@ -637,6 +779,10 @@ class Table:
             if self.started:
                 raise GameStarted
             seat = seats[str(user_id)] = new_seat(user_id, name, free[0])
+            if self.teams:
+                # Two-Headed Giant: entra na dupla com menos gente (empate: a 1)
+                sizes = {t: sum(1 for s in seats.values() if s.get("team") == t) for t in (1, 2)}
+                seat["team"] = 1 if sizes[1] <= sizes[2] else 2
             self._log(seat, "joined")
             self.mark_changed()
         elif name and seat["name"] != name:
@@ -751,6 +897,8 @@ class Table:
         zones["battlefield"] = _commanders_on_field(commanders, cards)
         # Deck de draft clássico começa com 20 de vida (e volta a 20 a cada partida nova)
         life = deck.get("life") if isinstance(deck.get("life"), int) else STARTING_LIFE
+        if self.teams:
+            life = TEAM_LIFE
         seat.update(
             cards=cards, zones=zones, deck=deck, life=life, start_life=life, poison=0, cmd_damage={}, tax={}, mana={}, opening=True,
             hand_shown=[], hand_spectators=False, cmd_zone=True, ach=new_ach(), attractions=[], marks={},
@@ -1139,7 +1287,11 @@ class Table:
             self.data["end_request"] = None
             self._log(seat, "end_cancel")
             return None
-        if approve and _same_team(self.data.get("tournament"), user_id, req["by"]):
+        asker = self.seat_of(req["by"])
+        if approve and (
+            _same_team(self.data.get("tournament"), user_id, req["by"])
+            or (self.teams and asker is not None and asker.get("team") == seat.get("team"))
+        ):
             raise ActionError("teammate_vote")  # torneio 2x2: quem confirma é da outra dupla
         self.data["end_request"] = None
         if not approve:
@@ -1227,14 +1379,18 @@ class Table:
             winner = self.seat_of(winner_id)
             if winner is None:
                 raise ActionError("bad_winner")
+        team = self.unit_of(winner) if winner is not None and (self.teams or (self.data.get("tournament") or {}).get("teams")) else [winner] if winner else []
         self.data["result"] = {
             "winner": winner_id,
-            "winner_name": winner["name"] if winner else None,
+            "winner_name": " & ".join(s["name"] for s in team) if team else None,
+            # Lado vencedor (a dupla, no Two-Headed Giant) e a colocação de cada um (quem desistiu)
+            "winners": [s["user_id"] for s in team],
+            "places": {str(uid): n for uid, n in self.placings(winner_id).items()},
             "by": seat["name"],
             "turn": self.data["turn"]["number"],
             "summary": self._summary(winner),
         }
-        self._log(seat, "game_over", winner=winner["name"] if winner else None)
+        self._log(seat, "game_over", winner=self.data["result"]["winner_name"])
         if winner is None:
             return None
         claimed = next((e for e in self.data["dealt"] if e.get("claimed") == winner_id), None)
@@ -1256,7 +1412,8 @@ class Table:
                 if c.get("commander") and not c.get("token")
             ][:MAX_CMD_SLOTS]
             deck = s.get("deck") or {}
-            players.append({"name": s["name"], "seat": s["seat"], "life": s["life"], "deck": deck.get("name") or "", "commanders": commanders})
+            players.append({"name": s["name"], "seat": s["seat"], "life": s["life"], "deck": deck.get("name") or "", "commanders": commanders,
+                            "place": self.placings(winner["user_id"] if winner else None).get(s["user_id"]), "team": s.get("team")})
         decisive = None
         if winner is not None:
             log = self.data["log"]
@@ -1587,6 +1744,8 @@ class Table:
                 _reset_seat(s)
         self.data["turn"] = {"player": None, "number": 0}
         self.data["result"] = None
+        for s in self.data["seats"].values():
+            s.pop("out", None)  # partida nova: todo mundo volta a jogar
         self._restart_planes()
         # Partida nova: o tempo dela conta à parte (a anterior já contou ao terminar)
         self.data["game_started"] = None
@@ -3189,13 +3348,18 @@ class Table:
             nxt = seat
         else:
             passing = self.seat_of(active)
-            if active not in self.mates(user_id) and self.online.get(active, 0) > 0 and not passing.get("afk"):
+            team = {s["user_id"] for s in self.unit_of(passing)} if self.teams else {active}
+            if (
+                not team & self.mates(user_id)
+                and self.online.get(active, 0) > 0
+                and not passing.get("afk")
+                and not passing.get("out")
+            ):
                 raise ActionError("not_your_turn")
-            passing["opening"] = False  # passou o primeiro turno: acabou a fase de mão inicial
-            current = passing["seat"]
-            # Próximo na roda, pulando os ausentes (todos ausentes: o próximo mesmo)
-            ring = [s for s in seats if s["seat"] > current] + [s for s in seats if s["seat"] <= current]
-            nxt = next((s for s in ring if not s.get("afk")), ring[0])
+            for s in self.unit_of(passing) if self.teams else (passing,):
+                s["opening"] = False  # passou o primeiro turno: acabou a fase de mão inicial
+            # Próximo lado na roda, pulando os ausentes e quem desistiu (todos ausentes: o próximo mesmo)
+            nxt = self._next_in_ring(passing)
         self._start_turn(seat, nxt, active)
 
     def _start_turn(self, seat: dict, nxt: dict, active: int | None) -> None:
@@ -3209,6 +3373,8 @@ class Table:
             self.data["game_started"] = now  # horas jogadas: a partida começa no primeiro turno
         revealing = self.decks_hidden
         turn["player"] = nxt["user_id"]
+        if self.teams:
+            turn["team"] = nxt.get("team") or 1  # Two-Headed Giant: a dupla inteira está com a vez
         turn["number"] += 1
         turn["started_at"] = now
         turn["phase"] = PHASES[0]
@@ -3217,7 +3383,8 @@ class Table:
             for s in seats:
                 if s.get("deck"):
                     self._log(s, "reveal_deck", deck=s["deck"]["name"])
-        _ach(nxt)["turns"] += 1  # turnos próprios (Speedrun)
+        for s in self.unit_of(nxt) if self.teams else (nxt,):
+            _ach(s)["turns"] += 1  # turnos próprios (Speedrun)
         for s in seats:  # a mana que sobrou se perde quando o turno acaba, e o "+N/+N até o fim do turno"
             s["mana"] = {}
             for it in s["zones"]["battlefield"]:
@@ -3408,6 +3575,9 @@ class Table:
                 "life": seat["life"],
                 "online": self.online_count(seat["user_id"]) > 0,
                 "afk": bool(seat.get("afk")),
+                # Desistiu (ou foi eliminado): a colocação em que saiu; os turnos dele são pulados
+                "out": seat["out"]["place"] if seat.get("out") else None,
+                "team": seat.get("team") if self.teams else None,
                 # Para quem a mão está sendo mostrada (todos sabem; só eles veem as cartas)
                 "hand_shown": list(seat.get("hand_shown") or []),
                 "hand_spectators": bool(seat.get("hand_spectators")),
@@ -3565,6 +3735,7 @@ class Table:
             "allow_watch": d.get("allow_watch", True) is not False,
             "hide_decks": self.decks_hidden,
             "rated": d.get("rated", True) is not False,
+            "teams": self.teams,
             "rules": dict(d.get("rules") or deck_rules(None)),
             "tournament": _tournament_view(d.get("tournament")),
         }

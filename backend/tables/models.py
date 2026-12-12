@@ -66,6 +66,8 @@ class TableResult(models.Model):
     # Mesa aberta com "Contar rating" desligado: entra no ranking de vitórias, mas não mexe no
     # rating de ninguém (decks/services/ratings.py)
     rated = models.BooleanField("conta rating", default=True)
+    # Two-Headed Giant: duas duplas (a dupla vencedora tem as duas entradas com won)
+    teams = models.BooleanField("em duplas", default=False)
 
     class Meta:
         verbose_name = "partida de mesa"
@@ -84,6 +86,9 @@ class TableResultEntry(models.Model):
     deck = models.ForeignKey("decks.Deck", null=True, blank=True, on_delete=models.SET_NULL, related_name="table_games")
     user_deck = models.ForeignKey("pools.UserDeck", null=True, blank=True, on_delete=models.SET_NULL, related_name="table_games")
     won = models.BooleanField("ganhou", default=False)
+    # Colocação (1 = venceu; quem desistiu fica na posição em que saiu). Nulo: não se sabe (a
+    # partida acabou com ele ainda jogando, sem ter vencido)
+    place = models.PositiveSmallIntegerField("colocação", null=True, blank=True)
 
     class Meta:
         verbose_name = "jogador da partida"

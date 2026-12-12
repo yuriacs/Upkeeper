@@ -198,3 +198,6 @@ export function shownStats(card: FieldCard): { p: number; t: number } | null {
   const mod = (card.counters['+1/+1'] ?? 0) - (card.counters['-1/-1'] ?? 0)
   return { p: card.stats.p + mod, t: card.stats.t + mod }
 }
+
+/** Cores das duplas (Two-Headed Giant) */
+export const TEAM_CHIP = ['bg-sky-500/80 text-ink', 'bg-rose-500/80 text-ink']

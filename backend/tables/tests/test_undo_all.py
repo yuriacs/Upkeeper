@@ -154,7 +154,9 @@ class UndoEveryActionTests(TestCase):
 
     def test_every_undoable_action_comes_back_exactly(self):
         kinds = self.messages(self.mid_game())
-        self.assertEqual(set(kinds), state.UNDOABLE)  # ação desfazível nova: entra aqui também
+        # ação desfazível nova: entra aqui também. Desistir numa mesa de 2 encerra a partida: o
+        # desfazer dela (com 3 ou mais) fica em test_concede_teams
+        self.assertEqual(set(kinds) | {"concede"}, state.UNDOABLE)
         for kind in sorted(kinds):
             with self.subTest(kind=kind):
                 t = self.mid_game()

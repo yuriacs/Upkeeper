@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getAuthToken, wsUrl } from '../lib/api'
 import { applyLocal, isOptimistic } from '../lib/tableOptimistic'
+import { receiveInk, type InkPiece } from '../lib/tableInk'
 import type { CardAct } from '../components/table/cardActs'
 import type { Trigger } from '../components/table/TriggerReminders'
 import type { TableOptions } from '../lib/types'
@@ -85,7 +86,16 @@ export type TurnPhase = 'upkeep' | 'draw' | 'main1' | 'combat' | 'main2' | 'end'
 export const TURN_PHASES: TurnPhase[] = ['upkeep', 'draw', 'main1', 'combat', 'main2', 'end']
 /** Resumo da partida (fim de partida; imagem para compartilhar) */
 export type GameSummary = {
-  players: { name: string; seat: number; life: number; deck: string; commanders: { name: string; image: string }[] }[]
+  players: {
+    name: string
+    seat: number
+    life: number
+    deck: string
+    commanders: { name: string; image: string }[]
+    /** Colocação (1 = venceu; quem desistiu, a posição em que saiu); null = não se sabe */
+    place?: number | null
+    team?: number | null
+  }[]
   turns: number
   seconds: number | null
   decisive: { card: string | null; image: string; damage: number } | null
@@ -115,6 +125,10 @@ export type TablePlayer = {
   online: boolean
   /** Ausente (AFK): o turno pula; volta sozinho ao fazer qualquer coisa */
   afk: boolean
+  /** Desistiu (ou foi eliminado): a colocação em que saiu; null = ainda jogando. Os turnos dele são pulados */
+  out?: number | null
+  /** Two-Headed Giant: a dupla (1 ou 2); null fora das mesas em duplas */
+  team?: number | null
   /** Para quem este jogador está mostrando a mão (ids). Quem está na lista recebe a mão em `hand` */
   hand_shown: number[]
   /** Mostrando a mão para quem está assistindo (eles recebem a mão em `hand`) */
@@ -236,7 +250,17 @@ export type TableState = {
   log: LogItem[]
   dealt: DealtDeck[]
   /** Partida encerrada: vencedor (id da conta) ou null se terminou sem vencedor */
-  result: { winner: number | null; winner_name: string | null; by: string; turn: number; summary?: GameSummary } | null
+  result: {
+    winner: number | null
+    winner_name: string | null
+    by: string
+    turn: number
+    summary?: GameSummary
+    /** Lado vencedor (a dupla, no Two-Headed Giant) */
+    winners?: number[]
+    /** Colocação por id (texto) */
+    places?: Record<string, number>
+  } | null
   /** Desfazer: quantas ações suas dá para desfazer, a última, e o pedido aberto na mesa */
   undo: TableUndo
   /** Pedidos de controle que você fez ou precisa responder */
@@ -250,7 +274,15 @@ export type TableState = {
   /** De quem é o turno (id da conta) e o número do turno */
   /** started_at: quando o turno começou (segundos, relógio do servidor) */
   /** lands: terrenos jogados neste turno por jogador (id da conta em texto) */
-  turn: { player: number | null; number: number; started_at?: number; phase?: TurnPhase; lands?: Record<string, number> }
+  /** team: Two-Headed Giant, a dupla que está com a vez (as duas pessoas jogam o turno juntas) */
+  turn: {
+    player: number | null
+    number: number
+    started_at?: number
+    phase?: TurnPhase
+    lands?: Record<string, number>
+    team?: number
+  }
   /** Segundos até a mesa fechar por inatividade (quando o estado foi enviado) e o prazo total */
   idle_left: number
   idle_close: number
@@ -373,6 +405,10 @@ export type TableAction =
   | { type: 'rewind'; to: number }
   | { type: 'end_game'; winner: number | null; placings?: number[] }
   | { type: 'end_vote'; approve: boolean }
+  /** Desistir / fui eliminado (o seu lado sai da partida com a colocação) */
+  | { type: 'concede' }
+  /** Two-Headed Giant, antes do 1º turno: trocar de dupla */
+  | { type: 'team'; team: 1 | 2 }
   | { type: 'close_vote'; approve: boolean }
   | {
       type: 'card_action'
@@ -444,6 +480,8 @@ function normalizePlayer(p: TablePlayer): TablePlayer {
     poison: p.poison ?? 0,
     mana: typeof p.mana === 'object' && p.mana ? p.mana : {},
     afk: !!p.afk,
+    out: p.out ?? null,
+    team: p.team ?? null,
     hand_shown: p.hand_shown ?? [],
     hand_spectators: !!p.hand_spectators,
     opening: p.opening ?? false,
@@ -729,6 +767,8 @@ export function useTableSocket(code: string, watchFirst = false) {
           const final = FINAL[msg.code as number]
           if (typeof msg.watch === 'boolean') setCanWatch(msg.watch)
           if (final) finish(sock, final)
+        } else if (msg.type === 'ink') {
+          receiveInk(msg) // caneta de outro jogador: não passa pela mesa (lib/tableInk.ts)
         } else if (msg.type === 'action_pick') {
           setActionPick({ card: msg.card, index: msg.index, cards: msg.cards ?? [] })
         } else if (msg.type === 'abandoned') {
@@ -830,6 +870,11 @@ export function useTableSocket(code: string, watchFirst = false) {
     [render],
   )
 
+  /** Pedaço de um traço da caneta: vai direto, sem número de ação (o servidor não responde) */
+  const sendInk = useCallback((piece: InkPiece) => {
+    if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify({ type: 'ink', ...piece }))
+  }, [])
+
   const closePeek = useCallback(() => setPeek(null), [])
   const closeActionPick = useCallback(() => setActionPick(null), [])
   /** Assistir (mesa cheia) ou, assistindo, sentar num lugar que vagou */
@@ -846,6 +891,7 @@ export function useTableSocket(code: string, watchFirst = false) {
     status,
     error,
     send,
+    sendInk,
     outdated,
     peek,
     closePeek,

@@ -3,6 +3,7 @@ import { peekKey, toggleBackView } from '../components/table/backView'
 import { pointer, type HoverTarget, type PickMode } from '../components/table/tableUtils'
 import type { EachAction, FieldCard, TableAction, TableCard, TablePlayer, ZoneName } from './useTableSocket'
 import { openRulings } from '../lib/rulings'
+import { isPenOn, setPen, togglePen } from '../lib/tableInk'
 
 type Handlers = {
   send: (a: TableAction) => void
@@ -109,6 +110,17 @@ export function useTableHotkeys(handlers: Handlers) {
         }
       }
       if (!h.me) return
+      // Shift+O: pega ou guarda a caneta (desenhar no campo); Esc também guarda
+      if (e.code === 'KeyO' && e.shiftKey) {
+        togglePen()
+        e.preventDefault()
+        return
+      }
+      if (e.code === 'Escape' && isPenOn()) {
+        setPen(false)
+        e.preventDefault()
+        return
+      }
       // Shift+Espaço: carta sua (mão, zona de comando, cemitério, exílio) vai para a pilha; no campo,
       // uma habilidade dela vai para a pilha
       if (e.code === 'Space' && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {

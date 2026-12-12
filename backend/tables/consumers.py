@@ -69,6 +69,12 @@ cliente → servidor
       da carta de ajuda, no monarca e na iniciativa)
   {"type": "practice_switch"}  (mesa de treino: passa a jogar com o outro lugar; a visão desta conexão
       vira a dele, com o campo dele embaixo. Passar o turno já troca para quem joga em seguida)
+  {"type": "concede"}  (desistir / fui eliminado: o seu lado sai da partida com a colocação; sobrou um
+      lado só, a partida acaba com ele vencendo, sem pedir confirmação)
+  {"type": "team", "team": 1|2}  (Two-Headed Giant, antes do 1º turno: trocar de dupla)
+  {"type": "ink", "board": <user_id do campo>, "id": "<traço>", "pts": [[x, y], ...], "done": false}
+      (caneta: pedaços do traço enquanto ele é desenhado, em coordenadas do campo de 0 a 1; não fica
+      na mesa, só vai para quem está conectado, como {"type": "ink", "by": <user_id>, "seat": n, ...})
   {"type": "abandon"} (sai de vez: o lugar fica livre; a resposta é {"type": "abandoned"} e a conexão fecha)
   Qualquer ação pode levar "cid" (número crescente do cliente); o estado volta com "ack".
 servidor → cliente
@@ -114,6 +120,7 @@ AUTH_TIMEOUT = 10  # segundos para mandar o token depois de conectar
 # de cartas manda uma só (place_many). Quem passa muito do limite é desconectado.
 MAX_MESSAGE = 64 * 1024
 RATE, BURST = 15.0, 45.0
+INK_RATE, INK_BURST = 25.0, 50.0
 # Ação em várias cartas de uma vez ("each"): as que valem para cada carta e o máximo de cartas
 EACH_KINDS = {
     "counter", "stat", "toggle_stats", "clone", "shake", "invert", "highlight", "lock", "face_down", "flip", "note", "symbol",
@@ -191,6 +198,8 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
     # Ritmo de ações (balde de fichas) e quantas foram recusadas por excesso
     tokens = BURST
     refilled = 0.0
+    ink_tokens = INK_BURST  # caneta: balde à parte (manda pedaços do traço várias vezes por segundo)
+    ink_refilled = 0.0
     throttled = 0
     throttle_since = 0.0
     warned = 0.0
@@ -281,6 +290,9 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             return
         if self.table.data.get("closed") or self.table.finishing:
             return  # a mesa acabou de fechar (ou está gravando o resultado para fechar)
+        if kind == "ink":
+            await self.ink(content)
+            return
         if not self._allow():
             now = asyncio.get_running_loop().time()
             if now - self.throttle_since > 10:
@@ -330,8 +342,12 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         undoable = kind in state.UNDOABLE
         if undoable:
             before, seq_before = self.table.snapshot(), self.table.data["seq"]
+        lives = self.table.lives() if self.table.teams else None
         try:
             quiet = await self.handle(kind, content)
+            if lives is not None and not quiet:
+                # Two-Headed Giant: a vida e o veneno que mudaram num lugar valem para a dupla
+                self.table.sync_teams(lives, adopt=self.uid if kind in ("load_deck", "restart") else None)
             if not quiet:
                 self.table.prune_marks()  # marcadores e notas de quem saiu do cemitério/exílio
             # Conquistas antes da foto do desfazer: elas mexem no lugar (menor vida...) e, depois
@@ -471,6 +487,23 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                 self.finished = await closer.finish_game(
                     self.code, t, confirmed["by"], confirmed["winner"], confirmed.get("placings")
                 )
+        elif kind == "concede":
+            winner = t.concede(uid)
+            if winner is not None:
+                # Sobrou um lado: quem perdeu é que avisou, então não precisa de confirmação
+                placings = None
+                tour = t.data.get("tournament")
+                if tour and tour.get("kind") == "league":
+                    places = t.placings(winner)
+                    seated = sorted(t.data["seats"].values(), key=lambda s: (places.get(s["user_id"]) or 99, s["seat"]))
+                    placings = [s["user_id"] for s in seated]
+                if t.practice:
+                    t.end_game(uid, winner)
+                    self.finished = t.data["result"]["winner_name"] or ""
+                else:
+                    self.finished = await closer.finish_game(self.code, t, uid, winner, placings)
+        elif kind == "team":
+            t.set_team(uid, msg.get("team"))
         elif kind == "close_table":
             # Vira um pedido: outro jogador sentado confirma (close_vote); sozinho, fecha na hora
             if t.request_close(uid):
@@ -606,6 +639,52 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                 error = err
         if not done and error:
             raise error
+
+    async def ink(self, msg: dict) -> None:
+        """
+        Caneta na mesa: um pedaço do traço vai direto para quem está conectado (jogadores e quem
+        assiste), sem passar pela mesa, sem gravar e sem contar como alteração. Só quem está sentado
+        desenha, e num campo de alguém sentado.
+        """
+        if self.spectator or not self.joined:
+            return
+        now = asyncio.get_running_loop().time()
+        self.ink_tokens = min(INK_BURST, self.ink_tokens + (now - self.ink_refilled) * INK_RATE)
+        self.ink_refilled = now
+        if self.ink_tokens < 1:
+            return  # traço rápido demais: o pedaço se perde (a caneta não avisa erro)
+        self.ink_tokens -= 1
+        board, sid, pts = msg.get("board"), msg.get("id"), msg.get("pts")
+        seat = self.table.seat_of(self.uid)
+        if (
+            seat is None
+            or not isinstance(board, int)
+            or isinstance(board, bool)
+            or self.table.seat_of(board) is None
+            or not isinstance(sid, str)
+            or not 1 <= len(sid) <= 24
+            or not isinstance(pts, list)
+            or len(pts) > state.INK_MAX_POINTS
+        ):
+            return
+        clean = []
+        for pt in pts:
+            if not (isinstance(pt, list) and len(pt) == 2 and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in pt)):
+                return
+            clean.append([round(max(-0.1, min(1.1, float(v))), 4) for v in pt])
+        await self.channel_layer.group_send(
+            self.group,
+            {
+                "type": "table.ink",
+                "from": self.channel_name,
+                "ink": {"by": seat["user_id"], "seat": seat["seat"], "board": board, "id": sid, "pts": clean,
+                        "done": msg.get("done") is True},
+            },
+        )
+
+    async def table_ink(self, event):
+        if event.get("from") != self.channel_name:  # quem desenha já vê o próprio traço
+            await self.send_json({"type": "ink", **event["ink"]})
 
     async def abandon(self) -> None:
         """Sai da mesa de vez (o lugar fica livre). Sem ninguém sentado, a mesa fecha."""

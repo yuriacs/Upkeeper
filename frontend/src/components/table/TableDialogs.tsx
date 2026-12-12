@@ -934,6 +934,7 @@ export function HotkeyHelp({ onClose }: { onClose: () => void }) {
     ['J', t('Turn face down / face up')],
     ['L', t('Show the other face (in your hand, only you see it)')],
     ['Shift + L', t('Peek at the other face of a battlefield card (only you see it; it does not turn on the table)')],
+    ['Shift + O', t('Pen: draw on the battlefield (Esc puts it away)')],
     ['O', t('Target…')],
     ['N', t('Write a note on the card')],
     ['Q', t('Official rulings of the card (any card, yours or an opponent’s)')],

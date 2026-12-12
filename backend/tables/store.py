@@ -243,7 +243,11 @@ def save_table_result(data: dict, previous: int | None) -> int | None:
         own = UserDeck.objects.in_bulk(
             [int(s["deck"]["ref"]) for s in seats if s["deck"]["kind"] == "user" and str(s["deck"]["ref"]).isdigit()]
         )
-        game = TableResult.objects.create(turns=result.get("turn") or 0, rated=data.get("rated", True) is not False)
+        winners = set(result.get("winners") or [winner])
+        places = result.get("places") or {}
+        game = TableResult.objects.create(
+            turns=result.get("turn") or 0, rated=data.get("rated", True) is not False, teams=bool(data.get("teams"))
+        )
         User = get_user_model()
         users = User.objects.in_bulk([s["user_id"] for s in seats])
         TableResultEntry.objects.bulk_create(
@@ -252,7 +256,8 @@ def save_table_result(data: dict, previous: int | None) -> int | None:
                 player=users.get(s["user_id"]),
                 deck=precons.get(s["deck"]["ref"]) if s["deck"]["kind"] == "precon" else None,
                 user_deck=own.get(int(s["deck"]["ref"])) if s["deck"]["kind"] == "user" and str(s["deck"]["ref"]).isdigit() else None,
-                won=s["user_id"] == winner,
+                won=s["user_id"] in winners,
+                place=places.get(str(s["user_id"])),
             )
             for s in seats
         )

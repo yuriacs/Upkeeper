@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Copy, Download, Share2, X } from 'lucide-react'
 import type { GameSummary } from '../../hooks/useTableSocket'
-import { useT } from '../../lib/i18n'
+import { ordinal, useT } from '../../lib/i18n'
 import { DiscordShareButton } from '../DiscordButtons'
 
 /*
@@ -119,8 +119,11 @@ export async function renderSummary(summary: GameSummary, winner: string | null,
   roundRect(ctx, 24, 24, SIZE - 48, SIZE - 48, 28)
   ctx.stroke()
 
-  const champion = summary.players.find((p) => p.name === winner) ?? null
-  const others = summary.players.filter((p) => p !== champion)
+  const champion = winner ? summaryChampion(summary, winner) : null
+  // Os outros pela colocação (quem desistiu por último antes; sem colocação, no fim)
+  const others = summary.players
+    .filter((p) => p !== champion)
+    .sort((a, b) => (a.place ?? 99) - (b.place ?? 99))
   const images = await Promise.all(
     summary.players.map((p) => loadImage(p.commanders[0]?.image ?? '')),
   )
@@ -224,7 +227,7 @@ export async function renderSummary(summary: GameSummary, winner: string | null,
       ctx.fillText(fit(ctx, p.name, w + gap - 8), x + w / 2, y + h + 36)
       ctx.fillStyle = 'rgba(239,230,210,.65)'
       ctx.font = '500 24px Barlow, sans-serif'
-      ctx.fillText(`${labels.life}: ${p.life}`, x + w / 2, y + h + 66)
+      ctx.fillText(p.place ? `${ordinal(p.place)} · ${labels.life}: ${p.life}` : `${labels.life}: ${p.life}`, x + w / 2, y + h + 66)
       x += w + gap
     }
   }
@@ -252,7 +255,7 @@ export default function GameSummaryShare({
   const [blob, setBlob] = useState<Blob | null>(null)
   const [url, setUrl] = useState<string | null>(null)
   const [note, setNote] = useState<string | null>(null)
-  const champion = summary.players.find((p) => p.name === winner)
+  const champion = winner ? summaryChampion(summary, winner) : null
   const labels: Labels = {
     title: t('Game summary'),
     won: t('Winner'),
@@ -345,4 +348,9 @@ export default function GameSummaryShare({
       </div>
     </div>
   )
+}
+
+/** Quem aparece como vencedor: o 1º colocado (no Two-Headed Giant, o primeiro da dupla) ou pelo nome */
+function summaryChampion(summary: GameSummary, winner: string) {
+  return summary.players.find((p) => p.place === 1) ?? summary.players.find((p) => p.name === winner) ?? null
 }

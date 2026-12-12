@@ -244,7 +244,8 @@ def my_draws(request):
 
     def table_item(entry):
         others = [o for o in entry.result.entries.all() if o.pk != entry.pk]
-        winner = next((o for o in entry.result.entries.all() if o.won), None)
+        winners = [o for o in entry.result.entries.all() if o.won]
+        winner = winners[0] if winners else None
         name = lambda e: e.player.username if e.player else "—"  # noqa: E731 — conta excluída
         return {
             "code": f"t{entry.result_id}",
@@ -254,7 +255,10 @@ def my_draws(request):
             "player_name": user.username,
             "deck": deck_of(entry),
             "result": "won" if entry.won else "lost",
-            "winner": name(winner) if winner else None,
+            "winner": " & ".join(name(w) for w in winners) if winner else None,
+            # Colocação (quem desistiu fica na posição em que saiu; null: não se sabe) e se foi em duplas
+            "place": entry.place,
+            "teams": entry.result.teams,
             "opponents": [
                 {"position": 0, "player_name": name(o), "deck": deck_of(o), "owner": None, "rerolled_from": ""}
                 for o in others

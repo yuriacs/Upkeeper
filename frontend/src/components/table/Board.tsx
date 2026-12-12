@@ -5,14 +5,15 @@ import { setHoverPreview, useHoverPreview } from '../../lib/hoverPreview'
 import { Tombstone } from '../../lib/icons'
 import { cardImage, smallImage } from '../../lib/cardImage'
 import { CardBack, CardPreviewPanel, CardView, DropZone, SymbolStrip } from './TableKit'
-import { CARD_RATIO, dragInfo, shownStats, useTable, zoneLabel } from './tableUtils'
+import { CARD_RATIO, dragInfo, shownStats, TEAM_CHIP, useTable, zoneLabel } from './tableUtils'
 import { type FieldCard, type TableCard, type TablePlayer, type ZoneName } from '../../hooks/useTableSocket'
-import { useT } from '../../lib/i18n'
+import { ordinal, useI18n, useT } from '../../lib/i18n'
 import { isUploadedImage } from '../../lib/moderation'
 import SupporterBadge, { FounderBadge } from '../SupporterBadge'
 import { Avatar, ManaBox, PerkImageReport } from './PlayerPanel'
 import { CMD_LABEL, CMD_PAD, CMD_STAT, REF_BOARD, SEAT_TINT, SMALL_MIN, clamp01 } from './tableLook'
 import { CardImg } from './CardImg'
+import { InkLayer } from './InkLayer'
 
 /** Campo de um jogador: as cartas ficam onde o dono soltou (posição em fração do campo). */
 /**
@@ -270,7 +271,7 @@ function BoardBase({
         onClearSelection()
         onSelect()
       }}
-      className={`relative min-h-0 flex-1 overflow-hidden bg-gradient-to-b to-transparent [&+&]:border-t [&+&]:border-line ${SEAT_TINT[seat - 1]} ${
+      className={`relative min-h-0 flex-1 overflow-hidden bg-gradient-to-b to-transparent ${player?.out != null ? 'grayscale-[0.7]' : ''} [&+&]:border-t [&+&]:border-line ${SEAT_TINT[seat - 1]} ${
         active ? 'shadow-[inset_0_0_0_2px_rgba(228,87,46,0.55)]' : ''
       } ${choosing ? 'cursor-crosshair' : mine ? '' : 'cursor-pointer'}`}
     >
@@ -306,6 +307,14 @@ function BoardBase({
                 {t('Turn')}
               </span>
             )}
+            {player.team != null && (
+              <span
+                className={`rounded px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide uppercase ${TEAM_CHIP[player.team - 1] ?? TEAM_CHIP[0]}`}
+              >
+                {t('Team {n}', { n: player.team })}
+              </span>
+            )}
+            {player.out != null && <OutBadge place={player.out} />}
             <span className="font-semibold">{player.life}</span>
             {player.deck && (
               <span className="hidden sm:inline" title={t('Hand') + ' · ' + t('Library')}>
@@ -402,6 +411,8 @@ function BoardBase({
           ...(attached.get(host.id) ?? []).map((c, i, list) => card(c, host, list.length - i)),
           card(host, host, 0),
         ])}
+        {/* Caneta: traços de qualquer jogador neste campo (e, com a caneta na mão, onde desenhar) */}
+        {player && <InkLayer board={player.id} facing={facing} />}
       </div>
       {mine && player && !player.deck && (
         <div className="absolute inset-0 grid place-items-center">
@@ -621,4 +632,17 @@ export function PreviewHost({ players }: { players: TablePlayer[] | undefined })
     ? ((players ?? []).flatMap((p) => p.battlefield).find((c) => c.id === preview.card.id) ?? preview.card)
     : null
   return <CardPreviewPanel card={live} side={preview?.side ?? 'right'} />
+}
+
+/** Selo de quem saiu da partida (desistiu ou foi eliminado), com a colocação */
+export function OutBadge({ place, className = '' }: { place: number; className?: string }) {
+  const { t, lang } = useI18n()
+  return (
+    <span
+      title={t('Out of the game ({place} place)', { place: ordinal(place, lang) })}
+      className={`rounded bg-red-900/90 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide text-red-100 uppercase ${className}`}
+    >
+      OUT · {ordinal(place, lang)}
+    </span>
+  )
 }

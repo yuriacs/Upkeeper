@@ -197,6 +197,7 @@ function TableRow({ table, mine, fetchedAt }: TableRowData) {
               table.max_seats === 2 && <span className={`${chip} border-line text-parchment/60`}>{t('1 vs 1')}</span>
             )}
             {table.max_seats === 5 && <span className={`${chip} border-rose-400/40 text-rose-300`}>{t('5 players')}</span>}
+            {table.options?.teams && <span className={`${chip} border-sky-400/40 text-sky-300`}>Two-Headed Giant</span>}
             {!watchable && <span className={`${chip} border-line text-parchment/50`}>{t('No spectators')}</span>}
             {ruleChips(t, opts?.rules, locale).map((r) => (
               <span key={r} className={`${chip} border-sky-400/40 text-sky-300`}>

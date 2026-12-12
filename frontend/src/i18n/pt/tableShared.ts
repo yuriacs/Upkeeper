@@ -245,4 +245,5 @@ export const tableShared: Record<string, string> = {
   'Could not load the rulings. Try again in a moment.': 'Não deu para carregar as regras. Tente de novo em instantes.',
   'This card has no official rulings.': 'Esta carta não tem regras oficiais.',
   'Rulings from Scryfall, in English.': 'Regras do Scryfall, em inglês.',
+  'Two-Headed Giant: two teams of two. Each team shares 60 life and takes its turn together; if one player concedes, the team leaves the game. Choose your team at the table before the first turn.': 'Two-Headed Giant: duas duplas. Cada dupla divide 60 de vida e joga o turno junta; se um desiste, a dupla sai da partida. Escolha a sua dupla na mesa antes do primeiro turno.',
 }

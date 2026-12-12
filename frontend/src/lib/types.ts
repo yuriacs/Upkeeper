@@ -319,6 +319,10 @@ export type MyDraw = {
   deck: DeckSummary | null
   result: 'won' | 'lost' | null
   winner: string | null
+  /** Partida de mesa: colocação (quem desistiu fica na posição em que saiu; null = não se sabe) */
+  place?: number | null
+  /** Partida de mesa em duplas (Two-Headed Giant) */
+  teams?: boolean
   opponents: DrawEntry[]
 }
 
@@ -573,6 +577,8 @@ export type TableOptions = {
   rated?: boolean
   /** Treino: um contra um contra você mesmo, controlando os dois lugares; não conta para nada */
   practice?: boolean
+  /** Two-Headed Giant: duas duplas, vida dividida (60) e turno da dupla */
+  teams?: boolean
   rules?: TableRules
   /** Mesa de uma partida de torneio (só senta quem está nela) */
   tournament?: TableTournament | null

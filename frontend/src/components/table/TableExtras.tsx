@@ -6,6 +6,7 @@ import { Coins, Dices, Globe2, ImageDown, Megaphone, ThumbsUp } from 'lucide-rea
 import { PlaneImage } from './ExtraDecks'
 import type { GameSummary } from '../../hooks/useTableSocket'
 import { ToolbarMenu } from './ToolbarMenu'
+import { wonText } from './logText'
 import { useTable } from './tableUtils'
 import { CardBack } from './TableKit'
 
@@ -422,7 +423,7 @@ export function GameOverOverlay({
         </p>
         <p className="mt-2 text-sm tracking-wide text-parchment/60 uppercase">{t('Game over')}</p>
         <p className="font-display mt-1 text-4xl text-gold">
-          {winner ? t('{name} won!', { name: winner }) : t('No winner')}
+          {winner ? wonText(t, winner) : t('No winner')}
         </p>
         {fromDraw && winner && (
           <p className="mt-2 text-xs text-parchment/50">{t('Result saved to the deal and the ranking.')}</p>

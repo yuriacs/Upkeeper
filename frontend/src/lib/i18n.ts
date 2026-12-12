@@ -63,3 +63,11 @@ export function useI18n() {
 
 /** Atalho: const t = useT(); t('Deal decks') */
 export const useT = () => useI18n().t
+
+/** Colocação: 1º, 2º... em português; 1st, 2nd, 3rd, 4th... em inglês */
+export function ordinal(n: number, lang: Lang = current): string {
+  if (lang === 'pt') return `${n}º`
+  const tens = n % 100
+  const suffix = tens >= 11 && tens <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'
+  return `${n}${suffix}`
+}

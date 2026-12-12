@@ -5,6 +5,7 @@
 import type { LogItem } from '../../hooks/useTableSocket'
 import { achievementName } from '../../lib/achievements'
 import { fmtClock } from '../../lib/duration'
+import { ordinal } from '../../lib/i18n'
 import { helperByName, helperLabel } from './helpers'
 import { ptText, typeName } from './cardActs'
 import { symbolLabel, zoneLabel } from './tableUtils'
@@ -82,6 +83,11 @@ function actShort(t: T, act: string, n: number, how?: string, e?: LogItem): stri
       counter: t('counter'),
     }[act] ?? act
   )
+}
+
+/** "ana venceu!" ou, numa dupla (nomes juntos com " & "), "ana & caio venceram!" */
+export function wonText(t: T, name: string): string {
+  return name.includes(' & ') ? t('{names} win!', { names: name }) : t('{name} won!', { name })
 }
 
 export function logText(t: T, e: LogItem): string {
@@ -335,6 +341,12 @@ export function logText(t: T, e: LogItem): string {
       return e.target
         ? t('{who} stopped showing their hand to {target}', { who, target: e.target })
         : t('{who} stopped showing their hand', { who })
+    case 'concede':
+      return e.target
+        ? t('{who} and {target} conceded and are out of the game ({place})', { who, target: e.target, place: ordinal(e.n ?? 0) })
+        : t('{who} conceded and is out of the game ({place})', { who, place: ordinal(e.n ?? 0) })
+    case 'team':
+      return t('{who} joined team {n}', { who, n: e.n ?? 1 })
     case 'afk':
       return e.target ? t('{who} marked {target} as away', { who, target: e.target }) : t('{who} is away', { who })
     case 'back':
@@ -397,7 +409,9 @@ export function logText(t: T, e: LogItem): string {
       return t('{who}: {card} is now {p}/{t}', { who, card, p: e.p ?? 0, t: e.t ?? 0 })
     case 'game_over':
       return e.winner
-        ? t('{who} ended the game: {winner} won!', { who, winner: e.winner })
+        ? e.winner.includes(' & ')
+          ? t('{who} ended the game: {winner} win!', { who, winner: e.winner })
+          : t('{who} ended the game: {winner} won!', { who, winner: e.winner })
         : t('{who} ended the game with no winner', { who })
     case 'new_game':
       return t('{who} started a new game', { who })

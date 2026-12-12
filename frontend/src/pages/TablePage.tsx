@@ -23,6 +23,8 @@ import {
   VolumeX,
   UserPlus,
   Swords,
+  Flag,
+  PenLine,
 } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { playstyleLabel } from '../lib/playstyles'
@@ -46,7 +48,7 @@ import { getTableSettings, updateTableSettings, useTableSettings } from '../lib/
 import { prefetchOracle } from '../lib/oracleText'
 import { setHoverPreview } from '../lib/hoverPreview'
 import { Tombstone } from '../lib/icons'
-import { actionText } from '../components/table/logText'
+import { actionText, wonText } from '../components/table/logText'
 import {
   actLabel,
   affectsOthers,
@@ -70,8 +72,9 @@ import {
   type MenuTarget,
   type PickMode,
   pointer,
+  TEAM_CHIP,
 } from '../components/table/tableUtils'
-import { useTableSocket, type TableCard, type TableState, type ZoneName } from '../hooks/useTableSocket'
+import { useTableSocket, type TableCard, type TablePlayer, type TableState, type ZoneName } from '../hooks/useTableSocket'
 import { useTitle } from '../hooks/useTitle'
 import { useI18n, useT } from '../lib/i18n'
 import { lazyPart } from '../lib/lazyPage'
@@ -84,6 +87,7 @@ import { CloseBanner, ControlRequests, EndBanner, IdleWarning, StartWait, TurnPr
 import { TableLog } from '../components/table/TableLog'
 import { NO_PLAYERS, VIEW_KEY, VIEW_MODES, opponentGrid, type ViewMode } from '../components/table/tableLook'
 import RulingsDialog from '../components/RulingsDialog'
+import { setInkSender, togglePen, usePen } from '../lib/tableInk'
 
 /*
  * Mesa virtual — Fase 1 do roadmap: cartas de verdade.
@@ -228,6 +232,7 @@ function TableRoom({ code }: { code: string }) {
     status,
     error,
     send,
+    sendInk,
     outdated,
     peek,
     closePeek,
@@ -257,6 +262,8 @@ function TableRoom({ code }: { code: string }) {
   const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(leaveTimer.current), [])
   const [confirmClose, setConfirmClose] = useState(false)
+  const [confirmConcede, setConfirmConcede] = useState(false)
+  const pen = usePen()
   const [copied, setCopied] = useState(false)
   // Teclado no chat (o brilho sai do seu campo e vai para o chat)
   const [typing, setTyping] = useState(false)
@@ -375,7 +382,21 @@ function TableRoom({ code }: { code: string }) {
     if (fieldNames && getTableSettings().previewText) prefetchOracle(fieldNames.split('\n'))
   }, [fieldNames])
   const activePlayer = table?.players.find((p) => p.id === table.turn.player) ?? null
-  const myTurn = !!me && activePlayer?.id === me.id
+  // Two-Headed Giant: a dupla inteira está com a vez (desvira, compra e passa o turno junto)
+  const teamTurn = table?.options.teams && activePlayer ? (table.turn.team ?? activePlayer.team ?? null) : null
+  const isActive = useCallback(
+    (p: TablePlayer | null | undefined) =>
+      !!p && !!activePlayer && (p.id === activePlayer.id || (teamTurn != null && p.team === teamTurn && p.out == null)),
+    [activePlayer, teamTurn],
+  )
+  const myTurn = isActive(me)
+  // Caneta: os traços vão por esta conexão; quem assiste vê, mas não desenha
+  const inkWho = me && status === 'open' ? `${me.id}:${me.seat}` : ''
+  useEffect(() => {
+    const [id, seat] = inkWho ? inkWho.split(':').map(Number) : []
+    setInkSender(inkWho ? sendInk : null, inkWho ? { id, seat } : null)
+    return () => setInkSender(null, null)
+  }, [inkWho, sendInk])
   // Ao receber o turno: oferece desvirar tudo + comprar (ou faz sozinho, se marcado)
   const settings = useTableSettings()
   const autoUntap = settings.autoUntap
@@ -713,7 +734,7 @@ function TableRoom({ code }: { code: string }) {
               🏆
             </p>
             <p className="font-display mt-2 text-4xl text-gold">
-              {closed.by ? t('{name} won!', { name: closed.by }) : t('No winner')}
+              {closed.by ? wonText(t, closed.by) : t('No winner')}
             </p>
             <p className="mt-3 text-parchment/70">
               {closed.by
@@ -880,7 +901,7 @@ function TableRoom({ code }: { code: string }) {
       mine={seat === mySeat && !!me}
       facing={seat === mySeat}
       selected={zones === seat}
-      active={!!activeSeat && activeSeat === seat}
+      active={isActive(bySeat.get(seat))}
       onSelect={seatHandlers(seat).onSelect}
       onPickDeck={openDeckPicker}
       onOpenZone={seatHandlers(seat).onOpenZone}
@@ -901,7 +922,7 @@ function TableRoom({ code }: { code: string }) {
       {finalView && (
         <div className="fixed inset-x-0 top-2 z-30 mx-auto flex w-fit max-w-[95vw] flex-wrap items-center justify-center gap-2 rounded-xl border border-gold/50 bg-ink/95 px-4 py-2 text-sm shadow-2xl shadow-black">
           <span className="font-semibold text-gold">
-            🏆 {closed?.by ? t('{name} won!', { name: closed.by }) : t('No winner')}
+            🏆 {closed?.by ? wonText(t, closed.by) : t('No winner')}
           </span>
           <span className="text-parchment/60">{t('Game over: you are looking at the final table.')}</span>
           {table?.result?.summary && (
@@ -994,7 +1015,39 @@ function TableRoom({ code }: { code: string }) {
               setMutedState(!muted)
             }}
           />
+          <IconButton
+            icon={PenLine}
+            active={pen}
+            label={pen ? t('Put the pen away') : t('Pen: draw on the battlefield')}
+            hotkey="Shift + O"
+            tipSide="right"
+            disabled={!me}
+            onClick={togglePen}
+          />
           <span className="ml-auto lg:mt-auto lg:ml-0" />
+          <IconButton
+            icon={Flag}
+            tone="danger"
+            active={confirmConcede}
+            label={
+              confirmConcede
+                ? table?.options.teams
+                  ? t('Click again to concede (your team leaves the game)')
+                  : t('Click again to concede (you leave the game)')
+                : t('Concede')
+            }
+            tipSide="right"
+            disabled={!me || !me.deck || me.out != null || !table?.turn.number || !!table?.result}
+            onClick={() => {
+              if (!confirmConcede) {
+                setConfirmConcede(true)
+                setTimeout(() => setConfirmConcede(false), 3000)
+                return
+              }
+              setConfirmConcede(false)
+              send({ type: 'concede' })
+            }}
+          />
           <IconButton
             icon={Trophy}
             label={t('End game')}
@@ -1148,6 +1201,7 @@ function TableRoom({ code }: { code: string }) {
                       table.options.tournament ? t('Tournament · round {n}', { n: table.options.tournament.round }) : '',
                       table.max_seats === 2 && !table.options.practice ? t('1 vs 1') : '',
                       table.max_seats === 5 ? t('5 players') : '',
+                      table.options.teams ? 'Two-Headed Giant' : '',
                       ...ruleChips(t, table.options.rules, locale),
                     ]
                       .filter(Boolean)
@@ -1158,7 +1212,13 @@ function TableRoom({ code }: { code: string }) {
                   {activePlayer ? (
                     <span className={`min-w-0 truncate ${myTurn ? 'font-semibold text-gold' : 'text-parchment/70'}`}>
                       {t('Turn {n}', { n: turnNumber })} ·{' '}
-                      {myTurn ? t('Your turn') : t("{name}'s turn", { name: activePlayer.name })}
+                      {teamTurn != null
+                        ? myTurn
+                          ? t("Your team's turn")
+                          : t("Team {n}'s turn", { n: teamTurn })
+                        : myTurn
+                          ? t('Your turn')
+                          : t("{name}'s turn", { name: activePlayer.name })}
                     </span>
                   ) : (
                     <span className="text-parchment/50">{t('No turns yet')}</span>
@@ -1184,6 +1244,28 @@ function TableRoom({ code }: { code: string }) {
                     {activePlayer ? t('Pass turn') : t('Start: I go first')}
                   </button>
                 </div>
+                {table?.options.teams && me && !turnNumber && (
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="text-parchment/55">{t('Two-Headed Giant: your team')}</span>
+                    {([1, 2] as const).map((n) => {
+                      const full = (table.players.filter((p) => p.team === n).length ?? 0) >= 2
+                      return (
+                        <button
+                          key={n}
+                          onClick={() => send({ type: 'team', team: n })}
+                          disabled={me.team === n || full}
+                          className={`rounded-full border px-2.5 py-0.5 font-semibold transition disabled:cursor-default ${
+                            me.team === n
+                              ? `border-transparent ${TEAM_CHIP[n - 1]}`
+                              : 'border-line text-parchment/80 hover:border-gold hover:text-gold disabled:opacity-40'
+                          }`}
+                        >
+                          {t('Team {n}', { n })}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
                 {canRollStart && (
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                     <span className="text-parchment/55">{t('Draw with a d20:')}</span>
@@ -1263,7 +1345,7 @@ function TableRoom({ code }: { code: string }) {
                       selected={zones === seat}
                       onSelect={() => selectPlayer(seat)}
                       others={(table?.players ?? []).filter((o) => o.id !== p?.id)}
-                      active={!!p && table?.turn.player === p.id}
+                      active={isActive(p)}
                     />
                   )
                 })}

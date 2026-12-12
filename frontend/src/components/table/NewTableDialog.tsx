@@ -15,6 +15,8 @@ export type TableSetup = {
   players: 2 | 4 | 5
   /** Treino: um contra um contra você mesmo (você controla os dois decks); não conta para nada */
   practice: boolean
+  /** Two-Headed Giant: duas duplas de 2 (vida dividida em 60, turno da dupla); players = 4 */
+  teams: boolean
   friends_only: boolean
   allow_watch: boolean
   /** Ninguém vê o deck dos outros (nome, comandante, fundo do campo) até o primeiro turno */
@@ -33,6 +35,7 @@ const DEFAULT: TableSetup = {
   style: 'relaxed',
   players: 4,
   practice: false,
+  teams: false,
   friends_only: false,
   allow_watch: true,
   hide_decks: false,
@@ -64,6 +67,7 @@ export default function NewTableDialog({
       style: PLAYSTYLES.includes(saved.style as Playstyle) ? (saved.style as Playstyle) : DEFAULT.style,
       players: saved.players === 2 || saved.players === 5 ? saved.players : 4,
       practice: saved.practice === true,
+      teams: saved.teams === true && saved.practice !== true,
       hide_decks: saved.hide_decks === true,
       rated: saved.rated !== false,
       max_bracket: oneOf(saved.max_bracket, RULE_BRACKETS),
@@ -82,7 +86,8 @@ export default function NewTableDialog({
     onStart({
       ...setup,
       title: setup.title.trim(),
-      ...(setup.practice ? { players: 2, friends_only: false, hide_decks: false } : {}),
+      ...(setup.practice ? { players: 2, friends_only: false, hide_decks: false, teams: false } : {}),
+      ...(setup.teams && !setup.practice ? { players: 4 } : {}),
     })
   }
   const seg = (active: boolean) =>
@@ -175,29 +180,43 @@ export default function NewTableDialog({
             <div className="flex overflow-hidden rounded-md border border-line">
               <button
                 type="button"
-                aria-pressed={!setup.practice && setup.players === 2}
-                onClick={() => set({ players: 2, practice: false })}
-                className={seg(!setup.practice && setup.players === 2)}
+                aria-pressed={!setup.practice && !setup.teams && setup.players === 2}
+                onClick={() => set({ players: 2, practice: false, teams: false })}
+                className={seg(!setup.practice && !setup.teams && setup.players === 2)}
               >
                 2
               </button>
               <button
                 type="button"
-                aria-pressed={!setup.practice && setup.players === 4}
-                onClick={() => set({ players: 4, practice: false })}
-                className={seg(!setup.practice && setup.players === 4)}
+                aria-pressed={!setup.practice && !setup.teams && setup.players === 4}
+                onClick={() => set({ players: 4, practice: false, teams: false })}
+                className={seg(!setup.practice && !setup.teams && setup.players === 4)}
               >
                 3+
               </button>
               <button
                 type="button"
-                aria-pressed={!setup.practice && setup.players === 5}
-                onClick={() => set({ players: 5, practice: false })}
-                className={seg(!setup.practice && setup.players === 5)}
+                aria-pressed={!setup.practice && !setup.teams && setup.players === 5}
+                onClick={() => set({ players: 5, practice: false, teams: false })}
+                className={seg(!setup.practice && !setup.teams && setup.players === 5)}
               >
                 5
               </button>
-              <button type="button" aria-pressed={setup.practice} onClick={() => set({ practice: true })} className={seg(setup.practice)}>
+              <button
+                type="button"
+                aria-pressed={!setup.practice && setup.teams}
+                onClick={() => set({ players: 4, practice: false, teams: true })}
+                className={seg(!setup.practice && setup.teams)}
+                title="Two-Headed Giant"
+              >
+                2x2
+              </button>
+              <button
+                type="button"
+                aria-pressed={setup.practice}
+                onClick={() => set({ practice: true, teams: false })}
+                className={seg(setup.practice)}
+              >
                 {t('Practice')}
               </button>
             </div>
@@ -205,6 +224,10 @@ export default function NewTableDialog({
               {setup.practice ? (
                 t(
                   'One against one against yourself: you control both decks and switch between them (passing the turn switches too). Practice doesn’t count for anything: ranking, hours played, achievements or replays.',
+                )
+              ) : setup.teams ? (
+                t(
+                  'Two-Headed Giant: two teams of two. Each team shares 60 life and takes its turn together; if one player concedes, the team leaves the game. Choose your team at the table before the first turn.',
                 )
               ) : (
                 <>
