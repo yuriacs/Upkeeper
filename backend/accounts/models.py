@@ -233,6 +233,30 @@ class DonationClaim(models.Model):
         return f"aviso de doação {self.user_id} (,{self.cents:02d})"
 
 
+class PixCharge(models.Model):
+    """
+    Pix de uma doação, gerado pelo Mercado Pago (accounts/mercadopago.py). Some ao ser pago (o apoio é
+    ativado na hora), recusado ou vencido. Não guarda nome, CPF nem banco de quem pagou.
+    """
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="pix_charges")
+    # Presente: os 30 dias vão para esta conta; o valor conta no total de quem pagou
+    gift_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, blank=True, related_name="+"
+    )
+    amount_cents = models.PositiveIntegerField("valor em centavos")
+    mp_id = models.CharField("id do pagamento no Mercado Pago", max_length=40, blank=True, db_index=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField(db_index=True)
+
+    class Meta:
+        verbose_name = "Pix de doação"
+        verbose_name_plural = "Pix de doação"
+
+    def __str__(self):
+        return f"Pix {self.pk} ({self.amount_cents / 100:.2f})"
+
+
 class Playmat(models.Model):
     """
     Fundo do campo na mesa virtual (perk de apoiador). Como a foto de perfil: guardado já tratado

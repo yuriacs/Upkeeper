@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuthDialog } from '../components/auth/AuthDialog'
 import { LogoMark } from '../components/Logo'
+import { AutoPixBox } from '../components/AutoPixBox'
 import { PixBox } from '../components/PixBox'
 import { useTitle } from '../hooks/useTitle'
 import { api, ApiError } from '../lib/api'
@@ -270,9 +271,25 @@ function DonationNotice({ claim }: { claim: DonationClaim }) {
 }
 
 /** Como os perks chegam à conta: os centavos do Pix (e o "Já doei") ou o nome de usuário no Ko-fi */
-function HowToGetPerks({ username }: { username: string | null }) {
+function HowToGetPerks({ username, auto }: { username: string | null; auto: boolean }) {
   const t = useT()
   const { openAuth } = useAuthDialog()
+  if (auto) {
+    return (
+      <div className="space-y-2 rounded-lg border border-line bg-surface/40 p-4 text-left text-sm text-parchment/75">
+        <p className="font-semibold text-parchment">{t('How the perks reach your account')}</p>
+        <p>{t('By Pix, the perks are activated on their own as soon as the payment goes through.')}</p>
+        <p>
+          {username
+            ? t("On Ko-fi, write your username ({name}) in the message, and your friend's too if it is a gift.", {
+                name: username,
+              })
+            : t('On Ko-fi, write your username in the message.')}{' '}
+          {t('Ko-fi donations are activated by hand, usually within a day.')}
+        </p>
+      </div>
+    )
+  }
   return (
     <div className="space-y-2 rounded-lg border border-line bg-surface/40 p-4 text-left text-sm text-parchment/75">
       <p className="font-semibold text-parchment">{t('How the perks reach your account')}</p>
@@ -334,10 +351,12 @@ export default function SupportPage() {
   const t = useT()
   const { user } = useAuth()
   useTitle(t('Support the project'))
+  const providers = useQuery({ queryKey: ['oauth-providers'], queryFn: api.oauthProviders, staleTime: 3_600_000 })
+  const auto = !!providers.data?.pix_auto
   const donation = useQuery({
     queryKey: ['donation', user?.username],
     queryFn: api.myDonation,
-    enabled: !!user && PIX_ENABLED,
+    enabled: !!user && PIX_ENABLED && providers.isSuccess && !auto,
     staleTime: 10 * 60_000,
   })
   return (
@@ -352,8 +371,14 @@ export default function SupportPage() {
         </p>
         {PIX_ENABLED ? (
           <div id="pix" className="space-y-3 pt-2">
-            <PixBox username={user?.username} cents={user ? donation.data?.cents : null} />
-            {user && donation.data && <DonationNotice claim={donation.data} />}
+            {auto ? (
+              <AutoPixBox />
+            ) : (
+              <>
+                <PixBox username={user?.username} cents={user ? donation.data?.cents : null} />
+                {user && donation.data && <DonationNotice claim={donation.data} />}
+              </>
+            )}
             <p className="text-sm text-parchment/50">
               {t('Outside Brazil?')}{' '}
               <a
@@ -375,7 +400,7 @@ export default function SupportPage() {
             </p>
           </>
         )}
-        <HowToGetPerks username={user?.username ?? null} />
+        <HowToGetPerks username={user?.username ?? null} auto={auto} />
       </div>
 
       <FounderPromo />

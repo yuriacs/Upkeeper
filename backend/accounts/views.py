@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.authtoken.models import Token
-from rest_framework.decorators import api_view, permission_classes, throttle_classes
+from rest_framework.decorators import api_view, authentication_classes, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
@@ -280,6 +280,7 @@ def oauth_providers(request):
         "password_reset": settings.PASSWORD_RESET_ENABLED,
         "discord_invite": settings.DISCORD_INVITE_URL,
         "discord_posts": discord_api.enabled(),  # botões "Chamar no Discord" e "Postar no Discord"
+        "pix_auto": bool(settings.MERCADOPAGO_ACCESS_TOKEN),  # Pix do Mercado Pago com ativação automática
     })
 
 
@@ -710,6 +711,70 @@ def me_donation(request):
                 return Response({"detail": "gift_not_found", "code": "gift_not_found"}, status=status.HTTP_404_NOT_FOUND)
         return Response(supporter.claim_info(supporter.claim(request.user, gift_to)))
     return Response(supporter.claim_info(supporter.reserve(request.user)))
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+@throttle_classes([FriendThrottle])
+def me_pix(request):
+    """
+    POST {"amount_cents", "gift"?}: gera um Pix no Mercado Pago só desta doação (accounts/mercadopago.py).
+    Pago, o apoio é ativado sozinho; com "gift", os 30 dias vão para essa conta.
+    """
+    from . import mercadopago
+
+    try:
+        amount = int(request.data.get("amount_cents"))
+    except (TypeError, ValueError):
+        return Response({"detail": "amount", "code": "amount"}, status=status.HTTP_400_BAD_REQUEST)
+    gift_to = None
+    name = str(request.data.get("gift") or "").strip().lstrip("@")[:150]
+    if name:
+        gift_to = User.objects.filter(username__iexact=name, is_active=True).first()
+        if gift_to is None:
+            return Response({"detail": "gift_not_found", "code": "gift_not_found"}, status=status.HTTP_404_NOT_FOUND)
+    try:
+        return Response(mercadopago.create_charge(request.user, amount, gift_to), status=status.HTTP_201_CREATED)
+    except mercadopago.PixError as exc:
+        code = str(exc)
+        http = status.HTTP_503_SERVICE_UNAVAILABLE if code == "unavailable" else status.HTTP_400_BAD_REQUEST
+        return Response({"detail": code, "code": code}, status=http)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def me_pix_status(request, pk):
+    """A tela da doação pergunta se o Pix já foi pago: pending, approved ou expired."""
+    from . import mercadopago
+    from .models import PixCharge
+
+    charge = PixCharge.objects.filter(pk=pk, user=request.user).first()
+    if charge is None:
+        # Some ao ser pago: se a conta (ou o presenteado) está com apoio ativo, foi pago
+        return Response({"status": "done"})
+    return Response({"status": mercadopago.check(charge)})
+
+
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@authentication_classes([])
+def mercadopago_webhook(request):
+    """
+    Aviso do Mercado Pago (pagamento criado ou atualizado). Só leva o id: o pagamento é conferido
+    direto na API do Mercado Pago antes de ativar qualquer coisa (mercadopago.settle).
+    """
+    from . import mercadopago
+
+    body = request.data if isinstance(request.data, dict) else {}
+    kind = request.query_params.get("type") or request.query_params.get("topic") or body.get("type") or body.get("topic")
+    data_id = request.query_params.get("data.id") or str((body.get("data") or {}).get("id") or request.query_params.get("id") or "")
+    if kind != "payment" or not data_id.isdigit():
+        return Response(status=status.HTTP_200_OK)  # outros avisos: só confirma o recebimento
+    if not mercadopago.valid_signature(request.headers.get("x-signature", ""), request.headers.get("x-request-id", ""), data_id):
+        return Response(status=status.HTTP_401_UNAUTHORIZED)
+    if mercadopago.enabled():
+        mercadopago.settle(data_id)
+    return Response(status=status.HTTP_200_OK)
 
 
 @api_view(["POST", "DELETE"])

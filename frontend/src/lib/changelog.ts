@@ -15,6 +15,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
+        en: 'Donating by Pix is now instant: choose the amount, pay the Pix generated just for you and the supporter perks turn on by themselves in seconds, no more "I donated" and waiting. Gifts for a friend work the same way.',
+        pt: 'Doar por Pix agora é na hora: escolha o valor, pague o Pix gerado só para você e os perks de apoiador ligam sozinhos em segundos, sem "Já doei" nem espera. Presente para um amigo funciona do mesmo jeito.',
+      },
+      {
+        tag: 'site',
         en: 'More Discord: boost the Upkeeper server and, with Discord connected to your account, you are a supporter on the site while the boost lasts. Turn on Discord direct messages in My account to hear when your tournament match is ready or a friend invites you to a table. And the bot’s new /mesa command opens a table and gives you the link.',
         pt: 'Mais Discord: impulsione o servidor do Upkeeper e, com o Discord conectado na conta, você é apoiador no site enquanto o impulso durar. Ative os avisos por mensagem direta em Minha conta para saber quando sua partida de torneio está pronta ou quando um amigo te convida para uma mesa. E o comando novo /mesa do bot abre uma mesa e te dá o link.',
       },

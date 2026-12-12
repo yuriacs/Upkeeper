@@ -69,8 +69,7 @@ import type {
   CollectionEntry,
   CollectionPage,
   CollectionTotals,
-  CollectionImportResult,
-} from './types'
+  CollectionImportResult, PixCharge } from './types'
 import type { CollectionRow } from './collectionImport'
 import type { CubeDetail, CubeKind, CubeSummary, DraftOptions, DraftSummary } from './cubes'
 import { getDrawToken, saveDrawToken } from './drawTokens'
@@ -268,6 +267,11 @@ export const api = {
   resolveDonation: (id: number, action: 'grant' | 'reject', amount = 0) =>
     request<AdminSupporter | undefined>(`/api/admin/donations/${id}/`, json('POST', { action, amount })),
   myDonation: () => request<DonationClaim>('/api/auth/me/donation/'),
+  // Pix do Mercado Pago com ativação automática (backend: accounts/mercadopago.py)
+  createPix: (amount_cents: number, gift: string) =>
+    request<PixCharge>('/api/auth/me/donation/pix/', json('POST', { amount_cents, gift })),
+  pixStatus: (id: number) =>
+    request<{ status: 'pending' | 'approved' | 'expired' | 'done' }>(`/api/auth/me/donation/pix/${id}/`),
   claimDonation: (gift: string) => request<DonationClaim>('/api/auth/me/donation/', json('POST', { gift })),
   cancelDonation: () => request<void>('/api/auth/me/donation/', json('DELETE')),
   adminReports: () => request<{ reports: AdminReport[] }>('/api/admin/reports/'),
@@ -482,7 +486,13 @@ export const api = {
   }) => request<{ username: string }>('/api/auth/password/reset/', json('POST', body)),
   // Login com Google e Discord (backend: accounts/oauth.py)
   oauthProviders: () =>
-    request<{ providers: SocialProvider[]; password_reset?: boolean; discord_invite?: string; discord_posts?: boolean }>(
+    request<{
+      providers: SocialProvider[]
+      password_reset?: boolean
+      discord_invite?: string
+      discord_posts?: boolean
+      pix_auto?: boolean
+    }>(
       '/api/auth/oauth/providers/',
     ),
   oauthStart: (provider: SocialProvider, mode: 'login' | 'connect') =>

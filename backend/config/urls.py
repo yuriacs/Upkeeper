@@ -4,6 +4,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from accounts import discord_views
+from accounts import views as account_views
 from accounts.profile import public_profile, versus
 from accounts.recap import my_recap, site_recap
 from accounts.views import avatar_image, playmat_image, sleeve_image, supporters_credits, supporters_wall
@@ -62,6 +63,7 @@ urlpatterns = [
     path("api/tables/<str:code>/discord/", discord_views.table_lfg, name="table-discord-lfg"),
     path("api/discord/share/", discord_views.share_image, name="discord-share"),
     path("api/discord/interactions/", discord_views.interactions, name="discord-interactions"),
+    path("api/mercadopago/webhook/", account_views.mercadopago_webhook, name="mercadopago-webhook"),
     path("api/tables/", include("tables.urls")),
     path("api/tournaments/", include("tournaments.urls")),
     path("api/achievements/", include("achievements.urls")),

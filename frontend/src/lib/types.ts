@@ -880,3 +880,13 @@ export type GeneratorUsage = {
   per_ai_call: { tokens_in: number; tokens_out: number; seconds: number; cost: number | null }
   by_day: GeneratorUsageDay[]
 }
+
+/** Pix de uma doação gerado pelo Mercado Pago (ativa o apoio sozinho quando é pago) */
+export interface PixCharge {
+  id: number
+  amount_cents: number
+  qr_code: string
+  qr_code_base64: string
+  expires_at: string
+  gift: string | null
+}

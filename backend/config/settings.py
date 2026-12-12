@@ -251,6 +251,12 @@ DISCORD_INVITE_URL = env("DISCORD_INVITE_URL", default="")
 # Comandos do bot (/carta, /perfil, /ranking): chave pública do app (Developer Portal > General Information)
 DISCORD_PUBLIC_KEY = env("DISCORD_PUBLIC_KEY", default="")
 
+# Doação por Pix com ativação automática (accounts/mercadopago.py): Access Token de produção da
+# aplicação no Mercado Pago (Suas integrações > Credenciais) e a chave secreta do webhook. Sem token,
+# a página Apoie volta ao Pix estático com conferência manual.
+MERCADOPAGO_ACCESS_TOKEN = env("MERCADOPAGO_ACCESS_TOKEN", default="")
+MERCADOPAGO_WEBHOOK_SECRET = env("MERCADOPAGO_WEBHOOK_SECRET", default="")
+
 FRONTEND_URL = env("FRONTEND_URL", default="http://localhost:5173").rstrip("/")
 # Endereço público da API, para links que o navegador abre direto (artes personalizadas das cartas).
 # No Render vem do domínio do serviço; em desenvolvimento fica vazio (o Vite repassa /api).
