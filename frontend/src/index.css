@@ -44,6 +44,8 @@ button:not(:disabled),
 
 body {
   @apply bg-ink text-parchment font-sans antialiased;
+  /* Capas de largura total (banner do perfil) não abrem rolagem para o lado; clip não quebra o sticky */
+  overflow-x: clip;
 }
 
 /* Títulos: condensados, maiúsculos, peso forte */
