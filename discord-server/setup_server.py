@@ -224,6 +224,11 @@ def overwrites(access: str, gid: str, roles: dict[str, str]) -> list[dict]:
     return out
 
 
+# Igual a backend/accounts/discord_posts.py
+TAG_EMOJI = {"table": "🎲", "deal": "🃏", "site": "🌐", "account": "👤", "privacy": "🔒",
+             "security": "🛡️", "speed": "⚡", "fix": "🔧"}
+
+
 class Setup:
     def __init__(self, api: Discord, gid: str):
         self.api, self.gid = api, gid
@@ -419,12 +424,21 @@ class Setup:
             if channel["type"] not in TEXTUAL:
                 continue
             wanted = ch.get("messages", [])
-            history = self.api.get(f"/channels/{channel['id']}/messages?limit=50")
+            if not wanted:
+                continue
+            # Só mexe nos textos do layout, achados pelo título. As mensagens que o site posta sozinho
+            # (#novidades, #torneios, #procurando-mesa, #mod-log...) são do mesmo bot e ficam para sempre.
+            history = self.api.get(f"/channels/{channel['id']}/messages?limit=100")
             mine = sorted((m for m in history if m["author"]["id"] == self.me["id"]), key=lambda m: int(m["id"]))
-            for i, msg in enumerate(wanted):
+            by_title = {}
+            for m in mine:
+                title = (m.get("embeds") or [{}])[0].get("title")
+                by_title.setdefault(title, m)
+            for msg in wanted:
                 body = {"content": "", "embeds": self._r(msg["embeds"]), "allowed_mentions": {"parse": []}}
-                if i < len(mine):
-                    sent = self.api.patch(f"/channels/{channel['id']}/messages/{mine[i]['id']}", body)
+                found = by_title.get(body["embeds"][0].get("title"))
+                if found:
+                    sent = self.api.patch(f"/channels/{channel['id']}/messages/{found['id']}", body)
                 else:
                     sent = self.api.post(f"/channels/{channel['id']}/messages", body)
                     say(f"  + #{ch['name']}")
@@ -433,8 +447,33 @@ class Setup:
                         self.api.put(f"/channels/{channel['id']}/pins/{sent['id']}")
                     except ApiError as e:
                         warn(f"fixar em #{ch['name']}: {e}")
-            for extra in mine[len(wanted):]:
-                self.api.delete(f"/channels/{channel['id']}/messages/{extra['id']}")
+
+    def repost_news(self, since: str) -> None:
+        """
+        Posta de novo no #novidades as novidades do site desde `since` (AAAA-MM-DD), um dia por
+        mensagem, do mais antigo para o mais novo, sem marcar ninguém. Para refazer o histórico.
+        """
+        import urllib.request
+
+        req = urllib.request.Request(f"{L.SITE}/changelog.json", headers={"User-Agent": "Upkeeper"})
+        with urllib.request.urlopen(req, timeout=15) as res:
+            days = json.loads(res.read())
+        days = sorted((d for d in days if d["date"] >= since), key=lambda d: d["date"])
+        channel = next((c["id"] for c in self._existing() if c["name"] == "novidades" and c["type"] != 4), None)
+        if channel is None:
+            warn("não achei o canal #novidades")
+            return
+        say(f"Novidades desde {since}: {len(days)} dia(s)")
+        for day in days:
+            y, m, d = day["date"].split("-")
+            lines = [f"{TAG_EMOJI.get(c.get('tag'), '✨')} {c['pt']}" for c in day.get("changes", [])]
+            text = "\n\n".join(lines)[:4000]
+            self.api.post(f"/channels/{channel}/messages", {
+                "embeds": [{"title": f"✨ Novidades de {d}/{m}/{y}", "url": f"{L.SITE}/changelog", "description": text,
+                            "color": 0xECB93F, "footer": {"text": "Lista completa em upkeeper.online/changelog"}}],
+                "allowed_mentions": {"parse": []},
+            })
+            say(f"  + {d}/{m}/{y} ({len(lines)})")
 
     def _sync_posts(self, ch: dict, forum: dict) -> None:
         threads = self.api.get(f"/guilds/{self.gid}/threads/active").get("threads", [])
@@ -587,6 +626,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true", help="só confere o layout, sem falar com o Discord")
     ap.add_argument("--remove-extras", action="store_true", help="apaga canais que não estão no layout")
+    ap.add_argument("--repost-news", metavar="AAAA-MM-DD",
+                    help="posta de novo no #novidades as novidades do site desde essa data e para")
     args = ap.parse_args()
     if args.check:
         return check()
@@ -605,6 +646,9 @@ def main() -> int:
         say(f"Não consegui entrar no servidor: {e}\nO bot foi convidado com permissão de Administrador?")
         return 1
     say(f"Bot {s.me['username']} no servidor {s.guild['name']}\n")
+    if args.repost_news:
+        s.repost_news(args.repost_news)
+        return 0
     s.guild_basics()
     s.sync_roles()
     s.sync_channels(final=False, community=False)
