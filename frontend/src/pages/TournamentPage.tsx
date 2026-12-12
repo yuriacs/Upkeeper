@@ -86,7 +86,14 @@ export default function TournamentPage() {
           ))}
         </p>
         <p className="text-sm text-parchment/60">
-          {tr.status === 'running' && tr.kind === 'bracket' ? roundName(t, tr.round, tr.rounds) : statusLabel(t, tr.status, tr.round)}
+          {tr.status === 'running' && tr.kind === 'bracket'
+            ? roundName(t, tr.round, tr.rounds)
+            : tr.status === 'running' && tr.kind === 'league'
+              ? t('{done} of {total} games played', {
+                  done: tr.matches.filter((m) => m.done).length,
+                  total: tr.matches.length,
+                })
+              : statusLabel(t, tr.status, tr.round)}
           {tr.organizer && ` · ${t('organized by {name}', { name: tr.organizer })}`}
         </p>
       </div>
@@ -249,7 +256,7 @@ function Entries({ tr, onDrop }: { tr: TournamentDetail; onDrop: (e: TournamentE
           {tr.format === 'prerelease'
             ? t('Everyone opens their packs and builds a deck when signing up. When the organizer starts, the bracket is drawn.')
             : tr.kind === 'league'
-            ? t('When the organizer starts, the first round’s pods are drawn.')
+            ? t('When the organizer starts, the pods of every round are drawn. Games can be played in any order.')
             : tr.team_size === 2
               ? t('When the organizer starts, the pairs and the bracket are drawn.')
               : t('When the organizer starts, the bracket is drawn.')}
@@ -312,7 +319,9 @@ function League({
   onEdit: (m: TournamentMatch) => void
 }) {
   const t = useT()
-  const rounds = [...new Set(tr.matches.map((m) => m.round))].sort((a, b) => b - a)
+  // Rodadas com partida em aberto primeiro (todas podem ser jogadas já), depois as encerradas
+  const open = (r: number) => tr.matches.some((m) => m.round === r && !m.done)
+  const rounds = [...new Set(tr.matches.map((m) => m.round))].sort((a, b) => Number(open(b)) - Number(open(a)) || a - b)
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <section className="space-y-3 rounded-lg border border-line bg-surface/60 p-4">

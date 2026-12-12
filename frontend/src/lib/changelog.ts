@@ -14,6 +14,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-12',
     changes: [
       {
+        tag: 'site',
+        en: 'Leagues: all rounds are drawn when the tournament starts, so each pod plays whenever its players can, in any order. The page shows how many games have been played.',
+        pt: 'Ligas: todas as rodadas são sorteadas quando o torneio começa, e cada pod joga quando o pessoal puder, em qualquer ordem. A página mostra quantas partidas já foram jogadas.',
+      },
+      {
         tag: 'table',
         en: 'Fixed: whoever dropped connection several times in a row (phone switching networks) got stuck on "Too many actions or tabs" and could not get back to the table. Now the newest connection takes the place of the oldest.',
         pt: 'Corrigido: quem caía várias vezes seguidas (celular trocando de rede) ficava preso em "Ações ou abas demais" e não conseguia voltar para a mesa. Agora a conexão nova toma o lugar da mais antiga.',

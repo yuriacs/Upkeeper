@@ -126,8 +126,8 @@ def _detail(t: Tournament, request) -> dict:
         seats = [{"entry": s.entry_id, "side": s.side, "place": s.place} for s in m.seats.all()]
         you = mine is not None and any(s["entry"] == mine.pk for s in seats)
         full = len(seats) >= (2 if t.kind == Tournament.BRACKET else 3)
-        if you and full and not m.done and t.status == Tournament.RUNNING:
-            your_match = m.code
+        if you and full and not m.done and t.status == Tournament.RUNNING and your_match is None:
+            your_match = m.code  # liga: várias em aberto, o botão leva à primeira (dá para jogar qualquer uma)
         out_matches.append({
             "id": m.pk,
             "round": m.round,

@@ -154,8 +154,11 @@ class LeagueTests(TestCase):
 
     def play_all(self, t):
         """Joga todas as rodadas (ordem de chegada = ordem dos lugares) e devolve as partidas de cada inscrito."""
-        while t.status == Tournament.RUNNING:
-            for m in t.matches.filter(round=t.round, done=False):
+        for _ in range(100):
+            if t.status != Tournament.RUNNING:
+                break
+            # Fora de ordem de propósito: a última rodada primeiro
+            for m in t.matches.filter(done=False).order_by("-round", "slot"):
                 services.set_result(t, m, [s.entry for s in m.seats.order_by("side")])
                 t.refresh_from_db()
         return {r["entry"]: r["games"] for r in services.standings(t)}
@@ -196,6 +199,29 @@ class LeagueTests(TestCase):
         # Cada pod da 2ª rodada mistura gente dos dois pods da 1ª (2 de cada)
         for pod in second:
             self.assertEqual(sorted(len(pod & old) for old in first), [2, 2])
+
+    def test_all_rounds_are_drawn_at_start(self):
+        t = self.league(5, 5, seed=2)
+        self.assertEqual(t.round, 5)
+        self.assertEqual(t.matches.count(), 5)
+        self.assertFalse(t.matches.filter(done=True).exists())
+        # Joga só a última: o torneio continua e nada novo é sorteado
+        last = t.matches.get(round=5)
+        services.set_result(t, last, [s.entry for s in last.seats.order_by("side")])
+        t.refresh_from_db()
+        self.assertEqual(t.status, Tournament.RUNNING)
+        self.assertEqual(t.matches.count(), 5)
+
+    def test_old_league_drawn_round_by_round_gets_the_rest(self):
+        # Liga que começou antes da mudança: só a 1ª rodada existe
+        t = self.league(8, 3, seed=4)
+        t.matches.filter(round__gt=1).delete()
+        Tournament.objects.filter(pk=t.pk).update(round=1)
+        t.refresh_from_db()
+        played = self.play_all(t)
+        self.assertEqual(t.status, Tournament.FINISHED)
+        self.assertEqual(t.matches.count(), 6)
+        self.assertEqual(set(played.values()), {3})
 
     def test_rest_is_shown_per_round(self):
         t = self.league(5, 5, seed=1)

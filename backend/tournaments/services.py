@@ -9,9 +9,10 @@ Todas as partidas são criadas de uma vez; o vencedor de (rodada r, posição p)
 Liga: toda partida é de 4. Quem sobra (o resto da divisão por 4) folga na rodada, em rodízio:
 folga quem folgou menos até ali. O número de rodadas é escolhido ao começar, entre os que dão o
 mesmo número de partidas a todos (round_options: 5 jogadores, 5 ou 10 rodadas). Os pods de cada
-rodada são sorteados evitando repetir quem já jogou junto. O resultado é a ordem de chegada e vale
-POINTS por colocação (folga: 0). Quando todas as partidas da rodada terminam, a próxima é sorteada
-entre quem continua; depois da última, o primeiro da classificação é o campeão.
+rodada são sorteados evitando repetir quem já jogou junto. Todas as rodadas são sorteadas ao começar:
+as partidas podem ser jogadas em qualquer ordem, cada pod quando o seu pessoal puder. O resultado é a
+ordem de chegada e vale POINTS por colocação (folga: 0). Quando todas terminam, o primeiro da
+classificação é o campeão.
 """
 
 import random
@@ -225,7 +226,7 @@ def start(t: Tournament, rng: random.Random | None = None, rounds=None) -> None:
         if t.rounds not in round_options(len(entries)):
             raise TournamentError("bad_rounds")
         _start(t)
-        _league_round(t, rng)
+        _league_schedule(t, rng)
         return
     if t.team_size == 2:
         if len(entries) < 4 or len(entries) % 2:
@@ -317,28 +318,30 @@ def _bracket_round(t: Tournament) -> None:
 # ---- liga ----------------------------------------------------------------------------------
 
 
-def _league_round(t: Tournament, rng: random.Random | None = None) -> None:
-    """Sorteia os pods da próxima rodada entre quem continua; sem gente para um pod, a liga acaba."""
+def _league_schedule(t: Tournament, rng: random.Random | None = None) -> None:
+    """
+    Sorteia de uma vez os pods de todas as rodadas que faltam (ao começar: todas), entre quem
+    continua no torneio. Sem gente para um pod, a liga acaba.
+    """
     rng = rng or random.Random()
     entries = list(t.entries.filter(dropped=False))
     pods = pods_for(len(entries))
     if t.round >= t.rounds or pods == 0:
         _finish(t, None)
         return
-    # Partidas já jogadas por cada um e quem já sentou junto (pares de inscritos)
+    # Partidas de cada um e quem já sentou junto (pares de inscritos), atualizados a cada rodada sorteada
     games: dict[int, int] = {}
     met: dict[tuple[int, int], int] = {}
-    for match in t.matches.prefetch_related("seats"):
-        ids = sorted(s.entry_id for s in match.seats.all())
+
+    def seat_together(ids: list[int]) -> None:
+        ids = sorted(ids)
         for e in ids:
             games[e] = games.get(e, 0) + 1
         for pair in combinations(ids, 2):
             met[pair] = met.get(pair, 0) + 1
-    # Folga quem jogou mais (folgou menos); empate, sorteio
-    rng.shuffle(entries)
-    entries.sort(key=lambda e: -games.get(e.pk, 0))
-    resting = len(entries) - pods * POD
-    playing = entries[resting:]
+
+    for match in t.matches.prefetch_related("seats"):
+        seat_together([s.entry_id for s in match.seats.all()])
 
     def repeats(order: list[Entry]) -> int:
         total = 0
@@ -347,20 +350,27 @@ def _league_round(t: Tournament, rng: random.Random | None = None) -> None:
             total += sum(met.get(pair, 0) for pair in combinations(ids, 2))
         return total
 
-    best, best_score = None, None
-    for _ in range(POD_TRIES if pods > 1 else 1):
-        rng.shuffle(playing)
-        score = repeats(playing)
-        if best_score is None or score < best_score:
-            best, best_score = list(playing), score
-        if score == 0:
-            break
-    t.round += 1
-    t.save(update_fields=["round"])
     seats = []
-    for slot in range(pods):
-        match = Match.objects.create(tournament=t, round=t.round, slot=slot, code=new_code())
-        seats += [MatchSeat(match=match, entry=e, side=k) for k, e in enumerate(best[slot * POD : (slot + 1) * POD])]
+    while t.round < t.rounds:
+        # Folga quem jogou mais (folgou menos); empate, sorteio
+        rng.shuffle(entries)
+        entries.sort(key=lambda e: -games.get(e.pk, 0))
+        playing = entries[len(entries) - pods * POD :]
+        best, best_score = None, None
+        for _ in range(POD_TRIES if pods > 1 else 1):
+            rng.shuffle(playing)
+            score = repeats(playing)
+            if best_score is None or score < best_score:
+                best, best_score = list(playing), score
+            if score == 0:
+                break
+        t.round += 1
+        for slot in range(pods):
+            pod = best[slot * POD : (slot + 1) * POD]
+            match = Match.objects.create(tournament=t, round=t.round, slot=slot, code=new_code())
+            seats += [MatchSeat(match=match, entry=e, side=k) for k, e in enumerate(pod)]
+            seat_together([e.pk for e in pod])
+    t.save(update_fields=["round"])
     MatchSeat.objects.bulk_create(seats)
 
 
@@ -376,8 +386,9 @@ def _league_places(t: Tournament, match: Match, order: list[Entry]) -> None:
     match.save(update_fields=["winner", "done", "finished_at"])
     if t.status == Tournament.FINISHED:
         _finish(t, None)  # resultado corrigido depois do fim: o campeão pode mudar
-    elif not t.matches.filter(round=t.round, done=False).exists():
-        _league_round(t)
+    elif not t.matches.filter(done=False).exists():
+        # Tudo jogado: acaba (liga antiga, sorteada rodada a rodada, ganha aqui o resto das rodadas)
+        _league_schedule(t)
 
 
 def standings(t: Tournament) -> list[dict]:
@@ -495,7 +506,7 @@ def report_from_table(match_id: int, winner_uid: int | None, placings: list[int]
 def drop(t: Tournament, entry: Entry) -> None:
     """
     Tira o inscrito do torneio. Chave: a partida dele que está em aberto vai para o adversário
-    (W.O.). Liga: fica fora dos próximos pods; a partida em aberto o organizador resolve.
+    (W.O.). Liga: os pods dele que faltam jogam sem ele (0 ponto nessas partidas).
     """
     if t.status == Tournament.OPEN:
         entry.delete()

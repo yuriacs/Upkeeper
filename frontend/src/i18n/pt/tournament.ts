@@ -76,7 +76,9 @@ export const tournament: Record<string, string> = {
   'Delete this tournament for everyone?': 'Apagar este torneio para todos?',
   'Remove {name} from the tournament?': 'Tirar {name} do torneio?',
   'Pairs': 'Duplas',
-  'When the organizer starts, the first round’s pods are drawn.': 'Quando o organizador começar, os pods da 1ª rodada são sorteados.',
+  'When the organizer starts, the pods of every round are drawn. Games can be played in any order.':
+    'Quando o organizador começar, os pods de todas as rodadas são sorteados. As partidas podem ser jogadas em qualquer ordem.',
+  '{done} of {total} games played': '{done} de {total} partidas jogadas',
   'When the organizer starts, the pairs and the bracket are drawn.': 'Quando o organizador começar, as duplas e a chave são sorteadas.',
   'When the organizer starts, the bracket is drawn.': 'Quando o organizador começar, a chave é sorteada.',
   'Nobody signed up yet.': 'Ninguém se inscreveu ainda.',
