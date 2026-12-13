@@ -6,6 +6,7 @@ import { Fragment, type CSSProperties, type ReactNode } from 'react'
 import { Heart, Shield, Swords } from 'lucide-react'
 import { cardImage } from '../../lib/cardImage'
 import { def, type L, type ManaColor } from '../../lib/tutorial/cards'
+import { mascot } from '../../lib/tutorial/mascot'
 import { PHASES, stats, type FieldCard, type Phase, type Side } from '../../lib/tutorial/state'
 import { LogoMark } from '../Logo'
 import { CardImg as RetryImg } from '../table/CardImg'
@@ -240,7 +241,7 @@ export function PlayerBadge({
         }`}
       >
         {upkeeper ? (
-          <LogoMark className="h-7 w-7" />
+          <img src={mascot('happy')} alt="" className="h-full w-full scale-125 object-cover object-top" draggable={false} />
         ) : (
           <span className="font-epic text-lg text-parchment">{name.slice(0, 1).toUpperCase()}</span>
         )}

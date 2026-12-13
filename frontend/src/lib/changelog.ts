@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
+        en: 'New logo: the fan of cards gave way to the Upkeeper himself, his hat and glowing eyes, at the top of the site, on the browser tab, on the card backs and in the scanner app icon.',
+        pt: 'Logo nova: o leque de cartas deu lugar ao próprio Upkeeper, com o chapéu e os olhos brilhando, no alto do site, na aba do navegador, no verso das cartas e no ícone do app do scanner.',
+      },
+      {
+        tag: 'site',
         en: 'The Upkeeper now has a face: our mascot, a little keeper of the table with a lantern-hourglass. In the tutorial he changes expression as he teaches (proud when he plays, grumpy when he takes damage) and hands you the trophy when you win. He also shows up on the “page not found” screen.',
         pt: 'O Upkeeper ganhou rosto: o nosso mascote, um pequeno guardião da mesa com a sua ampulheta. No tutorial ele muda de expressão enquanto ensina (convencido quando joga, bravo quando leva dano) e entrega o troféu quando você vence. Ele também aparece na tela de “página não encontrada”.',
       },
