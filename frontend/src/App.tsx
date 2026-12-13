@@ -450,7 +450,12 @@ function Header({ overlay = false }: { overlay?: boolean }) {
             : 'max-w-6xl px-4 py-3 sm:px-6'
         }`}
       >
-        <Link to="/" aria-label={t('Upkeeper — home')} className="justify-self-start">
+        {/* Na capa o logo sai um pouco da margem do conteúdo, mais perto do canto */}
+        <Link
+          to="/"
+          aria-label={t('Upkeeper — home')}
+          className={`justify-self-start ${overlay ? 'lg:-ml-8' : ''}`}
+        >
           <Logo />
         </Link>
         <div className="hidden items-center gap-1 lg:flex">{links}</div>
