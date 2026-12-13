@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
+        en: 'The tutorial now has its own tab, “Learn”, at the top of the site, with a little gold dot until you finish it. It is a quick game against the Upkeeper that teaches the basics of Magic.',
+        pt: 'O tutorial ganhou aba própria, “Aprender”, no alto do site, com um pontinho dourado até você terminar. É uma partida rápida contra o Upkeeper que ensina o básico de Magic.',
+      },
+      {
+        tag: 'site',
         en: 'New logo: the fan of cards gave way to the Upkeeper himself, his hat and glowing eyes, at the top of the site, on the browser tab, on the card backs and in the scanner app icon.',
         pt: 'Logo nova: o leque de cartas deu lugar ao próprio Upkeeper, com o chapéu e os olhos brilhando, no alto do site, na aba do navegador, no verso das cartas e no ícone do app do scanner.',
       },

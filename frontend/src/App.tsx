@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
-import { Award, Boxes, ChevronDown, Dices, Heart, History, Layers, Library, LogOut, Medal, Package, Shield, Sparkles, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
+import { Award, Boxes, ChevronDown, Dices, GraduationCap, Heart, History, Layers, Library, LogOut, Medal, Package, Shield, Sparkles, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Logo from './components/Logo'
 import { AuthDialogProvider, useAuthDialog } from './components/auth/AuthDialog'
@@ -18,6 +18,8 @@ import { featuredRecapYear } from './lib/recap'
 import { api } from './lib/api'
 import { useQuery } from '@tanstack/react-query'
 import { whileActive } from './lib/idle'
+import { readJSON } from './lib/storage'
+import { TUTORIAL_DONE_KEY } from './lib/tutorial/progress'
 
 // A página inicial vem no pacote principal; as outras são baixadas quando alguém abre
 const AccountPage = lazyPage(() => import('./pages/AccountPage'))
@@ -106,7 +108,7 @@ function LegacyOrNotFound() {
 
 // Links do menu: condensados e maiúsculos (como os títulos), com um marcador dourado no ativo
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `font-display relative inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-[1.05rem] tracking-[0.08em] transition-colors hover:text-gold after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-gold after:shadow-[0_0_10px_rgb(236_185_63/0.8)] after:transition-opacity ${
+  `nav-link font-display relative inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-[1.05rem] tracking-[0.08em] transition-colors hover:text-gold after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-gold after:shadow-[0_0_10px_rgb(236_185_63/0.8)] after:transition-opacity ${
     isActive ? 'text-parchment after:opacity-100' : 'text-parchment/80 after:opacity-0'
   }`
 
@@ -397,11 +399,24 @@ function Header({ overlay = false }: { overlay?: boolean }) {
     setOpen(false)
   }
 
+  // Relido a cada troca de página: quem termina o tutorial já volta sem o ponto
+  const tutorialDone = readJSON<boolean>(TUTORIAL_DONE_KEY, false)
   const links = (
     <>
       <NavLink to="/" end className={linkClass}>
         <Swords className="nav-icon" aria-hidden />
         {t('Play')}
+      </NavLink>
+      {/* Tutorial em evidência: aba própria, com um ponto dourado para quem ainda não fez */}
+      <NavLink to="/tutorial" className={linkClass}>
+        <GraduationCap className="nav-icon" aria-hidden />
+        {t('Learn')}
+        {!tutorialDone && (
+          <span aria-hidden className="relative -mt-3 -ml-0.5 flex h-2 w-2">
+            <span className="absolute inset-0 animate-ping rounded-full bg-gold/70" />
+            <span className="relative h-2 w-2 rounded-full bg-gold" />
+          </span>
+        )}
       </NavLink>
       <NavLink to="/draw" className={linkClass}>
         <Dices className="nav-icon" aria-hidden />
@@ -444,19 +459,20 @@ function Header({ overlay = false }: { overlay?: boolean }) {
       {/* Computador: logo à esquerda, navegação no centro, idioma e conta à direita */}
       <nav
         // Na capa: mais respiro no topo e nas laterais (mesma margem do conteúdo); ao rolar, a faixa encolhe
-        className={`mx-auto flex items-center justify-between gap-6 transition-[padding] duration-300 lg:grid lg:grid-cols-[1fr_auto_1fr] ${
+        className={`mx-auto flex items-center justify-between gap-6 transition-[padding] duration-300 lg:gap-3 xl:gap-6 ${
           overlay
-            ? `max-w-[1600px] px-5 sm:px-8 lg:px-16 ${scrolled ? 'py-3' : 'py-5 sm:py-7'}`
-            : 'max-w-6xl px-4 py-3 sm:px-6'
+            ? `max-w-[1600px] px-5 sm:px-8 lg:px-8 xl:px-16 2xl:grid 2xl:grid-cols-[1fr_auto_1fr] ${scrolled ? 'py-3' : 'py-5 sm:py-7'}`
+            : 'nav-tight max-w-6xl px-4 py-3 sm:px-6'
         }`}
       >
         {/* Na capa o logo sai um pouco da margem do conteúdo, mais perto do canto */}
         <Link
           to="/"
           aria-label={t('Upkeeper — home')}
-          className={`justify-self-start ${overlay ? 'lg:-ml-8' : ''}`}
+          className={`justify-self-start ${overlay ? 'xl:-ml-8' : ''}`}
         >
-          <Logo />
+          {/* Entre 1024 e 1280 o logo encolhe um pouco para caber a faixa toda (ver .nav-link no index.css) */}
+          <Logo className="h-11 sm:h-14 lg:h-10 xl:h-14" />
         </Link>
         <div className="hidden items-center gap-1 lg:flex">{links}</div>
         <div className="hidden items-center justify-end gap-3 text-sm lg:flex">

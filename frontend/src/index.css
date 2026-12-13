@@ -571,6 +571,37 @@ html.table-orange .btn-ember:hover:not(:disabled) {
   transition: color 0.2s;
 }
 
+/*
+ * Faixa do topo compacta (abas sem ícone, texto e respiro menores), para caber logo, abas e conta:
+ * na capa até 1536 px; nas páginas internas, que são mais estreitas (max-w-6xl), sempre.
+ */
+@media (min-width: 1024px) and (max-width: 1535.98px) {
+  header nav .nav-icon {
+    display: none;
+  }
+  header nav .nav-link {
+    padding-inline: 0.5rem;
+    font-size: 0.95rem;
+  }
+  header nav .nav-link::after {
+    left: 0.5rem;
+    right: 0.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  header nav.nav-tight .nav-icon {
+    display: none;
+  }
+  header nav.nav-tight .nav-link {
+    padding-inline: 0.5rem;
+    font-size: 0.95rem;
+  }
+  header nav.nav-tight .nav-link::after {
+    left: 0.5rem;
+    right: 0.5rem;
+  }
+}
+
 a:hover > .nav-icon,
 a.active > .nav-icon {
   color: var(--color-gold);

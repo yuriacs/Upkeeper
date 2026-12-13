@@ -21,6 +21,7 @@ export const shell: Record<string, string> = {
   // Tutorial (entradas na página inicial e na escolha de modo; o texto da aula fica em lib/tutorial)
   'Tutorial': 'Tutorial',
   'Learn to play': 'Aprenda a jogar',
+  'Learn': 'Aprender',
   'New to Magic? A quick game against the Upkeeper teaches you the basics.':
     'Novo no Magic? Uma partida rápida contra o Upkeeper ensina o básico.',
   'Tutorial done! Play it again whenever you want to review the basics.':
