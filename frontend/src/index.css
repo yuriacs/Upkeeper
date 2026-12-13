@@ -484,7 +484,7 @@ html.table-orange .btn-ember:hover:not(:disabled) {
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s;
 }
 
-/* Miolo da carta: escuro, com fio dourado interno e o símbolo em ouro */
+/* Miolo da carta: escuro, com fio dourado interno e o chapéu do Upkeeper */
 .fan-inner {
   position: relative;
   display: grid;
@@ -496,12 +496,10 @@ html.table-orange .btn-ember:hover:not(:disabled) {
   font-size: 1.15rem;
 }
 
-.fan-inner .ms {
-  background: linear-gradient(180deg, #fff6d6, #f1cf73 45%, #b98322);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 4px rgb(236 185 63 / 0.6));
+.fan-inner img {
+  width: 88%;
+  height: auto;
+  filter: drop-shadow(0 0 4px rgb(236 185 63 / 0.45));
 }
 
 /* Losangos nos cantos do miolo */

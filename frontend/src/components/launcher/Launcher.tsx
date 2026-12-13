@@ -141,12 +141,12 @@ export default function Launcher({
                 onClick={onNewTable}
                 className="play-plate is-left bleed-left-pad relative flex h-24 w-full items-center gap-5 overflow-hidden pr-24"
               >
-                {/* Ícone: três cartas com o símbolo do Magic; no hover, as de trás abrem para os lados */}
+                {/* Ícone: três cartas com o chapéu do Upkeeper; no hover, as de trás abrem para os lados */}
                 <span aria-hidden className="card-fan">
                   {['fan-left', 'fan-right', 'fan-front'].map((k) => (
                     <span key={k} className={`fan-card ${k}`}>
                       <span className="fan-inner">
-                        <i className="ms ms-planeswalker" />
+                        <img src="/logo-mark.webp" alt="" draggable={false} />
                       </span>
                     </span>
                   ))}
