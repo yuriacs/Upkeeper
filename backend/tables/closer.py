@@ -57,8 +57,9 @@ async def close_table(code: str, reason: str, by: str | None = None) -> None:
             log.warning("discord: falha ao avisar o fim da mesa %s", code, exc_info=True)
         # Uma gravação que já esteja rodando em outra thread salva a marca e a mesa não volta
         table.data["closed"] = True
-        # Treino não conta para nada (horas, rever); conquistas só numa partida com vencedor (finish_game)
-        if not table.practice:
+        # Treino e mesa com IA não contam para nada (horas, rever); conquistas só numa partida com
+        # vencedor (finish_game)
+        if not table.unrecorded:
             # Cópia da mesa para dar para restaurar a partida depois (só sem vencedor; antes de take_replay)
             resume = table.resume_data()
             # Partida que não foi encerrada com vencedor: o tempo conta até a última jogada
@@ -89,6 +90,10 @@ async def finish_game(code: str, table, by: int | None, winner: int | None, plac
     table.finishing = True
     table.mark_changed()
     await broadcast(code, table)
+    if table.unrecorded:
+        # Mesa com IA (ou treino): o resultado aparece, mas nada vai para o banco
+        table.finishing = False
+        return table.data["result"]["winner_name"] or ""
     try:
         if table.data["dealt"]:
             await store.save_draw_result(code, position)

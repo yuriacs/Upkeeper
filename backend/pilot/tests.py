@@ -11,7 +11,7 @@ from tables import consumers, state
 from tables.tests import test_tables as tt
 from tables.tests.test_tables import make_deck, make_user
 
-from . import keys, mcp
+from . import board, keys, mcp
 
 
 async def rpc(key: str | None, method: str, params: dict | None = None, rid: int = 1):
@@ -84,6 +84,7 @@ class PilotGameTests(TransactionTestCase):
         state.TABLES.clear()
         consumers._loading.clear()
         keys._cache.clear()
+        board._texts.clear()
 
     latest = tt.TableSocketTests.latest
     open = tt.PracticeTableTests.open
@@ -246,3 +247,144 @@ class PilotGameTests(TransactionTestCase):
         await a.send_json_to({"type": "pilot", "on": True})
         self.assertEqual((await self.latest(a))["code"], "not_supporter")
         await a.disconnect()
+
+
+class CasualAiTests(TransactionTestCase):
+    """Mesa casual: quem abriu põe a IA num lugar vazio; ela joga contra todos e a mesa não conta para nada."""
+
+    def setUp(self):
+        state.TABLES.clear()
+        consumers._loading.clear()
+        keys._cache.clear()
+        board._texts.clear()
+
+    latest = tt.TableSocketTests.latest
+    open = tt.PracticeTableTests.open
+
+    async def test_ai_fills_a_seat_at_a_casual_table(self):
+        from tables.models import GameReplay, PlayTime, TableResult
+
+        slug = await sync_to_async(make_deck)()
+        ana, bia = await sync_to_async(make_user)("ana"), await sync_to_async(make_user)("bia")
+        users = get_user_model().objects
+        ana_user = await sync_to_async(users.get)(username="ana")
+        await sync_to_async(supporter.grant)(ana_user)
+        _, key = await sync_to_async(keys.create)(ana_user, "Robô")
+
+        a = await self.open(ana, {"players": 4})
+        await self.latest(a)
+        b = await self.open(bia)
+        await self.latest(b)
+        await self.latest(a)
+        # Só quem abriu põe a IA
+        await b.send_json_to({"type": "pilot", "on": True})
+        self.assertEqual((await self.latest(b))["code"], "ai_host_only")
+        await a.send_json_to({"type": "pilot", "on": True})
+        view = await self.latest(a)
+        robot = next(p for p in view["players"] if p["name"] == "Robô")
+        self.assertEqual((robot["id"], robot["ai_of"], robot["seat"]), (-ana_user.id, "ana", 3))
+        self.assertTrue(view["options"]["ai_game"])
+        self.assertFalse(view["options"]["rated"])
+        self.assertEqual(view["options"]["pilot"]["seat"], robot["id"])
+        self.assertFalse(robot["online"])
+        # Só uma IA por mesa
+        await a.send_json_to({"type": "pilot", "on": True})
+        self.assertEqual((await self.latest(a))["code"], "ai_already")
+        # Deck da IA: escolhido pela dona; Bia não pode
+        await b.send_json_to({"type": "load_deck", "kind": "precon", "ref": slug, "for_ai": True})
+        self.assertEqual((await self.latest(b))["code"], "ai_host_only")
+        await a.send_json_to({"type": "load_deck", "kind": "precon", "ref": slug, "for_ai": True})
+        await self.latest(a)
+        for ws in (a, b):
+            await ws.send_json_to({"type": "load_deck", "kind": "precon", "ref": slug})
+            await self.latest(ws)
+        t = state.TABLES["TREINO"]
+        self.assertEqual(t.seat_of(robot["id"])["deck"]["name"], "Test Deck")
+        self.assertEqual(t.mates(ana_user.id), {ana_user.id})  # a dona não controla a IA
+
+        # A IA vê os dois oponentes, cada um com a mão escondida
+        ok, out = await tool(key, "get_assignment")
+        self.assertTrue(ok)
+        self.assertEqual({p["name"] for p in out["opponents"]}, {"ana", "bia"})
+        self.assertIn("casual", out["game"])
+        ok, _ = await tool(key, "draw", count=7)
+        self.assertTrue(ok)
+        text = (await tool(key, "get_board"))[1]
+        self.assertIn("OPPONENT (your owner): ana", text)
+        self.assertIn("OPPONENT: bia", text)
+        bview = await self.latest(b)
+        self.assertIsNone(next(p for p in bview["players"] if p["id"] == robot["id"])["hand"])
+        self.assertTrue(next(p for p in bview["players"] if p["id"] == robot["id"])["online"])
+        # Ninguém senta mais na mesa da IA depois de começar; Bia aponta para a IA pelo nome
+        seat = t.seat_of(robot["id"])
+        bear = next(c for c in seat["zones"]["hand"] + seat["zones"]["library"] if seat["cards"][c]["name"] == "Bear")
+        ok, _ = await tool(key, "move_card", card=bear, title="Bear", to="battlefield")
+        self.assertTrue(ok)
+        ok, out = await tool(key, "target", card=bear, title="Bear", to_player="ninguém")
+        self.assertFalse(ok)
+        self.assertIn("bia", out)
+        ok, _ = await tool(key, "target", card=bear, title="Bear", to_player="Bia")
+        self.assertTrue(ok)
+        # O Alerta de Bia segura a IA; outra ação de Bia a libera (a de Ana, não)
+        await b.send_json_to({"type": "signal", "what": "alert"})
+        await self.latest(b)
+        ok, out = await tool(key, "draw")
+        self.assertFalse(ok)
+        self.assertIn("Alert", out)
+        await a.send_json_to({"type": "chat", "text": "oi"})
+        await self.latest(a)
+        self.assertFalse((await tool(key, "draw"))[0])
+        await b.send_json_to({"type": "chat", "text": "pode"})
+        await self.latest(b)
+        self.assertTrue((await tool(key, "draw"))[0])
+
+        # Partida: a IA desiste e o jogo continua; Bia desiste e Ana vence, sem gravar nada
+        await a.send_json_to({"type": "pass_turn"})
+        await self.latest(a)
+        ok, out = await tool(key, "concede")
+        self.assertTrue(ok)
+        self.assertIn("keep playing", out)
+        self.assertIsNone(t.data["result"])
+        await b.send_json_to({"type": "concede"})
+        closed = await b.receive_json_from()
+        while closed.get("type") != "closed":
+            closed = await b.receive_json_from()
+        self.assertEqual(await sync_to_async(TableResult.objects.count)(), 0)
+        self.assertEqual(await sync_to_async(GameReplay.objects.count)(), 0)
+        self.assertEqual(await sync_to_async(PlayTime.objects.count)(), 0)
+        await a.disconnect()
+        await b.disconnect()
+
+    async def test_ai_leaves_with_its_owner_and_not_after_start(self):
+        slug = await sync_to_async(make_deck)()
+        ana, bia = await sync_to_async(make_user)("ana"), await sync_to_async(make_user)("bia")
+        ana_user = await sync_to_async(get_user_model().objects.get)(username="ana")
+        await sync_to_async(supporter.grant)(ana_user)
+        await sync_to_async(keys.create)(ana_user, "Robô")
+        a = await self.open(ana, {"players": 4})
+        await self.latest(a)
+        b = await self.open(bia)
+        await self.latest(b)
+        await a.send_json_to({"type": "load_deck", "kind": "precon", "ref": slug})
+        await a.send_json_to({"type": "pass_turn"})
+        await self.latest(a)
+        await a.send_json_to({"type": "pilot", "on": True})
+        self.assertEqual((await self.latest(a))["code"], "already_started")
+        t = state.TABLES["TREINO"]
+        t.data["turn"] = {"player": None, "number": 0}
+        await a.send_json_to({"type": "pilot", "on": True})
+        await self.latest(a)
+        self.assertIsNotNone(t.seat_of(-ana_user.id))
+        # Tirar a IA libera o lugar; pôr de novo e sair da mesa: a IA sai junto
+        await a.send_json_to({"type": "pilot", "on": False})
+        await self.latest(a)
+        self.assertIsNone(t.seat_of(-ana_user.id))
+        self.assertTrue(t.unrecorded)  # a mesa continua sem contar para nada
+        await a.send_json_to({"type": "pilot", "on": True})
+        await self.latest(a)
+        await a.send_json_to({"type": "abandon"})
+        await self.latest(b)
+        self.assertIsNone(t.seat_of(-ana_user.id))
+        self.assertIsNone(t.pilot)
+        await a.disconnect()
+        await b.disconnect()

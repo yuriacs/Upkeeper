@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'My AI at casual tables: whoever opens a casual table can bring their AI to a free seat before the first turn (say, three people and an AI for a game of four) and pick its deck. It plays against everyone, shows as “AI of …” at the table and in the list of tables, and anyone’s Alert makes it wait. A game with an AI does not count for anything: ranking, rating, achievements or replay.',
+        pt: 'Minha IA em mesa casual: quem abre uma mesa casual pode pôr a própria IA num lugar vazio antes do primeiro turno (três pessoas e uma IA para fechar quatro, por exemplo) e escolher o deck dela. Ela joga contra todos, aparece como “IA de …” na mesa e na lista de mesas, e o Alerta de qualquer jogador faz ela esperar. Partida com IA não conta para nada: ranking, rating, conquistas nem rever.',
+      },
+      {
+        tag: 'table',
         en: 'My AI (beta), for supporters: play practice games against your own AI. Create it in My account, connect Claude, ChatGPT or any assistant that supports MCP, and press “Hand this seat to my AI” at a practice table. It plays the second seat with the deck you load for it, sees only what an opponent would see, tells you the damage instead of changing your life, and waits when you press Alert. Its battlefield organizes itself as cards come and go. It uses your own AI subscription.',
         pt: 'Minha IA (beta), para apoiadores: jogue treinos contra a sua própria IA. Crie a sua em Minha conta, conecte o Claude, o ChatGPT ou qualquer assistente com MCP e aperte “Entregar este lugar à minha IA” numa mesa de treino. Ela joga no segundo lugar com o deck que você carregar para ela, vê só o que um oponente veria, avisa o dano em vez de mexer na sua vida e espera quando você aperta Alerta. O campo dela se organiza sozinho quando entram e saem cartas. Ela usa a sua própria assinatura de IA.',
       },

@@ -22,6 +22,7 @@ export default function DeckPicker({
   taken = [],
   onPick,
   onClose,
+  title,
 }: {
   dealt: DealtDeck[]
   rules?: TableRules
@@ -29,6 +30,8 @@ export default function DeckPicker({
   taken?: string[]
   onPick: (d: Pick<TableDeck, 'kind' | 'ref'>) => void
   onClose: () => void
+  /** Título no lugar de "Escolha seu deck" (o deck da IA, na mesa casual) */
+  title?: string
 }) {
   const { t, locale } = useI18n()
   const { user } = useAuth()
@@ -57,12 +60,12 @@ export default function DeckPicker({
     <div className="fixed inset-0 z-40 grid place-items-center bg-black/70 p-4" onClick={onClose}>
       <div
         role="dialog"
-        aria-label={t('Choose your deck')}
+        aria-label={title ?? t('Choose your deck')}
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[85dvh] w-full max-w-3xl flex-col rounded-xl border border-line bg-ink"
       >
         <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
-          <h2 className="font-display text-2xl">{t('Choose your deck')}</h2>
+          <h2 className="font-display text-2xl">{title ?? t('Choose your deck')}</h2>
           <div className="flex rounded-full border border-line p-0.5">
             {dealt.length > 0 && (
               <button className={tabClass(tab === 'dealt')} onClick={() => setTab('dealt')}>

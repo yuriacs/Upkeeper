@@ -580,8 +580,15 @@ export type TableOptions = {
   rated?: boolean
   /** Treino: um contra um contra você mesmo, controlando os dois lugares; não conta para nada */
   practice?: boolean
-  /** Treino contra a sua IA (pilot/): o segundo lugar é dela; online = ela chamou o servidor há pouco */
-  pilot?: { name: string; online: boolean; hold: boolean } | null
+  /**
+   * IA de quem abriu (pilot/): no treino, joga o segundo lugar; na mesa casual, um lugar vazio.
+   * `seat`: id do lugar dela; online = ela chamou o servidor há pouco; hold = alguém apertou Alerta
+   */
+  pilot?: { name: string; seat: number; owner: number; online: boolean; hold: boolean } | null
+  /** Uma IA sentou nesta mesa (casual): a partida não conta para nada */
+  ai_game?: boolean
+  /** Id de quem abriu a mesa (null: mesa sem dono, como as de torneio) */
+  host?: number | null
   /** Two-Headed Giant: duas duplas, vida dividida (60) e turno da dupla */
   teams?: boolean
   rules?: TableRules
@@ -758,7 +765,7 @@ export type PublicProfile = {
 
 export type MyTable = {
   code: string
-  players: { name: string; seat: number; deck: string | null; online: boolean; you: boolean }[]
+  players: { name: string; seat: number; deck: string | null; online: boolean; you: boolean; ai_of?: string | null }[]
   max_seats: number
   /** Mesas antigas não têm */
   options?: TableOptions

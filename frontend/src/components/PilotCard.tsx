@@ -203,7 +203,7 @@ export default function PilotCard() {
             </li>
             <li>
               {t(
-                'Open a practice table, load a deck for the second seat (Play as…), then press “Hand this seat to my AI”.',
+                'Open a practice table, load a deck for the second seat (Play as…), then press “Hand this seat to my AI”. Or, at a casual table you opened, press “Bring my AI to a free seat” and pick its deck.',
               )}
             </li>
             <li>

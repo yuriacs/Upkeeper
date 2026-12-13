@@ -67,7 +67,8 @@ cliente → servidor
       (atalho da carta, tables/card_actions.py; busca e cemitério sem "pick" respondem {"type": "action_pick", ...};
       "target": a carta do campo escolhida como alvo; "player": o jogador que leva o dano; "back": verso
       da carta de ajuda, no monarca e na iniciativa)
-  {"type": "pilot", "on": true|false}  (treino: o outro lugar passa a ser jogado pela sua IA, ver pilot/, ou volta)
+  {"type": "pilot", "on": true|false}  (treino: o outro lugar passa a ser jogado pela sua IA, ver pilot/, ou volta;
+  mesa casual: quem abriu põe a IA num lugar vazio, ou tira. O deck dela: load_deck com "for_ai": true)
   {"type": "practice_switch"}  (mesa de treino: passa a jogar com o outro lugar; a visão desta conexão
       vira a dele, com o campo dele embaixo. Passar o turno já troca para quem joga em seguida)
   {"type": "concede"}  (desistir / fui eliminado: o seu lado sai da partida com a colocação; sobrou um
@@ -361,8 +362,12 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                 self.table.record_undo(self.uid, kind, before, seq_before)
             pilot = self.table.pilot
             if pilot is not None and not quiet and kind not in ("keep_alive", "peek", "pilot"):
-                # Treino com a IA: "Alerta" a faz esperar; qualquer outra coisa de quem abriu a libera
-                pilot["hold"] = kind == "signal" and content.get("what") == "alert"
+                # Mesa com a IA: o "Alerta" de qualquer jogador a faz esperar; outra ação de quem
+                # apertou a libera
+                if kind == "signal" and content.get("what") == "alert":
+                    pilot["hold"] = self.user.id
+                elif pilot.get("hold") in (self.user.id, True):
+                    pilot["hold"] = None
         except state.ActionError as err:
             await self.send_json({"type": "error", "code": err.code, "ack": self.last_cid})
             return
@@ -397,16 +402,35 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             if msg.get("on") is True:
                 from pilot.keys import NotAllowed, pilot_name
 
+                if not t.practice and t.data.get("host") != self.user.id:
+                    raise state.ActionError("ai_host_only")  # mesa casual: só quem abriu põe a IA
+
                 try:
                     name = await pilot_name(self.user.id)
                 except NotAllowed:
                     raise state.ActionError("not_supporter") from None
                 if not name:
                     raise state.ActionError("no_pilot_key")
-            t.set_pilot(self.user.id, name)
-            self.switch_to(self.user.id)
+            if t.practice:
+                t.set_pilot(self.user.id, name)
+                self.switch_to(self.user.id)
+            elif name:
+                if len(self.code) == DRAFT_CODE + 1 and self.code[-1].isdigit():
+                    raise state.ActionError("ai_not_here")  # mesa de draft: cada um com o deck do draft
+                t.add_ai(self.user.id, name)
+            else:
+                t.remove_ai(self.user.id)
             return False
         if kind == "load_deck":
+            if msg.get("for_ai") is True:
+                # Deck da IA na mesa casual: escolhido pelo dono, antes do primeiro turno
+                pilot = t.pilot
+                if t.practice or pilot is None or pilot["owner"] != self.user.id or t.seat_of(t.ai_seat) is None:
+                    raise state.ActionError("ai_host_only")
+                if t.data["turn"]["number"]:
+                    raise state.ActionError("already_started")
+                await self.load_deck(msg.get("kind"), str(msg.get("ref", "")), seat_id=t.ai_seat)
+                return False
             await self.load_deck(msg.get("kind"), str(msg.get("ref", "")))
         elif kind == "draw":
             t.draw(uid, _int(msg.get("n"), 1))
@@ -492,8 +516,9 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             nxt = t.data["turn"]["player"]
             if t.practice and nxt in t.mates(uid):
                 self.switch_to(nxt)  # treino: a vez é do outro lugar, e você passa a jogar com ele
-        elif kind == "end_game" and t.practice:
-            # Treino: sem ninguém para confirmar e sem contar para nada; a mesa fecha com o resultado
+        elif kind == "end_game" and (t.practice or (t.unrecorded and not [s for s in t.humans() if s["user_id"] != uid])):
+            # Treino (ou só você e a IA): sem ninguém para confirmar e sem contar para nada; a mesa
+            # fecha com o resultado
             winner = msg.get("winner")
             t.end_game(uid, winner if winner is None else _int(winner, -1))
             self.finished = t.data["result"]["winner_name"] or ""
@@ -518,8 +543,8 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                     places = t.placings(winner)
                     seated = sorted(t.data["seats"].values(), key=lambda s: (places.get(s["user_id"]) or 99, s["seat"]))
                     placings = [s["user_id"] for s in seated]
-                if t.practice:
-                    t.end_game(uid, winner)
+                if t.unrecorded:
+                    t.end_game(uid, winner)  # treino ou mesa com IA: não conta para nada
                     self.finished = t.data["result"]["winner_name"] or ""
                 else:
                     self.finished = await closer.finish_game(self.code, t, uid, winner, placings)
@@ -714,6 +739,8 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             ghost = t.practice_ghost if t.practice and t.practice_ghost == -self.user.id else None
             for mate in sorted((t.mates(self.user.id) | ({ghost} if ghost and t.seat_of(ghost) else set())) - {self.user.id}):
                 t.abandon(mate)  # treino: o outro lugar sai junto (a mesa fecha), mesmo com a IA
+            if not t.practice and t.pilot is not None and t.pilot["owner"] == self.user.id:
+                t.remove_ai(self.user.id)  # mesa casual: a IA sai com o dono
             t.abandon(self.user.id)
         except state.ActionError as err:
             await self.send_json({"type": "error", "code": err.code, "ack": self.last_cid})
@@ -731,7 +758,10 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         await self.send_json({"type": "abandoned"})
         await self.close(code=4000)
 
-    async def load_deck(self, kind, ref: str) -> None:
+    async def load_deck(self, kind, ref: str, seat_id: int | None = None) -> None:
+        """Carrega um deck no lugar desta conexão (ou em `seat_id`: o da IA, escolhido pelo dono)."""
+        if seat_id is not None and kind not in ("precon", "user"):
+            raise state.ActionError("deck_not_found")  # IA: deck pré-construído ou um dos seus
         if kind in ("draft", "sealed") and not str(ref).endswith(f":{self.uid}"):
             raise state.ActionError("deck_not_found")  # deck de draft ou de pré-release: só o próprio
         tour = self.table.data.get("tournament") or {}
@@ -749,6 +779,9 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         found = await store.deck_cards(kind, ref)
         if found is None:
             raise state.ActionError("deck_not_found")
+        if seat_id is not None:
+            self.table.load_deck(seat_id, *found)
+            return
         self.table.load_deck(self.uid, *found)
         self.table.claim_dealt(self.uid, found[0])
 

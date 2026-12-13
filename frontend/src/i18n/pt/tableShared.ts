@@ -170,6 +170,9 @@ export const tableShared: Record<string, string> = {
   'Playstyle': 'Estilo de jogo',
   'One against one.': 'Um contra um.',
   'Practice': 'Treino',
+  'AI of {name}': 'IA de {name}',
+  'AI of {name}: it plays on its own, like any opponent': 'IA de {name}: joga sozinha, como qualquer oponente',
+  'With an AI · does not count': 'Com IA · não conta',
   'One against one against yourself: you control both decks and switch between them (passing the turn switches too). Practice doesn’t count for anything: ranking, hours played, achievements or replays.':
     'Um contra um contra você mesmo: você controla os dois decks e troca entre eles (passar o turno também troca). O treino não conta para nada: ranking, horas jogadas, conquistas ou rever partida.',
   'Practice · playing as {name}': 'Treino · jogando com {name}',

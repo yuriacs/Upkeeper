@@ -1118,4 +1118,18 @@ export const table: Record<string, string> = {
   'Take it back': 'Pegar de volta',
   'Create your AI first: My account → My AI.': 'Crie a sua IA antes: Minha conta → Minha IA.',
   'My AI is for supporters: see the Support page.': 'A Minha IA é para apoiadores: veja a página Apoie.',
+  'Only the person who opened the table can bring their AI.': 'Só quem abriu a mesa pode trazer a própria IA.',
+  'AIs can only sit at casual tables (not tournaments, online rooms, drafts or Two-Headed Giant).':
+    'IA só senta em mesa casual (nada de torneio, sala online, draft ou Two-Headed Giant).',
+  'This table already has an AI.': 'Esta mesa já tem uma IA.',
+  'No free seat for the AI.': 'Não há lugar vazio para a IA.',
+  'The game will not count for anything: ranking, rating, achievements or replay.':
+    'A partida não vai contar para nada: ranking, rating, conquistas nem rever.',
+  'Bring my AI to a free seat': 'Pôr a minha IA num lugar vazio',
+  'An AI played at this table: the game does not count.': 'Uma IA jogou nesta mesa: a partida não conta.',
+  '{name} (AI) is playing': '{name} (IA) está jogando',
+  'waiting (Alert)': 'esperando (Alerta)',
+  'Its deck': 'Deck dela',
+  'Choose the deck for {name}': 'Escolha o deck de {name}',
+  'With an AI at the table, the game does not count for anything.': 'Com uma IA na mesa, a partida não conta para nada.',
 }

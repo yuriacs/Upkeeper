@@ -302,6 +302,14 @@ function BoardBase({
           <>
             {player.supporter && <SupporterBadge className={large ? 'h-4 w-4' : 'h-3 w-3'} />}
             {player.founder && <FounderBadge className={large ? 'h-4 w-4' : 'h-3 w-3'} />}
+            {player.ai_of && (
+              <span
+                className="rounded bg-sky-400/20 px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide text-sky-200 uppercase"
+                title={t('AI of {name}: it plays on its own, like any opponent', { name: player.ai_of })}
+              >
+                {t('AI of {name}', { name: player.ai_of })}
+              </span>
+            )}
             {active && (
               <span className="rounded bg-gold px-1.5 py-0.5 text-[0.65rem] font-bold tracking-wide text-ink uppercase">
                 {t('Turn')}

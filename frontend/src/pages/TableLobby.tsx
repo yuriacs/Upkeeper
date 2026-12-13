@@ -183,13 +183,16 @@ function TableRow({ table, mine, fetchedAt }: TableRowData) {
             {t('Yours')}
           </span>
         )}
-        {(opts?.style || opts?.friends_only || opts?.hide_decks || (opts?.rated === false && !opts?.practice) || opts?.practice || table.max_seats === 2 || table.max_seats === 5 || !watchable || opts?.rules) && (
+        {(opts?.style || opts?.friends_only || opts?.hide_decks || (opts?.rated === false && !opts?.practice) || opts?.practice || opts?.ai_game || table.max_seats === 2 || table.max_seats === 5 || !watchable || opts?.rules) && (
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {opts?.style && <span className={`${chip} border-gold/40 text-gold`}>{playstyleLabel(t, opts.style)}</span>}
             {opts?.friends_only && <span className={`${chip} border-emerald-400/40 text-emerald-300`}>{t('Friends only')}</span>}
             {opts?.hide_decks && <span className={`${chip} border-line text-parchment/60`}>{t('Hidden decks')}</span>}
-            {opts?.rated === false && !opts?.practice && (
-              <span className={`${chip} border-line text-parchment/60`}>{t('No rating')}</span>
+            {opts?.ai_game ? (
+              <span className={`${chip} border-sky-400/40 text-sky-300`}>{t('With an AI · does not count')}</span>
+            ) : (
+              opts?.rated === false &&
+              !opts?.practice && <span className={`${chip} border-line text-parchment/60`}>{t('No rating')}</span>
             )}
             {opts?.practice ? (
               <span className={`${chip} border-violet-400/40 text-violet-300`}>{t('Practice')}</span>
@@ -239,6 +242,7 @@ function TableRow({ table, mine, fetchedAt }: TableRowData) {
               />
               <span className="sr-only">{p.online ? t('Online') : t('Offline')}</span>
               <span className="font-semibold">{p.you ? t('You') : p.name}</span>
+              {p.ai_of && <span className="text-sky-300">· {t('AI of {name}', { name: p.ai_of })}</span>}
               {p.deck && <span className="max-w-32 truncate text-parchment/50">· {p.deck}</span>}
             </li>
           ))}

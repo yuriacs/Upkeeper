@@ -157,7 +157,8 @@ async def render(table: state.Table, seat_id: int) -> str:
     me = next(p for p in players if p["id"] == seat_id)
     names = {c["id"]: c.get("name") or "face-down card" for p in players for c in p.get("battlefield") or ()}
     active = next((p for p in players if p["id"] == turn.get("player")), None)
-    lines = [f"TABLE {view['code']} — practice game, Commander (start at {state.STARTING_LIFE} life)."]
+    kind = "practice game against your owner" if table.practice else "casual game"
+    lines = [f"TABLE {view['code']} — {kind}, Commander (start at {state.STARTING_LIFE} life)."]
     if active is None:
         lines.append("The game has not started: nobody has taken the first turn yet (mulligans happen now).")
     else:
@@ -165,7 +166,7 @@ async def render(table: state.Table, seat_id: int) -> str:
         lines.append(f"Turn {turn['number']}: {whose}, phase {turn.get('phase') or '?'}.")
     pilot = table.pilot or {}
     if pilot.get("hold"):
-        lines.append("ON HOLD: your owner pressed Alert. Do nothing until they act again.")
+        lines.append("ON HOLD: a player pressed Alert. Do nothing until they act again.")
 
     # --- num relance
     sources, n_sources = _mana_sources(table, seat_id)
@@ -180,9 +181,10 @@ async def render(table: state.Table, seat_id: int) -> str:
     if view.get("stack"):
         lines.append(f"The stack has {len(view['stack'])} item(s): see STACK below.")
 
-    for p in sorted(players, key=lambda p: p["id"] != seat_id):
+    owner_id = (table.pilot or {}).get("owner")
+    for p in sorted(players, key=lambda p: (p["id"] != seat_id, p.get("seat") or 0)):
         mine = p["id"] == seat_id
-        title = "YOU" if mine else "OPPONENT (your owner)"
+        title = "YOU" if mine else ("OPPONENT (your owner)" if p["id"] == owner_id else "OPPONENT")
         extra = [f"life {p['life']}"]
         if p.get("poison"):
             extra.append(f"poison {p['poison']}")

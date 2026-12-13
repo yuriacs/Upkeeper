@@ -201,7 +201,7 @@ def table_closed(table, reason: str) -> None:
     def run():
         _edit_posts(table, finished=reason == "finished")
         _drop_voice(table.code)
-        if reason == "finished" and not table.practice:
+        if reason == "finished" and not table.unrecorded:
             from . import discord_linked
 
             discord_linked.after_game(players)  # Linked Roles: partidas e rating novos no perfil do Discord

@@ -157,6 +157,10 @@ const ERRORS: Record<string, string> = {
   offline: 'Reconnecting to the table… Try again in a moment.',
   no_pilot_key: 'Create your AI first: My account → My AI.',
   not_supporter: 'My AI is for supporters: see the Support page.',
+  ai_host_only: 'Only the person who opened the table can bring their AI.',
+  ai_not_here: 'AIs can only sit at casual tables (not tournaments, online rooms, drafts or Two-Headed Giant).',
+  ai_already: 'This table already has an AI.',
+  table_full: 'No free seat for the AI.',
   library_empty: 'Your library is empty.',
   deck_not_found: 'Deck not found.',
   sealed_only: 'In a pre-release game you play the deck you built with your kit.',
@@ -280,6 +284,8 @@ function TableRoom({ code }: { code: string }) {
   const [menu, setMenu] = useState<MenuTarget | null>(null)
   const [viewer, setViewer] = useState<{ seat: number; zone: ZoneName } | null>(null)
   const [picking, setPicking] = useState(false)
+  // Mesa casual com IA: o seletor de deck escolhe o deck dela, não o seu
+  const [pickForAi, setPickForAi] = useState(false)
   const [tokens, setTokens] = useState<'tokens' | 'helpers' | null>(null)
   const [attractionDeck, setAttractionDeck] = useState(false)
   const [extraDeck, setExtraDeck] = useState<'planes' | 'schemes' | null>(null)
@@ -1297,6 +1303,28 @@ function TableRoom({ code }: { code: string }) {
                 {table?.options.practice && me && (
                   <PilotSwitch pilot={table.options.pilot ?? null} onToggle={(on) => send({ type: 'pilot', on })} />
                 )}
+                {table && me && !practice && (
+                  <AiSeat
+                    pilot={table.options.pilot ?? null}
+                    aiGame={!!table.options.ai_game}
+                    canAdd={
+                      table.options.host === me.id &&
+                      !table.started &&
+                      !table.options.tournament &&
+                      !table.options.teams &&
+                      !table.dealt?.length &&
+                      table.players.length < table.max_seats
+                    }
+                    mine={table.options.pilot?.owner === me.id}
+                    started={!!table.started}
+                    deck={table.players.find((p) => p.id === table.options.pilot?.seat)?.deck?.name ?? null}
+                    onToggle={(on) => send({ type: 'pilot', on })}
+                    onPickDeck={() => {
+                      setPickForAi(true)
+                      setPicking(true)
+                    }}
+                  />
+                )}
                 {!activePlayer && table?.start_lock && startLocked && (
                   <StartWait lock={table.start_lock} left={startLeft} />
                 )}
@@ -1679,15 +1707,20 @@ function TableRoom({ code }: { code: string }) {
       {picking && (
         <Suspense fallback={null}>
           <DeckPicker
-            dealt={table?.dealt ?? []}
+            dealt={pickForAi ? [] : (table?.dealt ?? [])}
+            title={pickForAi ? t('Choose the deck for {name}', { name: table?.options.pilot?.name ?? '' }) : undefined}
             rules={table?.options.rules}
             taken={(table?.players ?? [])
-              .filter((p) => p.id !== table?.you && p.deck?.kind === 'precon')
+              .filter((p) => p.id !== (pickForAi ? table?.options.pilot?.seat : table?.you) && p.deck?.kind === 'precon')
               .map((p) => p.deck!.ref)}
-            onClose={() => setPicking(false)}
-            onPick={(d) => {
-              send({ type: 'load_deck', kind: d.kind, ref: d.ref })
+            onClose={() => {
               setPicking(false)
+              setPickForAi(false)
+            }}
+            onPick={(d) => {
+              send({ type: 'load_deck', kind: d.kind, ref: d.ref, ...(pickForAi ? { for_ai: true } : {}) })
+              setPicking(false)
+              setPickForAi(false)
             }}
           />
         </Suspense>
@@ -1768,6 +1801,88 @@ function PilotSwitch({
       >
         {t('Take it back')}
       </button>
+    </div>
+  )
+}
+
+/**
+ * Mesa casual: quem abriu põe a própria IA num lugar vazio (antes do primeiro turno), escolhe o
+ * deck dela e pode tirá-la. Para todos, o aviso de que a mesa com IA não conta para nada.
+ */
+function AiSeat({
+  pilot,
+  aiGame,
+  canAdd,
+  mine,
+  started,
+  deck,
+  onToggle,
+  onPickDeck,
+}: {
+  pilot: { name: string; online: boolean; hold: boolean } | null
+  aiGame: boolean
+  canAdd: boolean
+  mine: boolean
+  started: boolean
+  deck: string | null
+  onToggle: (on: boolean) => void
+  onPickDeck: () => void
+}) {
+  const t = useT()
+  if (!pilot) {
+    if (canAdd)
+      return (
+        <div className="mt-1.5 flex items-center gap-2 px-2 text-xs text-parchment/60">
+          <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <button
+            onClick={() => onToggle(true)}
+            title={t('The game will not count for anything: ranking, rating, achievements or replay.')}
+            className="text-left text-sky-300 hover:underline"
+          >
+            {t('Bring my AI to a free seat')}
+          </button>
+          <Link to="/account" className="ml-auto shrink-0 text-parchment/45 hover:text-gold" title={t('My AI')}>
+            {t('Set up')}
+          </Link>
+        </div>
+      )
+    return aiGame ? (
+      <p className="mt-1.5 px-2 text-xs text-sky-300/80">{t('An AI played at this table: the game does not count.')}</p>
+    ) : null
+  }
+  return (
+    <div className="mt-2 space-y-1.5 rounded-md bg-sky-400/10 px-2 py-1.5 text-xs text-sky-200">
+      <div className="flex items-start gap-2">
+        <Bot className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span className="min-w-0">
+          <span className="block font-semibold break-words">{t('{name} (AI) is playing', { name: pilot.name })}</span>
+          <span
+            className={`block text-[11px] ${pilot.hold ? 'text-amber-300' : pilot.online ? 'text-emerald-300' : 'text-parchment/50'}`}
+          >
+            {pilot.hold ? t('waiting (Alert)') : pilot.online ? t('connected') : t('not connected')}
+            {mine && !started && ` · ${deck ?? t('no deck yet')}`}
+          </span>
+        </span>
+      </div>
+      {mine && (
+        <div className="flex flex-wrap gap-1.5 pl-5.5">
+          {!started && (
+            <button
+              onClick={onPickDeck}
+              className="rounded-full border border-sky-300/50 px-2.5 py-0.5 font-semibold hover:bg-sky-300/15"
+            >
+              {t('Its deck')}
+            </button>
+          )}
+          <button
+            onClick={() => onToggle(false)}
+            className="rounded-full border border-sky-300/50 px-2.5 py-0.5 font-semibold hover:bg-sky-300/15"
+          >
+            {t('Remove')}
+          </button>
+        </div>
+      )}
+      <p className="pl-5.5 text-[11px] text-sky-200/60">{t('With an AI at the table, the game does not count for anything.')}</p>
     </div>
   )
 }

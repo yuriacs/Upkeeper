@@ -120,6 +120,8 @@ export type TablePlayer = {
   sleeve_image?: string | null
   foil?: boolean
   frame?: boolean
+  /** Lugar da IA numa mesa casual: o nome de quem a pôs ("IA de fulano") */
+  ai_of?: string | null
   seat: number
   life: number
   online: boolean
@@ -347,7 +349,7 @@ export type EachAction =
   | { type: 'symbol'; symbol: string | null }
   | { type: 'control'; to: number }
 export type TableAction =
-  | { type: 'load_deck'; kind: 'precon' | 'user'; ref: string }
+  | { type: 'load_deck'; kind: 'precon' | 'user'; ref: string; for_ai?: boolean }
   | { type: 'draw'; n?: number }
   | { type: 'move'; card: string; to: ZoneName; x?: number; y?: number; position?: 'top' | 'bottom'; slot?: boolean }
   | { type: 'tap'; card: string }

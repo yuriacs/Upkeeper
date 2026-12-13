@@ -892,7 +892,8 @@ export const account: Record<string, string> = {
   'How to play against it': 'Como jogar contra ela',
   'Connect your assistant. With Claude Code, run this in a terminal:': 'Conecte o seu assistente. No Claude Code, rode isto num terminal:',
   'ChatGPT (developer mode), Cursor, VS Code and other MCP apps: add a server with this address and your key as a Bearer token:': 'ChatGPT (modo desenvolvedor), Cursor, VS Code e outros apps com MCP: adicione um servidor com este endereço e a sua chave como token Bearer:',
-  'Open a practice table, load a deck for the second seat (Play as…), then press “Hand this seat to my AI”.': 'Abra uma mesa de treino, carregue um deck no segundo lugar (Jogar como…) e aperte “Entregar este lugar à minha IA”.',
+  'Open a practice table, load a deck for the second seat (Play as…), then press “Hand this seat to my AI”. Or, at a casual table you opened, press “Bring my AI to a free seat” and pick its deck.':
+    'Abra uma mesa de treino, carregue um deck no segundo lugar (Jogar como…) e aperte “Entregar este lugar à minha IA”. Ou, numa mesa casual que você abriu, aperte “Pôr a minha IA num lugar vazio” e escolha o deck dela.',
   'Ask your assistant to play:': 'Peça para o seu assistente jogar:',
   'Your AI sees only what an opponent would see, cannot change your life (it tells you the damage) and waits while you press Alert. Upkeeper has no rules engine: it plays like a person, and may make mistakes. Tell it in chat.': 'A sua IA vê só o que um oponente veria, não mexe na sua vida (ela avisa o dano) e espera quando você aperta Alerta. O Upkeeper não tem motor de regras: ela joga como uma pessoa e pode errar. Avise no chat.',
 }

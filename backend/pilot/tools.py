@@ -33,8 +33,9 @@ LOOK_MAX = 30
 ZONES = ("hand", "battlefield", "graveyard", "exile", "library", "command")
 
 INSTRUCTIONS = """\
-You are an AI player at an Upkeeper table (upkeeper.online): a Magic: The Gathering Commander game \
-against your owner, the person who created you. It is a practice table, so nothing is recorded.
+You are an AI player at an Upkeeper table (upkeeper.online): a Magic: The Gathering Commander game. \
+Your owner is the person who created you. Either it is a practice game against your owner alone, or \
+a casual game where you fill a seat next to your owner and other people. Nothing is recorded.
 
 Upkeeper is a virtual tabletop with NO rules engine. Every draw, land, spell, attack, life change and \
 death is something you do with a tool, and every rule is yours to follow, like a person at a real table.
@@ -42,8 +43,8 @@ death is something you do with a tool, and every rule is yours to follow, like a
 How to play:
 - Start with get_assignment. Then loop: wait_for (it returns when something happens), get_board, act.
 - wait_for can take up to 45 seconds: call it ONE at a time, never several at once. It wakes you only \
-for things you may answer (your turn, chat, spells, attacks, targets, life changes, Alert); your \
-owner's other actions come along in its events. If nothing concerns you, call wait_for again \
+for things you may answer (your turn, chat, spells, attacks, targets, life changes, Alert); the other \
+players' other actions come along in its events. If nothing concerns you, call wait_for again \
 without reading the board.
 - Read get_board before every decision. It shows only what an opponent could see: your hand, every \
 battlefield, graveyards, exile, the stack, life totals and the recent log. Never guess hidden cards.
@@ -54,19 +55,22 @@ mulligan (the first mulligan is free in Commander) and say "Keep." in chat.
 except on the very first turn of the game in 1v1), main1, combat, main2, end; then pass_turn.
 - One land per turn. Pay costs by tapping your mana sources with tap_card before casting.
 - Casting: cast puts a spell on the stack. Say what you cast in chat, then resolve it (resolve) unless \
-your owner pressed Alert. Permanents land on your battlefield; instants and sorceries go to the graveyard.
+someone pressed Alert. Permanents land on your battlefield; instants and sorceries go to the graveyard.
 - Your commander starts in the command zone. Cast it with cast (add the commander tax shown). If it \
 would leave the battlefield, you may move_card it to "command".
-- Combat: announce attackers in chat, use target to point each attacker at your owner, and tap them. \
-Wait for blocks with wait_for (your owner answers in chat). Then tell your owner the damage: you cannot \
-change their life, they do it. Commander damage: tell them too.
+- Combat: announce attackers in chat (and whom each one attacks), use target to point each attacker at \
+that player (to_player: their name), and tap them. Wait for blocks with wait_for (they answer in chat). \
+Then tell each player the damage: you cannot change anyone else's life, they do it. Commander damage: \
+tell them too.
+- With several opponents, play like a fair multiplayer player: spread pressure, answer real threats, \
+and do not team up with your owner. You are an opponent like any other.
 - Nothing happens by itself: if your creature dies, move_card it to "graveyard"; if you remove an \
 opponent's permanent, move_card it to the zone the effect says (it goes to its owner's zone).
-- Off your turn, do nothing unless your owner asks or a card of yours says so.
-- Chat in short lines, like a player, in the language your owner uses (English if unknown). Never name \
+- Off your turn, do nothing unless a player asks or a card of yours says so.
+- Chat in short lines, like a player, in the language the table uses (English if unknown). Never name \
 a card in your hand, your library or a face-down card: those messages are refused.
 - If an action is refused because you are on hold or your owner is away, stop and call wait_for.
-- If you make a mistake or your owner corrects you, accept it and fix the board.
+- If you make a mistake or a player corrects you, accept it and fix the board.
 """
 
 
@@ -78,7 +82,8 @@ CARD = {"card": {"type": "string", "description": "Card id from get_board, e.g. 
         "title": {"type": "string", "description": "The card's exact name, as in get_board"}}  # fmt: skip
 
 TOOLS = [
-    ("get_assignment", "Which table you are seated at, your seat, your deck and who your owner is. Call this first.",
+    ("get_assignment", "Which table you are seated at, your seat, your deck, your owner and the other players. "
+     "Call this first.",
      _schema()),
     ("get_board", "The whole table from your seat, as text: at a glance (mana sources, land played), you, your "
      "opponent, the stack and the recent log. Read it before every decision.", _schema()),
@@ -103,13 +108,13 @@ TOOLS = [
     ("resolve", "Resolve the top of the stack (or the item sid): permanents enter the battlefield, other spells go "
      "to the graveyard.", _schema({"sid": {"type": "integer"}})),
     ("target", "Point an arrow from a card on the battlefield at another card (to_card + to_title) or at a player "
-     "(to_player: owner or me). Use it for attacks and targeted spells.",
+     "(to_player: a player's name as in get_board, or me). Use it for attacks and targeted spells.",
      _schema({**CARD, "to_card": {"type": "string"}, "to_title": {"type": "string"},
-              "to_player": {"type": "string", "enum": ["owner", "me"]}}, ["card", "title"])),
+              "to_player": {"type": "string"}}, ["card", "title"])),
     ("add_counter", "Add (delta > 0) or remove (delta < 0) counters on a card you control: +1/+1, -1/-1, Loyalty, "
      "Charge...", _schema({**CARD, "kind": {"type": "string"}, "delta": {"type": "integer"}},
                           ["card", "title", "kind", "delta"])),
-    ("change_my_life", "Change YOUR life total (damage you take, life you gain). You cannot change your owner's.",
+    ("change_my_life", "Change YOUR life total (damage you take, life you gain). You cannot change anyone else's.",
      _schema({"delta": {"type": "integer", "minimum": -100, "maximum": 100}}, ["delta"])),
     ("look_at_library", "See your library (only you see the cards; the table sees that you looked): the top count "
      "cards, or all of it without count (searching). Shuffle after a search.",
@@ -119,7 +124,7 @@ TOOLS = [
     ("pass_turn", "End your turn.", _schema()),
     ("chat", "Say something at the table (short, like a player). Never name hidden cards.",
      _schema({"text": {"type": "string", "maxLength": state.CHAT_MAX}}, ["text"])),
-    ("concede", "Concede the game (your owner wins).", _schema()),
+    ("concede", "Concede: you leave the game (the others keep playing; the last one standing wins).", _schema()),
 ]  # fmt: skip
 
 
@@ -167,7 +172,7 @@ def blocked(t: state.Table) -> str | None:
 
 BLOCKED = {
     "finished": "The game is over.",
-    "hold": "On hold: your owner pressed Alert (they have a response). Stop and call wait_for.",
+    "hold": "On hold: a player pressed Alert (they have a response). Stop and call wait_for.",
     "owner_away": "Your owner is not at the table right now. Call wait_for until they come back.",
 }
 
@@ -230,13 +235,19 @@ async def _commit(t: state.Table) -> None:
 
 
 def _assignment(t: state.Table, user: dict) -> dict:
-    seat_id = t.practice_ghost
+    seat_id = t.ai_seat
     seat, owner = t.seat_of(seat_id), t.seat_of(user["user_id"])
+    kind = "practice against your owner" if t.practice else "casual game with other people"
     return {
         "table": t.code,
-        "game": "Magic: The Gathering — Commander (practice, not recorded)",
+        "game": f"Magic: The Gathering — Commander ({kind}, not recorded)",
         "you": {"seat_id": seat_id, "name": seat["name"], "deck": (seat.get("deck") or {}).get("name")},
         "owner": {"seat_id": user["user_id"], "name": owner["name"] if owner else user["username"]},
+        "opponents": [
+            {"seat_id": s["user_id"], "name": s["name"]}
+            for s in sorted(t.data["seats"].values(), key=lambda s: s["seat"])
+            if s["user_id"] != seat_id
+        ],
         "blocked": blocked(t),
     }
 
@@ -252,12 +263,12 @@ async def _wait(user: dict, since, timeout_s) -> dict:
         if t is None:
             if loop.time() >= deadline:
                 return {"at_table": False, "still_waiting": True, "cursor": since,
-                        "message": "You are not at a table. Your owner must open a practice table and hand you the "
-                                   "second seat (AI button)."}  # fmt: skip
+                        "message": "You are not at a table. Your owner must hand you a seat: the second seat of a "
+                                   "practice table, or a free seat at a casual table (AI button)."}  # fmt: skip
             await asyncio.sleep(WAIT_STEP)
             continue
         t.pilot_seen = time.time()
-        seat_id = t.practice_ghost
+        seat_id = t.ai_seat
         my_seat = t.seat_of(seat_id)["seat"]
         hold = bool(t.pilot.get("hold"))
         if first is None:
@@ -290,9 +301,9 @@ async def call(user: dict, name: str, args: dict) -> object:
     if t is None:
         if name == "get_assignment":
             return None
-        raise Refused("You are not at a table. Your owner must open a practice table and hand you the second seat.")
+        raise Refused("You are not at a table. Your owner must hand you a seat (practice or casual table).")
     t.pilot_seen = time.time()
-    seat_id = t.practice_ghost
+    seat_id = t.ai_seat
     if name == "get_assignment":
         return _assignment(t, user)
     if name == "get_board":
@@ -317,11 +328,13 @@ async def call(user: dict, name: str, args: dict) -> object:
     if name != "concede" and _field(t, seat_id) != before:
         t.arrange(seat_id, log=False)  # carta entrou ou saiu: o campo da IA se organiza sozinho
     if name == "concede":
-        if out is not None:  # sobrou um lado: a partida acabou, o dono venceu
+        if out is not None:  # sobrou um lado: a partida acabou (sem contar para nada: mesa com IA)
             t.end_game(seat_id, out)
             await get_channel_layer().group_send(f"table-{t.code}", {"type": "table.state"})
             await closer.close_table(t.code, "finished", t.data["result"]["winner_name"] or None)
             return "You conceded. Good game!"
+        await _commit(t)
+        return "You conceded and left the game. The others keep playing. Good game!"
     t.back_from_afk(seat_id)
     await _commit(t)
     return out if out is not None else "Done."
@@ -387,8 +400,18 @@ def _act(t: state.Table, uid: int, name: str, a: dict):
         if to_card is not None:
             to_card = _check_card(t, uid, to_card, a.get("to_title"), "to_card")
             t.target(uid, card, to_card=to_card)
-        elif to_player in ("owner", "me"):
-            t.target(uid, card, to_player=t.pilot["owner"] if to_player == "owner" else uid)
+        elif isinstance(to_player, str) and to_player.strip():
+            who = to_player.strip().casefold()
+            if who == "me":
+                target = uid
+            elif who == "owner":
+                target = t.pilot["owner"]
+            else:
+                target = next((s["user_id"] for s in t.data["seats"].values() if s["name"].casefold() == who), None)
+            if target is None or t.seat_of(target) is None:
+                names = ", ".join(s["name"] for s in t.data["seats"].values() if s["user_id"] != uid)
+                raise Refused(f"No player named {to_player!r}. Players: {names}, or me.")
+            t.target(uid, card, to_player=target)
         else:
             raise Refused("Give to_card (with to_title) or to_player.")
         return None

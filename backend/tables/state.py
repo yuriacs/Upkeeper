@@ -513,12 +513,69 @@ class Table:
     @property
     def pilot(self) -> dict | None:
         """
-        Treino contra a própria IA (pilot/): o segundo lugar passa a ser jogado pela IA de quem
-        abriu, pela chave dela (`{"owner", "name", "hold"}`). Quem abriu deixa de ver e de mexer
-        nesse lugar, como um oponente de verdade.
+        IA de quem abriu a mesa (pilot/), jogando pela chave dela: `{"owner", "name", "hold"}`.
+        No treino, ela joga o segundo lugar (quem abriu deixa de ver e de mexer nele, como um
+        oponente de verdade); numa mesa casual, ela ocupa um lugar vazio (add_ai). O lugar dela é
+        sempre o negativo do id do dono (ai_seat). `hold`: id de quem apertou Alerta (ou None).
         """
         pilot = self.data.get("pilot")
-        return pilot if self.practice and isinstance(pilot, dict) else None
+        return pilot if isinstance(pilot, dict) else None
+
+    @property
+    def ai_seat(self) -> int | None:
+        """Id do lugar da IA (o negativo do id do dono), ou None sem IA."""
+        pilot = self.pilot
+        return -pilot["owner"] if pilot is not None else None
+
+    @property
+    def unrecorded(self) -> bool:
+        """
+        A partida não conta para nada (ranking, rating, conquistas, horas jogadas, rever, torneio):
+        treino, ou mesa em que uma IA já sentou (`ai_game`, fica marcado mesmo se ela sair).
+        """
+        return self.practice or bool(self.data.get("ai_game"))
+
+    def humans(self) -> list[dict]:
+        """Lugares de pessoas (sem o segundo lugar do treino e sem a IA)."""
+        return [s for s in self.data["seats"].values() if s["user_id"] > 0]
+
+    def add_ai(self, user_id: int, name: str) -> dict:
+        """
+        Mesa casual: quem abriu põe a própria IA num lugar vazio, antes do primeiro turno. A mesa
+        deixa de contar para tudo (unrecorded). Fora: treino (lá é set_pilot), torneio, sala
+        online, draft, pré-release e Two-Headed Giant.
+        """
+        seat = self._require(user_id)
+        if self.practice or self.data.get("host") != user_id:
+            raise ActionError("ai_host_only")
+        if self.data.get("tournament") or self.data.get("dealt") or self.teams:
+            raise ActionError("ai_not_here")
+        if self.pilot is not None:
+            raise ActionError("ai_already")
+        if self.started or self.data["turn"]["number"]:
+            raise ActionError("already_started")
+        taken = {s["seat"] for s in self.data["seats"].values()}
+        free = [n for n in range(1, self.max_seats + 1) if n not in taken]
+        if not free:
+            raise ActionError("table_full")
+        bot = self.data["seats"][str(-user_id)] = new_seat(-user_id, name[:30], free[0])
+        bot["ai_of"] = seat["name"]
+        self.data["pilot"] = {"owner": user_id, "name": name, "hold": None}
+        self.data["ai_game"] = True
+        self.pilot_seen = 0.0
+        self._log(bot, "joined")
+        self.mark_changed()
+        return bot
+
+    def remove_ai(self, user_id: int) -> None:
+        """Mesa casual: o dono tira a IA (o lugar dela fica livre, como quem sai da mesa)."""
+        pilot = self.pilot
+        if self.practice or pilot is None or pilot["owner"] != user_id:
+            raise ActionError("ai_host_only")
+        if self.seat_of(-user_id) is not None:
+            self.abandon(-user_id)
+        self.data.pop("pilot", None)
+        self.mark_changed()
 
     def mates(self, user_id: int) -> set[int]:
         """Lugares que esta conta controla: no treino, os dois (com a IA, só o seu); senão, só o dela."""
@@ -539,7 +596,7 @@ class Table:
         if seat is None or host is None:
             raise ActionError("not_practice")
         if name:
-            self.data["pilot"] = {"owner": user_id, "name": name, "hold": False}
+            self.data["pilot"] = {"owner": user_id, "name": name, "hold": None}
             seat["name"] = name[:30]
         else:
             self.data.pop("pilot", None)
@@ -697,11 +754,14 @@ class Table:
         return places
 
     def online_count(self, user_id: int) -> int:
-        """Conexões abertas do lugar (o segundo lugar do treino está online com quem o controla)."""
+        """
+        Conexões abertas do lugar (o segundo lugar do treino está online com quem o controla; o da
+        IA, se ela chamou o servidor há pouco).
+        """
+        if self.pilot is not None and user_id == self.ai_seat:
+            return 1 if self.pilot_online() else 0
         ghost = self.practice_ghost
         if ghost is not None and user_id == ghost:
-            if self.pilot is not None:
-                return 1 if self.pilot_online() else 0
             user_id = -ghost
         return self.online.get(user_id, 0)
 
@@ -3391,7 +3451,7 @@ class Table:
             team = {s["user_id"] for s in self.unit_of(passing)} if self.teams else {active}
             if (
                 not team & self.mates(user_id)
-                and self.online.get(active, 0) > 0
+                and self.online_count(active) > 0
                 and not passing.get("afk")
                 and not passing.get("out")
             ):
@@ -3611,6 +3671,8 @@ class Table:
                 "sleeve_image": seat.get("sleeve_image") or None,
                 "foil": bool(seat.get("foil")),
                 "frame": bool(seat.get("frame")),
+                # Lugar da IA numa mesa casual: o nome de quem a pôs ("IA de fulano")
+                "ai_of": seat.get("ai_of") or None,
                 "seat": seat["seat"],
                 "life": seat["life"],
                 "online": self.online_count(seat["user_id"]) > 0,
@@ -3736,6 +3798,7 @@ class Table:
                     "deck": None if self.hides_deck(s, user_id) else (s["deck"] or {}).get("name"),
                     "online": self.online_count(s["user_id"]) > 0,
                     "you": s["user_id"] == user_id,
+                    "ai_of": s.get("ai_of") or None,
                 }
                 for s in seats
             ],
@@ -3772,15 +3835,26 @@ class Table:
             "style": d.get("style"),
             "friends_only": bool(d.get("friends_only")),
             "practice": bool(d.get("practice")),
-            # Treino contra a IA: o nome dela, se está conectada e se está esperando (Alerta)
+            # IA de quem abriu (treino ou mesa casual): o nome dela, o lugar, se está conectada e se
+            # está esperando (Alerta)
             "pilot": (
-                {"name": self.pilot["name"], "online": self.pilot_online(), "hold": bool(self.pilot.get("hold"))}
+                {
+                    "name": self.pilot["name"],
+                    "seat": self.ai_seat,
+                    "owner": self.pilot["owner"],
+                    "online": self.pilot_online(),
+                    "hold": bool(self.pilot.get("hold")),
+                }
                 if self.pilot is not None
                 else None
             ),
+            # Uma IA sentou nesta mesa: a partida não conta para nada
+            "ai_game": bool(d.get("ai_game")) and not d.get("practice"),
+            # Quem abriu a mesa (só ele põe a IA numa mesa casual)
+            "host": d.get("host"),
             "allow_watch": d.get("allow_watch", True) is not False,
             "hide_decks": self.decks_hidden,
-            "rated": d.get("rated", True) is not False,
+            "rated": d.get("rated", True) is not False and not d.get("ai_game"),
             "teams": self.teams,
             "rules": dict(d.get("rules") or deck_rules(None)),
             "tournament": _tournament_view(d.get("tournament")),
