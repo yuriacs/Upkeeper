@@ -131,6 +131,8 @@ export const shell: Record<string, string> = {
 
   // NotFoundPage
   'Page not found': 'Página não encontrada',
+  'The Upkeeper looked everywhere, but this page is not on the table.':
+    'O Upkeeper procurou em todo canto, mas esta página não está na mesa.',
   'Back to the dealer': 'Voltar ao sorteador',
 
   // api.ts

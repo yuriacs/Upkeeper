@@ -15,6 +15,16 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-12-13',
+    changes: [
+      {
+        tag: 'site',
+        en: 'The Upkeeper now has a face: our mascot, a little keeper of the table with a lantern-hourglass. In the tutorial he changes expression as he teaches (proud when he plays, grumpy when he takes damage) and hands you the trophy when you win. He also shows up on the “page not found” screen.',
+        pt: 'O Upkeeper ganhou rosto: o nosso mascote, um pequeno guardião da mesa com a sua ampulheta. No tutorial ele muda de expressão enquanto ensina (convencido quando joga, bravo quando leva dano) e entrega o troféu quando você vence. Ele também aparece na tela de “página não encontrada”.',
+      },
+    ],
+  },
+  {
     date: '2026-12-12',
     changes: [
       {

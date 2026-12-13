@@ -20,6 +20,7 @@ import { useI18n } from '../lib/i18n'
 import { writeJSON } from '../lib/storage'
 import { def, pick, type L } from '../lib/tutorial/cards'
 import { TERMS, type TermKey } from '../lib/tutorial/glossary'
+import { MOODS, mascot, moodOf } from '../lib/tutorial/mascot'
 import { STEPS, type Step, type Target } from '../lib/tutorial/script'
 import { TUTORIAL_DONE_KEY } from '../lib/tutorial/progress'
 import { canPay, clone, initialState, type FieldCard, type TState } from '../lib/tutorial/state'
@@ -176,6 +177,12 @@ export default function TutorialPage() {
   const step = STEPS[i]
   const glow = glowFor(step, run.done, run.busy)
   const click = (target: Target) => dispatch({ type: 'click', target })
+
+  // As expressões do Upkeeper já baixadas, para a troca de rosto entre as falas não piscar
+  useEffect(() => {
+    for (const m of MOODS) new Image().src = mascot(m)
+    new Image().src = mascot('trophy')
+  }, [])
 
   // Clique certo que fecha o passo: uma pausa curta para ver o efeito, e a aula segue
   useEffect(() => {
@@ -431,11 +438,23 @@ export default function TutorialPage() {
         </div>
 
         <div ref={panel} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+          {/* Abertura: o Upkeeper se apresenta de corpo inteiro (só em tela larga, no celular o painel é curto) */}
+          {step.id === 'hello' && (
+            <img
+              src={mascot('pointing')}
+              alt=""
+              className="mx-auto hidden h-44 w-44 object-contain animate-[fade-in_0.5s_ease-out] lg:block"
+            />
+          )}
+
           {/* Fala */}
           <div className="flex gap-3">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-gold/70 bg-[radial-gradient(circle,#3a2a12,#09090b)] shadow-[0_0_18px_-4px_rgb(236_185_63/0.6)]">
-              <img src="/logo-mark.webp" alt="" className="h-8 w-8 object-contain" />
-            </span>
+            <img
+              key={moodOf(step.id)}
+              src={mascot(moodOf(step.id))}
+              alt=""
+              className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_0_12px_rgb(236_185_63/0.35)] animate-[fade-in_0.3s_ease-out]"
+            />
             <div className="min-w-0 flex-1">
               <p className="flex items-baseline justify-between gap-2">
                 <span className="font-epic text-sm font-semibold tracking-wide text-gold">Upkeeper</span>
@@ -537,6 +556,7 @@ function Victory({ lang, onAgain }: { lang: Lang; onAgain: () => void }) {
   const tx = (text: L) => pick(text, lang)
   return (
     <div className="space-y-3 rounded-xl border border-gold/40 bg-gold/5 p-4 animate-[fade-in_0.5s_ease-out]">
+      <img src={mascot('trophy')} alt="" className="mx-auto h-28 w-28 object-contain lg:h-40 lg:w-40" />
       <Link
         to="/"
         className="btn-ember flex h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold transition hover:brightness-110"
