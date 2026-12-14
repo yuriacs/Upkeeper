@@ -231,3 +231,36 @@ class ExtrasTests(SimpleTestCase):
         self.t.stamp_zones()
         gy = next(p for p in self.t.view(2)["players"] if p["id"] == 1)["graveyard"]
         self.assertEqual(next(c for c in gy if c["id"] == bear)["since"], 3)
+
+    # ---- rodada e duração (lista de mesas) ----
+
+    def test_round_counts_laps_around_the_table(self):
+        self.t.join(3, "caio")
+        self.assertIsNone(self.t.summary(1)["round"])
+        self.t.pass_turn(2)  # beto começa: a volta é contada a partir dele
+        rounds = [self.t.summary(1)["round"]]
+        for _ in range(6):
+            self.t.data["turn"]["started_at"] -= 1  # (o servidor recusa passar duas vezes no mesmo instante)
+            self.t.pass_turn(self.t.data["turn"]["player"])
+            rounds.append(self.t.summary(1)["round"])
+        # beto, caio, ana | beto, caio, ana | beto
+        self.assertEqual(rounds, [1, 1, 1, 2, 2, 2, 3])
+        self.assertEqual(self.t.summary(1)["turn"], 7)
+        self.assertIsNotNone(self.t.summary(1)["game_started"])
+
+    # ---- cochicho ----
+
+    def test_whisper_only_reaches_the_two_players(self):
+        self.t.join(3, "caio")
+        self.t.chat(1, "oi mesa")
+        self.t.whisper(1, 2, "  ataca o caio  ")
+        self.assertEqual([w["text"] for w in self.t.view(1)["whispers"]], ["ataca o caio"])
+        got = self.t.view(2)["whispers"][0]
+        self.assertEqual((got["from"], got["to"], got["from_name"], got["to_name"]), (1, 2, "ana", "beto"))
+        self.assertEqual(got["after"], self.t.data["seq"])
+        self.assertEqual(self.t.view(3)["whispers"], [])
+        self.assertEqual(self.t.view(None)["whispers"], [])
+        self.assertNotIn("ataca", repr(self.t.data))  # não vai para o registro nem para o banco
+        for bad in ((1, 1, "eu"), (1, 99, "x"), (1, 2, ""), (1, "2", "x"), (1, 2, "x" * 301)):
+            with self.assertRaises(state.ActionError):
+                self.t.whisper(*bad)

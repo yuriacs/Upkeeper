@@ -12,6 +12,17 @@
       "destination": "https://choose-at-random.onrender.com/api/og/user-deck/:id/"
     },
     {
+      "source": "/table/:code",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|crawler|spider|facebookexternalhit|facebookcatalog|WhatsApp|Embedly|SkypeUriPreview|vkShare|Preview).*"
+        }
+      ],
+      "destination": "https://choose-at-random.onrender.com/api/og/table/:code/"
+    },
+    {
       "source": "/app",
       "destination": "/app.html"
     },

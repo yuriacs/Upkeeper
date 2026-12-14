@@ -4,7 +4,12 @@ formato que a pessoa colaria (quem salva é a importação de sempre, pools/serv
 
 - Archidekt: API pública em JSON (comandante pela categoria "Commander"; maybeboard à parte).
 - MTGGoldfish: o download em texto do próprio site (não marca o comandante: a prévia pede para conferir).
-- Moxfield e TappedOut não deixam buscar a lista por servidor: a mensagem ensina a copiar o export.
+- Moxfield: a API do próprio site (comandantes, deck e maybeboard). Se ela recusar o servidor
+  (Cloudflare), a mensagem ensina a copiar o export.
+- MTGTop8: o download "MTGO" (o comandante vem no "Sideboard", como no Duel Commander).
+- EDHREC: deck de usuário (deckpreview) e deck médio de um comandante (average-decks).
+- Pastebin: o texto cru da colagem.
+- TappedOut, Deckstats e mtgdecks.net recusam robôs: a mensagem ensina a copiar o export.
 
 Só endereços montados aqui a partir do id do deck (nunca o link recebido): nada de buscar URL qualquer.
 """
@@ -22,8 +27,22 @@ ARCHIDEKT_RE = re.compile(r"^(?:https?://)?(?:www\.)?archidekt\.com/(?:api/)?dec
 GOLDFISH_RE = re.compile(
     r"^(?:https?://)?(?:www\.)?mtggoldfish\.com/deck/(?:download/|visual/|arena_download/)?(?P<id>\d+)", re.IGNORECASE
 )
-MOXFIELD_RE = re.compile(r"^(?:https?://)?(?:www\.)?moxfield\.com/", re.IGNORECASE)
+MOXFIELD_RE = re.compile(r"^(?:https?://)?(?:www\.)?moxfield\.com/decks/(?P<id>[A-Za-z0-9_-]{4,40})", re.IGNORECASE)
+MOXFIELD_ANY_RE = re.compile(r"^(?:https?://)?(?:www\.)?moxfield\.com/", re.IGNORECASE)
 TAPPEDOUT_RE = re.compile(r"^(?:https?://)?(?:www\.)?tappedout\.net/", re.IGNORECASE)
+TOP8_RE = re.compile(r"^(?:https?://)?(?:www\.)?mtgtop8\.com/(?:event|mtgo|dec|export_files/\w+)?\?(?:[^#]*&)?d=(?P<id>\d+)",
+                     re.IGNORECASE)
+EDHREC_DECK_RE = re.compile(r"^(?:https?://)?(?:www\.)?edhrec\.com/(?:api/)?deckpreview/(?P<id>[A-Za-z0-9_-]{6,40})",
+                            re.IGNORECASE)
+EDHREC_AVG_RE = re.compile(
+    r"^(?:https?://)?(?:www\.)?edhrec\.com/average-decks/(?P<slug>[a-z0-9-]{2,80}(?:/[a-z0-9-]{2,30})?)", re.IGNORECASE
+)
+PASTEBIN_RE = re.compile(r"^(?:https?://)?(?:www\.)?pastebin\.com/(?:raw/)?(?P<id>[A-Za-z0-9]{6,12})/?(?:[?#].*)?$",
+                         re.IGNORECASE)
+BLOCKED_SITES = {
+    "deckstats.net": "Deckstats",
+    "mtgdecks.net": "mtgdecks.net",
+}
 
 MAX_BYTES = 3_000_000
 TIMEOUT = 15
@@ -33,7 +52,9 @@ SKIP_CATEGORIES = {"sideboard", "tokens", "token"}
 
 
 class DeckUrlError(Exception):
-    pass
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
 
 
 def _get(url: str, accept: str) -> bytes:
@@ -43,9 +64,10 @@ def _get(url: str, accept: str) -> bytes:
             return res.read(MAX_BYTES)
     except urllib.error.HTTPError as exc:
         if exc.code in (401, 403, 404):
-            raise DeckUrlError(_("Deck not found. Check the link and whether the deck is public.")) from None
+            raise DeckUrlError(_("Deck not found. Check the link and whether the deck is public."), exc.code) from None
         raise DeckUrlError(
-            _("The site did not answer ({code}). Try again in a moment or paste the list.").format(code=exc.code)
+            _("The site did not answer ({code}). Try again in a moment or paste the list.").format(code=exc.code),
+            exc.code,
         ) from None
     except (urllib.error.URLError, TimeoutError):
         raise DeckUrlError(_("Could not reach the site. Try again in a moment or paste the list.")) from None
@@ -58,13 +80,24 @@ def fetch_deck(url: str, *, get=_get) -> dict:
         return _archidekt(m.group("id"), get)
     if m := GOLDFISH_RE.match(url):
         return _goldfish(m.group("id"), get)
-    if MOXFIELD_RE.match(url):
-        raise DeckUrlError(
-            _(
-                "Moxfield does not let other sites read its decks. On Moxfield, open the deck, click "
-                '"Export", copy the list and paste it in the "Paste list" tab.'
+    if m := MOXFIELD_RE.match(url):
+        return _moxfield(m.group("id"), get)
+    if MOXFIELD_ANY_RE.match(url):
+        raise DeckUrlError(_moxfield_help())
+    if m := TOP8_RE.match(url):
+        return _top8(m.group("id"), get)
+    if m := EDHREC_DECK_RE.match(url):
+        return _edhrec(f"https://edhrec.com/api/deckpreview/{m.group('id')}", get, average=False)
+    if m := EDHREC_AVG_RE.match(url):
+        return _edhrec(f"https://json.edhrec.com/pages/average-decks/{m.group('slug').lower()}.json", get, average=True)
+    if m := PASTEBIN_RE.match(url):
+        return _pastebin(m.group("id"), get)
+    for host, site in BLOCKED_SITES.items():
+        if re.match(rf"^(?:https?://)?(?:www\.)?{re.escape(host)}/", url, re.IGNORECASE):
+            raise DeckUrlError(
+                _("{site} does not let other sites read its decks. Export the list there as text, copy it and "
+                  'paste it in the "Paste list" tab.').format(site=site)
             )
-        )
     if TAPPEDOUT_RE.match(url):
         raise DeckUrlError(
             _(
@@ -72,7 +105,108 @@ def fetch_deck(url: str, *, get=_get) -> dict:
                 '"Export" → "Text", copy the list and paste it in the "Paste list" tab.'
             )
         )
-    raise DeckUrlError(_("Link not supported. Use a deck link from Archidekt or MTGGoldfish, or paste the list."))
+    raise DeckUrlError(
+        _("Link not supported. Use a deck link from Archidekt, Moxfield, MTGGoldfish, EDHREC, MTGTop8 or Pastebin, "
+          "or paste the list.")
+    )
+
+
+def _moxfield_help() -> str:
+    return _(
+        "Moxfield does not let other sites read its decks. On Moxfield, open the deck, click "
+        '"Export", copy the list and paste it in the "Paste list" tab.'
+    )
+
+
+def _json(raw: bytes):
+    try:
+        return json.loads(raw)
+    except ValueError:
+        raise DeckUrlError(_("The site sent something we could not read. Paste the list instead.")) from None
+
+
+def _assemble(name: str, source: str, commanders: list[str], deck: list[str], maybe: list[str] = (),
+              warnings: list[str] | None = None) -> dict:
+    if not commanders and not deck:
+        raise DeckUrlError(_("This deck has no cards."))
+    parts = []
+    if commanders:
+        parts += ["Commander", *commanders, ""]
+    parts += ["Deck", *deck]
+    if maybe:
+        parts += ["", "Maybeboard", *maybe]
+    if warnings is None:
+        warnings = [] if commanders else [_("The deck has no commander marked: check it in the preview.")]
+    return {"name": (name or "")[:100], "decklist": "\n".join(parts), "source": source, "warnings": warnings}
+
+
+def _moxfield(deck_id: str, get) -> dict:
+    try:
+        raw = get(f"https://api2.moxfield.com/v3/decks/all/{deck_id}", "application/json")
+    except DeckUrlError as exc:
+        # Moxfield às vezes recusa servidores (Cloudflare): ensina a copiar o export
+        if exc.status in (401, 403, 429) or exc.status is None:
+            raise DeckUrlError(_moxfield_help()) from None
+        raise
+    data = _json(raw)
+    boards = data.get("boards") or {}
+
+    def lines(board: str) -> list[str]:
+        out = []
+        for entry in ((boards.get(board) or {}).get("cards") or {}).values():
+            card = entry.get("card") or {}
+            name = _clean(card.get("name") or "")
+            qty = int(entry.get("quantity") or 0)
+            if not name or qty <= 0:
+                continue
+            edition, number = card.get("set") or "", card.get("cn") or ""
+            out.append(f"{qty} {name}" + (f" ({edition.upper()}) {number}" if edition and number else ""))
+        return out
+
+    return _assemble(data.get("name") or "", "moxfield", lines("commanders"), lines("mainboard"), lines("maybeboard"))
+
+
+def _top8(deck_id: str, get) -> dict:
+    text = get(f"https://mtgtop8.com/mtgo?d={deck_id}", "text/plain").decode("utf-8", errors="replace").strip()
+    if not text or text.startswith("<"):
+        raise DeckUrlError(_("Deck not found. Check the link and whether the deck is public."))
+    deck, side, into = [], [], None
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if line.casefold() == "sideboard":
+            into = side
+            continue
+        (side if into is side else deck).append(line)
+    # Commander (e Duel Commander) no MTGTop8: o comandante vem no "Sideboard"
+    commanders = side if 0 < len(side) <= 2 else []
+    return _assemble("", "mtgtop8", commanders, deck)
+
+
+def _edhrec(url: str, get, *, average: bool) -> dict:
+    data = _json(get(url, "application/json"))
+    deck = data.get("deck") or {}
+    commanders = [f"1 {_clean(n)}" for n in deck.get("commander") or [] if isinstance(n, str) and _clean(n)]
+    rows = []
+    for group in (deck.get("cards") or {}).values():
+        for item in group or []:
+            if isinstance(item, list) and len(item) >= 2 and isinstance(item[0], str):
+                qty = int(item[1] or 0) if str(item[1]).isdigit() else 1
+                if _clean(item[0]) and qty > 0:
+                    rows.append(f"{qty} {_clean(item[0])}")
+    name = data.get("header") or ""
+    if average and commanders:
+        name = _("Average deck: {commander}").format(commander=commanders[0][2:])
+    return _assemble(name, "edhrec", commanders, rows)
+
+
+def _pastebin(paste_id: str, get) -> dict:
+    text = get(f"https://pastebin.com/raw/{paste_id}", "text/plain").decode("utf-8", errors="replace").strip()
+    if not text or text.lstrip().startswith("<"):
+        raise DeckUrlError(_("Deck not found. Check the link and whether the deck is public."))
+    return {"name": "", "decklist": text[:20000], "source": "pastebin",
+            "warnings": [_("A plain list does not always mark the commander: check it in the preview.")]}
 
 
 def _clean(text: str) -> str:

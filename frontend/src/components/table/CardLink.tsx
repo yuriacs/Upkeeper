@@ -68,24 +68,26 @@ export function LogText({ text, e, lookup }: { text: string; e: LogItem; lookup:
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 /**
- * Mensagem do chat com links: [[Nome da carta]] (qualquer carta) e o nome de cartas que estão à
- * vista na mesa (com pelo menos 4 letras, para "Ox" não virar link no meio de uma palavra).
+ * Mensagem do chat com links: [[Nome da carta]] (qualquer carta), [[Nome#id]] (aquela cópia da mesa,
+ * citada com Alt+clique; mostra só o nome) e o nome de cartas que estão à vista na mesa (com pelo
+ * menos 4 letras, para "Ox" não virar link no meio de uma palavra).
  */
 export function ChatText({ text, lookup }: { text: string; lookup: CardLookup }): ReactNode {
   const names = [...lookup.byName.values()]
     .map((cards) => cards[0].name)
     .filter((n) => n.length >= 4)
     .sort((a, b) => b.length - a.length)
-  const parts = [String.raw`\[\[([^\]]{2,80})\]\]`, ...names.map((n) => `(?<![\\w'])${escapeRe(n)}(?![\\w'])`)]
+  const parts = [String.raw`\[\[([^\]]{2,130})\]\]`, ...names.map((n) => `(?<![\\w'])${escapeRe(n)}(?![\\w'])`)]
   const re = new RegExp(parts.join('|'), 'gi')
   const out: ReactNode[] = []
   let last = 0
   for (const m of text.matchAll(re)) {
     const at = m.index ?? 0
     if (at > last) out.push(text.slice(last, at))
-    const bracket = m[1]
+    const quoted = m[1] ? /^(.{2,80}?)#([\w:-]{1,40})$/.exec(m[1].trim()) : null
+    const bracket = quoted ? quoted[1] : m[1]
     const name = bracket ? bracket.trim() : (names.find((n) => n.toLowerCase() === m[0].toLowerCase()) ?? m[0])
-    out.push(<CardLink key={at} name={name} lookup={lookup} />)
+    out.push(<CardLink key={at} name={name} refId={quoted?.[2]} lookup={lookup} />)
     last = at + m[0].length
   }
   if (!out.length) return text

@@ -53,10 +53,18 @@ const inputClass =
   'w-full rounded-lg border border-line bg-ink px-4 py-2.5 placeholder:text-parchment/30 focus:border-gold focus:outline-none'
 
 type Source = 'paste' | 'link' | 'file'
-const SOURCE_NAMES: Record<string, string> = { archidekt: 'Archidekt', mtggoldfish: 'MTGGoldfish' }
+const SOURCE_NAMES: Record<string, string> = {
+  archidekt: 'Archidekt',
+  mtggoldfish: 'MTGGoldfish',
+  moxfield: 'Moxfield',
+  mtgtop8: 'MTGTop8',
+  edhrec: 'EDHREC',
+  pastebin: 'Pastebin',
+}
 
 /**
- * Importar deck: a lista colada, o link de um site (Archidekt, MTGGoldfish) ou um arquivo (.txt, .dek,
+ * Importar deck: a lista colada, o link de um site (Archidekt, Moxfield, MTGGoldfish, EDHREC, MTGTop8,
+ * Pastebin) ou um arquivo (.txt, .dek,
  * .cod, .csv). Tudo vira o mesmo texto; a prévia ao lado lê como o servidor vai ler e busca as cartas
  * no Scryfall (as mesmas regras e estatísticas do deckbuilder), para conferir antes de salvar.
  */
@@ -292,7 +300,7 @@ function LinkSource({ pending, error, onFetch }: { pending: boolean; error: Erro
         </div>
       </label>
       <p className="text-xs text-parchment/50">
-        {t('Works with public decks from Archidekt and MTGGoldfish. Moxfield and TappedOut block other sites: there, use "Export", copy the list and paste it.')}
+        {t('Works with public decks from Archidekt, Moxfield, MTGGoldfish, EDHREC (user decks and average decks), MTGTop8 and Pastebin. TappedOut and Deckstats block other sites: there, use "Export", copy the list and paste it.')}
       </p>
       {error && <p className="text-sm text-red-300">{error.message}</p>}
     </div>

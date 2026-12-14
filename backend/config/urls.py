@@ -10,6 +10,7 @@ from accounts.recap import my_recap, site_recap
 from accounts.views import avatar_image, banner_image, playmat_image, sleeve_image, supporters_credits, supporters_wall
 from pilot.views import my_pilot
 from pools import og
+from tables import og as table_og
 from tables.sound_views import sound_file, sound_list
 from decks.views import (
     DeckViewSet,
@@ -56,6 +57,9 @@ urlpatterns = [
     # Prévia de link dos decks (robôs das redes; frontend/vercel.json desvia pelo user-agent)
     path("api/og/user-deck/<int:pk>/", og.og_page, name="og-user-deck"),
     path("api/og/user-deck/<int:pk>.png", og.og_image, name="og-user-deck-image"),
+    # ...e do convite de uma mesa (quem está sentado, se há vaga, o botão de entrar desenhado)
+    path("api/og/table/<str:code>/", table_og.og_page, name="og-table"),
+    path("api/og/table/<str:code>.png", table_og.og_image, name="og-table-image"),
     path("api/sleeve/<uuid:key>/", sleeve_image, name="sleeve"),
     # Soundboard da mesa: a lista e os arquivos (só o admin envia, em api/admin/sounds/)
     path("api/sounds/", sound_list, name="sounds"),

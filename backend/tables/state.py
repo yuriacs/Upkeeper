@@ -77,6 +77,7 @@ MAX_TOKENS = 200
 # Estas só existem uma na mesa: quem cria pega para si (a de outro jogador sai do campo).
 UNIQUE_HELPERS = {"The Monarch", "The Initiative", "Day // Night"}
 CHAT_MAX = 300
+WHISPER_KEEP = 60  # cochichos guardados por mesa (só na memória)
 PILOT_ONLINE = 25  # segundos: a IA do treino conta como conectada se chamou o servidor há menos que isso
 SHAKE_COOLDOWN = 0.5  # segundos entre duas sacudidas (ou setas de alvo) do mesmo jogador
 SOUND_COOLDOWN = 2.0  # segundos entre dois sons do soundboard do mesmo jogador
@@ -437,6 +438,10 @@ class Table:
         self.control_requests: dict[str, dict] = {}
         # Pedidos de carta do grimório de outro jogador (só na memória): quem pediu → o pedido
         self.library_requests: dict[int, dict] = {}
+        # Cochichos (mensagem privada entre dois jogadores): só na memória, não vão para o registro, o
+        # rever nem o banco; cada um vê os que mandou e os que recebeu
+        self.whispers: list[dict] = []
+        self.whisper_seq = 0
         # Espectadores conectados (só na memória): id → [nome, conexões]
         self.spectators: dict[int, list] = {}
         # Parte comum da visão, montada uma vez por atualização enviada (ver view)
@@ -3452,6 +3457,32 @@ class Table:
             raise ActionError("bad_message")
         self._log(seat, "chat", text=text)
 
+    def whisper(self, user_id: int, to_id, text) -> None:
+        """Cochicho: mensagem só para um jogador da mesa (os outros não veem nem que houve)."""
+        seat = self._require(user_id)
+        target = self.seat_of(to_id) if isinstance(to_id, int) and not isinstance(to_id, bool) else None
+        if target is None or target is seat:
+            raise ActionError("bad_player")
+        text = text.strip() if isinstance(text, str) else ""
+        if not 1 <= len(text) <= CHAT_MAX:
+            raise ActionError("bad_message")
+        self.whisper_seq += 1
+        # after: o último registro do log quando foi mandado (o chat encaixa o cochicho ali)
+        self.whispers.append({"id": self.whisper_seq, "from": user_id, "to": target["user_id"], "text": text,
+                              "after": self.data["seq"]})
+        del self.whispers[:-WHISPER_KEEP]
+
+    def whisper_view(self, viewer_id: int | None) -> list[dict]:
+        out = []
+        for w in self.whispers:
+            if viewer_id not in (w["from"], w["to"]):
+                continue
+            a, b = self.seat_of(w["from"]), self.seat_of(w["to"])
+            if a is None or b is None:
+                continue  # alguém saiu da mesa
+            out.append({**w, "from_name": a["name"], "to_name": b["name"], "seat": a["seat"]})
+        return out
+
     def spectator_chat(self, user_id: int, name: str, text) -> None:
         """
         Mensagem de quem está assistindo: vai para o chat de todos marcada como de espectador
@@ -3504,6 +3535,14 @@ class Table:
         took = round(now - turn["started_at"]) if active is not None and turn.get("started_at") else None
         if not self.data.get("game_started"):
             self.data["game_started"] = now  # horas jogadas: a partida começa no primeiro turno
+        # Rodada: conta uma volta na mesa cada vez que a vez passa (ou pula) pela cadeira de quem começou
+        if active is None or not turn.get("first"):
+            turn["first"], turn["round"] = nxt["seat"], 1
+        elif nxt["user_id"] != active and (prev := self.seat_of(active)) is not None:
+            ring = max(s["seat"] for s in seats) + 1
+            rel = lambda n: (n - turn["first"]) % ring  # noqa: E731 - posição na volta, a partir de quem começou
+            if rel(nxt["seat"]) <= rel(prev["seat"]):
+                turn["round"] = turn.get("round", 1) + 1
         revealing = self.decks_hidden
         turn["player"] = nxt["user_id"]
         if self.teams:
@@ -4116,6 +4155,7 @@ class Table:
             "undo": self.undo_view(viewer_id),
             "control": self.control_view(viewer_id),
             "library_requests": self.library_view(viewer_id),
+            "whispers": self.whisper_view(viewer_id),
             "idle_left": self.idle_left(),
             "idle_close": IDLE_CLOSE,
             "options": self.options(),
@@ -4144,6 +4184,9 @@ class Table:
             "max_seats": self.max_seats,
             "spectators": len(self.spectators),
             "turn": self.data["turn"]["number"],
+            # Rodada (voltas na mesa) e quando a partida começou (segundos), para a lista mostrar a duração
+            "round": self.data["turn"].get("round") if self.data["turn"]["number"] else None,
+            "game_started": round(self.data["game_started"]) if self.data.get("game_started") else None,
             "finished": self.data["result"] is not None,
             "idle_left": self.idle_left(),
             "options": self.options(),

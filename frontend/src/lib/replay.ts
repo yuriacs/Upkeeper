@@ -222,6 +222,7 @@ export function replayTable(r: Replay, step: ReplayStep, lit: Set<string>): Tabl
     undo: NO_UNDO,
     control: [],
     library_requests: [],
+    whispers: [],
     spectators: [],
     turn: { player: active, number: turn.turn },
     idle_left: 0,

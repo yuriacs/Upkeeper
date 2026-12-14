@@ -14,6 +14,7 @@ import {
   Flag,
   FlipVertical2,
   Hand,
+  History,
   Highlighter,
   Layers,
   Link2,
@@ -75,6 +76,8 @@ import {
 import { isDragging, startCardDrag, useDropTarget, type DragCard, type DropPoint } from './drag'
 import { CardImg } from './CardImg'
 import { ReactionPicker } from './ReactionPicker'
+import { quoteCard } from '../../lib/tableTyping'
+import { hasSinceBadge, toggleSinceBadge, useSinceBadge } from '../../lib/sinceBadges'
 
 /*
  * Peças da mesa virtual: carta, verso, prévia ampliada, menu da carta e visualizador de zona.
@@ -173,7 +176,8 @@ function CardViewBase({
 }) {
   const t = useT()
   const { preview, openMenu, pickCard, toggleSelect, players, you } = useTable()
-  const { showSince } = useTableSettings()
+  const { showSince: sinceAll } = useTableSettings()
+  const showSince = useSinceBadge(card.id) || sinceAll
   const field = isField(card) ? card : null
   const hidden = !card.image // virada para baixo e você não pode ver
   // Outra face da carta de duas faces só para você: L na mão, Shift+L no campo (backView.ts)
@@ -204,6 +208,8 @@ function CardViewBase({
       onPointerDown={
         (mine || card.lent === you) && !field?.locked
           ? (e) =>
+              // Alt+clique cita a carta no chat: não começa a arrastar
+              !e.altKey &&
               startCardDrag(e, { id: card.id, from: zone, attach: card.attach ?? null, name: card.name }, () =>
                 onHover ? onHover(null) : preview(null),
               )
@@ -217,6 +223,13 @@ function CardViewBase({
       onMouseLeave={() => (onHover ? onHover(null) : preview(null))}
       onContextMenu={menu}
       onClick={(e) => {
+        // Alt+clique: cita esta cópia no chat (só carta à vista de todos: nada da mão, do grimório ou virada)
+        if (e.altKey && !hidden && zone !== 'hand' && zone !== 'library' && zone !== 'facedown' && !field?.face_down) {
+          e.preventDefault()
+          e.stopPropagation()
+          quoteCard({ id: card.id, name: card.name })
+          return
+        }
         if (pickCard(card.id, zone)) {
           e.stopPropagation()
           return
@@ -902,6 +915,7 @@ export function CardMenu({
 }) {
   const t = useT()
   const { send, players, startPick, you, react } = useTable()
+  const { showSince: sinceAll, handCosts } = useTableSettings()
   const [sub, setSub] = useState<Sub>(null)
   const [cloneN, setCloneN] = useState(1)
   // A nota fica aberta mesmo passando o mouse por outras linhas (e já abre pelo atalho N)
@@ -984,7 +998,7 @@ export function CardMenu({
 
   if (!field) {
     const options: [string, LucideIcon, () => void][] = [
-      ...(zone === 'hand' && card.cost
+      ...(zone === 'hand' && card.cost && handCosts
         ? ([[t('Pay the cost ({cost})', { cost: card.cost }), Coins, () => send({ type: 'pay', card: id })]] as [
             string,
             LucideIcon,
@@ -1015,6 +1029,14 @@ export function CardMenu({
         : []),
       ...destinations.filter(([label]) => label !== zoneLabel(t, zone)),
       ...(card.name ? ([[t('Official rulings'), BookOpen, () => openRulings(card.name)]] as [string, LucideIcon, () => void][]) : []),
+      // Selo do turno só nesta carta (com o selo desligado para todas nas configurações)
+      ...(zone !== 'hand' && card.since && card.image && !sinceAll
+        ? ([[hasSinceBadge(id) ? t('Hide the turn it arrived') : t('Show the turn it arrived'), History, () => toggleSinceBadge(id)]] as [
+            string,
+            LucideIcon,
+            () => void,
+          ][])
+        : []),
     ]
     return (
       <div role="menu" style={{ left, top, width }} {...stop} className={shell}>
@@ -1321,9 +1343,11 @@ export function CardMenu({
         {card.back && !field.face_down &&
           item(t('Peek at the other face (only you)'), Eye, () => toggleBackView(peekKey(id, 'battlefield', field.flipped)), '⇧L')}
         {card.name && !field.token && !field.helper && item(t('Official rulings'), BookOpen, () => openRulings(card.name), 'Q')}
+        {!!card.since && !field.face_down && !sinceAll &&
+          item(hasSinceBadge(id) ? t('Hide the turn it arrived') : t('Show the turn it arrived'), History, () => toggleSinceBadge(id))}
         {field.slot != null && field.owner === you && !field.controller &&
           item(t('Cast (put on the stack)'), Layers, () => send({ type: 'cast', card: id }))}
-        {field.slot != null && field.owner === you && !field.controller && field.cost &&
+        {field.slot != null && field.owner === you && !field.controller && field.cost && handCosts &&
           item(t('Pay the cost ({cost})', { cost: field.cost + (target.tax ? ` +${target.tax * 2}` : '') }), Coins, () =>
             send({ type: 'pay', card: id }),
           )}

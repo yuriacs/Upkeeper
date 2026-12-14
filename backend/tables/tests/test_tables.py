@@ -484,7 +484,8 @@ class TurnTests(TestCase):
             t.join(uid, name)
         t.pass_turn(2)  # ninguém tinha o turno: quem aperta começa
         self.assertEqual(
-            {k: v for k, v in t.view(1)["turn"].items() if k != "started_at"}, {"player": 2, "number": 1, "phase": "upkeep", "lands": {}}
+            {k: v for k, v in t.view(1)["turn"].items() if k != "started_at"}, {"player": 2, "number": 1, "phase": "upkeep", "lands": {},
+                                                                                  "first": 2, "round": 1}
         )
         with self.assertRaises(state.ActionError):
             t.pass_turn(1)  # não é a vez dele (e o b está online)

@@ -19,6 +19,31 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'Whispers at the table: next to the chat box, pick a player instead of “Everyone” and only that player sees the message (a lock marks it in the chat). The chat also shows who is typing, and “… is whispering to you” only to whoever is getting the whisper.',
+        pt: 'Cochicho na mesa: ao lado do campo do chat, escolha um jogador no lugar de “Todos” e só ele vê a mensagem (um cadeado marca no chat). O chat também mostra quem está digitando, e “… está cochichando com você” só para quem vai receber.',
+      },
+      {
+        tag: 'table',
+        en: 'Alt+click a card on the table to quote that exact copy in the chat: hovering the link lights up that card, not every card with the same name.',
+        pt: 'Alt+clique numa carta da mesa cita aquela cópia no chat: passar o mouse no link acende aquela carta, e não todas com o mesmo nome.',
+      },
+      {
+        tag: 'site',
+        en: 'The table list shows the round and how long the game has been going, next to the turn.',
+        pt: 'A lista de mesas mostra a rodada e há quanto tempo a partida está rolando, junto do turno.',
+      },
+      {
+        tag: 'site',
+        en: 'Table invites look better on WhatsApp, Discord and Telegram: the preview shows the table code, who is seated (with their commander), the open seats and a “Join the table” button, or “Watch” once the game has started.',
+        pt: 'O convite da mesa ficou mais bonito no WhatsApp, Discord e Telegram: a prévia mostra o código da mesa, quem está sentado (com o comandante), as vagas e um botão “Entrar na mesa”, ou “Assistir” depois que a partida começou.',
+      },
+      {
+        tag: 'site',
+        en: 'Import a deck by link from more sites: besides Archidekt and MTGGoldfish, now Moxfield, EDHREC (user decks and a commander’s average deck), MTGTop8 and Pastebin.',
+        pt: 'Importar deck por link de mais sites: além de Archidekt e MTGGoldfish, agora Moxfield, EDHREC (decks de usuários e o deck médio de um comandante), MTGTop8 e Pastebin.',
+      },
+      {
+        tag: 'table',
         en: 'Reactions at the table: the Upkeeper stickers (happy, trophy, thinking, “hurry up”…) and emoji, for the whole table (smiley button in the toolbar) or right on top of a card (card menu → React on this card). They pop up for everyone and fade on their own.',
         pt: 'Reações na mesa: os stickers do Upkeeper (feliz, troféu, pensando, “anda logo”…) e emojis, para a mesa toda (botão da carinha na barra) ou em cima de uma carta (menu da carta → Reagir nesta carta). Aparecem para todos e somem sozinhas.',
       },
@@ -49,8 +74,8 @@ export const CHANGELOG: ChangeDay[] = [
       },
       {
         tag: 'table',
-        en: 'Pay the cost in one click: cards in your hand show their mana cost, the ones your mana can’t pay are dimmed, and the “Pay” button taps the right lands (and uses your open mana). Works for your commander too, tax included.',
-        pt: 'Pague o custo num clique: as cartas da mão mostram o custo, as que a sua mana não paga ficam apagadas, e o botão “Pagar” vira os terrenos certos (e usa a mana em aberto). Vale também para o comandante, com o imposto.',
+        en: 'Pay the cost in one click: cards in your hand show their mana cost, the ones your mana can’t pay are dimmed, and the “Pay” button taps the right lands (and uses your open mana). Works for your commander too, tax included. Prefer it as before? Turn it off in the table settings.',
+        pt: 'Pague o custo num clique: as cartas da mão mostram o custo, as que a sua mana não paga ficam apagadas, e o botão “Pagar” vira os terrenos certos (e usa a mana em aberto). Vale também para o comandante, com o imposto. Prefere como era antes? Desligue nas configurações da mesa.',
       },
       {
         tag: 'table',
@@ -59,8 +84,8 @@ export const CHANGELOG: ChangeDay[] = [
       },
       {
         tag: 'table',
-        en: 'Each card shows the turn it arrived where it is (T5 in the corner), on the battlefield, in the graveyard and in exile. You can turn it off in the table settings.',
-        pt: 'Cada carta mostra o turno em que chegou onde está (T5 no canto), no campo, no cemitério e no exílio. Dá para desligar nas configurações da mesa.',
+        en: 'The turn a card arrived where it is (T5 in the corner), on the battlefield, in the graveyard and in exile: right-click a card → Show the turn it arrived, or turn it on for every card in the table settings.',
+        pt: 'O turno em que a carta chegou onde está (T5 no canto), no campo, no cemitério e no exílio: botão direito na carta → Mostrar o turno em que chegou, ou ligue para todas as cartas nas configurações da mesa.',
       },
     ],
   },

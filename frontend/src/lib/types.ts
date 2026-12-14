@@ -776,6 +776,10 @@ export type MyTable = {
   /** Quem está assistindo agora */
   spectators?: number
   turn: number
+  /** Rodada (voltas na mesa) da partida em andamento; mesas antigas não têm */
+  round?: number | null
+  /** Quando a partida começou (segundos, relógio do servidor) */
+  game_started?: number | null
   finished: boolean
   /** Segundos até fechar por inatividade */
   idle_left: number

@@ -43,9 +43,10 @@ export type TableSettings = {
   soundboardVolume: number
   /** Grade para encaixar as cartas ao soltar no seu campo: 0 desligada, 1 pequena, 2 média, 3 grande */
   gridSnap: 0 | 1 | 2 | 3
-  /** Custo na carta da mão, as que a sua mana não paga apagadas e o botão de pagar */
+  /** Custo na carta da mão, as que a sua mana não paga apagadas e o "Pagar o custo" (desligado: como era antes) */
   handCosts: boolean
-  /** Turno em que a carta chegou ao campo (ou ao cemitério, exílio) num canto dela */
+  /** Turno em que a carta chegou ao campo (ou ao cemitério, exílio) num canto de todas as cartas.
+   *  Desligado (padrão): só nas cartas em que você pedir, pelo menu da carta (lib/sinceBadges.ts) */
   showSince: boolean
 }
 
@@ -70,7 +71,7 @@ export const DEFAULT_SETTINGS: TableSettings = {
   soundboardVolume: 0.6,
   gridSnap: 0,
   handCosts: true,
-  showSince: true,
+  showSince: false,
 }
 
 export const BOARD_CARD = { large: 104, small: 60 } as const
@@ -79,12 +80,14 @@ export const HAND_CARD = 84
 const KEY = 'precon-draft:table-settings'
 const OLD_AUTO_UNTAP = 'precon-draft:table-auto-untap' // versão anterior guardava só isto
 /** Sobe quando um padrão muda e o valor salvo antigo (que era só o padrão de antes) deve ser esquecido */
-const VERSION = 2
+const VERSION = 3
 
 function load(): TableSettings {
   const { v, ...saved } = readJSON<Partial<TableSettings> & { v?: number }>(KEY, {})
   // Versão 1 salvava tudo, inclusive o tamanho padrão de antes (100%): passa a valer o novo padrão
   if ((v ?? 1) < 2 && saved.boardScale === 1) delete saved.boardScale
+  // Versão 2 salvava o selo do turno ligado (era o padrão): agora ele começa desligado
+  if ((v ?? 1) < 3) delete saved.showSince
   return {
     ...DEFAULT_SETTINGS,
     autoUntap: readJSON<boolean>(OLD_AUTO_UNTAP, false),

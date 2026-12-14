@@ -101,7 +101,7 @@ export default function TableSettingsDialog({
                 onChange={(v) => updateTableSettings({ gridSnap: v })}
               />
               <Toggle
-                label={t('Show the turn each card arrived where it is (battlefield, graveyard, exile)')}
+                label={t('Turn badge (T3) on every card: the turn it arrived where it is. Off: only on the cards you pick in the card menu')}
                 checked={s.showSince}
                 onChange={(v) => updateTableSettings({ showSince: v })}
               />
@@ -180,7 +180,7 @@ export default function TableSettingsDialog({
                 onChange={(v) => updateTableSettings({ triggerReminders: v })}
               />
               <Toggle
-                label={t('Costs on the cards in your hand: dim the ones you can’t pay and pay with one click')}
+                label={t('Costs on the cards in your hand: dim the ones you can’t pay and the “Pay the cost” option. Off: as it was before')}
                 checked={s.handCosts}
                 onChange={(v) => updateTableSettings({ handCosts: v })}
               />

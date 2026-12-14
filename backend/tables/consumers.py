@@ -80,6 +80,10 @@ cliente → servidor
   {"type": "react", "sticker": "<nome>" | "emoji": "<emoji>", "card": "<carta>" | null}
       (reação: sticker do Upkeeper ou emoji para a mesa toda, ou em cima de uma carta do campo; não fica
       na mesa, vai para quem está conectado como {"type": "react", "by", "seat", "sticker"|"emoji", "card"})
+  {"type": "whisper", "to": <user_id>, "text"}  (cochicho: só quem mandou e quem recebeu veem; fica só na
+      memória, em "whispers" da visão de cada um)
+  {"type": "typing", "to": <user_id> | null}  (está digitando no chat, ou cochichando com alguém: vai para
+      quem está conectado como {"type": "typing", "by", "seat", "to"}, e o cochicho só para os dois)
   {"type": "clone", "card", "n": 1..10}  (várias cópias de uma vez)
   {"type": "sort_hand", "by": "type"|"color"|"cost"}   {"type": "pay", "card"}  (paga o custo: mana em
       aberto e vira as fontes certas)
@@ -224,6 +228,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
     ink_refilled = 0.0
     react_tokens = REACT_BURST  # reações: balde à parte, mais apertado
     react_refilled = 0.0
+    typing_at = -10.0  # último "digitando" mandado
     throttled = 0
     throttle_since = 0.0
     warned = 0.0
@@ -321,6 +326,9 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             return
         if kind == "react":
             await self.react(content)
+            return
+        if kind == "typing":
+            await self.typing(content)
             return
         if not self._allow():
             now = asyncio.get_running_loop().time()
@@ -550,6 +558,8 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             t.roll(uid, _int(msg.get("sides"), 0))
         elif kind == "chat":
             t.chat(uid, msg.get("text"))
+        elif kind == "whisper":
+            t.whisper(uid, msg.get("to"), msg.get("text"))
         elif kind == "signal":
             t.signal(uid, msg.get("what"))
         elif kind == "phase":
@@ -769,6 +779,35 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             "card": card,
             "at": round(now * 1000),
         })
+
+    async def typing(self, msg: dict) -> None:
+        """
+        "Fulano está digitando": vai direto para quem está conectado, no máximo a cada 1,5 s por
+        conexão. Com "to" (cochicho), só o destinatário fica sabendo.
+        """
+        if self.spectator or not self.joined:
+            return
+        now = asyncio.get_running_loop().time()
+        if now - self.typing_at < 1.5:
+            return
+        seat = self.table.seat_of(self.uid)
+        to = msg.get("to")
+        if seat is None:
+            return
+        if to is not None:
+            target = self.table.seat_of(to) if isinstance(to, int) and not isinstance(to, bool) else None
+            if target is None or target is seat:
+                return
+        self.typing_at = now
+        await self.channel_layer.group_send(self.group, {"type": "table.typing", "by": self.uid, "seat": seat["seat"],
+                                                         "to": to})
+
+    async def table_typing(self, event):
+        if self.user is None or self.uid == event["by"]:
+            return
+        if event["to"] is not None and self.uid != event["to"]:
+            return  # cochicho: os outros não ficam sabendo nem que alguém está escrevendo
+        await self.send_json({"type": "typing", "by": event["by"], "seat": event["seat"], "to": event["to"]})
 
     async def table_react(self, event):
         if self.user is None:

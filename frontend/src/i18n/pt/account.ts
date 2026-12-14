@@ -821,7 +821,7 @@ export const account: Record<string, string> = {
   "Paste list": "Colar lista",
   "The file is too big for a decklist.": "O arquivo é grande demais para uma lista de deck.",
   "Where the list comes from": "De onde vem a lista",
-  "Works with public decks from Archidekt and MTGGoldfish. Moxfield and TappedOut block other sites: there, use \"Export\", copy the list and paste it.": "Funciona com decks públicos do Archidekt e do MTGGoldfish. Moxfield e TappedOut bloqueiam outros sites: lá, use \"Export\", copie a lista e cole aqui.",
+  "Works with public decks from Archidekt, Moxfield, MTGGoldfish, EDHREC (user decks and average decks), MTGTop8 and Pastebin. TappedOut and Deckstats block other sites: there, use \"Export\", copy the list and paste it.": "Funciona com decks públicos do Archidekt, Moxfield, MTGGoldfish, EDHREC (decks de usuários e decks médios), MTGTop8 e Pastebin. TappedOut e Deckstats bloqueiam outros sites: lá, use \"Export\", copie a lista e cole aqui.",
   "You can import an unfinished deck and fix it later in the deckbuilder.": "Você pode importar um deck incompleto e ajustar depois no deckbuilder.",
   "Open in the deckbuilder": "Abrir no deckbuilder",
   "Preview": "Prévia",

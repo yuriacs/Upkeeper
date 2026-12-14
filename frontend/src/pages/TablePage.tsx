@@ -262,6 +262,7 @@ function TableRoom({ code }: { code: string }) {
     libraryPick,
     closeLibraryPick,
     sendReaction,
+    sendTyping,
     logStart,
     turnStart,
     closesAt,
@@ -272,6 +273,7 @@ function TableRoom({ code }: { code: string }) {
     play,
   } = useTableSocket(code, watchFirst)
   const chat = useCallback((text: string) => send({ type: 'chat', text }), [send])
+  const whisper = useCallback((to: number, text: string) => send({ type: 'whisper', to, text }), [send])
   const navigate = useNavigate()
   // Abandonou a mesa: o servidor confirmou e fechou a conexão. "Assistir em vez de jogar" também
   // libera o lugar, mas em vez de sair volta à mesa como espectador
@@ -1413,6 +1415,11 @@ function TableRoom({ code }: { code: string }) {
                 players={table?.players ?? NO_PLAYERS}
                 onChat={chat}
                 onTyping={setTyping}
+                // Cochicho e "digitando": só quem está sentado (quem assiste conversa só com todos)
+                whispers={table?.whispers}
+                you={watching ? undefined : table?.you}
+                onWhisper={watching ? undefined : whisper}
+                onTypingSignal={watching ? undefined : sendTyping}
               />
             </aside>
           </div>

@@ -861,7 +861,7 @@ export const table: Record<string, string> = {
   '{who}: No response': '{who}: Sem resposta',
   // pages/TablePage (links de carta no chat)
   'Message… ([[card]] makes a link)': 'Mensagem… ([[carta]] vira link)',
-  'Card names on the table become links. To link any card, write it as [[Card name]].': 'Nomes de cartas que estão na mesa viram links. Para linkar qualquer carta, escreva [[Nome da carta]].',
+  'Card names on the table become links. To link any card, write it as [[Card name]]. Alt+click a card on the table to quote that exact copy.': 'Nomes de cartas que estão na mesa viram links. Para linkar qualquer carta, escreva [[Nome da carta]]. Alt+clique numa carta da mesa cita aquela cópia.',
   'spectator': 'espectador',
   '{label} ({n} new messages)': '{label} ({n} mensagens novas)',
   // components/table/TableExtras (arte personalizada das fichas)
@@ -1221,10 +1221,6 @@ export const table: Record<string, string> = {
   'Small': 'Pequena',
   'Medium': 'Média',
   'Large': 'Grande',
-  'Show the turn each card arrived where it is (battlefield, graveyard, exile)':
-    'Mostrar o turno em que cada carta chegou onde está (campo, cemitério, exílio)',
-  'Costs on the cards in your hand: dim the ones you can’t pay and pay with one click':
-    'Custo nas cartas da mão: apaga as que você não consegue pagar e paga com um clique',
   'Revealed cards': 'Cartas reveladas',
   'Happy': 'Feliz',
   'Celebrating': 'Comemorando',
@@ -1250,4 +1246,18 @@ export const table: Record<string, string> = {
   'Up to 6 boxes on your battlefield.': 'No máximo 6 caixas no seu campo.',
   'That box is gone.': 'Essa caixa não existe mais.',
   'Box names use up to 24 characters.': 'O nome da caixa tem até 24 caracteres.',
+  // Cochicho e "digitando"
+  'You → {name}': 'Você → {name}',
+  '{name} → you': '{name} → você',
+  'whisper': 'cochicho',
+  'Several people are typing…': 'Várias pessoas estão digitando…',
+  '{name} is typing…': '{name} está digitando…',
+  '{name} is whispering to you…': '{name} está cochichando com você…',
+  'Whisper: only this player sees the message': 'Cochicho: só esse jogador vê a mensagem',
+  'Everyone': 'Todos',
+  'Whisper to {name}…': 'Cochichar com {name}…',
+  'Turn badge (T3) on every card: the turn it arrived where it is. Off: only on the cards you pick in the card menu': 'Selo do turno (T3) em todas as cartas: o turno em que ela chegou onde está. Desligado: só nas cartas que você escolher no menu da carta',
+  'Costs on the cards in your hand: dim the ones you can’t pay and the “Pay the cost” option. Off: as it was before': 'Custo nas cartas da mão: apaga as que você não consegue pagar e mostra a opção “Pagar o custo”. Desligado: como era antes',
+  'Show the turn it arrived': 'Mostrar o turno em que chegou',
+  'Hide the turn it arrived': 'Esconder o turno em que chegou',
 }

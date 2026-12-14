@@ -3,6 +3,7 @@ import { getAuthToken, wsUrl } from '../lib/api'
 import { applyLocal, isOptimistic } from '../lib/tableOptimistic'
 import { receiveInk, type InkPiece } from '../lib/tableInk'
 import { receiveReaction } from '../lib/tableReactions'
+import { clearTyping, receiveTyping } from '../lib/tableTyping'
 import type { CardAct } from '../components/table/cardActs'
 import type { Trigger } from '../components/table/TriggerReminders'
 import type { TableOptions } from '../lib/types'
@@ -258,6 +259,20 @@ export type ControlRequest = {
   until: number
 }
 /** Pedido de uma carta do grimório de outro jogador (efeitos de roubar do grimório) */
+/** Cochicho: mensagem só entre dois jogadores (fica só na memória do servidor) */
+export type Whisper = {
+  id: number
+  from: number
+  from_name: string
+  to: number
+  to_name: string
+  /** Cadeira de quem mandou (a cor do ponto) */
+  seat: number
+  text: string
+  /** O último registro do log quando foi mandado: o chat encaixa o cochicho logo depois dele */
+  after: number
+}
+
 export type LibraryRequest = {
   from: number
   from_name: string
@@ -301,6 +316,8 @@ export type TableState = {
   control: ControlRequest[]
   /** Pedidos de carta do grimório que você fez ou precisa responder */
   library_requests: LibraryRequest[]
+  /** Cochichos que você mandou ou recebeu */
+  whispers: Whisper[]
   /** Quem está assistindo (mesa cheia) */
   spectators: string[]
   /** Planechase: o plano atual, quantos sobram no deck e as rolagens do dado planar neste turno */
@@ -446,6 +463,7 @@ export type TableAction =
   | { type: 'land'; played: boolean }
   | { type: 'sound'; sound: string }
   | { type: 'chat'; text: string }
+  | { type: 'whisper'; to: number; text: string }
   | { type: 'pass_turn' | 'new_game' | 'keep_alive' | 'close_table' | 'undo' | 'abandon' | 'practice_switch' }
   | { type: 'pilot'; on: boolean }
   | { type: 'undo_vote'; approve: boolean }
@@ -562,6 +580,7 @@ function normalize(msg: Partial<TableState>): TableState {
     undo: { count: 0, last: null, request: null, ...msg.undo, checkpoints: msg.undo?.checkpoints ?? [] },
     control: msg.control ?? [],
     library_requests: msg.library_requests ?? [],
+    whispers: msg.whispers ?? [],
     spectators: msg.spectators ?? [],
     idle_left: msg.idle_left ?? 600,
     idle_close: msg.idle_close ?? 600,
@@ -604,6 +623,7 @@ function applyDelta(prev: TableState, d: Delta): TableState {
     'result',
     'control',
     'library_requests',
+    'whispers',
     'spectators',
     'idle_left',
     'idle_close',
@@ -825,6 +845,8 @@ export function useTableSocket(code: string, watchFirst = false) {
           receiveInk(msg) // caneta de outro jogador: não passa pela mesa (lib/tableInk.ts)
         } else if (msg.type === 'react') {
           receiveReaction(msg) // reação: sticker ou emoji, também fora da mesa (lib/tableReactions.ts)
+        } else if (msg.type === 'typing') {
+          receiveTyping(msg) // "fulano está digitando" (lib/tableTyping.ts)
         } else if (msg.type === 'library_cards') {
           setLibraryPick({ owner: msg.owner, cards: msg.cards ?? [] })
         } else if (msg.type === 'action_pick') {
@@ -905,6 +927,7 @@ export function useTableSocket(code: string, watchFirst = false) {
       document.removeEventListener('visibilitychange', visibility)
       expectReply.current = () => {}
       ws.current?.close()
+      clearTyping() // saiu da mesa: nenhum "digitando" fica para trás
     }
   }, [code, render, spectating])
 
@@ -940,6 +963,10 @@ export function useTableSocket(code: string, watchFirst = false) {
   const sendReaction = useCallback((r: { sticker?: string; emoji?: string; card: string | null }) => {
     if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify({ type: 'react', ...r }))
   }, [])
+  /** "Estou digitando" (to: cochicho com essa pessoa): vai direto, a tela manda no máximo a cada 2,5 s */
+  const sendTyping = useCallback((to: number | null) => {
+    if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify({ type: 'typing', to }))
+  }, [])
   /** Assistir (mesa cheia) ou, assistindo, sentar num lugar que vagou */
   const watch = useCallback(() => {
     setStatus('connecting')
@@ -963,6 +990,7 @@ export function useTableSocket(code: string, watchFirst = false) {
     libraryPick,
     closeLibraryPick,
     sendReaction,
+    sendTyping,
     logStart,
     turnStart,
     closesAt,

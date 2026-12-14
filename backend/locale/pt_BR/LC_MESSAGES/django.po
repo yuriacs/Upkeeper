@@ -308,8 +308,24 @@ msgid "TappedOut does not let other sites read its decks. On TappedOut, open the
 msgstr "O TappedOut não deixa outros sites lerem os decks dele. No TappedOut, abra o deck, use \"Export\" → \"Text\", copie a lista e cole na aba \"Colar lista\"."
 
 #: pools/services/deck_url.py
-msgid "Link not supported. Use a deck link from Archidekt or MTGGoldfish, or paste the list."
-msgstr "Link não suportado. Use um link de deck do Archidekt ou do MTGGoldfish, ou cole a lista."
+msgid "Link not supported. Use a deck link from Archidekt, Moxfield, MTGGoldfish, EDHREC, MTGTop8 or Pastebin, or paste the list."
+msgstr "Link não suportado. Use um link de deck do Archidekt, Moxfield, MTGGoldfish, EDHREC, MTGTop8 ou Pastebin, ou cole a lista."
+
+#: pools/services/deck_url.py
+msgid "{site} does not let other sites read its decks. Export the list there as text, copy it and paste it in the \"Paste list\" tab."
+msgstr "O {site} não deixa outros sites lerem os decks dele. Exporte a lista lá como texto, copie e cole na aba \"Colar lista\"."
+
+#: pools/services/deck_url.py
+msgid "The deck has no commander marked: check it in the preview."
+msgstr "O deck não tem comandante marcado: confira na prévia."
+
+#: pools/services/deck_url.py
+msgid "Average deck: {commander}"
+msgstr "Deck médio: {commander}"
+
+#: pools/services/deck_url.py
+msgid "A plain list does not always mark the commander: check it in the preview."
+msgstr "Uma lista simples nem sempre marca o comandante: confira na prévia."
 
 #: pools/services/deck_url.py
 msgid "The site sent something we could not read. Paste the list instead."

@@ -23,6 +23,7 @@ import { ruleChips } from '../lib/tableRules'
 import { saveTableSetup } from '../hooks/useTableSocket'
 import type { MyTable } from '../lib/types'
 import { whileActive } from '../lib/idle'
+import { fmtPlayed } from '../lib/duration'
 import { featuredRecapYear } from '../lib/recap'
 
 const randomCode = () =>
@@ -212,6 +213,17 @@ function TableRow({ table, mine, fetchedAt }: TableRowData) {
       </td>
       <td className="text-xs text-parchment/70 md:px-5 md:py-4">
         {table.finished ? t('Game over') : table.turn ? t('Turn {n}', { n: table.turn }) : t('Waiting to start')}
+        {/* Partida em andamento: rodada (voltas na mesa) e há quanto tempo começou */}
+        {!table.finished && !!table.turn && (!!table.round || !!table.game_started) && (
+          <span className="block text-parchment/50">
+            {[
+              table.round ? t('Round {n}', { n: table.round }) : '',
+              table.game_started ? fmtPlayed(now / 1000 - table.game_started) : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        )}
         {!!table.spectators && <span className="block text-parchment/45">{t('{n} watching', { n: table.spectators })}</span>}
       </td>
       <td className="md:px-5 md:py-4">
