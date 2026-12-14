@@ -962,7 +962,7 @@ export function CardMenu({
     send(group ? { type: 'move_many', cards: group, to, position } : { type: 'move', card: id, to, position })
 
   // Mantém o menu (e os submenus) dentro da tela
-  const width = 272
+  const width = 308 // cabe a fileira de 9 ícones do campo
   const left = Math.max(8, Math.min(target.x, window.innerWidth - width - 8))
   const flyLeft = left + width * 2 + 16 > window.innerWidth
   const pile = zone === 'graveyard' || zone === 'exile'
@@ -1114,7 +1114,7 @@ export function CardMenu({
     <div ref={boxRef} role="menu" style={{ left, top, width, ...fitStyle }} {...stop} className={shell}>
       {header}
       {/* Ações rápidas em ícones */}
-      <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
+      <div className="flex items-center justify-between gap-1 border-b border-line px-2 py-1.5">
         <IconButton
           size="sm"
           icon={field.tapped ? RotateCcw : RotateCw}
