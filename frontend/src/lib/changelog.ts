@@ -18,6 +18,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-14',
     changes: [
       {
+        tag: 'table',
+        en: 'Upkeeper AI, for supporters: no AI of your own? At a practice table, or at a casual table you opened, press “Play against the Upkeeper AI” and it plays a seat with the deck you load for it. It sees only what an opponent sees, tells you the damage and waits when someone presses Alert. A few games a day per supporter (see how many are left in My account → My AI), and the game does not count for anything.',
+        pt: 'IA do Upkeeper, para apoiadores: sem IA própria? Numa mesa de treino, ou numa mesa casual que você abriu, aperte “Jogar contra a IA do Upkeeper” e ela joga um lugar com o deck que você carregar para ela. Ela vê só o que um oponente vê, avisa o dano e espera quando alguém aperta Alerta. Algumas partidas por dia para cada apoiador (veja quantas restam em Minha conta → Minha IA), e a partida não conta para nada.',
+      },
+      {
         tag: 'fix',
         en: 'The card menu fits the screen again: it moves up to show every option (like commander tax), scrolls on short screens, and turn face down, put an ability on the stack, target and official rulings became icons at the top.',
         pt: 'O menu da carta voltou a caber na tela: ele sobe para mostrar todas as opções (como a taxa de comandante), rola em telas baixas, e virar para baixo, pôr habilidade na pilha, mirar e regras oficiais viraram ícones no topo.',

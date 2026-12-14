@@ -410,6 +410,10 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         self.table.replay_frame()  # rever a partida ação a ação: a mesa depois desta ação
         self.table.mark_changed()
         await self.broadcast()
+        if self.table.pilot is not None:
+            from pilot import server as upkeeper_ai
+
+            upkeeper_ai.ensure(self.table)  # IA do Upkeeper: começa (ou volta, depois de reiniciar) a jogar
         if self.finished is not None:  # partida confirmada: todos veem o resultado e a mesa fecha
             name, self.finished = self.finished, None
             await closer.close_table(self.code, "finished", name or None)
@@ -432,28 +436,45 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             await self._send_state()
             return True
         if kind == "pilot":
-            name = None
+            from pilot import server as upkeeper_ai
+
+            name, engine, counted = None, None, False
             if msg.get("on") is True:
                 from pilot.keys import NotAllowed, pilot_name
 
                 if not t.practice and t.data.get("host") != self.user.id:
                     raise state.ActionError("ai_host_only")  # mesa casual: só quem abriu põe a IA
-
-                try:
-                    name = await pilot_name(self.user.id)
-                except NotAllowed:
-                    raise state.ActionError("not_supporter") from None
-                if not name:
-                    raise state.ActionError("no_pilot_key")
-            if t.practice:
-                t.set_pilot(self.user.id, name)
-                self.switch_to(self.user.id)
-            elif name:
-                if len(self.code) == DRAFT_CODE + 1 and self.code[-1].isdigit():
+                if t.pilot is not None and (not t.practice or t.pilot["owner"] != self.user.id):
+                    raise state.ActionError("ai_already")
+                if not t.practice and len(self.code) == DRAFT_CODE + 1 and self.code[-1].isdigit():
                     raise state.ActionError("ai_not_here")  # mesa de draft: cada um com o deck do draft
-                t.add_ai(self.user.id, name)
-            else:
-                t.remove_ai(self.user.id)
+                if msg.get("engine") == "upkeeper":
+                    # IA do Upkeeper (Gemini, pilot/server.py): só apoiadores, com limite por dia
+                    if t.practice and t.seat_of(t.practice_ghost or 0) is None:
+                        raise state.ActionError("not_practice")
+                    counted = await upkeeper_ai.admit(self.user, t)
+                    name, engine = upkeeper_ai.NAME, "upkeeper"
+                else:
+                    try:
+                        name = await pilot_name(self.user.id)
+                    except NotAllowed:
+                        raise state.ActionError("not_supporter") from None
+                    if not name:
+                        raise state.ActionError("no_pilot_key")
+            if t.pilot is not None and t.pilot["owner"] == self.user.id:
+                upkeeper_ai.stop(self.user.id)  # trocou de IA ou tirou a do Upkeeper
+            try:
+                if t.practice:
+                    t.set_pilot(self.user.id, name, engine)
+                    self.switch_to(self.user.id)
+                elif name:
+                    t.add_ai(self.user.id, name, engine)
+                else:
+                    t.remove_ai(self.user.id)
+            except state.ActionError:
+                if counted:  # a IA não sentou: a partida não conta no limite do dia
+                    await upkeeper_ai.refund(self.user.id, t)
+                raise
             return False
         if kind == "load_deck":
             if msg.get("for_ai") is True:

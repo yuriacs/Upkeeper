@@ -56,6 +56,7 @@ export default function PilotCard() {
     onSuccess: (made) => {
       setFresh(made.key)
       qc.setQueryData(['pilot-key'], (old: PilotState | undefined) => ({
+        ...old,
         allowed: old?.allowed ?? true,
         pilot: { name: made.name, prefix: made.prefix, created_at: made.created_at },
       }))
@@ -66,11 +67,12 @@ export default function PilotCard() {
     onSuccess: () => {
       setFresh(null)
       setConfirmDelete(false)
-      qc.setQueryData(['pilot-key'], (old: PilotState | undefined) => ({ allowed: old?.allowed ?? false, pilot: null }))
+      qc.setQueryData(['pilot-key'], (old: PilotState | undefined) => ({ ...old, allowed: old?.allowed ?? false, pilot: null }))
     },
   })
   const pilot = current.data?.pilot
   const allowed = current.data?.allowed === true
+  const upkeeper = current.data?.upkeeper
   const key = fresh ?? 'upk_ai_…'
   const command = `claude mcp add --transport http upkeeper ${mcpUrl()} --header "Authorization: Bearer ${key}"`
 
@@ -180,6 +182,23 @@ export default function PilotCard() {
           <p className="text-xs text-parchment/55">
             {t('Anyone with this key can play your AI’s seat. Lost it or leaked it? Create a new key: the old one stops working.')}
           </p>
+        </div>
+      )}
+
+      {upkeeper?.enabled && (
+        <div className="space-y-1 rounded-md border border-sky-300/30 bg-sky-400/5 p-3 text-sm">
+          <p className="font-semibold text-sky-200">{t('No AI of your own? Play against the Upkeeper AI')}</p>
+          <p className="text-parchment/70">
+            {t(
+              'At a practice table, or at a casual table you opened, press “Play against the Upkeeper AI”. It plays with Google’s Gemini and Upkeeper pays for it, so supporters get {n} games a day.',
+              { n: upkeeper.daily },
+            )}
+          </p>
+          {allowed && (
+            <p className="text-xs text-parchment/55">
+              {t('{left} of {n} games left today.', { left: upkeeper.left, n: upkeeper.daily })}
+            </p>
+          )}
         </div>
       )}
 

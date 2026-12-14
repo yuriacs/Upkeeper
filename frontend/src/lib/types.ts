@@ -338,6 +338,8 @@ export type SocialProvider = 'google' | 'discord'
 
 /** A IA da conta (Minha conta → Minha IA); a chave em si só vem na resposta de criar */
 export type PilotKey = { name: string; prefix: string; created_at: string }
+/** IA do Upkeeper (Gemini, pilot/server.py): ligada no servidor e as partidas que ainda cabem hoje */
+export type UpkeeperAiQuota = { enabled: boolean; daily: number; left: number }
 
 export type User = {
   id: number
@@ -584,7 +586,17 @@ export type TableOptions = {
    * IA de quem abriu (pilot/): no treino, joga o segundo lugar; na mesa casual, um lugar vazio.
    * `seat`: id do lugar dela; online = ela chamou o servidor há pouco; hold = alguém apertou Alerta
    */
-  pilot?: { name: string; seat: number; owner: number; online: boolean; hold: boolean } | null
+  pilot?: {
+    name: string
+    seat: number
+    owner: number
+    online: boolean
+    hold: boolean
+    /** "upkeeper": a IA do Upkeeper (Gemini); "mcp": a IA da pessoa */
+    engine?: 'mcp' | 'upkeeper'
+    /** A do Upkeeper parou nesta mesa: acabaram as jogadas da partida, ou o Gemini falhou */
+    spent?: 'limit' | 'error' | null
+  } | null
   /** Uma IA sentou nesta mesa (casual): a partida não conta para nada */
   ai_game?: boolean
   /** Id de quem abriu a mesa (null: mesa sem dono, como as de torneio) */
@@ -905,6 +917,35 @@ export type GeneratorUsage = {
   per_generation: { seconds: number; scryfall: number; edhrec: number; server: number }
   per_ai_call: { tokens_in: number; tokens_out: number; seconds: number; cost: number | null }
   by_day: GeneratorUsageDay[]
+}
+
+/** Painel do admin: a IA do Upkeeper (Gemini jogando na mesa), dia a dia */
+export type UpkeeperAiUsageDay = {
+  date: string
+  games: number
+  calls: number
+  failed: number
+  tokens_in: number
+  tokens_out: number
+  ms: number
+  /** US$, pelos preços configurados no servidor; null sem preços */
+  cost: number | null
+}
+
+export type UpkeeperAiUsage = {
+  days: number
+  ai: {
+    enabled: boolean
+    model: string
+    prices_set: boolean
+    daily: number
+    running: number
+    max_running: number
+    calls_per_game: number
+  }
+  totals: Omit<UpkeeperAiUsageDay, 'date'> & { players: number }
+  per_game: { calls: number; cost: number | null }
+  by_day: UpkeeperAiUsageDay[]
 }
 
 /** Pix de uma doação gerado pelo Mercado Pago (ativa o apoio sozinho quando é pago) */

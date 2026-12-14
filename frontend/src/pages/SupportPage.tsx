@@ -147,7 +147,7 @@ function FounderPromo() {
   )
 }
 
-/** Perks de apoiador: enfeites, mais a Minha IA (a única função de jogo só de apoiador) */
+/** Perks de apoiador: enfeites, mais as IAs da mesa (Minha IA e IA do Upkeeper: as únicas funções de jogo só de apoiador) */
 function Perks() {
   const t = useT()
   const perks = [
@@ -156,6 +156,7 @@ function Perks() {
     { Icon: ImageIcon, title: t('Battlefield background'), text: t('Your own image behind your battlefield, for everyone at the table.') },
     { Icon: Users, title: t('Supporters wall'), text: t('Your name and photo on this page, if you want.') },
     { Icon: Bot, title: t('My AI (beta)'), text: t('Practice games against your own AI (Claude, ChatGPT…), which plays the other seat at the table.') },
+    { Icon: Bot, title: t('Upkeeper AI'), text: t('No AI of your own? Play a few games a day against ours, at a practice or casual table.') },
   ]
   return (
     <div className="space-y-3">
@@ -435,7 +436,7 @@ export default function SupportPage() {
             <span>
               <strong className="text-parchment">{t('Perks are cosmetic, with one exception.')}</strong>{' '}
               {t(
-                'Decks, deals, the virtual table and everything about Magic stay free for everyone, with or without a donation. The only exception is My AI, a practice opponent played by your own AI. Perks are a thank-you, not a subscription.',
+                'Decks, deals, the virtual table and everything about Magic stay free for everyone, with or without a donation. The only exceptions are the AI opponents: My AI, played by your own AI, and the Upkeeper AI. Perks are a thank-you, not a subscription.',
               )}
             </span>
           </li>

@@ -3,6 +3,8 @@ import type { Replay, ReplaySummary } from './replay'
 import type {
   NewAchievement,
   PilotKey,
+  UpkeeperAiQuota,
+  UpkeeperAiUsage,
   AdminOverview,
   AdminReport,
   AdminDonation,
@@ -275,7 +277,9 @@ export const api = {
   setDiscordDm: (on: boolean) => request<User>('/api/auth/me/discord-dm/', json('PUT', { on })),
   /** A IA da conta (treino contra ela, pelo MCP em /api/mcp): a chave aparece só ao criar */
   /** A IA da conta; `allowed` = apoiador com o apoio ativo (só eles criam e usam a IA) */
-  pilotKey: () => request<{ pilot: PilotKey | null; allowed: boolean }>('/api/pilot/key/'),
+  pilotKey: () =>
+    request<{ pilot: PilotKey | null; allowed: boolean; upkeeper?: UpkeeperAiQuota }>('/api/pilot/key/'),
+  upkeeperAiUsage: () => request<UpkeeperAiUsage>('/api/pilot/usage/'),
   createPilotKey: (name: string) => request<PilotKey & { key: string }>('/api/pilot/key/', json('POST', { name })),
   renamePilotKey: (name: string) => request<PilotKey>('/api/pilot/key/', json('PATCH', { name })),
   revokePilotKey: () => request<void>('/api/pilot/key/', json('DELETE')),
