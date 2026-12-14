@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { getTableSettings, updateTableSettings } from '../lib/tableSettings'
+import { toggleSinceBadge } from '../lib/sinceBadges'
 import { peekKey, toggleBackView } from '../components/table/backView'
 import { pointer, type HoverTarget, type PickMode } from '../components/table/tableUtils'
 import type { EachAction, FieldCard, TableAction, TableCard, TablePlayer, ZoneName } from './useTableSocket'
@@ -113,6 +115,18 @@ export function useTableHotkeys(handlers: Handlers) {
       // Shift+O: pega ou guarda a caneta (desenhar no campo); Esc também guarda
       if (e.code === 'KeyO' && e.shiftKey) {
         togglePen()
+        e.preventDefault()
+        return
+      }
+      // Shift+M: custos e botão de pagar na mão. Shift+T: selo do turno (sobre uma carta, só nela;
+      // sem carta sob o mouse, em todas). Só a sua tela muda
+      if ((e.code === 'KeyM' || e.code === 'KeyT') && e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const s = getTableSettings()
+        const hovered = h.hovered()
+        if (e.code === 'KeyM') updateTableSettings({ handCosts: !s.handCosts })
+        else if (hovered && hovered.zone !== 'hand' && hovered.zone !== 'library' && !s.showSince)
+          toggleSinceBadge(hovered.card.id)
+        else updateTableSettings({ showSince: !s.showSince })
         e.preventDefault()
         return
       }

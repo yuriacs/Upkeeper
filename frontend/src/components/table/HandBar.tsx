@@ -110,7 +110,7 @@ export function HandBar({
   const handIds = hand.map((c) => c.id).join(',')
   useEffect(() => keepBackView(handIds ? handIds.split(',') : []), [handIds])
   // Muitas cartas na mão: elas se sobrepõem para caber
-  const { handScale, compactHand: compact, handCosts } = useTableSettings()
+  const { handScale, compactHand: compact, handCosts, showSince } = useTableSettings()
   const handW = Math.round(HAND_CARD * handScale)
   const overlap = overlapFor(hand.length, handW)
   // Mão compacta (como no untap.in): aparece só o topo das cartas; a carta sob o mouse sobe inteira
@@ -362,6 +362,21 @@ export function HandBar({
               />
             )}
           </span>
+          {/* Liga e desliga na hora (as mesmas opções das configurações, só para você) */}
+          <IconButton
+            icon={Coins}
+            label={handCosts ? t('Hide the costs and the Pay button') : t('Show the costs and the Pay button')}
+            hotkey="Shift + M"
+            active={handCosts}
+            onClick={() => updateTableSettings({ handCosts: !handCosts })}
+          />
+          <IconButton
+            icon={History}
+            label={showSince ? t('Hide the turn badge on every card') : t('Show the turn each card arrived (on every card)')}
+            hotkey="Shift + T"
+            active={showSince}
+            onClick={() => updateTableSettings({ showSince: !showSince })}
+          />
           <span className="mx-1 h-5 w-px bg-line" aria-hidden />
           {/* Avisos rápidos para a mesa (como no untap.in) */}
           <IconButton

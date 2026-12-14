@@ -79,8 +79,8 @@ export const CHANGELOG: ChangeDay[] = [
       },
       {
         tag: 'table',
-        en: 'Pay the cost in one click: cards in your hand show their mana cost, the ones your mana can’t pay are dimmed, and the “Pay” button taps the right lands (and uses your open mana). Works for your commander too, tax included. Prefer it as before? Turn it off in the table settings.',
-        pt: 'Pague o custo num clique: as cartas da mão mostram o custo, as que a sua mana não paga ficam apagadas, e o botão “Pagar” vira os terrenos certos (e usa a mana em aberto). Vale também para o comandante, com o imposto. Prefere como era antes? Desligue nas configurações da mesa.',
+        en: 'Pay the cost in one click: cards in your hand show their mana cost, the ones your mana can’t pay are dimmed, and the “Pay” button taps the right lands (and uses your open mana). Works for your commander too, tax included. Prefer it as before? Turn it off with the coins button in the toolbar (Shift+M) or in the table settings.',
+        pt: 'Pague o custo num clique: as cartas da mão mostram o custo, as que a sua mana não paga ficam apagadas, e o botão “Pagar” vira os terrenos certos (e usa a mana em aberto). Vale também para o comandante, com o imposto. Prefere como era antes? Desligue no botão das moedas da barra (Shift+M) ou nas configurações da mesa.',
       },
       {
         tag: 'table',
@@ -89,8 +89,8 @@ export const CHANGELOG: ChangeDay[] = [
       },
       {
         tag: 'table',
-        en: 'The turn a card arrived where it is (T5 in the corner), on the battlefield, in the graveyard and in exile: right-click a card → Show the turn it arrived, or turn it on for every card in the table settings.',
-        pt: 'O turno em que a carta chegou onde está (T5 no canto), no campo, no cemitério e no exílio: botão direito na carta → Mostrar o turno em que chegou, ou ligue para todas as cartas nas configurações da mesa.',
+        en: 'The turn a card arrived where it is (T5 in the corner), on the battlefield, in the graveyard and in exile: right-click a card → Show the turn it arrived (or Shift+T over it), or turn it on for every card with the clock button in the toolbar (Shift+T) or in the table settings.',
+        pt: 'O turno em que a carta chegou onde está (T5 no canto), no campo, no cemitério e no exílio: botão direito na carta → Mostrar o turno em que chegou (ou Shift+T sobre ela), ou ligue para todas as cartas no botão do relógio da barra (Shift+T) ou nas configurações da mesa.',
       },
     ],
   },

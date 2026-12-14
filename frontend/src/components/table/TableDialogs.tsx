@@ -860,6 +860,8 @@ export function HotkeyHelp({ onClose }: { onClose: () => void }) {
     ['`', t('Roll a d6')],
     ['Shift + `', t('Roll a d20')],
     ['Shift + C', t('Flip a coin')],
+    ['Shift + M', t('Show or hide the costs and the Pay button in your hand')],
+    ['Shift + T', t('Show or hide the turn badge on every card (over a card: only on that card)')],
     ['E', t('End your turn (pass to the next player)')],
     ['T', t('Flip the top of your library (stays revealed until you unflip it)')],
     ['# D', t('Mill: top card(s) to the graveyard')],

@@ -1261,4 +1261,10 @@ export const table: Record<string, string> = {
   'Show the turn it arrived': 'Mostrar o turno em que chegou',
   'Hide the turn it arrived': 'Esconder o turno em que chegou',
   'Show the grid lines (off: cards still snap, the grid is just invisible)': 'Mostrar as linhas da grade (desligado: as cartas continuam encaixando, só a grade fica invisível)',
+  'Hide the costs and the Pay button': 'Esconder os custos e o botão Pagar',
+  'Show the costs and the Pay button': 'Mostrar os custos e o botão Pagar',
+  'Hide the turn badge on every card': 'Esconder o selo do turno em todas as cartas',
+  'Show the turn each card arrived (on every card)': 'Mostrar o turno em que cada carta chegou (em todas)',
+  'Show or hide the costs and the Pay button in your hand': 'Mostrar ou esconder os custos e o botão Pagar na mão',
+  'Show or hide the turn badge on every card (over a card: only on that card)': 'Mostrar ou esconder o selo do turno em todas as cartas (sobre uma carta: só nela)',
 }
