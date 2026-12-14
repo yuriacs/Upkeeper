@@ -224,20 +224,6 @@ GENERATOR_AI_ENABLED = env.bool("GENERATOR_AI_ENABLED", default=True)
 # para o painel do admin estimar o custo da IA do gerador. Confira em ai.google.dev/pricing; 0 = não estima.
 GEMINI_PRICE_INPUT = env.float("GEMINI_PRICE_INPUT", default=0.0)
 GEMINI_PRICE_OUTPUT = env.float("GEMINI_PRICE_OUTPUT", default=0.0)
-# IA do Upkeeper (pilot/server.py): o Gemini joga um lugar do treino ou de uma mesa casual, para apoiadores.
-# O modelo pode ser outro (um "pro" joga melhor e custa mais); vazio = GEMINI_MODEL. O preço acima vale para
-# o mesmo modelo: com um modelo diferente, o custo no painel é só uma estimativa.
-UPKEEPER_AI_ENABLED = env.bool("UPKEEPER_AI_ENABLED", default=True)
-GEMINI_PILOT_MODEL = env("GEMINI_PILOT_MODEL", default="")
-UPKEEPER_AI_DAILY = env.int("UPKEEPER_AI_DAILY", default=3)  # partidas por apoiador por dia
-UPKEEPER_AI_RUNNING = env.int("UPKEEPER_AI_RUNNING", default=4)  # partidas ao mesmo tempo no servidor
-UPKEEPER_AI_CALLS = env.int("UPKEEPER_AI_CALLS", default=200)  # pedidos ao Gemini por partida
-# Tetos de tokens (entrada + saída): por partida e por dia no site todo; 0 = sem teto. Com o Flash a
-# US$ 1,50/7,50 (preço de 2027), 1 milhão de tokens custa cerca de US$ 2 (quase tudo é entrada).
-UPKEEPER_AI_GAME_TOKENS = env.int("UPKEEPER_AI_GAME_TOKENS", default=1_000_000)
-UPKEEPER_AI_DAY_TOKENS = env.int("UPKEEPER_AI_DAY_TOKENS", default=2_000_000)
-# "Raciocínio" do modelo da mesa (cobrado como saída): low, medium, high; vazio = o padrão do modelo
-GEMINI_PILOT_THINKING = env("GEMINI_PILOT_THINKING", default="low")
 CLOUDINARY_URL = env("CLOUDINARY_URL", default="")  # cloudinary://<chave>:<segredo>@<nuvem>
 INSTAGRAM_USER_ID = env("INSTAGRAM_USER_ID", default="")  # conta profissional do Upkeeper
 INSTAGRAM_ACCESS_TOKEN = env("INSTAGRAM_ACCESS_TOKEN", default="")

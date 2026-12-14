@@ -32,26 +32,20 @@ WAKE = {
 LOOK_MAX = 30
 ZONES = ("hand", "battlefield", "graveyard", "exile", "library", "command")
 
-INTRO = """\
+INSTRUCTIONS = """\
 You are an AI player at an Upkeeper table (upkeeper.online): a Magic: The Gathering Commander game. \
 Your owner is the person who created you. Either it is a practice game against your owner alone, or \
 a casual game where you fill a seat next to your owner and other people. Nothing is recorded.
 
 Upkeeper is a virtual tabletop with NO rules engine. Every draw, land, spell, attack, life change and \
 death is something you do with a tool, and every rule is yours to follow, like a person at a real table.
-"""
 
-# Só no MCP: a IA da pessoa chama o wait_for. A IA do Upkeeper (pilot/server.py) é acordada pelo servidor
-MCP_LOOP = """
 How to play:
 - Start with get_assignment. Then loop: wait_for (it returns when something happens), get_board, act.
 - wait_for can take up to 45 seconds: call it ONE at a time, never several at once. It wakes you only \
 for things you may answer (your turn, chat, spells, attacks, targets, life changes, Alert); the other \
 players' other actions come along in its events. If nothing concerns you, call wait_for again \
 without reading the board.
-"""
-
-RULES = """\
 - Read get_board before every decision. It shows only what an opponent could see: your hand, every \
 battlefield, graveyards, exile, the stack, life totals and the recent log. Never guess hidden cards.
 - Card tools take the card id AND its exact name (title) from get_board. A wrong name is refused.
@@ -65,7 +59,7 @@ someone pressed Alert. Permanents land on your battlefield; instants and sorceri
 - Your commander starts in the command zone. Cast it with cast (add the commander tax shown). If it \
 would leave the battlefield, you may move_card it to "command".
 - Combat: announce attackers in chat (and whom each one attacks), use target to point each attacker at \
-that player (to_player: their name), and tap them. Then wait for blocks (they answer in chat). \
+that player (to_player: their name), and tap them. Wait for blocks with wait_for (they answer in chat). \
 Then tell each player the damage: you cannot change anyone else's life, they do it. Commander damage: \
 tell them too.
 - With several opponents, play like a fair multiplayer player: spread pressure, answer real threats, \
@@ -75,11 +69,9 @@ opponent's permanent, move_card it to the zone the effect says (it goes to its o
 - Off your turn, do nothing unless a player asks or a card of yours says so.
 - Chat in short lines, like a player, in the language the table uses (English if unknown). Never name \
 a card in your hand, your library or a face-down card: those messages are refused.
-- If an action is refused because you are on hold or your owner is away, stop and wait.
+- If an action is refused because you are on hold or your owner is away, stop and call wait_for.
 - If you make a mistake or a player corrects you, accept it and fix the board.
 """
-
-INSTRUCTIONS = INTRO + MCP_LOOP + RULES
 
 
 def _schema(props: dict | None = None, required: list[str] | None = None) -> dict:
@@ -159,23 +151,11 @@ MESSAGES = {
 }
 
 
-MCP = "mcp"  # a IA da pessoa, pela chave (pilot/mcp.py)
-UPKEEPER = "upkeeper"  # a IA do Upkeeper, com o Gemini (pilot/server.py)
-
-
-def engine_of(pilot: dict | None) -> str:
-    return (pilot or {}).get("engine") or MCP  # mesas de antes da IA do Upkeeper: MCP
-
-
-def find_table(user_id: int, engine: str = MCP) -> state.Table | None:
-    """
-    A mesa em que a conta pôs a IA (`engine`: a dela pelo MCP ou a do Upkeeper), a mais recente se
-    houver mais de uma.
-    """
+def find_table(user_id: int) -> state.Table | None:
+    """A mesa de treino em que a conta entregou o segundo lugar à IA (a mais recente, se houver mais de uma)."""
     found = [
         t for t in state.TABLES.values()
-        if t.pilot is not None and t.pilot.get("owner") == user_id and engine_of(t.pilot) == engine
-        and not t.data.get("closed") and not t.finishing
+        if t.pilot is not None and t.pilot.get("owner") == user_id and not t.data.get("closed") and not t.finishing
     ]  # fmt: skip
     return max(found, key=lambda t: t.data.get("seq", 0)) if found else None
 
@@ -272,14 +252,14 @@ def _assignment(t: state.Table, user: dict) -> dict:
     }
 
 
-async def _wait(user: dict, since, timeout_s, engine: str = MCP) -> dict:
+async def _wait(user: dict, since, timeout_s) -> dict:
     loop = asyncio.get_running_loop()
     timeout = WAIT_MAX if not isinstance(timeout_s, (int, float)) or isinstance(timeout_s, bool) else timeout_s
     deadline = loop.time() + max(0.0, min(WAIT_MAX, float(timeout)))
     since = max(0, _int(since, 0))
     first = None
     while True:
-        t = find_table(user["user_id"], engine)
+        t = find_table(user["user_id"])
         if t is None:
             if loop.time() >= deadline:
                 return {"at_table": False, "still_waiting": True, "cursor": since,
@@ -311,13 +291,13 @@ async def _wait(user: dict, since, timeout_s, engine: str = MCP) -> dict:
         await asyncio.sleep(WAIT_STEP)
 
 
-async def call(user: dict, name: str, args: dict, engine: str = MCP) -> object:
+async def call(user: dict, name: str, args: dict) -> object:
     """Executa a ferramenta. Levanta Refused com a explicação para a IA."""
     if not isinstance(args, dict):
         args = {}
     if name == "wait_for":
-        return await _wait(user, args.get("since"), args.get("timeout_s"), engine)
-    t = find_table(user["user_id"], engine)
+        return await _wait(user, args.get("since"), args.get("timeout_s"))
+    t = find_table(user["user_id"])
     if t is None:
         if name == "get_assignment":
             return None

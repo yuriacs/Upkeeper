@@ -122,42 +122,6 @@ def editor_json(system: str, prompt: str, schema: dict, *, temperature: float = 
         raise ServiceError(f"Gemini sem resposta válida: {str(res)[:300]}") from None
 
 
-def gemini_turn(system: str, contents: list[dict], functions: list[dict], *, model: str, waits=RETRY_WAIT,
-                timeout: int = 60, thinking: str = "", max_output: int | None = None) -> dict:
-    """
-    Um passo de conversa com chamada de funções (a IA do Upkeeper na mesa, pilot/server.py).
-    `contents`: a conversa até aqui; `functions`: as functionDeclarations. Devolve a resposta inteira
-    (candidates[0].content traz o texto e/ou os functionCall; usageMetadata, os tokens).
-    """
-    _need("GEMINI_API_KEY")
-    request = dict(
-        url=GEMINI_URL.format(model=model), method="POST",
-        headers={"x-goog-api-key": settings.GEMINI_API_KEY},
-        body={
-            "systemInstruction": {"parts": [{"text": system}]},
-            "contents": contents,
-            "tools": [{"functionDeclarations": functions}],
-            "toolConfig": {"functionCallingConfig": {"mode": "AUTO"}},
-        },
-        timeout=timeout,
-    )  # fmt: skip
-    config = {}
-    if thinking:
-        config["thinkingConfig"] = {"thinkingLevel": thinking}  # "low": raciocínio curto, que é cobrado como saída
-    if max_output:
-        config["maxOutputTokens"] = max_output
-    if config:
-        request["body"]["generationConfig"] = config
-    for wait in (*waits, None):
-        try:
-            return _call(**request) or {}
-        except ServiceError as exc:
-            if wait is None or exc.status not in RETRY_STATUS:
-                raise
-            time.sleep(wait)
-    return {}
-
-
 # --- Cloudinary --------------------------------------------------------------------------------
 
 

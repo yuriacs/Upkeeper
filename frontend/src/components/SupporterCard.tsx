@@ -405,7 +405,7 @@ export default function SupporterCard() {
 
       {error && <p className="text-sm text-red-400">{error}</p>}
       <p className="text-xs text-parchment/45">
-        {t('Perks are cosmetic, except the AI opponents (My AI and the Upkeeper AI): everything else about Magic on the site stays free for everyone. Tables you are already sitting at update when you come back.')}
+        {t('Perks are cosmetic, except My AI (a practice opponent run by your own AI): everything else about Magic on the site stays free for everyone. Tables you are already sitting at update when you come back.')}
       </p>
     </div>
   )

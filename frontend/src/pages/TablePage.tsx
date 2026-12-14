@@ -77,7 +77,6 @@ import {
 } from '../components/table/tableUtils'
 import { useTableSocket, type TableCard, type TablePlayer, type TableState, type ZoneName } from '../hooks/useTableSocket'
 import { useTitle } from '../hooks/useTitle'
-import type { TableOptions } from '../lib/types'
 import { useI18n, useT } from '../lib/i18n'
 import { lazyPart } from '../lib/lazyPage'
 import { callAttention } from '../lib/attention'
@@ -164,11 +163,6 @@ const ERRORS: Record<string, string> = {
   ai_host_only: 'Only the person who opened the table can bring their AI.',
   ai_not_here: 'AIs can only sit at casual tables (not tournaments, online rooms, drafts or Two-Headed Giant).',
   ai_already: 'This table already has an AI.',
-  upk_ai_off: 'The Upkeeper AI is off right now.',
-  upk_ai_limit: 'You have played all of today’s games with the Upkeeper AI. Come back tomorrow!',
-  upk_ai_busy: 'The Upkeeper AI is playing too many games right now. Try again in a few minutes.',
-  upk_ai_elsewhere: 'The Upkeeper AI is already playing at another table of yours.',
-  upk_ai_budget: 'The Upkeeper AI played all it could today. Come back tomorrow!',
   table_full: 'No free seat for the AI.',
   library_empty: 'Your library is empty.',
   deck_not_found: 'Deck not found.',
@@ -1332,10 +1326,7 @@ function TableRoom({ code }: { code: string }) {
                   />
                 )}
                 {table?.options.practice && me && (
-                  <PilotSwitch
-                    pilot={table.options.pilot ?? null}
-                    onToggle={(on, engine) => send({ type: 'pilot', on, ...(engine ? { engine } : {}) })}
-                  />
+                  <PilotSwitch pilot={table.options.pilot ?? null} onToggle={(on) => send({ type: 'pilot', on })} />
                 )}
                 {table && me && !practice && (
                   <AiSeat
@@ -1352,7 +1343,7 @@ function TableRoom({ code }: { code: string }) {
                     mine={table.options.pilot?.owner === me.id}
                     started={!!table.started}
                     deck={table.players.find((p) => p.id === table.options.pilot?.seat)?.deck?.name ?? null}
-                    onToggle={(on, engine) => send({ type: 'pilot', on, ...(engine ? { engine } : {}) })}
+                    onToggle={(on) => send({ type: 'pilot', on })}
                     onPickDeck={() => {
                       setPickForAi(true)
                       setPicking(true)
@@ -1834,56 +1825,22 @@ function liveMenu(menu: MenuTarget, table: TableState | null): MenuTarget {
  * Mesa de treino: com qual dos seus dois lugares você está jogando agora e o botão para trocar. O
  * lugar de que você está jogando fica embaixo, com a mão; passar o turno troca sozinho.
  */
-type TablePilot = NonNullable<TableOptions['pilot']>
-type PilotToggle = (on: boolean, engine?: 'upkeeper') => void
-
-/** Como a IA está: esperando o Alerta, parada (IA do Upkeeper), conectada ou não */
-function PilotStatus({ pilot, holdText }: { pilot: TablePilot; holdText: string }) {
-  const t = useT()
-  if (pilot.spent)
-    return (
-      <span className="block text-[11px] text-red-300">
-        {pilot.spent === 'limit'
-          ? t('stopped: it reached its limit for this game')
-          : pilot.spent === 'budget'
-            ? t('stopped: the Upkeeper AI is resting until tomorrow')
-            : t('stopped: the AI is unavailable')}
-      </span>
-    )
-  return (
-    <span className={`block text-[11px] ${pilot.hold ? 'text-amber-300' : pilot.online ? 'text-emerald-300' : 'text-parchment/50'}`}>
-      {pilot.hold ? holdText : pilot.online ? t('connected') : pilot.engine === 'upkeeper' ? t('waiting') : t('not connected')}
-    </span>
-  )
-}
-
-/** Botão da IA do Upkeeper (Gemini, joga sem IA própria): só apoiadores, algumas partidas por dia */
-function UpkeeperAiButton({ onToggle }: { onToggle: PilotToggle }) {
-  const t = useT()
-  return (
-    <button
-      onClick={() => onToggle(true, 'upkeeper')}
-      title={t('For supporters, a few games a day. The game does not count for anything.')}
-      className="text-left text-sky-300 hover:underline"
-    >
-      {t('Play against the Upkeeper AI')}
-    </button>
-  )
-}
-
-/** Treino: entregar o segundo lugar à sua IA (Minha conta → Minha IA) ou à IA do Upkeeper, ou pegar de volta */
-function PilotSwitch({ pilot, onToggle }: { pilot: TablePilot | null; onToggle: PilotToggle }) {
+/** Treino: entregar o segundo lugar à sua IA (Minha conta → Minha IA) ou pegar de volta */
+function PilotSwitch({
+  pilot,
+  onToggle,
+}: {
+  pilot: { name: string; online: boolean; hold: boolean } | null
+  onToggle: (on: boolean) => void
+}) {
   const t = useT()
   if (!pilot)
     return (
-      <div className="mt-1.5 flex items-start gap-2 px-2 text-xs text-parchment/60">
-        <Bot className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span className="flex min-w-0 flex-col items-start gap-1">
-          <button onClick={() => onToggle(true)} className="text-left text-sky-300 hover:underline">
-            {t('Hand this seat to my AI')}
-          </button>
-          <UpkeeperAiButton onToggle={onToggle} />
-        </span>
+      <div className="mt-1.5 flex items-center gap-2 px-2 text-xs text-parchment/60">
+        <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <button onClick={() => onToggle(true)} className="text-left text-sky-300 hover:underline">
+          {t('Hand this seat to my AI')}
+        </button>
         <Link to="/account" className="ml-auto shrink-0 text-parchment/45 hover:text-gold" title={t('My AI')}>
           {t('Set up')}
         </Link>
@@ -1896,7 +1853,9 @@ function PilotSwitch({ pilot, onToggle }: { pilot: TablePilot | null; onToggle: 
         <span className="block truncate" title={pilot.name}>
           {t('{name} plays the other seat', { name: pilot.name })}
         </span>
-        <PilotStatus pilot={pilot} holdText={t('waiting for you')} />
+        <span className={`block text-[11px] ${pilot.hold ? 'text-amber-300' : pilot.online ? 'text-emerald-300' : 'text-parchment/50'}`}>
+          {pilot.hold ? t('waiting for you') : pilot.online ? t('connected') : t('not connected')}
+        </span>
       </span>
       <button
         onClick={() => onToggle(false)}
@@ -1922,31 +1881,28 @@ function AiSeat({
   onToggle,
   onPickDeck,
 }: {
-  pilot: TablePilot | null
+  pilot: { name: string; online: boolean; hold: boolean } | null
   aiGame: boolean
   canAdd: boolean
   mine: boolean
   started: boolean
   deck: string | null
-  onToggle: PilotToggle
+  onToggle: (on: boolean) => void
   onPickDeck: () => void
 }) {
   const t = useT()
   if (!pilot) {
     if (canAdd)
       return (
-        <div className="mt-1.5 flex items-start gap-2 px-2 text-xs text-parchment/60">
-          <Bot className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-          <span className="flex min-w-0 flex-col items-start gap-1">
-            <button
-              onClick={() => onToggle(true)}
-              title={t('The game will not count for anything: ranking, rating, achievements or replay.')}
-              className="text-left text-sky-300 hover:underline"
-            >
-              {t('Bring my AI to a free seat')}
-            </button>
-            <UpkeeperAiButton onToggle={onToggle} />
-          </span>
+        <div className="mt-1.5 flex items-center gap-2 px-2 text-xs text-parchment/60">
+          <Bot className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <button
+            onClick={() => onToggle(true)}
+            title={t('The game will not count for anything: ranking, rating, achievements or replay.')}
+            className="text-left text-sky-300 hover:underline"
+          >
+            {t('Bring my AI to a free seat')}
+          </button>
           <Link to="/account" className="ml-auto shrink-0 text-parchment/45 hover:text-gold" title={t('My AI')}>
             {t('Set up')}
           </Link>
@@ -1962,8 +1918,12 @@ function AiSeat({
         <Bot className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
         <span className="min-w-0">
           <span className="block font-semibold break-words">{t('{name} (AI) is playing', { name: pilot.name })}</span>
-          <PilotStatus pilot={pilot} holdText={t('waiting (Alert)')} />
-          {mine && !started && <span className="block text-[11px] text-sky-200/70">{deck ?? t('no deck yet')}</span>}
+          <span
+            className={`block text-[11px] ${pilot.hold ? 'text-amber-300' : pilot.online ? 'text-emerald-300' : 'text-parchment/50'}`}
+          >
+            {pilot.hold ? t('waiting (Alert)') : pilot.online ? t('connected') : t('not connected')}
+            {mine && !started && ` · ${deck ?? t('no deck yet')}`}
+          </span>
         </span>
       </div>
       {mine && (

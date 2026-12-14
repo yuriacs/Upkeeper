@@ -562,7 +562,7 @@ class Table:
         """Lugares de pessoas (sem o segundo lugar do treino e sem a IA)."""
         return [s for s in self.data["seats"].values() if s["user_id"] > 0]
 
-    def add_ai(self, user_id: int, name: str, engine: str | None = None) -> dict:
+    def add_ai(self, user_id: int, name: str) -> dict:
         """
         Mesa casual: quem abriu põe a própria IA num lugar vazio, antes do primeiro turno. A mesa
         deixa de contar para tudo (unrecorded). Fora: treino (lá é set_pilot), torneio, sala
@@ -583,7 +583,7 @@ class Table:
             raise ActionError("table_full")
         bot = self.data["seats"][str(-user_id)] = new_seat(-user_id, name[:30], free[0])
         bot["ai_of"] = seat["name"]
-        self.data["pilot"] = self._new_pilot(user_id, name, engine)
+        self.data["pilot"] = {"owner": user_id, "name": name, "hold": None}
         self.data["ai_game"] = True
         self.pilot_seen = 0.0
         self._log(bot, "joined")
@@ -607,15 +607,7 @@ class Table:
             return {ghost, -ghost}
         return {user_id}
 
-    @staticmethod
-    def _new_pilot(user_id: int, name: str, engine: str | None) -> dict:
-        """`engine`: None, a IA da pessoa (MCP); "upkeeper", a IA do Upkeeper (pilot/server.py)."""
-        pilot = {"owner": user_id, "name": name, "hold": None}
-        if engine:
-            pilot["engine"] = engine
-        return pilot
-
-    def set_pilot(self, user_id: int, name: str | None, engine: str | None = None) -> None:
+    def set_pilot(self, user_id: int, name: str | None) -> None:
         """
         Treino: entrega o segundo lugar à IA de quem abriu (`name`, o nome dela) ou pega de volta
         (None). Só quem abriu a mesa, com o segundo lugar já sentado.
@@ -627,7 +619,7 @@ class Table:
         if seat is None or host is None:
             raise ActionError("not_practice")
         if name:
-            self.data["pilot"] = self._new_pilot(user_id, name, engine)
+            self.data["pilot"] = {"owner": user_id, "name": name, "hold": None}
             seat["name"] = name[:30]
         else:
             self.data.pop("pilot", None)
@@ -4234,11 +4226,6 @@ class Table:
                     "owner": self.pilot["owner"],
                     "online": self.pilot_online(),
                     "hold": bool(self.pilot.get("hold")),
-                    # "upkeeper": a IA do Upkeeper (Gemini); "mcp": a da pessoa. `spent`: a do Upkeeper
-                    # parou nesta mesa ("limit": jogadas da partida acabaram; "budget": o teto do dia do
-                    # site; "error": o Gemini falhou)
-                    "engine": self.pilot.get("engine") or "mcp",
-                    "spent": self.pilot.get("spent") or None,
                 }
                 if self.pilot is not None
                 else None

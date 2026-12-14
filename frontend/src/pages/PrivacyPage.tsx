@@ -179,13 +179,6 @@ function BodyPt() {
             nosso banco, e o histórico de decks gerados fica só no seu navegador.
           </li>
           <li>
-            Quando a <strong>IA do Upkeeper</strong> joga numa mesa que você abriu, nosso servidor envia ao Gemini, a
-            IA do Google, o que ela precisa para jogar: a mesa como um oponente a vê (cartas, vida, o registro da
-            partida), os nomes de usuário dos jogadores sentados e as mensagens do chat da mesa. Nenhum e-mail ou
-            outro dado da conta vai junto. Com ela na mesa, todos veem o aviso de que uma IA está jogando. Guardamos
-            só quantas partidas cada conta jogou com ela por dia e o gasto com a IA, para o limite diário.
-          </li>
-          <li>
             No <strong>draft de cubo</strong>, ao importar um cubo do CubeCobra (cubecobra.com), nosso servidor manda
             só o endereço do cubo e recebe a lista de cartas, sem nome, e-mail ou qualquer dado seu. O cubo fica
             guardado na sua conta; o draft (quem entrou, pelo nome de usuário, e as cartas escolhidas) é apagado 14
@@ -231,7 +224,7 @@ function BodyPt() {
           o número do pagamento até ele ser pago ou vencer, e então ativa os enfeites sozinho e apaga tudo isso. O
           nome e o CPF de quem paga ficam com o Mercado Pago e o banco; o site não recebe, e manda ao Mercado Pago um
           e-mail do próprio site no lugar do seu. Da doação, guardamos só o total somado, para o selo de Fundador: nada de cada doação, nome no banco
-          ou e-mail. Doar libera enfeites e os oponentes de IA (a Minha IA, jogada pela sua própria IA, e a IA do Upkeeper); todo o resto de Magic no site continua grátis para todos.
+          ou e-mail. Doar libera enfeites e a Minha IA (um oponente de treino jogado pela sua própria IA); todo o resto de Magic no site continua grátis para todos.
         </p>
       </Section>
 
@@ -403,13 +396,6 @@ function BodyEn() {
             in our database, and the history of generated decks stays only in your browser.
           </li>
           <li>
-            When the <strong>Upkeeper AI</strong> plays at a table you opened, our server sends Gemini, Google's AI,
-            what it needs to play: the table as an opponent sees it (cards, life, the game log), the usernames of the
-            seated players and the table chat messages. No email or other account data goes with it. With it at the
-            table, everyone sees that an AI is playing. We keep only how many games each account played with it per
-            day and what the AI cost, for the daily limit.
-          </li>
-          <li>
             In the <strong>cube draft</strong>, when you import a cube from CubeCobra (cubecobra.com), our server sends
             only the cube's address and receives the card list, without your name, email or any other data of yours.
             The cube is kept in your account; the draft (who joined, by username, and the cards picked) is deleted 14
@@ -457,7 +443,7 @@ function BodyEn() {
           and CPF stay with Mercado Pago and the bank; the site never receives them, and it gives Mercado Pago an email
           address of its own instead of yours. From donations
           we keep only the summed total, for the Founder badge: nothing about each donation, bank name or email.
-          Donating unlocks cosmetics and the AI opponents (My AI, played by your own AI, and the Upkeeper AI); everything else about Magic on the site stays free for everyone.
+          Donating unlocks cosmetics and My AI (a practice opponent played by your own AI); everything else about Magic on the site stays free for everyone.
         </p>
       </Section>
 

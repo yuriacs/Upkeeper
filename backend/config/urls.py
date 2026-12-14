@@ -8,7 +8,7 @@ from accounts import views as account_views
 from accounts.profile import public_profile, versus
 from accounts.recap import my_recap, site_recap
 from accounts.views import avatar_image, banner_image, playmat_image, sleeve_image, supporters_credits, supporters_wall
-from pilot.views import my_pilot, upkeeper_usage
+from pilot.views import my_pilot
 from pools import og
 from tables import og as table_og
 from tables.sound_views import sound_file, sound_list
@@ -65,7 +65,6 @@ urlpatterns = [
     path("api/sounds/", sound_list, name="sounds"),
     # IA do treino: a chave da conta (o servidor MCP dela, /api/mcp, é desviado em config/asgi.py)
     path("api/pilot/key/", my_pilot, name="my-pilot"),
-    path("api/pilot/usage/", upkeeper_usage, name="upkeeper-ai-usage"),
     path("api/sounds/<uuid:key>/", sound_file, name="sound-file"),
     path("api/supporters/", supporters_wall, name="supporters-wall"),
     path("api/supporters/credits/", supporters_credits, name="supporters-credits"),

@@ -1132,20 +1132,6 @@ export const table: Record<string, string> = {
   'Its deck': 'Deck dela',
   'Choose the deck for {name}': 'Escolha o deck de {name}',
   'With an AI at the table, the game does not count for anything.': 'Com uma IA na mesa, a partida não conta para nada.',
-  'Play against the Upkeeper AI': 'Jogar contra a IA do Upkeeper',
-  waiting: 'esperando',
-  'For supporters, a few games a day. The game does not count for anything.':
-    'Para apoiadores, algumas partidas por dia. A partida não conta para nada.',
-  'stopped: it reached its limit for this game': 'parou: chegou ao limite desta partida',
-  'stopped: the AI is unavailable': 'parou: a IA está fora do ar',
-  'stopped: the Upkeeper AI is resting until tomorrow': 'parou: a IA do Upkeeper descansa até amanhã',
-  'The Upkeeper AI played all it could today. Come back tomorrow!': 'A IA do Upkeeper já jogou tudo o que podia hoje. Volte amanhã!',
-  'The Upkeeper AI is off right now.': 'A IA do Upkeeper está desligada agora.',
-  'You have played all of today’s games with the Upkeeper AI. Come back tomorrow!':
-    'Você já jogou todas as partidas de hoje com a IA do Upkeeper. Volte amanhã!',
-  'The Upkeeper AI is playing too many games right now. Try again in a few minutes.':
-    'A IA do Upkeeper está em partidas demais agora. Tente de novo em alguns minutos.',
-  'The Upkeeper AI is already playing at another table of yours.': 'A IA do Upkeeper já está jogando em outra mesa sua.',
   // Reações, grade e caixas, ordenar a mão, pagar, revelar até achar, grimório de outro jogador
   'Box name': 'Nome da caixa',
   'Double-click to rename': 'Clique duas vezes para renomear',

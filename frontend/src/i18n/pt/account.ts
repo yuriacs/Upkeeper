@@ -238,22 +238,6 @@ export const account: Record<string, string> = {
   'Deals per day · {n} days': 'Sorteios por dia · {n} dias',
   // Painel do admin: uso do gerador de decks
   'Deck generator · {n} days': 'Gerador de decks · {n} dias',
-  'Upkeeper AI at the table · {n} days': 'IA do Upkeeper na mesa · {n} dias',
-  games: 'partidas',
-  '{players} supporters · {daily} a day each': '{players} apoiadores · {daily} por dia cada',
-  'playing now': 'jogando agora',
-  'at most {n} at once': 'no máximo {n} ao mesmo tempo',
-  'Gemini requests': 'pedidos ao Gemini',
-  '{per} per game (at most {n}) · {failed} failures': '{per} por partida (no máximo {n}) · {failed} falhas',
-  'tokens today': 'tokens hoje',
-  'of {cap} a day for the whole site · estimated cost: {cost}': 'de {cap} por dia no site todo · custo estimado: {cost}',
-  'no daily cap · estimated cost: {cost}': 'sem teto por dia · custo estimado: {cost}',
-  '{n} games': '{n} partidas',
-  'Model: {model} (thinking: {thinking}). Tokens: {input} in and {output} out, {perGame} per game (cap {cap}).':
-    'Modelo: {model} (raciocínio: {thinking}). Tokens: {input} de entrada e {output} de saída, {perGame} por partida (teto de {cap}).',
-  'The Upkeeper AI is off (UPKEEPER_AI_ENABLED=false or no GEMINI_API_KEY on the server).':
-    'A IA do Upkeeper está desligada (UPKEEPER_AI_ENABLED=false ou sem GEMINI_API_KEY no servidor).',
-  'Estimated cost: {total} in {n} days, {each} per game.': 'Custo estimado: {total} em {n} dias, {each} por partida.',
   'decks generated': 'decks gerados',
   '{failed} failed · {cancelled} cancelled · {saved} saved to a pool': '{failed} com erro · {cancelled} cancelados · {saved} salvos numa pool',
   'seconds per deck': 'segundos por deck',
@@ -623,7 +607,7 @@ export const account: Record<string, string> = {
   'Choose image': 'Escolher imagem',
   'Show me on the supporters wall': 'Aparecer no mural de apoiadores',
   'Your username and photo on the Support page while your perks are active.': 'Seu nome de usuário e sua foto na página de apoio enquanto os perks estiverem ativos.',
-  'Perks are cosmetic, except the AI opponents (My AI and the Upkeeper AI): everything else about Magic on the site stays free for everyone. Tables you are already sitting at update when you come back.': 'Os perks são enfeites, menos os oponentes de IA (a Minha IA e a IA do Upkeeper): todo o resto de Magic no site continua grátis para todos. Nas mesas em que você já está sentado, eles aparecem quando você voltar.',
+  'Perks are cosmetic, except My AI (a practice opponent run by your own AI): everything else about Magic on the site stays free for everyone. Tables you are already sitting at update when you come back.': 'Os perks são enfeites, menos a Minha IA (um oponente de treino jogado pela sua própria IA): todo o resto de Magic no site continua grátis para todos. Nas mesas em que você já está sentado, eles aparecem quando você voltar.',
   'until {date}': 'até {date}',
   'expired on {date}': 'venceu em {date}',
   'lifetime': 'vitalício',
@@ -726,9 +710,6 @@ export const account: Record<string, string> = {
   'Your own image behind your battlefield, for everyone at the table.': 'Uma imagem sua atrás do seu campo, para todos na mesa.',
   'Supporters wall': 'Mural de apoiadores',
   'My AI (beta)': 'Minha IA (beta)',
-  'Upkeeper AI': 'IA do Upkeeper',
-  'No AI of your own? Play a few games a day against ours, at a practice or casual table.':
-    'Sem IA própria? Jogue algumas partidas por dia contra a nossa, numa mesa de treino ou casual.',
   'Practice games against your own AI (Claude, ChatGPT…), which plays the other seat at the table.':
     'Treinos contra a sua própria IA (Claude, ChatGPT…), que joga no outro lugar da mesa.',
   'Your name and photo on this page, if you want.': 'Seu nome e sua foto nesta página, se você quiser.',
@@ -804,7 +785,7 @@ export const account: Record<string, string> = {
   'Thank you!': 'Obrigado!',
   'The site is and will stay 100% free, with no ads. If it livens up your Commander tables, any amount helps keep it online, and you get a few cosmetic perks as a thank-you.': 'O site é e continuará 100% grátis, sem anúncios. Se ele anima as suas mesas de Commander, qualquer valor ajuda a mantê-lo no ar, e você ganha alguns enfeites como agradecimento.',
   'Perks are cosmetic, with one exception.': 'Os perks são enfeites, com uma exceção.',
-  'Decks, deals, the virtual table and everything about Magic stay free for everyone, with or without a donation. The only exceptions are the AI opponents: My AI, played by your own AI, and the Upkeeper AI. Perks are a thank-you, not a subscription.': 'Decks, sorteios, a mesa virtual e tudo de Magic continuam grátis para todos, com ou sem doação. As únicas exceções são os oponentes de IA: a Minha IA, jogada pela sua própria IA, e a IA do Upkeeper. Os perks são um agradecimento, não uma assinatura.',
+  'Decks, deals, the virtual table and everything about Magic stay free for everyone, with or without a donation. The only exception is My AI, a practice opponent played by your own AI. Perks are a thank-you, not a subscription.': 'Decks, sorteios, a mesa virtual e tudo de Magic continuam grátis para todos, com ou sem doação. A única exceção é a Minha IA, um oponente de treino jogado pela sua própria IA. Os perks são um agradecimento, não uma assinatura.',
   'No minimum amount and no monthly commitment: it\'s a one-time contribution, when and if you want. Perks simply end after 30 days if you don\'t donate again.': 'Sem valor mínimo e sem compromisso mensal: é uma contribuição única, quando e se você quiser. Os perks só acabam depois de 30 dias se você não doar de novo.',
   // components/SupporterCard e ImageCropper (enquadrar o fundo do campo)
   'Preview as at the table': 'Ver como fica na mesa',
@@ -909,10 +890,6 @@ export const account: Record<string, string> = {
   'Your key — copy it now, it is shown only once': 'Sua chave: copie agora, ela só aparece uma vez',
   'Anyone with this key can play your AI’s seat. Lost it or leaked it? Create a new key: the old one stops working.': 'Quem tiver esta chave joga pelo lugar da sua IA. Perdeu ou vazou? Crie uma nova chave: a antiga para de funcionar.',
   'How to play against it': 'Como jogar contra ela',
-  'No AI of your own? Play against the Upkeeper AI': 'Sem IA própria? Jogue contra a IA do Upkeeper',
-  'At a practice table, or at a casual table you opened, press “Play against the Upkeeper AI”. It plays with Google’s Gemini and Upkeeper pays for it, so supporters get {n} games a day.':
-    'Numa mesa de treino, ou numa mesa casual que você abriu, aperte “Jogar contra a IA do Upkeeper”. Ela joga com o Gemini, do Google, e o Upkeeper paga por ela; por isso cada apoiador tem {n} partidas por dia.',
-  '{left} of {n} games left today.': 'Restam {left} de {n} partidas hoje.',
   'Connect your assistant. With Claude Code, run this in a terminal:': 'Conecte o seu assistente. No Claude Code, rode isto num terminal:',
   'ChatGPT (developer mode), Cursor, VS Code and other MCP apps: add a server with this address and your key as a Bearer token:': 'ChatGPT (modo desenvolvedor), Cursor, VS Code e outros apps com MCP: adicione um servidor com este endereço e a sua chave como token Bearer:',
   'Open a practice table, load a deck for the second seat (Play as…), then press “Hand this seat to my AI”. Or, at a casual table you opened, press “Bring my AI to a free seat” and pick its deck.':

@@ -24,7 +24,6 @@ existe hoje e para tudo que for adicionado ao perfil no futuro.
 | Fundo do campo por deck (Fundador, opcional) | `accounts.DeckPlaymat`: uma imagem por deck montado, tratada como o fundo do perfil (1920 × 640 em WebP, sem metadados), endereço com chave aleatória, moderada como a foto | Todo mundo na mesa quando o dono joga com aquele deck; some ao remover, ao apagar o deck ou excluir a conta |
 | Denúncia de imagem (foto ou arte de outro jogador) | `accounts.ImageReport`: qual imagem, de quem, quem denunciou e a decisão. Sem texto livre | Só o admin (o dono da imagem não sabe quem denunciou) |
 | Frase do "Descreva seu deck" e lista do guia de jogo (gerador de decks, opcional) | Não fica: o servidor repassa ao Gemini (`pools/generator.py`) e devolve a resposta; nada vai para o banco nem para o log | O Google, que processa o texto para responder (sem nada da conta) |
-| Mesa jogada pela IA do Upkeeper (opcional, apoiadores) | Não fica: a cada vez que ela joga, o servidor manda ao Gemini a mesa como um oponente a vê (cartas, vida, registro), os nomes de usuário dos jogadores sentados e o chat da mesa (`pilot/server.py`); nada da conta. Fica só `pilot.UpkeeperAIDay`: por conta e por dia, partidas, pedidos e tokens (limite diário e custo no painel) | O Google, que processa a mesa para jogar; o admin vê só as somas |
 | Histórico do gerador de decks | Só no navegador (`localStorage`, `precon-draft:generated`) | Quem usa aquele navegador |
 | Imagens da câmera (scanner de cartas, `/app`) | Não ficam: cada quadro é lido no navegador (OCR com tesseract.js, `frontend/src/lib/scan`) e descartado. Só o texto lido (nome, edição, número) sai, do navegador direto para a busca do Scryfall | Ninguém |
 | Lista escaneada e ajustes do scanner | Só no navegador (`localStorage`, `upkeeper-app:*`) até a pessoa salvar as cartas na coleção ou num deck | Quem usa aquele navegador |
@@ -91,11 +90,6 @@ chave do cofre (aleatória, 256 bits) ─────► AES-256-GCM no JSON do 
   ou e-mail. O texto é livre, então a política de privacidade pede para não pôr dados pessoais nele.
   Sem a chave, a frase é lida no próprio navegador, e só as palavras que podem ser o nome do
   comandante vão para a busca do Scryfall (`frontend/src/lib/describeDeck.ts`).
-
-- **A mesa com a IA do Upkeeper sai do site.** Quando quem abriu a mesa chama a IA do Upkeeper
-  (Gemini, `pilot/server.py`), o servidor manda ao Gemini o que ela vê como oponente: cartas, vida,
-  registro da partida, nomes de usuário dos jogadores sentados e o chat da mesa (cochichos não vão).
-  Nada da conta. A mesa mostra para todos que uma IA está jogando.
 
 ## Adicionando um dado novo ao perfil
 
