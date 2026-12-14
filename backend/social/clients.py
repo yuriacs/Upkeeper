@@ -123,7 +123,7 @@ def editor_json(system: str, prompt: str, schema: dict, *, temperature: float = 
 
 
 def gemini_turn(system: str, contents: list[dict], functions: list[dict], *, model: str, waits=RETRY_WAIT,
-                timeout: int = 60) -> dict:
+                timeout: int = 60, thinking: str = "", max_output: int | None = None) -> dict:
     """
     Um passo de conversa com chamada de funções (a IA do Upkeeper na mesa, pilot/server.py).
     `contents`: a conversa até aqui; `functions`: as functionDeclarations. Devolve a resposta inteira
@@ -141,6 +141,13 @@ def gemini_turn(system: str, contents: list[dict], functions: list[dict], *, mod
         },
         timeout=timeout,
     )  # fmt: skip
+    config = {}
+    if thinking:
+        config["thinkingConfig"] = {"thinkingLevel": thinking}  # "low": raciocínio curto, que é cobrado como saída
+    if max_output:
+        config["maxOutputTokens"] = max_output
+    if config:
+        request["body"]["generationConfig"] = config
     for wait in (*waits, None):
         try:
             return _call(**request) or {}

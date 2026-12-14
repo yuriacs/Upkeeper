@@ -595,7 +595,7 @@ export type TableOptions = {
     /** "upkeeper": a IA do Upkeeper (Gemini); "mcp": a IA da pessoa */
     engine?: 'mcp' | 'upkeeper'
     /** A do Upkeeper parou nesta mesa: acabaram as jogadas da partida, ou o Gemini falhou */
-    spent?: 'limit' | 'error' | null
+    spent?: 'limit' | 'budget' | 'error' | null
   } | null
   /** Uma IA sentou nesta mesa (casual): a partida não conta para nada */
   ai_game?: boolean
@@ -942,9 +942,13 @@ export type UpkeeperAiUsage = {
     running: number
     max_running: number
     calls_per_game: number
+    /** Tetos de tokens (entrada + saída): por partida e por dia no site todo; 0 = sem teto */
+    game_tokens: number
+    day_tokens: number
+    thinking: string
   }
   totals: Omit<UpkeeperAiUsageDay, 'date'> & { players: number }
-  per_game: { calls: number; cost: number | null }
+  per_game: { calls: number; cost: number | null; tokens: number }
   by_day: UpkeeperAiUsageDay[]
 }
 

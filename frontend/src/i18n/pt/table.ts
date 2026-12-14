@@ -1138,6 +1138,8 @@ export const table: Record<string, string> = {
     'Para apoiadores, algumas partidas por dia. A partida não conta para nada.',
   'stopped: it reached its limit for this game': 'parou: chegou ao limite desta partida',
   'stopped: the AI is unavailable': 'parou: a IA está fora do ar',
+  'stopped: the Upkeeper AI is resting until tomorrow': 'parou: a IA do Upkeeper descansa até amanhã',
+  'The Upkeeper AI played all it could today. Come back tomorrow!': 'A IA do Upkeeper já jogou tudo o que podia hoje. Volte amanhã!',
   'The Upkeeper AI is off right now.': 'A IA do Upkeeper está desligada agora.',
   'You have played all of today’s games with the Upkeeper AI. Come back tomorrow!':
     'Você já jogou todas as partidas de hoje com a IA do Upkeeper. Volte amanhã!',

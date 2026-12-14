@@ -4235,7 +4235,8 @@ class Table:
                     "online": self.pilot_online(),
                     "hold": bool(self.pilot.get("hold")),
                     # "upkeeper": a IA do Upkeeper (Gemini); "mcp": a da pessoa. `spent`: a do Upkeeper
-                    # parou nesta mesa ("limit": jogadas da partida acabaram; "error": o Gemini falhou)
+                    # parou nesta mesa ("limit": jogadas da partida acabaram; "budget": o teto do dia do
+                    # site; "error": o Gemini falhou)
                     "engine": self.pilot.get("engine") or "mcp",
                     "spent": self.pilot.get("spent") or None,
                 }

@@ -245,9 +245,12 @@ export const account: Record<string, string> = {
   'at most {n} at once': 'no máximo {n} ao mesmo tempo',
   'Gemini requests': 'pedidos ao Gemini',
   '{per} per game (at most {n}) · {failed} failures': '{per} por partida (no máximo {n}) · {failed} falhas',
-  'Gemini requests today': 'pedidos ao Gemini hoje',
+  'tokens today': 'tokens hoje',
+  'of {cap} a day for the whole site · estimated cost: {cost}': 'de {cap} por dia no site todo · custo estimado: {cost}',
+  'no daily cap · estimated cost: {cost}': 'sem teto por dia · custo estimado: {cost}',
   '{n} games': '{n} partidas',
-  'Model: {model}. Tokens: {input} in and {output} out.': 'Modelo: {model}. Tokens: {input} de entrada e {output} de saída.',
+  'Model: {model} (thinking: {thinking}). Tokens: {input} in and {output} out, {perGame} per game (cap {cap}).':
+    'Modelo: {model} (raciocínio: {thinking}). Tokens: {input} de entrada e {output} de saída, {perGame} por partida (teto de {cap}).',
   'The Upkeeper AI is off (UPKEEPER_AI_ENABLED=false or no GEMINI_API_KEY on the server).':
     'A IA do Upkeeper está desligada (UPKEEPER_AI_ENABLED=false ou sem GEMINI_API_KEY no servidor).',
   'Estimated cost: {total} in {n} days, {each} per game.': 'Custo estimado: {total} em {n} dias, {each} por partida.',

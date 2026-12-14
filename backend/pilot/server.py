@@ -11,7 +11,8 @@ Ciclo (uma tarefa por conta que chamou a IA, em RUNNERS):
 - na vez dela, se ficou parada sem passar o turno, recebe até NUDGES lembretes.
 
 Custo: o servidor paga. Por isso só apoiadores, UPKEEPER_AI_DAILY partidas por dia por conta,
-UPKEEPER_AI_RUNNING partidas ao mesmo tempo e UPKEEPER_AI_CALLS pedidos ao Gemini por partida.
+UPKEEPER_AI_RUNNING partidas ao mesmo tempo, UPKEEPER_AI_CALLS pedidos e UPKEEPER_AI_GAME_TOKENS
+tokens por partida, e UPKEEPER_AI_DAY_TOKENS tokens por dia no site todo (protege o saldo do Gemini).
 O que vai ao Gemini: a mesa como um oponente a vê (nomes dos jogadores, cartas, chat), nada da conta.
 """
 
@@ -37,7 +38,11 @@ from .models import UpkeeperAIDay
 log = logging.getLogger(__name__)
 
 NAME = "Upkeeper AI"
-STEPS = 25  # pedidos ao Gemini numa mesma vez em que ela acorda
+# Custo: cada pedido reenvia a conversa inteira da vez. Por isso poucos passos, só a mesa mais nova
+# na conversa (_compact) e tetos de tokens por partida e por dia (o site todo).
+STEPS = 10  # pedidos ao Gemini numa mesma vez em que ela acorda
+MAX_OUTPUT = 4096  # tokens de saída por pedido (com o "raciocínio")
+OLD_BOARD = "(older board: see the newest one below)"
 NUDGES = 2  # lembretes por turno dela, quando ela para sem passar o turno
 FAILS = 3  # falhas seguidas do Gemini: ela para nesta mesa
 NOTES = 6  # notas dela mesma que ela relê
@@ -62,15 +67,18 @@ death is something you do with a tool, and every rule is yours to follow, like a
 How this works:
 - The server wakes you when something may concern you (your turn, chat, spells, attacks, targets) and \
 gives you the new events and the board as text. You never wait yourself.
-- Act with the tools. Call get_board again after the board changed, before the next decision.
+- The wake message has the current board. Act with the tools: they answer "Done." and you know \
+what you changed. Call get_board only when you need to see the result of something (a spell resolved, \
+before combat), never after every action.
 - When you have nothing more to do for now (after pass_turn, or when nothing concerns you), reply with \
 ONE short private note, without calling any tool. That ends this wake; you read your last notes at the \
 next one. Nobody at the table sees notes: use chat to talk to the players.
 - Be efficient: few tool calls, short chat, no chatter.
 
 """
-    + tools.RULES
+    + tools.RULES.replace("- Read get_board before every decision. It shows", "- The board shows")
 )
+_thinking_ok = True  # o modelo aceitou thinkingConfig (senão, pede sem)
 
 
 def enabled() -> bool:
@@ -133,8 +141,37 @@ def _take_game(user_id: int) -> bool:
     return bool(_today_row(user_id).filter(games__lt=settings.UPKEEPER_AI_DAILY).update(games=F("games") + 1))
 
 
+_day = {"date": None, "tokens": 0}  # tokens gastos hoje no site todo (cache do banco; um processo só)
+
+
+def _day_tokens_db() -> int:
+    from django.db.models import Sum
+
+    got = UpkeeperAIDay.objects.filter(day=timezone.localdate()).aggregate(i=Sum("tokens_in"), o=Sum("tokens_out"))
+    return (got["i"] or 0) + (got["o"] or 0)
+
+
+async def day_tokens() -> int:
+    today = timezone.localdate()
+    if _day["date"] != today:
+        _day.update(date=today, tokens=await database_sync_to_async(_day_tokens_db)())
+    return _day["tokens"]
+
+
+async def over_budget() -> bool:
+    """O site gastou hoje o teto de tokens da IA do Upkeeper (UPKEEPER_AI_DAY_TOKENS; 0 = sem teto)."""
+    cap = settings.UPKEEPER_AI_DAY_TOKENS
+    return bool(cap) and await day_tokens() >= cap
+
+
+async def _record(user_id: int, amounts: dict) -> None:
+    if _day["date"] == timezone.localdate():
+        _day["tokens"] += amounts.get("tokens_in", 0) + amounts.get("tokens_out", 0)
+    await _save(user_id, amounts)
+
+
 @database_sync_to_async
-def _record(user_id: int, amounts: dict) -> None:
+def _save(user_id: int, amounts: dict) -> None:
     """Soma o gasto de uma vez em que ela acordou. Nunca derruba a partida: é só para o painel."""
     amounts = {k: v for k, v in amounts.items() if v}
     if not amounts:
@@ -165,6 +202,8 @@ async def admit(user, t: state.Table) -> bool:
         raise state.ActionError("upk_ai_elsewhere")
     if user.id not in RUNNERS and running() >= settings.UPKEEPER_AI_RUNNING:
         raise state.ActionError("upk_ai_busy")
+    if await over_budget():
+        raise state.ActionError("upk_ai_budget")
     counted = t.data.setdefault("upk_ai_games", [])
     if user.id not in counted:
         if not await _take_game(user.id):
@@ -270,8 +309,11 @@ async def _run(owner: int, code: str) -> None:
                 reason = "It is still your turn and nothing happened for a while: go on, or pass_turn."
             elif before and not wake["your_turn"] and kinds and kinds <= QUIET:
                 continue  # vida, veneno e turno dos outros: nada a responder
-            if t.data.get("upk_ai_calls", 0) >= settings.UPKEEPER_AI_CALLS:
+            if _game_over_limit(t):
                 await _spend(t, "limit")
+                return
+            if await over_budget():
+                await _spend(t, "budget")
                 return
             ok = await _episode(user, t, wake, reason, notes)
             fails = 0 if ok else fails + 1
@@ -287,7 +329,40 @@ async def _run(owner: int, code: str) -> None:
             RUNNERS.pop(owner, None)
 
 
-async def _prompt(user: dict, t: state.Table, wake: dict, reason: str | None, notes: list[str]) -> str:
+def _game_over_limit(t: state.Table) -> bool:
+    """A partida já gastou o que podia (pedidos ou tokens)."""
+    cap = settings.UPKEEPER_AI_GAME_TOKENS
+    return t.data.get("upk_ai_calls", 0) >= settings.UPKEEPER_AI_CALLS or (
+        bool(cap) and t.data.get("upk_ai_tokens", 0) >= cap
+    )
+
+
+def _compact(contents: list[dict]) -> list[dict]:
+    """
+    A conversa que vai ao Gemini: só a mesa mais nova inteira. As anteriores (a do começo e as de cada
+    get_board) viram um aviso curto; sem isso, cada passo reenviava todas as mesas da vez.
+    """
+    boards = [
+        (i, j) for i, c in enumerate(contents) for j, p in enumerate(c.get("parts") or ())
+        if p.get("board") or (p.get("functionResponse") or {}).get("name") == "get_board"
+    ]  # fmt: skip
+    out = []
+    for i, c in enumerate(contents):
+        parts = []
+        for j, p in enumerate(c.get("parts") or ()):
+            stale = (i, j) in boards[:-1]
+            if p.get("board"):
+                parts.append({"text": OLD_BOARD if stale else p["text"]})
+            elif stale:
+                fr = p["functionResponse"]
+                parts.append({"functionResponse": {**fr, "response": {"result": OLD_BOARD}}})
+            else:
+                parts.append(p)
+        out.append({**c, "parts": parts})
+    return out
+
+
+async def _prompt(user: dict, t: state.Table, wake: dict, reason: str | None, notes: list[str]) -> list[dict]:
     who = tools._assignment(t, user)
     lines = [
         f"Table {who['table']}: {who['game']}.",
@@ -302,27 +377,28 @@ async def _prompt(user: dict, t: state.Table, wake: dict, reason: str | None, no
         lines += ["", "Your last notes:"] + [f"- {n}" for n in notes]
     if wake["events"]:
         lines += ["", "New events:"] + wake["events"]
-    lines += ["", "Board (get_board):", await board.render(t, t.ai_seat)]
-    return "\n".join(lines)
+    lines += ["", "Board (get_board):"]
+    # A mesa vai numa parte separada, marcada, para _compact trocá-la quando chegar uma mais nova
+    return [{"text": "\n".join(lines)}, {"text": await board.render(t, t.ai_seat), "board": True}]
 
 
 async def _episode(user: dict, t: state.Table, wake: dict, reason: str | None, notes: list[str]) -> bool:
     """Uma vez em que ela acorda: o Gemini joga até deixar uma nota. False: o Gemini falhou."""
     owner = user["user_id"]
-    contents = [{"role": "user", "parts": [{"text": await _prompt(user, t, wake, reason, notes)}]}]
+    contents = [{"role": "user", "parts": await _prompt(user, t, wake, reason, notes)}]
     decls = functions()
     spent = {"calls": 0, "failed": 0, "tokens_in": 0, "tokens_out": 0, "ms": 0}
     ok = True
     try:
         for _ in range(STEPS):
-            if not _mine(t, owner) or t.data.get("upk_ai_calls", 0) >= settings.UPKEEPER_AI_CALLS:
+            if not _mine(t, owner) or _game_over_limit(t) or await over_budget():
                 break
             t.data["upk_ai_calls"] = t.data.get("upk_ai_calls", 0) + 1
             t.pilot_seen = time.time()
             started = time.monotonic()
             spent["calls"] += 1  # conta o pedido feito, mesmo se a resposta não chegar (falha, IA tirada da mesa)
             try:
-                res = await asyncio.to_thread(clients.gemini_turn, SYSTEM, contents, decls, model=model())
+                res = await _ask(_compact(contents), decls)
             except clients.ServiceError as exc:
                 log.warning("IA do Upkeeper: Gemini falhou na mesa %s (%s)", t.code, exc)
                 spent["failed"] += 1
@@ -331,8 +407,11 @@ async def _episode(user: dict, t: state.Table, wake: dict, reason: str | None, n
             finally:
                 spent["ms"] += round((time.monotonic() - started) * 1000)
             usage = res.get("usageMetadata") or {}
-            spent["tokens_in"] += int(usage.get("promptTokenCount") or 0)
-            spent["tokens_out"] += int(usage.get("candidatesTokenCount") or 0) + int(usage.get("thoughtsTokenCount") or 0)
+            used_in = int(usage.get("promptTokenCount") or 0)
+            used_out = int(usage.get("candidatesTokenCount") or 0) + int(usage.get("thoughtsTokenCount") or 0)
+            spent["tokens_in"] += used_in
+            spent["tokens_out"] += used_out
+            t.data["upk_ai_tokens"] = t.data.get("upk_ai_tokens", 0) + used_in + used_out
             candidate = (res.get("candidates") or [{}])[0]
             content = candidate.get("content") or {}
             parts = content.get("parts") or []
@@ -359,6 +438,22 @@ async def _episode(user: dict, t: state.Table, wake: dict, reason: str | None, n
     finally:
         await _record(owner, spent)
     return ok
+
+
+async def _ask(contents: list[dict], decls: list[dict]) -> dict:
+    """Um pedido ao Gemini, com pouco "raciocínio" (GEMINI_PILOT_THINKING) se o modelo aceitar."""
+    global _thinking_ok
+    level = settings.GEMINI_PILOT_THINKING if _thinking_ok else ""
+    try:
+        return await asyncio.to_thread(clients.gemini_turn, SYSTEM, contents, decls, model=model(),
+                                       thinking=level, max_output=MAX_OUTPUT)  # fmt: skip
+    except clients.ServiceError as exc:
+        if not level or exc.status != 400 or "think" not in str(exc).lower():
+            raise
+        log.warning("IA do Upkeeper: o modelo %s não aceita thinkingLevel; seguindo sem", model())
+        _thinking_ok = False
+        return await asyncio.to_thread(clients.gemini_turn, SYSTEM, contents, decls, model=model(),
+                                       max_output=MAX_OUTPUT)  # fmt: skip
 
 
 async def _answer(user: dict, t: state.Table, call: dict) -> dict:

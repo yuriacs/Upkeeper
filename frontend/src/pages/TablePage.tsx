@@ -168,6 +168,7 @@ const ERRORS: Record<string, string> = {
   upk_ai_limit: 'You have played all of today’s games with the Upkeeper AI. Come back tomorrow!',
   upk_ai_busy: 'The Upkeeper AI is playing too many games right now. Try again in a few minutes.',
   upk_ai_elsewhere: 'The Upkeeper AI is already playing at another table of yours.',
+  upk_ai_budget: 'The Upkeeper AI played all it could today. Come back tomorrow!',
   table_full: 'No free seat for the AI.',
   library_empty: 'Your library is empty.',
   deck_not_found: 'Deck not found.',
@@ -1842,7 +1843,11 @@ function PilotStatus({ pilot, holdText }: { pilot: TablePilot; holdText: string 
   if (pilot.spent)
     return (
       <span className="block text-[11px] text-red-300">
-        {pilot.spent === 'limit' ? t('stopped: it reached its limit for this game') : t('stopped: the AI is unavailable')}
+        {pilot.spent === 'limit'
+          ? t('stopped: it reached its limit for this game')
+          : pilot.spent === 'budget'
+            ? t('stopped: the Upkeeper AI is resting until tomorrow')
+            : t('stopped: the AI is unavailable')}
       </span>
     )
   return (

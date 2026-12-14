@@ -68,7 +68,7 @@ def card_line(c: dict, texts: dict, full: bool = True) -> str:
     elif c.get("token"):
         bits.append("Token")
     line = " ".join(bits)
-    if full and info.get("text"):
+    if full and info.get("text") and "Basic" not in (info.get("type") or ""):  # terreno básico: o texto é óbvio
         line += " — " + _oneline(info["text"])
     return line
 

@@ -847,6 +847,8 @@ function UpkeeperAiUsagePanel() {
   const num = (n: number) => n.toLocaleString(locale, { maximumFractionDigits: 1 })
   const usd = (n: number | null) =>
     n === null ? '—' : new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: n < 1 ? 4 : 2 }).format(n)
+  const today = u.by_day[u.by_day.length - 1]
+  const todayTokens = today ? today.tokens_in + today.tokens_out : 0
   return (
     <Panel title={t('Upkeeper AI at the table · {n} days', { n: u.days })}>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -870,21 +872,34 @@ function UpkeeperAiUsagePanel() {
           })}
         />
         <Tile
-          label={t('Gemini requests today')}
-          value={u.by_day[u.by_day.length - 1]?.calls ?? 0}
-          note={t('estimated cost: {cost}', { cost: usd(u.by_day[u.by_day.length - 1]?.cost ?? null) })}
+          label={t('tokens today')}
+          value={todayTokens}
+          note={
+            u.ai.day_tokens
+              ? t('of {cap} a day for the whole site · estimated cost: {cost}', {
+                  cap: num(u.ai.day_tokens),
+                  cost: usd(today?.cost ?? null),
+                })
+              : t('no daily cap · estimated cost: {cost}', { cost: usd(today?.cost ?? null) })
+          }
         />
       </div>
       <DayBars data={u.by_day.map((d) => ({ date: d.date, count: d.games }))} unit={['{n} game', '{n} games']} />
       <div className="space-y-1 text-sm text-parchment/70">
+        {!u.ai.enabled && (
+          <p className="text-amber-300">
+            {t('The Upkeeper AI is off (UPKEEPER_AI_ENABLED=false or no GEMINI_API_KEY on the server).')}
+          </p>
+        )}
         <p>
-          {u.ai.enabled
-            ? t('Model: {model}. Tokens: {input} in and {output} out.', {
-                model: u.ai.model,
-                input: num(total.tokens_in),
-                output: num(total.tokens_out),
-              })
-            : t('The Upkeeper AI is off (UPKEEPER_AI_ENABLED=false or no GEMINI_API_KEY on the server).')}
+          {t('Model: {model} (thinking: {thinking}). Tokens: {input} in and {output} out, {perGame} per game (cap {cap}).', {
+            model: u.ai.model,
+            thinking: u.ai.thinking || '—',
+            input: num(total.tokens_in),
+            output: num(total.tokens_out),
+            perGame: num(u.per_game.tokens),
+            cap: u.ai.game_tokens ? num(u.ai.game_tokens) : '—',
+          })}
         </p>
         {u.ai.prices_set ? (
           <p>

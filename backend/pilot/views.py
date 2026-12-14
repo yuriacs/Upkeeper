@@ -87,11 +87,14 @@ def upkeeper_usage(request):
         "days": USAGE_DAYS,
         "ai": {"enabled": server.enabled(), "model": server.model(), "prices_set": cost is not None,
                "daily": settings.UPKEEPER_AI_DAILY, "running": server.running(),
-               "max_running": settings.UPKEEPER_AI_RUNNING, "calls_per_game": settings.UPKEEPER_AI_CALLS},
+               "max_running": settings.UPKEEPER_AI_RUNNING, "calls_per_game": settings.UPKEEPER_AI_CALLS,
+               "game_tokens": settings.UPKEEPER_AI_GAME_TOKENS, "day_tokens": settings.UPKEEPER_AI_DAY_TOKENS,
+               "thinking": settings.GEMINI_PILOT_THINKING},
         "totals": {**totals, "cost": cost, "players": recent.values("user").distinct().count()},
         "per_game": {
             "calls": round(totals["calls"] / games, 1) if games else 0,
             "cost": round(cost / games, 4) if cost is not None and games else None,
+            "tokens": round((totals["tokens_in"] + totals["tokens_out"]) / games) if games else 0,
         },
         "by_day": days,
     })  # fmt: skip

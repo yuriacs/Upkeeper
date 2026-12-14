@@ -2,7 +2,7 @@ import asyncio
 import json
 from unittest import mock
 
-from asgiref.sync import sync_to_async
+from asgiref.sync import async_to_sync, sync_to_async
 from django.contrib.auth import get_user_model
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
@@ -10,6 +10,7 @@ from rest_framework.test import APIClient
 
 from accounts import supporter
 from decks.models import Card
+from social import clients
 from tables import consumers, state
 from tables.tests import test_tables as tt
 from tables.tests.test_tables import make_deck, make_user
@@ -420,6 +421,59 @@ class UpkeeperAiFunctionsTests(TestCase):
         self.assertNotIn("wait_for", server.SYSTEM)
 
 
+class UpkeeperAiCostTests(TestCase):
+    """O que protege o saldo do Gemini: só a mesa mais nova na conversa, tetos e pouco raciocínio."""
+
+    def setUp(self):
+        server._day.update(date=None, tokens=0)
+        server._thinking_ok = True
+
+    def test_only_the_newest_board_is_sent(self):
+        def board_reply(n):
+            return {"role": "user", "parts": [{"functionResponse": {"name": "get_board", "response": {"result": f"BOARD{n}"}}}]}
+
+        contents = [{"role": "user", "parts": [{"text": "header"}, {"text": "BOARD0", "board": True}]},
+                    {"role": "model", "parts": [{"functionCall": {"name": "get_board", "args": {}}, "thoughtSignature": "x"}]},
+                    board_reply(1),
+                    {"role": "model", "parts": [{"functionCall": {"name": "draw", "args": {}}}]},
+                    {"role": "user", "parts": [{"functionResponse": {"name": "draw", "response": {"result": "Done."}}}]},
+                    {"role": "model", "parts": [{"functionCall": {"name": "get_board", "args": {}}}]},
+                    board_reply(2)]  # fmt: skip
+        sent = json.dumps(server._compact(contents))
+        self.assertNotIn("BOARD0", sent)
+        self.assertNotIn("BOARD1", sent)
+        self.assertIn("BOARD2", sent)
+        self.assertIn("thoughtSignature", sent)  # a resposta do modelo vai como veio
+        self.assertNotIn('"board"', sent)  # a marca é só nossa
+        self.assertIn("BOARD0", json.dumps(server._compact(contents[:1])))  # sem get_board: a do começo fica
+
+    @override_settings(UPKEEPER_AI_DAY_TOKENS=1000)
+    def test_daily_budget_for_the_whole_site(self):
+        user = get_user_model().objects.create_user(username="ana", password="pw-123456")
+        UpkeeperAIDay.objects.create(user=user, day=timezone.localdate(), tokens_in=900, tokens_out=50)
+        self.assertFalse(async_to_sync(server.over_budget)())
+        async_to_sync(server._record)(user.id, {"tokens_in": 40, "tokens_out": 10})
+        self.assertTrue(async_to_sync(server.over_budget)())
+        with override_settings(UPKEEPER_AI_DAY_TOKENS=0):
+            self.assertFalse(async_to_sync(server.over_budget)())
+
+    @override_settings(GEMINI_PILOT_THINKING="low")
+    def test_thinking_low_and_fallback(self):
+        calls = []
+
+        def fake(system, contents, decls, model, **options):
+            calls.append(options)
+            if options.get("thinking"):
+                raise clients.ServiceError("400: thinkingLevel is not supported", 400)
+            return gemini_note("ok")
+
+        with mock.patch("pilot.server.clients.gemini_turn", side_effect=fake):
+            async_to_sync(server._ask)([], [])
+            async_to_sync(server._ask)([], [])
+        self.assertEqual([c.get("thinking") or None for c in calls], ["low", None, None])  # tenta uma vez e lembra
+        self.assertEqual(calls[0]["max_output"], server.MAX_OUTPUT)
+
+
 @override_settings(GEMINI_API_KEY="test-key", UPKEEPER_AI_ENABLED=True, UPKEEPER_AI_DAILY=1, UPKEEPER_AI_RUNNING=4)
 class UpkeeperAiTests(TransactionTestCase):
     """IA do Upkeeper: o Gemini (simulado aqui) joga o lugar da IA pelo servidor, só para apoiadores."""
@@ -430,6 +484,7 @@ class UpkeeperAiTests(TransactionTestCase):
         keys._cache.clear()
         board._texts.clear()
         server.RUNNERS.clear()
+        server._day.update(date=None, tokens=0)
 
     def tearDown(self):
         for owner in list(server.RUNNERS):
@@ -480,7 +535,7 @@ class UpkeeperAiTests(TransactionTestCase):
                    gemini_call("chat", text="Keep."), gemini_note("Kept.")]  # fmt: skip
         seen = []
 
-        def fake(system, contents, decls, model):
+        def fake(system, contents, decls, model, **options):
             seen.append(list(contents))  # a conversa cresce na mesma lista: guarda como estava
             return replies.pop(0) if replies else gemini_note("Nothing to do.")
 
