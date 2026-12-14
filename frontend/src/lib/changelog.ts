@@ -15,6 +15,56 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-12-14',
+    changes: [
+      {
+        tag: 'table',
+        en: 'Reactions at the table: the Upkeeper stickers (happy, trophy, thinking, “hurry up”…) and emoji, for the whole table (smiley button in the toolbar) or right on top of a card (card menu → React on this card). They pop up for everyone and fade on their own.',
+        pt: 'Reações na mesa: os stickers do Upkeeper (feliz, troféu, pensando, “anda logo”…) e emojis, para a mesa toda (botão da carinha na barra) ou em cima de uma carta (menu da carta → Reagir nesta carta). Aparecem para todos e somem sozinhas.',
+      },
+      {
+        tag: 'table',
+        en: 'Grid and boxes on the battlefield: turn on a small, medium or large grid in the table settings and your cards snap into place. “Add to the battlefield → Add a box” draws a box with a name and its own counter (combat, command zone, whatever you like); cards dropped inside it line up on their own, and moving the box takes them along.',
+        pt: 'Grade e caixas no campo: ligue uma grade pequena, média ou grande nas configurações da mesa e as cartas encaixam no lugar. “Adicionar ao campo → Adicionar uma caixa” desenha uma caixa com nome e contador próprio (combate, zona de comando, o que quiser); as cartas soltas dentro dela se arrumam sozinhas, e mover a caixa leva as cartas junto.',
+      },
+      {
+        tag: 'table',
+        en: 'Sort your hand with one button: by type, by color or by mana value (lands always go last).',
+        pt: 'Ordene a mão com um botão: por tipo, por cor ou por custo (os terrenos ficam sempre no fim).',
+      },
+      {
+        tag: 'table',
+        en: 'Reveal until found, for cascade and discover: in the library menu, cards flip one by one into a row everyone sees, with a slot to flip one more. Send each one wherever you want and put the rest on the bottom in a random order.',
+        pt: 'Revelar até achar, para cascata e descobrir: no menu do grimório, as cartas viram uma a uma numa fileira que todos veem, com uma vaga para virar mais uma. Mande cada uma para onde quiser e ponha o resto no fundo em ordem aleatória.',
+      },
+      {
+        tag: 'table',
+        en: 'Take a card from an opponent’s library (for cards that steal from it): ask for the top N or the whole library, and choose where it goes: face up in their exile for you to play, face down on your side, or straight onto your battlefield under your control. They allow or refuse.',
+        pt: 'Pegar uma carta do grimório de um oponente (para as cartas que roubam do grimório): peça as N do topo ou o grimório todo e escolha para onde ela vai: virada para cima no exílio dele, para você jogar; virada para baixo do seu lado; ou direto no seu campo, sob o seu controle. Ele permite ou recusa.',
+      },
+      {
+        tag: 'table',
+        en: 'Clone up to 10 copies at once: the card menu now has a number next to “Clone”.',
+        pt: 'Clone até 10 cópias de uma vez: o menu da carta ganhou um número ao lado de “Clonar”.',
+      },
+      {
+        tag: 'table',
+        en: 'Pay the cost in one click: cards in your hand show their mana cost, the ones your mana can’t pay are dimmed, and the “Pay” button taps the right lands (and uses your open mana). Works for your commander too, tax included.',
+        pt: 'Pague o custo num clique: as cartas da mão mostram o custo, as que a sua mana não paga ficam apagadas, e o botão “Pagar” vira os terrenos certos (e usa a mana em aberto). Vale também para o comandante, com o imposto.',
+      },
+      {
+        tag: 'table',
+        en: 'An opponent’s life now flashes green when it goes up and red when it goes down, so no damage goes unnoticed.',
+        pt: 'A vida dos oponentes agora pisca verde quando sobe e vermelho quando desce, para nenhum dano passar despercebido.',
+      },
+      {
+        tag: 'table',
+        en: 'Each card shows the turn it arrived where it is (T5 in the corner), on the battlefield, in the graveyard and in exile. You can turn it off in the table settings.',
+        pt: 'Cada carta mostra o turno em que chegou onde está (T5 no canto), no campo, no cemitério e no exílio. Dá para desligar nas configurações da mesa.',
+      },
+    ],
+  },
+  {
     date: '2026-12-13',
     changes: [
       {

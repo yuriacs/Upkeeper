@@ -341,6 +341,7 @@ def table_rows(kit: dict, deck: dict) -> list[dict]:
             "loyalty": c.get("loyalty") or "",
             "type_line": c.get("type") or "",
             "oracle_text": c.get("oracle") or "",
+            "mana_cost": c.get("mana") or "",
         }
 
     cards = kit.get("cards") or []

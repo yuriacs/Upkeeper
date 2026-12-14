@@ -95,6 +95,55 @@ body {
   }
 }
 
+/* Reação na mesa (sticker ou emoji): surge, sobe um pouco e some */
+@keyframes react-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(20%) scale(0.4);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  22% {
+    transform: scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(-20%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-40%) scale(0.95);
+  }
+}
+
+/* Vida de um oponente mudou: o número pisca verde (ganhou) ou vermelho (perdeu) */
+@keyframes life-up {
+  0%,
+  100% {
+    color: inherit;
+    text-shadow: none;
+  }
+  15%,
+  55% {
+    color: #6ee7b7;
+    text-shadow: 0 0 14px rgba(52, 211, 153, 0.85);
+  }
+}
+@keyframes life-down {
+  0%,
+  100% {
+    color: inherit;
+    text-shadow: none;
+  }
+  15%,
+  55% {
+    color: #fca5a5;
+    text-shadow: 0 0 14px rgba(248, 113, 113, 0.9);
+  }
+}
+
 /* Carta virando no sorteio: gira de lado e termina sem transform (sem distorção 3D) */
 @keyframes flip-in {
   from {

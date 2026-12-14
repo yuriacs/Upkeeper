@@ -63,7 +63,9 @@ MAX_TABS = 4
 MAX_SPECTATORS = 20
 CODE_RE = re.compile(r"^[A-Z0-9]{4,12}$")
 
-ZONES = ("library", "hand", "battlefield", "graveyard", "exile", "command", "facedown")
+# "revealed": cartas viradas do topo uma a uma (cascata, descobrir), à vista de todos até o dono
+# levá-las para outra zona ou devolvê-las ao fundo do grimório
+ZONES = ("library", "hand", "battlefield", "graveyard", "exile", "command", "facedown", "revealed")
 COUNTER_RE = re.compile(r"^[\w+\-/ ]{1,16}$")
 MAX_DIE = 1000  # dados de 2 a 1000 lados (d2 é a moeda; "d?" é o dado personalizado)
 # Fases do turno (só marcação: a mesa não tem regras). Começa em "upkeep" a cada turno novo.
@@ -107,8 +109,18 @@ UNDOABLE = {
     "note", "symbol", "face_down", "flip", "control", "attach", "draw_to", "top_revealed", "scoop", "reorder_top",
     "tap_many", "move_many", "place_many", "arrange", "card_action", "each", "zone_counter", "zone_note",
     "random_hand", "attractions", "open_attraction", "planes", "planeswalk", "planar_roll", "schemes", "scheme",
-    "abandon_scheme", "cast", "ability", "resolve", "unstack", "concede",
+    "abandon_scheme", "cast", "ability", "resolve", "unstack", "concede", "sort_hand", "reveal_next",
+    "reveal_bottom", "take_library", "box_add", "box_set", "box_remove", "pay",
 }  # fmt: skip
+MAX_CLONES = 10  # cópias de uma vez ("clonar" com quantidade)
+# Caixas no campo (zona do comandante extra, área de combate...): retângulos do dono, com um nome e
+# um marcador próprio; as cartas soltas dentro se ajeitam sozinhas (o cliente arruma, place_many)
+MAX_BOXES = 6
+BOX_LABEL_MAX = 24
+BOX_MIN = 0.08  # menor largura/altura de uma caixa (fração do campo)
+LIBRARY_TIMEOUT = 90  # segundos para o dono responder ao pedido de uma carta do grimório dele
+LIBRARY_TO = ("up", "down", "battlefield")
+HAND_SORTS = ("type", "color", "cost")
 # Espaço livre e "organizar" no campo (coordenadas de 0 a 1): uma carta de 62 px num campo de
 # ~1000 px ocupa uns 0,06 na largura e uns 0,2 na altura
 FREE_X0, FREE_STEP_X, FREE_COLS, FREE_GAP_Y = 0.02, 0.07, 14, 0.2
@@ -151,7 +163,7 @@ SYMBOLS = {
 }  # fmt: skip
 MAX_SYMBOLS = len(SYMBOLS)  # todos cabem (o cliente quebra em colunas)
 MAX_COUNTER_KINDS = 16
-PUBLIC_ZONES = {"battlefield", "graveyard", "exile", "command"}
+PUBLIC_ZONES = {"battlefield", "graveyard", "exile", "command", "revealed"}
 PRIVATE_ZONES = {"hand", "facedown"}  # o dono vê, os outros só a quantidade
 HAND_SIZE = 7
 
@@ -174,10 +186,12 @@ _HIDDEN_DECK = {
     "graveyard": [],
     "exile": [],
     "command": [],
+    "revealed": [],
+    "boxes": [],
     "attractions": 0,
     "attraction_total": 0,
 }
-PUBLIC_DECK_ZONES = ("battlefield", "graveyard", "exile", "command")
+PUBLIC_DECK_ZONES = ("battlefield", "graveyard", "exile", "command", "revealed")
 
 
 def _seat_playmat(seat) -> str | None:
@@ -421,6 +435,8 @@ class Table:
         self.undo_request: dict | None = None
         # Pedidos de controle abertos (só na memória): id da carta → quem pediu, quem responde, quando
         self.control_requests: dict[str, dict] = {}
+        # Pedidos de carta do grimório de outro jogador (só na memória): quem pediu → o pedido
+        self.library_requests: dict[int, dict] = {}
         # Espectadores conectados (só na memória): id → [nome, conexões]
         self.spectators: dict[int, list] = {}
         # Parte comum da visão, montada uma vez por atualização enviada (ver view)
@@ -453,6 +469,8 @@ class Table:
         for seat in data["seats"].values():
             for key, default in (("poison", 0), ("cmd_damage", {}), ("tax", {}), ("mana", {})):
                 seat.setdefault(key, default)
+            for z in ZONES:  # zonas novas (as cartas reveladas do topo)
+                seat["zones"].setdefault(z, [])
             if isinstance(seat["mana"], int):  # versão que só contava o total
                 seat["mana"] = {"A": seat["mana"]} if seat["mana"] else {}
             seat.setdefault("opening", data["turn"]["number"] == 0)
@@ -1131,8 +1149,11 @@ class Table:
         if seat is None:
             raise ActionError("not_your_card")
         frm, idx = self._find(seat, card_id)
-        if frm != "battlefield" and seat is not actor:
+        lent = frm == "exile" and (seat.get("lent") or {}).get(card_id) == user_id
+        if frm != "battlefield" and seat is not actor and not lent:
             raise ActionError("not_your_card")
+        if lent and seat is not actor and to != "battlefield":
+            raise ActionError("not_your_card")  # carta emprestada: quem pediu só pode jogá-la
         zones = seat["zones"]
         if frm == "battlefield" and to == "battlefield":
             # Só reposiciona no campo (arrastar a carta); arrastar uma carta presa solta ela
@@ -1150,6 +1171,8 @@ class Table:
             item["x"], item["y"] = _clamp01(x, item["x"]), _clamp01(y, item["y"])
             return
         left = zones[frm].pop(idx)
+        if seat.get("lent"):
+            seat["lent"].pop(card_id, None)
         hidden = frm == "battlefield" and left.get("face_down")
         if frm == "battlefield":
             self._detach_from(left)
@@ -1170,8 +1193,11 @@ class Table:
                 zones["battlefield"].append(item)
             else:
                 if not point:  # sem ponto escolhido (atalho, menu): um espaço livre
-                    x, y = self._free_spot(seat["user_id"], card)
-                zones["battlefield"].append(_field_item(card_id, _clamp01(x, 0.5), _clamp01(y, 0.5), card))
+                    x, y = self._free_spot(actor["user_id"] if lent else seat["user_id"], card)
+                item = _field_item(card_id, _clamp01(x, 0.5), _clamp01(y, 0.5), card)
+                if lent:  # carta de outro que te emprestaram: entra no seu campo, sob o seu controle
+                    item["controller"] = user_id
+                zones["battlefield"].append(item)
                 if frm == "hand" and _kind_of(card) == "land":
                     self._count_land(seat["user_id"])
         elif to == "library" and card.get("attraction"):
@@ -3354,26 +3380,33 @@ class Table:
             if self._owner_of(cid) is not None:
                 self.move(user_id, cid, act["to"], log=False)
 
-    def clone(self, user_id: int, card_id: str, log: bool = True) -> None:
-        """Cópia (ficha) de uma carta do campo (sua ou de um oponente); a cópia entra no seu campo."""
+    def clone(self, user_id: int, card_id: str, log: bool = True, n: int = 1) -> None:
+        """
+        Cópias (fichas) de uma carta do campo (sua ou de um oponente), de 1 a MAX_CLONES de uma vez;
+        as cópias entram no seu campo, em escadinha a partir da original.
+        """
         seat = self._require(user_id)
         owner, item = self._on_field(card_id)
-        if sum(1 for c in seat["cards"].values() if c.get("token")) >= MAX_TOKENS:
+        if not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= MAX_CLONES:
+            raise ActionError("bad_amount")
+        tokens = sum(1 for c in seat["cards"].values() if c.get("token"))
+        if tokens + n > MAX_TOKENS:
             raise ActionError("too_many_tokens")
         src = owner["cards"][card_id]
-        cid = self._new_id()
-        card = {**src, "token": True, "commander": False}
-        seat["cards"][cid] = card
         here = owner is seat and not item.get("controller")
-        x, y = (item["x"] + 0.04, item["y"] + 0.06) if here else self._free_spot(user_id, card)
-        copy = _field_item(cid, min(1.0, x), min(1.0, y), card)
-        copy["stats"] = dict(item["stats"]) if item.get("stats") else copy["stats"]  # copia como está agora
-        if copy["stats"] and item.get("eot"):  # ... menos o "+N/+N até o fim do turno", que não se copia
-            copy["stats"]["p"] -= item["eot"]["p"]
-            copy["stats"]["t"] -= item["eot"]["t"]
-        seat["zones"]["battlefield"].append(copy)
+        for k in range(1, n + 1):
+            cid = self._new_id()
+            card = {**src, "token": True, "commander": False}
+            seat["cards"][cid] = card
+            x, y = (item["x"] + 0.04 * k, item["y"] + 0.06 * k) if here else self._free_spot(user_id, card)
+            copy = _field_item(cid, min(1.0, x), min(1.0, y), card)
+            copy["stats"] = dict(item["stats"]) if item.get("stats") else copy["stats"]  # copia como está agora
+            if copy["stats"] and item.get("eot"):  # ... menos o "+N/+N até o fim do turno", que não se copia
+                copy["stats"]["p"] -= item["eot"]["p"]
+                copy["stats"]["t"] -= item["eot"]["t"]
+            seat["zones"]["battlefield"].append(copy)
         if log:
-            self._log(seat, "clone", card=src["name"])
+            self._log(seat, "clone", card=src["name"], n=n if n > 1 else None)
 
     def roll(self, user_id: int, sides: int) -> None:
         seat = self._require(user_id)
@@ -3619,6 +3652,292 @@ class Table:
         c = seat["cards"][cid]
         return _zone_card(cid, c)
 
+    # ---- em que turno cada carta chegou onde está ----------------------------------------
+
+    def stamp_zones(self) -> None:
+        """
+        Depois de cada ação: guarda o turno em que cada carta chegou à zona pública em que está
+        (campo, cemitério, exílio, reveladas). Mexer a carta dentro do campo não conta como chegar.
+        """
+        n = self.data["turn"]["number"]
+        for seat in self.data["seats"].values():
+            old = seat.get("where") or {}
+            new = {}
+            for z in ("battlefield", "graveyard", "exile", "revealed"):
+                for entry in seat["zones"][z]:
+                    cid = entry["id"] if z == "battlefield" else entry
+                    was = old.get(cid)
+                    new[cid] = was if was and was[0] == z else [z, n]
+            if new != old:
+                seat["where"] = new
+
+    # ---- ordenar a mão --------------------------------------------------------------------
+
+    def sort_hand(self, user_id: int, by) -> None:
+        """Ordena a sua mão por tipo, cor ou custo (terrenos sempre no fim). Sem registro no log."""
+        seat = self._require(user_id)
+        if by not in HAND_SORTS:
+            raise ActionError("bad_sort")
+        cards = seat["cards"]
+
+        def key(cid):
+            c = cards[cid]
+            cost = c.get("cost") or ""
+            land = c.get("kind") == "land"
+            value = _cost_value(cost)
+            colors = _cost_colors(cost)
+            if by == "type":
+                types = c.get("types") or ()
+                first = (min((_TYPE_ORDER[t] for t in types if t in _TYPE_ORDER), default=len(_TYPE_ORDER)), 0)
+            elif by == "color":
+                # Uma cor (na ordem WUBRG), depois as de várias cores, depois as incolores
+                first = (0, "WUBRG".index(colors)) if len(colors) == 1 else (1 if colors else 2, 0)
+            else:
+                first = (value, 0)
+            return (land, first, value, c["name"].casefold(), cid)
+
+        seat["zones"]["hand"].sort(key=key)
+
+    # ---- revelar do topo até achar (cascata, descobrir) ------------------------------------
+
+    def reveal_next(self, user_id: int) -> None:
+        """Vira a carta do topo do grimório para as reveladas (todos veem), uma de cada vez."""
+        seat = self._require(user_id)
+        library = seat["zones"]["library"]
+        if not library:
+            raise ActionError("library_empty")
+        if len(seat["zones"]["revealed"]) >= 60:
+            raise ActionError("too_many_revealed")
+        cid = library.pop(0)
+        seat["zones"]["revealed"].append(cid)
+        card = seat["cards"][cid]
+        self._log(seat, "reveal_next", card=card["name"], image=card["image"], ref=cid,
+                  n=len(seat["zones"]["revealed"]))
+
+    def reveal_bottom(self, user_id: int) -> None:
+        """As reveladas que sobraram vão para o fundo do grimório em ordem aleatória."""
+        seat = self._require(user_id)
+        left = seat["zones"]["revealed"]
+        if not left:
+            raise ActionError("nothing_revealed")
+        _random.shuffle(left)
+        seat["zones"]["library"].extend(left)
+        n = len(left)
+        seat["zones"]["revealed"] = []
+        self._log(seat, "reveal_bottom", n=n)
+
+    # ---- pedir uma carta do grimório de outro jogador ----------------------------------------
+
+    def _prune_library(self) -> None:
+        now = time.time()
+        for uid, req in list(self.library_requests.items()):
+            if now - req["at"] > LIBRARY_TIMEOUT or self.seat_of(req["to"]) is None or self.seat_of(uid) is None:
+                del self.library_requests[uid]
+
+    def request_library(self, user_id: int, to_id, dest, n=None) -> None:
+        """
+        Pede ao dono para pegar uma carta do grimório dele (efeitos de roubar do grimório): `dest`
+        "up" (no exílio dele, virada para cima, e você pode jogá-la), "down" (no seu lado, virada
+        para baixo) ou "battlefield" (no seu campo, sob o seu controle). `n`: só as N do topo
+        (None: o grimório todo, embaralhado depois). O dono aceita ou recusa.
+        """
+        seat = self._require(user_id)
+        target = self.seat_of(to_id) if isinstance(to_id, int) and not isinstance(to_id, bool) else None
+        if target is None or target is seat or not target["deck"]:
+            raise ActionError("bad_player")
+        if dest not in LIBRARY_TO or (n is not None and (not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= 20)):
+            raise ActionError("bad_amount")
+        if not target["zones"]["library"]:
+            raise ActionError("library_empty")
+        self._prune_library()
+        if user_id in self.library_requests:
+            raise ActionError("library_pending")
+        self.library_requests[user_id] = {"to": to_id, "dest": dest, "n": n, "at": time.time(), "granted": False}
+        self._log(seat, "library_ask", target=target["name"], to=dest, n=n)
+
+    def answer_library(self, user_id: int, from_id, accept) -> None:
+        """O dono do grimório aceita ou recusa; quem pediu também pode desistir (from_id = ele mesmo)."""
+        seat = self._require(user_id)
+        self._prune_library()
+        uid = from_id if isinstance(from_id, int) and not isinstance(from_id, bool) else None
+        req = self.library_requests.get(uid)
+        if req is None or user_id not in (req["to"], uid):
+            raise ActionError("no_library_request")
+        if user_id == uid or accept is not True:
+            del self.library_requests[uid]
+            if user_id != uid:
+                self._log(seat, "library_no", target=self.seat_of(uid)["name"])
+            return
+        if req["granted"]:
+            return
+        req["granted"], req["at"] = True, time.time()
+        self._log(seat, "library_yes", target=self.seat_of(uid)["name"])
+
+    def library_cards(self, user_id: int) -> tuple[int, list[dict]]:
+        """O grimório (ou as N do topo) que o dono deixou você ver: (dono, cartas)."""
+        self._require(user_id)
+        self._prune_library()
+        req = self.library_requests.get(user_id)
+        if req is None or not req["granted"]:
+            raise ActionError("no_library_request")
+        owner = self.seat_of(req["to"])
+        ids = owner["zones"]["library"]
+        ids = ids[: req["n"]] if req["n"] else sorted(ids, key=lambda c: (owner["cards"][c]["name"].casefold(), c))
+        return req["to"], [_zone_card(cid, owner["cards"][cid]) for cid in ids]
+
+    def take_library(self, user_id: int, card_id) -> None:
+        """Pega a carta escolhida do grimório do outro jogador, para o destino combinado no pedido."""
+        seat = self._require(user_id)
+        self._prune_library()
+        req = self.library_requests.get(user_id)
+        if req is None or not req["granted"]:
+            raise ActionError("no_library_request")
+        owner = self.seat_of(req["to"])
+        library = owner["zones"]["library"]
+        allowed = library[: req["n"]] if req["n"] else library
+        if not isinstance(card_id, str) or card_id not in allowed:
+            raise ActionError("card_missing")
+        del self.library_requests[user_id]
+        library.remove(card_id)
+        card = owner["cards"][card_id]
+        dest = req["dest"]
+        if dest == "up":
+            owner["zones"]["exile"].append(card_id)
+            owner.setdefault("lent", {})[card_id] = user_id
+        else:
+            x, y = self._free_spot(user_id, card if dest == "battlefield" else None)
+            item = _field_item(card_id, x, y, card)
+            item["controller"] = user_id
+            if dest == "down":
+                item.update(face_down=True, stats=None, counters={})
+            owner["zones"]["battlefield"].append(item)
+        if not req["n"]:
+            _random.shuffle(library)
+        self._log(seat, "library_take", target=owner["name"], to=dest,
+                  card=None if dest == "down" else card["name"], ref=None if dest == "down" else card_id)
+
+    def library_view(self, viewer_id: int) -> list[dict]:
+        """Pedidos de carta do grimório que esta conta fez ou precisa responder."""
+        self._prune_library()
+        out = []
+        for uid, req in self.library_requests.items():
+            if viewer_id not in (uid, req["to"]):
+                continue
+            out.append({
+                "from": uid,
+                "from_name": self.seat_of(uid)["name"],
+                "to": req["to"],
+                "to_name": self.seat_of(req["to"])["name"],
+                "dest": req["dest"],
+                "n": req["n"],
+                "granted": req["granted"],
+                "until": round(req["at"] + LIBRARY_TIMEOUT, 1),
+            })
+        return out
+
+    # ---- caixas no campo ------------------------------------------------------------------
+
+    def _box(self, seat: dict, box_id) -> dict:
+        box = next((b for b in seat.get("boxes") or () if b["id"] == box_id), None)
+        if box is None:
+            raise ActionError("no_box")
+        return box
+
+    def box_add(self, user_id: int, x, y, w, h, label) -> None:
+        """Caixa nova no seu campo (fração do campo: canto de cima à esquerda, largura e altura)."""
+        seat = self._require(user_id)
+        boxes = seat.setdefault("boxes", [])
+        if len(boxes) >= MAX_BOXES:
+            raise ActionError("too_many_boxes")
+        n = seat.get("next_box", 0) + 1
+        seat["next_box"] = n
+        box = {"id": f"b{n}", "x": 0.3, "y": 0.3, "w": 0.3, "h": 0.35, "label": "", "n": 0}
+        self._fit_box(box, x, y, w, h, label)
+        boxes.append(box)
+        self._log(seat, "box_add", text=box["label"] or None)
+
+    def box_set(self, user_id: int, box_id, x=None, y=None, w=None, h=None, label=None, n=None) -> None:
+        """Muda a caixa: lugar, tamanho, nome ou o marcador dela (sem registro no log)."""
+        seat = self._require(user_id)
+        box = self._box(seat, box_id)
+        self._fit_box(box, x, y, w, h, label)
+        if n is not None:
+            if not isinstance(n, int) or isinstance(n, bool) or not -999 <= n <= 999:
+                raise ActionError("bad_amount")
+            box["n"] = n
+
+    def box_remove(self, user_id: int, box_id) -> None:
+        seat = self._require(user_id)
+        box = self._box(seat, box_id)
+        seat["boxes"].remove(box)
+        self._log(seat, "box_remove", text=box["label"] or None)
+
+    @staticmethod
+    def _fit_box(box: dict, x, y, w, h, label) -> None:
+        if label is not None:
+            if not isinstance(label, str):
+                raise ActionError("bad_label")
+            box["label"] = " ".join(label.split())[:BOX_LABEL_MAX]
+        if _is_num(w):
+            box["w"] = round(min(1.0, max(BOX_MIN, float(w))), 4)
+        if _is_num(h):
+            box["h"] = round(min(1.0, max(BOX_MIN, float(h))), 4)
+        if _is_num(x):
+            box["x"] = round(min(1.0 - box["w"], max(0.0, float(x))), 4)
+        if _is_num(y):
+            box["y"] = round(min(1.0 - box["h"], max(0.0, float(y))), 4)
+
+    # ---- pagar o custo --------------------------------------------------------------------
+
+    def _mana_sources(self, user_id: int) -> list[tuple[dict, str, bool]]:
+        """Fontes de mana desviradas que você controla: (item, mana, é terreno). Criaturas não entram."""
+        out = []
+        for s in self.data["seats"].values():
+            for item in s["zones"]["battlefield"]:
+                if item["tapped"] or item.get("face_down") or (item.get("controller") or s["user_id"]) != user_id:
+                    continue
+                card = s["cards"].get(item["id"])
+                kind = _kind_of(card, item)
+                if kind == "creature":
+                    continue
+                mana = _mana_value(card, item)
+                if mana:
+                    out.append((item, mana, kind == "land"))
+        return out
+
+    def pay(self, user_id: int, card_id) -> None:
+        """
+        Paga o custo de uma carta da sua mão (ou do comandante na zona dele, com o imposto): usa a
+        mana em aberto e vira as fontes certas, terrenos antes. X conta como 0.
+        """
+        seat = self._require(user_id)
+        cid = card_id if isinstance(card_id, str) else ""
+        card = seat["cards"].get(cid)
+        in_hand = cid in seat["zones"]["hand"]
+        in_zone = any(i["id"] == cid and i.get("slot") is not None for i in seat["zones"]["battlefield"])
+        if card is None or not (in_hand or in_zone) or not card.get("cost"):
+            raise ActionError("not_your_card")
+        cost = card["cost"]
+        tax = seat["tax"].get(cid, 0) * 2 if in_zone else 0  # imposto guardado em vezes; cada uma custa 2
+        plan = _plan_payment(seat["mana"], self._mana_sources(user_id), cost, tax)
+        if plan is None:
+            raise ActionError("cant_pay")
+        taps, pool = plan
+        for item in taps:
+            item["tapped"] = True
+        seat["mana"] = {c: v for c, v in pool.items() if v}
+        self._log(seat, "pay", text=_cost_front(cost) + (f" +{tax}" if tax else ""), n=len(taps))
+
+    def payable(self, seat: dict) -> dict[str, bool]:
+        """Para a mão do dono: quais cartas dá para pagar agora (as que têm custo)."""
+        sources = self._mana_sources(seat["user_id"])
+        out = {}
+        for cid in seat["zones"]["hand"]:
+            cost = seat["cards"][cid].get("cost")
+            if cost:
+                out[cid] = _plan_payment(seat["mana"], sources, cost) is not None
+        return out
+
     # ---- o que cada jogador vê -----------------------------------------------------------
 
     def _shared_view(self, gen: int | None) -> dict:
@@ -3649,6 +3968,9 @@ class Table:
             c = owner["cards"][item["id"]]
             controller = item.get("controller")
             shown = _field_card(item, c, owner, controller, found, hidden=False)
+            since = (owner.get("where") or {}).get(item["id"])
+            if since and since[1]:
+                shown["since"] = since[1]
             hidden = _field_card(item, c, owner, controller, found, hidden=True) if item.get("face_down") else None
             boards.setdefault(board(owner, item), []).append((shown, hidden, owner["user_id"], controller))
 
@@ -3697,8 +4019,18 @@ class Table:
                 "commanders": min(MAX_CMD_SLOTS, sum(1 for c in cards.values() if c.get("commander") and not c.get("token"))),
             }
             marks = seat.get("marks") or {}
-            for z in ("graveyard", "exile", "command"):
+            where = seat.get("where") or {}
+            lent = seat.get("lent") or {}
+            for z in ("graveyard", "exile", "command", "revealed"):
                 p[z] = [_marked(card(cid), marks.get(cid), z) for cid in zones[z]]
+                for obj in p[z]:
+                    since = where.get(obj["id"])
+                    if since and since[1] and since[0] == z:
+                        obj["since"] = since[1]
+                    if z == "exile" and obj["id"] in lent:  # pegou do grimório: quem pediu pode jogá-la
+                        obj["lent"] = lent[obj["id"]]
+            # Caixas do campo (zona de combate, de comando extra...): nome, marcador e onde ficam
+            p["boxes"] = [dict(b) for b in seat.get("boxes") or ()]
             # Mini-grimório de Atrações: quantas ainda estão nele e quantas o jogador carregou
             p["attractions"] = len(seat.get("attractions") or ())
             p["attraction_total"] = sum(1 for c in cards.values() if c.get("attraction"))
@@ -3758,6 +4090,12 @@ class Table:
             for z in PRIVATE_ZONES:
                 allowed = sees_hand if z == "hand" else mine
                 p[z] = [self._card_obj(seat, cid) for cid in seat["zones"][z]] if allowed else None
+            if mine and p["hand"]:
+                # Botão de pagar: as cartas da mão que a sua mana (em aberto e desvirada) paga agora
+                can = self.payable(seat)
+                for obj in p["hand"]:
+                    if obj["id"] in can:
+                        obj["payable"] = can[obj["id"]]
             players.append(p)
         log = sh["log"]
         if hidden_seats:  # quem carregou um deck aparece, mas sem o nome dele
@@ -3777,6 +4115,7 @@ class Table:
             "stack": sh["stack"],
             "undo": self.undo_view(viewer_id),
             "control": self.control_view(viewer_id),
+            "library_requests": self.library_view(viewer_id),
             "idle_left": self.idle_left(),
             "idle_close": IDLE_CLOSE,
             "options": self.options(),
@@ -3885,7 +4224,8 @@ def _reset_seat(seat: dict) -> None:
     zones["battlefield"] = _commanders_on_field(commanders, seat["cards"])
     _random.shuffle(zones["library"])
     seat.update(zones=zones, life=seat.get("start_life", STARTING_LIFE), poison=0, cmd_damage={}, tax={}, opening=True, ach=new_ach())
-    seat.pop("marks", None)
+    for key in ("marks", "where", "lent"):
+        seat.pop(key, None)
     _back_to_attractions(seat, attractions)
     _random.shuffle(seat["attractions"])
     schemes = seat.get("schemes")
@@ -3981,6 +4321,7 @@ def _field_card(item: dict, c: dict, owner: dict, controller, found: dict, hidde
         "attach": None if hidden else c.get("attach"),
         "symbols": _symbols(item),
         "slot": item.get("slot"),
+        **({"cost": _cost_front(c["cost"])} if c.get("cost") and not hidden else {}),
         **({"eot": dict(item["eot"])} if item.get("eot") else {}),
         **({"acts": [dict(a) for a in c["acts"]]} if c.get("acts") and not hidden else {}),
         **({"trig": [dict(g) for g in c["trig"]]} if c.get("trig") and not hidden else {}),
@@ -4109,9 +4450,124 @@ def _mana_value(card: dict | None, item: dict) -> str:
     return BASIC_COLOR.get(card.get("name"), "A") if _kind_of(card, item) == "land" else ""
 
 
+_COST_SYMBOL = re.compile(r"\{([^}]+)\}")
+_TYPE_ORDER = {k: i for i, k in enumerate(("creature", "planeswalker", "artifact", "enchantment", "battle", "instant", "sorcery"))}
+
+
+def _cost_front(cost: str) -> str:
+    """Custo da frente da carta ("{1}{G} // {3}" → "{1}{G}")."""
+    return (cost or "").split(" // ")[0].strip()
+
+
+def _cost_value(cost: str) -> int:
+    """Valor de mana do custo da frente: X conta 0, {2/W} conta 2, os outros 1 cada."""
+    total = 0
+    for sym in _COST_SYMBOL.findall(_cost_front(cost)):
+        if sym.isdigit():
+            total += int(sym)
+        elif sym.startswith("2/"):
+            total += 2
+        elif sym not in ("X", "Y", "Z"):
+            total += 1
+    return total
+
+
+def _cost_colors(cost: str) -> str:
+    """Cores do custo da frente, na ordem WUBRG ("" = incolor)."""
+    found = set("".join(_COST_SYMBOL.findall(_cost_front(cost))))
+    return "".join(c for c in "WUBRG" if c in found)
+
+
+def _parse_cost(cost: str) -> tuple[int, list[tuple[str, int | None]]]:
+    """
+    Custo da frente em genérico e símbolos coloridos: (genérico, [(cores aceitas, alternativa)]).
+    Híbrido "{W/U}" aceita qualquer das duas; "{2/W}" aceita W ou 2 genéricos; phyrexiano "{G/P}"
+    aceita G ou nada (a vida o jogador paga à mão). X, Y e Z contam 0; neve, 1 genérico.
+    """
+    generic, pips = 0, []
+    for sym in _COST_SYMBOL.findall(_cost_front(cost)):
+        if sym.isdigit():
+            generic += int(sym)
+        elif sym in ("X", "Y", "Z"):
+            continue
+        elif sym in ("W", "U", "B", "R", "G", "C"):
+            pips.append((sym, None))
+        elif "/" in sym:
+            a, _, b = sym.partition("/")
+            if b == "P":
+                pips.append((a, 0))
+            elif a == "2":
+                pips.append((b, 2))
+            else:
+                pips.append((a + b, None))
+        else:
+            generic += 1  # {S} (neve) e outros: paga com qualquer mana
+    return generic, pips
+
+
+def _plan_payment(pool: dict, sources: list, cost: str, extra: int = 0):
+    """
+    Como pagar o custo: (fontes a virar, mana em aberto que sobra) ou None se não dá. Usa primeiro a
+    mana em aberto; depois vira fontes que dão a cor pedida (terrenos antes, as de uma cor só
+    antes das de qualquer cor) e, para o genérico, as que sobram (terrenos antes, incolores primeiro).
+    """
+    generic, pips = _parse_cost(cost)
+    generic += extra
+    avail = {c: n for c, n in pool.items() if n}
+    if not pips and not generic:
+        return [], avail
+    left = list(sources)
+    taps = []
+
+    def tap(src) -> None:
+        left.remove(src)
+        taps.append(src[0])
+        for c in src[1]:
+            avail[c] = avail.get(c, 0) + 1
+
+    def take(colors: str) -> bool:
+        for c in colors:
+            if avail.get(c):
+                avail[c] -= 1
+                return True
+        if "C" not in colors and avail.get("A"):  # "qualquer cor" não paga {C}
+            avail["A"] -= 1
+            return True
+        return False
+
+    def supply(colors: str) -> int:
+        return sum(1 for s in left if any(c in s[1] for c in colors)) + sum(avail.get(c, 0) for c in colors)
+
+    for colors, alt in sorted(pips, key=lambda p: supply(p[0])):
+        if take(colors):
+            continue
+        exact = [s for s in left if any(c in s[1] for c in colors)]
+        anyc = [s for s in left if "A" in s[1]] if "C" not in colors else []
+        pool_src = exact or anyc
+        if pool_src:
+            tap(min(pool_src, key=lambda s: (not s[2], len(s[1]))))
+            if take(colors):
+                continue
+        if alt is None:
+            return None
+        generic += alt
+    while sum(avail.values()) < generic:
+        if not left:
+            return None
+        tap(min(left, key=lambda s: (not s[2], set(s[1]) != {"C"}, "A" in s[1], -len(s[1]))))
+    for c in ("C", "W", "U", "B", "R", "G", "A"):  # genérico: incolor primeiro, "qualquer cor" por último
+        use = min(avail.get(c, 0), generic)
+        if use:
+            avail[c] -= use
+            generic -= use
+    return taps, avail
+
+
 def _zone_card(cid: str, c: dict) -> dict:
     """Carta numa zona pública (cemitério, exílio, comando) ou revelada."""
     obj = {"id": cid, "name": c["name"], "image": c["image"], "back": c["back"], "attach": c.get("attach")}
+    if c.get("cost"):
+        obj["cost"] = _cost_front(c["cost"])
     if c.get("types"):
         obj["types"] = list(c["types"])
     if c.get("acts"):
@@ -4340,6 +4796,7 @@ def _deck_card(row: dict) -> dict:
         "attach": _attach_kind(row.get("type_line", "")),
         "kind": _card_kind(row.get("type_line", "")),
         "types": _card_types(row.get("type_line", "")),
+        "cost": row.get("mana_cost") or "",
         **_mana_of(row.get("type_line", ""), row.get("oracle_text", ""), row["name"]),
         **_action_fields(row),
     }

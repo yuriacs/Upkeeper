@@ -67,6 +67,7 @@ export function ReplayRoom({ table, controls, side }: { table: TableState; contr
       toggleSelect: noop,
       cardAction: noop,
       selected: () => [],
+      react: () => {},
     }),
     [table.you, playerList],
   )

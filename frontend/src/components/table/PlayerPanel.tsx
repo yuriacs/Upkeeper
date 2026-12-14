@@ -1,6 +1,7 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { Coffee, SkipForward, Sparkles, Timer, Flag } from 'lucide-react'
 import { fmtClock } from '../../lib/duration'
+import { useTableSettings } from '../../lib/tableSettings'
 import { helperByName, helperLabel } from './helpers'
 import { IconButton } from './TableKit'
 import { useTable } from './tableUtils'
@@ -190,13 +191,12 @@ export function PlayerPanel({
             />
           </div>
         )}
-        <span
-          key={player?.life}
-          className="font-display ml-auto animate-[fade-in_0.3s_ease-out] text-4xl tabular-nums"
-          aria-label={t('Life')}
-        >
-          {player ? player.life : '—'}
-        </span>
+        <LifeNumber
+          life={player ? player.life : null}
+          flash={!mine}
+          className="font-display ml-auto text-4xl tabular-nums"
+          label={t('Life')}
+        />
       </div>
       {player && (mine || player.poison > 0 || Object.values(player.cmd_damage).some(Boolean)) && (
         <div
@@ -368,5 +368,41 @@ function HelperChips({ player }: { player: TablePlayer }) {
         )
       })}
     </div>
+  )
+}
+
+/**
+ * Vida de um jogador. Com `flash` (os oponentes), o número pisca verde quando sobe e vermelho
+ * quando desce, para ninguém perder o dano que entrou.
+ */
+export function LifeNumber({
+  life,
+  flash,
+  className = '',
+  label,
+}: {
+  life: number | null
+  flash: boolean
+  className?: string
+  label?: string
+}) {
+  const { reduceMotion } = useTableSettings()
+  const [seen, setSeen] = useState(life)
+  const [change, setChange] = useState<{ up: boolean; n: number } | null>(null)
+  if (seen !== life) {
+    setSeen(life)
+    if (flash && seen != null && life != null) setChange({ up: life > seen, n: (change?.n ?? 0) + 1 })
+  }
+  const anim = !change
+    ? 'animate-[fade-in_0.3s_ease-out]'
+    : reduceMotion
+      ? ''
+      : change.up
+        ? 'animate-[life-up_1.4s_ease-out]'
+        : 'animate-[life-down_1.4s_ease-out]'
+  return (
+    <span key={change ? `c${change.n}` : String(life)} className={`${anim} ${className}`} aria-label={label}>
+      {life ?? '—'}
+    </span>
   )
 }

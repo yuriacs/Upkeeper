@@ -19,16 +19,16 @@ BACK = "https://cards.scryfall.io/normal/back/x.jpg"
 
 
 def deck_rows():
-    def row(name, type_line, qty=1, commander=False, text="", back=""):
+    def row(name, type_line, qty=1, commander=False, text="", back="", cost=""):
         return {"name": name, "image": IMG, "back": back, "quantity": qty, "type_line": type_line,
                 "is_commander": commander, "power": "2", "toughness": "2", "loyalty": "", "oracle_text": text,
-                "mana_cost": "", "cmc": 2}
+                "mana_cost": cost, "cmc": 2}
 
     return [
         row("Boss", "Legendary Creature — Bear", commander=True),
         row("Divination", "Sorcery", text="Draw two cards."),
         row("Werebear", "Creature — Bear", back=BACK),
-        row("Bear", "Creature — Bear", qty=40),
+        row("Bear", "Creature — Bear", qty=40, cost="{1}{G}"),
         row("Forest", "Basic Land — Forest", qty=57),
     ]
 
@@ -70,6 +70,22 @@ class UndoEveryActionTests(TestCase):
         t.zone_counter(a, seat["zones"]["graveyard"][0], "Time", 2)
         t.pass_turn(a)
         t.pass_turn(self.beto.id)  # turno 3: ana de novo
+        # Dois terrenos desvirados no campo, a mão com um terreno no meio e um Bear (que dá para
+        # pagar) no fim, uma carta revelada do topo, uma caixa no campo e o pedido do grimório do Beto
+        lib = seat["zones"]["library"]
+        forests = [c for c in lib if seat["cards"][c]["name"] == "Forest"][:3]
+        bear = next(c for c in lib if seat["cards"][c]["name"] == "Bear")
+        for cid in forests[:2]:
+            t.move(a, cid, "battlefield", 0.9, 0.9)
+        lib.remove(forests[2])
+        lib.remove(bear)
+        seat["zones"]["hand"].insert(1, forests[2])
+        seat["zones"]["hand"].append(bear)
+        t.reveal_next(a)
+        t.box_add(a, 0.5, 0.0, 0.3, 0.4, "Combat")
+        t.request_library(a, self.beto.id, "battlefield", None)
+        t.answer_library(self.beto.id, a, True)
+        t.stamp_zones()  # como o consumer faz depois de cada ação
         t.track_achievements()  # como o consumer faz depois de cada ação
         t.online = {self.ana.id: 1}  # Beto desconectado: o desfazer vale na hora, sem esperar o "ok" dele
         return t
@@ -137,6 +153,14 @@ class UndoEveryActionTests(TestCase):
             "ability": {"card": bf[0], "text": "Draw a card"},
             "resolve": {},
             "unstack": {"sid": t.data["stack"][0]["sid"], "to": "graveyard"},
+            "sort_hand": {"by": "type"},
+            "pay": {"card": hand[-1]},
+            "reveal_next": {},
+            "reveal_bottom": {},
+            "take_library": {"card": t.seat_of(self.beto.id)["zones"]["library"][0]},
+            "box_add": {"x": 0.1, "y": 0.1, "w": 0.3, "h": 0.3, "label": "Mana"},
+            "box_set": {"box": "b1", "n": 3},
+            "box_remove": {"box": "b1"},
         }
 
     def connection(self, t):

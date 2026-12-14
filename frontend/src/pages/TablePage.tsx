@@ -85,6 +85,9 @@ import { Board, PreviewHost } from '../components/table/Board'
 import { HandBar, RevealedHands } from '../components/table/HandBar'
 import { PlayerPanel, TurnClock } from '../components/table/PlayerPanel'
 import { CloseBanner, ControlRequests, EndBanner, IdleWarning, StartWait, TurnPrompt, UndoBanner } from '../components/table/TableBanners'
+import { RevealStrip } from '../components/table/RevealStrip'
+import { ReactionLayer } from '../components/table/Reactions'
+import { LibraryPickDialog, LibraryRequestBanners, LibraryRequestDialog } from '../components/table/LibraryRequests'
 import { TableLog } from '../components/table/TableLog'
 import { NO_PLAYERS, VIEW_KEY, VIEW_MODES, opponentGrid, type ViewMode } from '../components/table/tableLook'
 import RulingsDialog from '../components/RulingsDialog'
@@ -214,6 +217,17 @@ const ERRORS: Record<string, string> = {
   stack_empty: 'The stack is empty: nothing to counter.',
   stack_full: 'The stack is full. Resolve something first.',
   bad_ability: 'Pick a card or write what the ability does.',
+  // Pagar, ordenar, revelar até achar, grimório de outro jogador e caixas
+  cant_pay: 'Your untapped lands and open mana don’t pay that cost.',
+  bad_sort: 'Choose how to sort your hand.',
+  nothing_revealed: 'No cards revealed.',
+  too_many_revealed: 'That’s a lot of revealed cards: put the rest on the bottom first.',
+  bad_player: 'That player isn’t at the table.',
+  library_pending: 'There is already a request for that library. Wait for the answer.',
+  no_library_request: 'That request is over.',
+  too_many_boxes: 'Up to 6 boxes on your battlefield.',
+  no_box: 'That box is gone.',
+  bad_label: 'Box names use up to 24 characters.',
 }
 
 function TableRoom({ code }: { code: string }) {
@@ -245,6 +259,9 @@ function TableRoom({ code }: { code: string }) {
     closePeek,
     actionPick,
     closeActionPick,
+    libraryPick,
+    closeLibraryPick,
+    sendReaction,
     logStart,
     turnStart,
     closesAt,
@@ -294,6 +311,8 @@ function TableRoom({ code }: { code: string }) {
   const [showHistory, setShowHistory] = useState(false)
   const [inviting, setInviting] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  // Pedir carta do grimório de um oponente: a janela de pedir
+  const [askLibrary, setAskLibrary] = useState(false)
   // Assistindo: o jogador que você está seguindo (o campo dele fica grande, embaixo)
   const [follow, setFollow] = useState<number | null>(null)
   const previewTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -728,8 +747,9 @@ function TableRoom({ code }: { code: string }) {
       toggleSelect,
       cardAction,
       selected: () => [...selectedRef.current],
+      react: sendReaction,
     }),
-    [send, table?.you, playerList, startPick, pickCard, toggleSelect, cardAction, hoverKeys],
+    [send, table?.you, playerList, startPick, pickCard, toggleSelect, cardAction, hoverKeys, sendReaction],
   )
 
   // Partida confirmada: a mesa fecha no servidor, mas a última imagem dela continua na tela (só
@@ -1153,6 +1173,9 @@ function TableRoom({ code }: { code: string }) {
                 onAttractions={() => setAttractionDeck(true)}
                 onExtraDeck={setExtraDeck}
                 landsPlayed={activePlayer && table && me ? (table.turn.lands?.[String(me.id)] ?? 0) : null}
+                onAskLibrary={
+                  me && table && table.players.some((p) => p.id !== me.id && !p.out) ? () => setAskLibrary(true) : undefined
+                }
                 phaseBar={
                   activePlayer && table ? (
                     <PhaseBar
@@ -1565,6 +1588,38 @@ function TableRoom({ code }: { code: string }) {
             send({ type: 'abandon' })
             // Se a confirmação do servidor não chegar, sai assim mesmo
             leaveTimer.current = setTimeout(() => navigate('/'), 4000)
+          }}
+        />
+      )}
+      {table && <RevealStrip players={table.players} you={table.you} />}
+      {table && <ReactionLayer names={new Map(table.players.map((p) => [p.id, p.name]))} />}
+      {askLibrary && table && me && (
+        <LibraryRequestDialog
+          opponents={table.players.filter((p) => p.id !== me.id && !p.out).map((p) => ({ id: p.id, name: p.name }))}
+          onClose={() => setAskLibrary(false)}
+          onSend={(player, to, n) => {
+            send({ type: 'request_library', player, to, n })
+            setAskLibrary(false)
+          }}
+        />
+      )}
+      {table && me && table.library_requests.length > 0 && (
+        <LibraryRequestBanners
+          requests={table.library_requests}
+          you={me.id}
+          onAnswer={(from, accept) => send({ type: 'answer_library', from, accept })}
+          onChoose={() => send({ type: 'library_cards' })}
+        />
+      )}
+      {libraryPick && table && (
+        <LibraryPickDialog
+          cards={libraryPick.cards}
+          owner={table.players.find((p) => p.id === libraryPick.owner)?.name ?? ''}
+          dest={table.library_requests.find((r) => r.from === table.you)?.dest ?? null}
+          onClose={closeLibraryPick}
+          onPick={(card) => {
+            send({ type: 'take_library', card })
+            closeLibraryPick()
           }}
         />
       )}

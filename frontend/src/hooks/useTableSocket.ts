@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getAuthToken, wsUrl } from '../lib/api'
 import { applyLocal, isOptimistic } from '../lib/tableOptimistic'
 import { receiveInk, type InkPiece } from '../lib/tableInk'
+import { receiveReaction } from '../lib/tableReactions'
 import type { CardAct } from '../components/table/cardActs'
 import type { Trigger } from '../components/table/TriggerReminders'
 import type { TableOptions } from '../lib/types'
@@ -10,7 +11,7 @@ import type { TableOptions } from '../lib/types'
 export const MANA_COLORS = ['W', 'U', 'B', 'R', 'G', 'C', 'A'] as const
 export type ManaColor = (typeof MANA_COLORS)[number]
 
-export type ZoneName = 'library' | 'hand' | 'battlefield' | 'graveyard' | 'exile' | 'command' | 'facedown'
+export type ZoneName = 'library' | 'hand' | 'battlefield' | 'graveyard' | 'exile' | 'command' | 'facedown' | 'revealed'
 export type TableCard = {
   id: string
   name: string
@@ -25,6 +26,14 @@ export type TableCard = {
   /** Cemitério e exílio: marcadores e nota que o dono pôs na carta (somem quando ela sai da pilha) */
   counters?: Record<string, number>
   note?: string | null
+  /** Custo de mana impresso, da frente ("{1}{G}"); cartas de mesas antigas não têm */
+  cost?: string
+  /** Só na sua mão: a sua mana (em aberto e desvirada) paga o custo agora */
+  payable?: boolean
+  /** Turno em que a carta chegou à zona em que está (campo, cemitério, exílio, reveladas) */
+  since?: number
+  /** No exílio de outro jogador: você pegou do grimório dele e pode jogá-la (id de quem pode) */
+  lent?: number
 }
 export type FieldCard = TableCard & {
   x: number
@@ -164,6 +173,10 @@ export type TablePlayer = {
   graveyard: TableCard[]
   exile: TableCard[]
   command: TableCard[]
+  /** Cartas viradas do topo uma a uma (cascata, descobrir), que todos veem até irem para outra zona */
+  revealed: TableCard[]
+  /** Caixas no campo (frações do campo do dono), com um nome e um marcador próprio */
+  boxes: FieldBox[]
   /** Só para o próprio jogador; para os outros vem null (só a quantidade em counts) */
   hand: TableCard[] | null
   facedown: TableCard[] | null
@@ -244,6 +257,25 @@ export type ControlRequest = {
   /** Quando vence (segundos desde 1970, relógio do servidor) */
   until: number
 }
+/** Pedido de uma carta do grimório de outro jogador (efeitos de roubar do grimório) */
+export type LibraryRequest = {
+  from: number
+  from_name: string
+  to: number
+  to_name: string
+  /** up: no exílio do dono, virada para cima (quem pediu pode jogá-la); down: no lado de quem pediu, virada para baixo; battlefield: no campo de quem pediu */
+  dest: LibraryDest
+  /** Só as N do topo (null: o grimório todo) */
+  n: number | null
+  /** O dono aceitou: quem pediu já pode escolher a carta */
+  granted: boolean
+  until: number
+}
+export type LibraryDest = 'up' | 'down' | 'battlefield'
+export type FieldBox = { id: string; x: number; y: number; w: number; h: number; label: string; n: number }
+/** Reação de um jogador (sticker do Upkeeper ou emoji), para a mesa toda ou em cima de uma carta */
+export type Reaction = { by: number; seat: number; sticker?: string; emoji?: string; card: string | null; at: number }
+export type HandSort = 'type' | 'color' | 'cost'
 export type DealtDeck = { position: number; player: string; deck: TableDeck; claimed: boolean }
 export type TableState = {
   code: string
@@ -267,6 +299,8 @@ export type TableState = {
   undo: TableUndo
   /** Pedidos de controle que você fez ou precisa responder */
   control: ControlRequest[]
+  /** Pedidos de carta do grimório que você fez ou precisa responder */
+  library_requests: LibraryRequest[]
   /** Quem está assistindo (mesa cheia) */
   spectators: string[]
   /** Planechase: o plano atual, quantos sobram no deck e as rolagens do dado planar neste turno */
@@ -345,6 +379,7 @@ export type EachAction =
   | { type: 'counter'; kind: string; delta: number }
   | { type: 'stat'; which: 'p' | 't'; delta: number }
   | { type: 'toggle_stats' | 'clone' | 'shake' | 'invert' | 'highlight' | 'lock' | 'face_down' | 'flip' }
+  | { type: 'clone'; n: number }
   | { type: 'note'; text: string }
   | { type: 'symbol'; symbol: string | null }
   | { type: 'control'; to: number }
@@ -376,7 +411,16 @@ export type TableAction =
     }
   | { type: 'stat'; card: string; which: 'p' | 't'; delta: number }
   | { type: 'toggle_stats'; card: string }
-  | { type: 'clone'; card: string }
+  | { type: 'clone'; card: string; n?: number }
+  | { type: 'sort_hand'; by: HandSort }
+  | { type: 'pay'; card: string }
+  | { type: 'reveal_next' | 'reveal_bottom' | 'library_cards' }
+  | { type: 'request_library'; player: number; to: LibraryDest; n: number | null }
+  | { type: 'answer_library'; from: number; accept: boolean }
+  | { type: 'take_library'; card: string }
+  | { type: 'box_add'; x: number; y: number; w: number; h: number; label: string }
+  | { type: 'box_set'; box: string; x?: number; y?: number; w?: number; h?: number; label?: string; n?: number }
+  | { type: 'box_remove'; box: string }
   | { type: 'shake' | 'invert' | 'highlight' | 'lock' | 'face_down' | 'flip'; card: string }
   | { type: 'note'; card: string; text: string }
   | { type: 'draw_to'; n: number; to: DrawTarget; from?: 'top' | 'bottom' }
@@ -448,6 +492,7 @@ const ZONE_COUNTS: Record<ZoneName, number> = {
   exile: 0,
   command: 0,
   facedown: 0,
+  revealed: 0,
 }
 
 /** Completa campos que faltarem numa carta do campo (servidor de outra versão). */
@@ -497,6 +542,8 @@ function normalizePlayer(p: TablePlayer): TablePlayer {
     graveyard: p.graveyard ?? [],
     exile: p.exile ?? [],
     command: p.command ?? [],
+    revealed: p.revealed ?? [],
+    boxes: p.boxes ?? [],
     hand: p.hand ?? null,
     facedown: p.facedown ?? null,
   }
@@ -514,6 +561,7 @@ function normalize(msg: Partial<TableState>): TableState {
     result: msg.result ?? null,
     undo: { count: 0, last: null, request: null, ...msg.undo, checkpoints: msg.undo?.checkpoints ?? [] },
     control: msg.control ?? [],
+    library_requests: msg.library_requests ?? [],
     spectators: msg.spectators ?? [],
     idle_left: msg.idle_left ?? 600,
     idle_close: msg.idle_close ?? 600,
@@ -555,6 +603,7 @@ function applyDelta(prev: TableState, d: Delta): TableState {
     'turn',
     'result',
     'control',
+    'library_requests',
     'spectators',
     'idle_left',
     'idle_close',
@@ -659,6 +708,8 @@ export function useTableSocket(code: string, watchFirst = false) {
   // Resposta de "olhar o topo" / "buscar no grimório": só chega para quem pediu
   const [peek, setPeek] = useState<Peek | null>(null)
   const [actionPick, setActionPick] = useState<ActionPick | null>(null)
+  // Grimório de outro jogador que ele deixou você ver (pedido aceito): as cartas para escolher
+  const [libraryPick, setLibraryPick] = useState<{ owner: number; cards: TableCard[] } | null>(null)
   // Último registro do log quando a mesa abriu: revelações anteriores não reaparecem
   const [logStart, setLogStart] = useState<number | null>(null)
   // Número do turno quando a mesa abriu: só oferece desvirar + comprar em turnos que começam depois
@@ -772,6 +823,10 @@ export function useTableSocket(code: string, watchFirst = false) {
           if (final) finish(sock, final)
         } else if (msg.type === 'ink') {
           receiveInk(msg) // caneta de outro jogador: não passa pela mesa (lib/tableInk.ts)
+        } else if (msg.type === 'react') {
+          receiveReaction(msg) // reação: sticker ou emoji, também fora da mesa (lib/tableReactions.ts)
+        } else if (msg.type === 'library_cards') {
+          setLibraryPick({ owner: msg.owner, cards: msg.cards ?? [] })
         } else if (msg.type === 'action_pick') {
           setActionPick({ card: msg.card, index: msg.index, cards: msg.cards ?? [] })
         } else if (msg.type === 'abandoned') {
@@ -880,6 +935,11 @@ export function useTableSocket(code: string, watchFirst = false) {
 
   const closePeek = useCallback(() => setPeek(null), [])
   const closeActionPick = useCallback(() => setActionPick(null), [])
+  const closeLibraryPick = useCallback(() => setLibraryPick(null), [])
+  /** Reação: vai direto, sem número de ação (o servidor não responde) */
+  const sendReaction = useCallback((r: { sticker?: string; emoji?: string; card: string | null }) => {
+    if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify({ type: 'react', ...r }))
+  }, [])
   /** Assistir (mesa cheia) ou, assistindo, sentar num lugar que vagou */
   const watch = useCallback(() => {
     setStatus('connecting')
@@ -900,6 +960,9 @@ export function useTableSocket(code: string, watchFirst = false) {
     closePeek,
     actionPick,
     closeActionPick,
+    libraryPick,
+    closeLibraryPick,
+    sendReaction,
     logStart,
     turnStart,
     closesAt,

@@ -26,7 +26,16 @@ import {
   FerrisWheel,
   Globe2,
   Skull,
+  ArrowDownWideNarrow,
+  Coins,
+  Palette,
+  Shapes,
+  SquareDashed,
+  ListOrdered,
+  HandHelping,
 } from 'lucide-react'
+import { ManaCost } from '../Mana'
+import { ReactionButton } from './Reactions'
 import { Tombstone } from '../../lib/icons'
 import { ToolbarMenu } from './ToolbarMenu'
 import { DiceMenu } from './TableExtras'
@@ -58,6 +67,7 @@ export function HandBar({
   handNote,
   phaseBar,
   landsPlayed,
+  onAskLibrary,
 }: {
   seat: number
   player: TablePlayer | null
@@ -82,6 +92,8 @@ export function HandBar({
   phaseBar?: ReactNode
   /** Terrenos que você jogou neste turno (null: sem turno rolando, o botão some) */
   landsPlayed?: number | null
+  /** Pedir uma carta do grimório de um oponente (só com oponentes na mesa) */
+  onAskLibrary?: () => void
 }) {
   const t = useT()
   const { send } = useTable()
@@ -98,7 +110,7 @@ export function HandBar({
   const handIds = hand.map((c) => c.id).join(',')
   useEffect(() => keepBackView(handIds ? handIds.split(',') : []), [handIds])
   // Muitas cartas na mão: elas se sobrepõem para caber
-  const { handScale, compactHand: compact } = useTableSettings()
+  const { handScale, compactHand: compact, handCosts } = useTableSettings()
   const handW = Math.round(HAND_CARD * handScale)
   const overlap = overlapFor(hand.length, handW)
   // Mão compacta (como no untap.in): aparece só o topo das cartas; a carta sob o mouse sobe inteira
@@ -181,6 +193,15 @@ export function HandBar({
                 disabled: !me?.counts.library,
                 onClick: () => onPeek(topN),
               },
+              {
+                icon: ListOrdered,
+                label: t('Reveal until found (cascade, discover)'),
+                disabled: !me?.counts.library,
+                onClick: () => send({ type: 'reveal_next' }),
+              },
+              ...(onAskLibrary
+                ? [{ icon: HandHelping, label: t('Take from an opponent’s library…'), onClick: onAskLibrary }]
+                : []),
             ]}
             extra={() => (
               <label className="flex items-center gap-2 border-t border-line px-3 pt-1.5 pb-1 text-xs text-parchment/60">
@@ -212,6 +233,21 @@ export function HandBar({
                 onClick: () => send({ type: 'arrange' }),
               },
               {
+                icon: SquareDashed,
+                label: t('Add a box (command zone, combat…)'),
+                disabled: (me?.boxes.length ?? 0) >= 6,
+                onClick: () =>
+                  send({
+                    type: 'box_add',
+                    // No meio do campo, longe do quadro do comandante (canto de cima à esquerda)
+                    x: 0.34 + 0.05 * ((me?.boxes.length ?? 0) % 4),
+                    y: 0.06 + 0.05 * ((me?.boxes.length ?? 0) % 4),
+                    w: 0.32,
+                    h: 0.42,
+                    label: me?.boxes.length ? t('Box') : t('Combat'),
+                  }),
+              },
+              {
                 icon: FerrisWheel,
                 label: t('Attraction deck (Unfinity)…'),
                 disabled: !hasDeck,
@@ -219,6 +255,17 @@ export function HandBar({
               },
               { icon: Globe2, label: t('Planar deck (Planechase)…'), onClick: () => onExtraDeck?.('planes') },
               { icon: Skull, label: t('Scheme deck (Archenemy)…'), onClick: () => onExtraDeck?.('schemes') },
+            ]}
+          />
+          {/* Ordenar a mão: terrenos sempre por último */}
+          <ToolbarMenu
+            icon={ArrowDownWideNarrow}
+            label={t('Sort your hand')}
+            disabled={!hasDeck || hand.length < 2}
+            rows={[
+              { icon: Shapes, label: t('By type'), onClick: () => send({ type: 'sort_hand', by: 'type' }) },
+              { icon: Palette, label: t('By color'), onClick: () => send({ type: 'sort_hand', by: 'color' }) },
+              { icon: Coins, label: t('By mana value'), onClick: () => send({ type: 'sort_hand', by: 'cost' }) },
             ]}
           />
           {/* Carta aleatória da mão: o servidor sorteia e todos veem a animação do sorteio */}
@@ -330,6 +377,7 @@ export function HandBar({
             disabled={!me}
             onClick={() => send({ type: 'signal', what: 'ok' })}
           />
+          <ReactionButton disabled={!me} />
           <SoundboardButton disabled={!me} />
           <span className="mx-1 h-5 w-px bg-line" aria-hidden />
           {!hasDeck && (
@@ -424,6 +472,7 @@ export function HandBar({
             onClose={closeLib}
             onPeek={onPeek}
             onPickDeck={onPickDeck}
+            onAskLibrary={onAskLibrary}
           />
         )}
         {/* Assistindo: a mão de quem você segue, se ele estiver mostrando para quem assiste */}
@@ -491,8 +540,15 @@ export function HandBar({
                   >
                     {/* Quem recebe o mouse é a caixa parada; só a carta de dentro sobe. Se a própria
                         carta subisse, saía de baixo do mouse pela borda e voltava, piscando */}
-                    <div className={`transition-transform ${lift.card}`}>
+                    <div
+                      className={`relative transition-transform ${lift.card} ${
+                        handCosts && c.payable === false ? 'opacity-55 saturate-50 hover:opacity-100 hover:saturate-100' : ''
+                      }`}
+                    >
                       <CardView card={c} zone="hand" mine width={handW} menuOnClick />
+                      {handCosts && c.cost && (
+                        <HandCost cost={c.cost} payable={!!c.payable} onPay={() => send({ type: 'pay', card: c.id })} />
+                      )}
                     </div>
                   </div>
                 ))
@@ -652,6 +708,36 @@ export function RevealedHands({ players, you }: { players: TablePlayer[]; you: n
           </div>
         )
       })}
+    </div>
+  )
+}
+
+/**
+ * Custo da carta da mão, no alto: com a sua mana dando para pagar, o botão Pagar vira os terrenos
+ * certos (e usa a mana em aberto) num clique.
+ */
+function HandCost({ cost, payable, onPay }: { cost: string; payable: boolean; onPay: () => void }) {
+  const t = useT()
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-[-0.55rem] flex flex-col items-center gap-0.5">
+      <span className="rounded-full bg-ink/90 px-1 py-px text-[0.7rem] shadow shadow-black/70 ring-1 ring-line">
+        <ManaCost cost={cost} />
+      </span>
+      {payable && (
+        <button
+          type="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation()
+            onPay()
+          }}
+          title={t('Pay the cost: taps the right lands')}
+          className="pointer-events-auto hidden items-center gap-1 rounded-full bg-gold px-2 py-0.5 text-[0.65rem] font-bold text-ink shadow shadow-black/70 group-hover/hand:inline-flex hover:brightness-110"
+        >
+          <Coins className="h-3 w-3" aria-hidden />
+          {t('Pay')}
+        </button>
+      )}
     </div>
   )
 }

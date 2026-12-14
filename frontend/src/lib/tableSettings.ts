@@ -41,6 +41,12 @@ export type TableSettings = {
   /** Soundboard: não tocar aqui os sons que os jogadores mandam (só para você) e o volume deles */
   soundboardMuted: boolean
   soundboardVolume: number
+  /** Grade para encaixar as cartas ao soltar no seu campo: 0 desligada, 1 pequena, 2 média, 3 grande */
+  gridSnap: 0 | 1 | 2 | 3
+  /** Custo na carta da mão, as que a sua mana não paga apagadas e o botão de pagar */
+  handCosts: boolean
+  /** Turno em que a carta chegou ao campo (ou ao cemitério, exílio) num canto dela */
+  showSince: boolean
 }
 
 export const DEFAULT_SETTINGS: TableSettings = {
@@ -62,6 +68,9 @@ export const DEFAULT_SETTINGS: TableSettings = {
   turnAlert: true,
   soundboardMuted: false,
   soundboardVolume: 0.6,
+  gridSnap: 0,
+  handCosts: true,
+  showSince: true,
 }
 
 export const BOARD_CARD = { large: 104, small: 60 } as const

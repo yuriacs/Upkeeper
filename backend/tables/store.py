@@ -357,6 +357,7 @@ def _card_row(card, image: str | None = None, quantity: int = 1, is_commander: b
         "loyalty": card.loyalty,
         "type_line": card.type_line,
         "oracle_text": card.oracle_text,
+        "mana_cost": card.mana_cost,
     }
 
 

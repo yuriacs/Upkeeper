@@ -382,7 +382,39 @@ export function logText(t: T, e: LogItem): string {
     case 'token':
       return t('{who} created a {card} token', { who, card })
     case 'clone':
-      return t('{who} created a token copy of {card}', { who, card })
+      return e.n && e.n > 1
+        ? t('{who} created {n} token copies of {card}', { who, card, n: e.n })
+        : t('{who} created a token copy of {card}', { who, card })
+    case 'reveal_next':
+      return t('{who} revealed {card} from the top ({n} revealed)', { who, card, n: e.n ?? 1 })
+    case 'reveal_bottom':
+      return t('{who} put the {n} revealed card(s) on the bottom of their library in a random order', { who, n: e.n ?? 0 })
+    case 'library_ask':
+      return e.n
+        ? t('{who} asked {target} for a card from the top {n} of their library', { who, target: e.target ?? '', n: e.n })
+        : t('{who} asked {target} for a card from their library', { who, target: e.target ?? '' })
+    case 'library_yes':
+      return t('{who} let {target} take a card from their library', { who, target: e.target ?? '' })
+    case 'library_no':
+      return t('{who} refused {target} a card from their library', { who, target: e.target ?? '' })
+    case 'library_take':
+      return e.to === 'down'
+        ? t('{who} took a card from the library of {target}, face down', { who, target: e.target ?? '' })
+        : e.to === 'up'
+          ? t('{who} took {card} from the library of {target} (exiled face up, they can play it)', {
+              who,
+              card,
+              target: e.target ?? '',
+            })
+          : t('{who} took {card} from the library of {target} onto their battlefield', { who, card, target: e.target ?? '' })
+    case 'box_add':
+      return t('{who} added a box to their battlefield: {text}', { who, text: e.text ?? '' })
+    case 'box_remove':
+      return t('{who} removed the box {text}', { who, text: e.text ?? '' })
+    case 'pay':
+      return e.n
+        ? t('{who} paid {cost}, tapping {n} permanent(s)', { who, cost: e.text ?? '', n: e.n })
+        : t('{who} paid {cost} with open mana', { who, cost: e.text ?? '' })
     case 'token_gone':
       return t('{who}: the {card} token left the battlefield', { who, card })
     case 'sound':

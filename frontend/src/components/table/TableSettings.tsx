@@ -89,6 +89,22 @@ export default function TableSettingsDialog({
                 checked={s.compactHand}
                 onChange={(v) => updateTableSettings({ compactHand: v })}
               />
+              <Choice<0 | 1 | 2 | 3>
+                label={t('Grid to snap cards on your battlefield')}
+                value={s.gridSnap}
+                options={[
+                  [0, t('Off')],
+                  [1, t('Small')],
+                  [2, t('Medium')],
+                  [3, t('Large')],
+                ]}
+                onChange={(v) => updateTableSettings({ gridSnap: v })}
+              />
+              <Toggle
+                label={t('Show the turn each card arrived where it is (battlefield, graveyard, exile)')}
+                checked={s.showSince}
+                onChange={(v) => updateTableSettings({ showSince: v })}
+              />
               <Toggle
                 label={t('Show symbols next to cards (flying, deathtouch…)')}
                 checked={s.showSymbols}
@@ -162,6 +178,11 @@ export default function TableSettingsDialog({
                 label={t('Remind me of upkeep, combat and end step triggers of my cards')}
                 checked={s.triggerReminders}
                 onChange={(v) => updateTableSettings({ triggerReminders: v })}
+              />
+              <Toggle
+                label={t('Costs on the cards in your hand: dim the ones you can’t pay and pay with one click')}
+                checked={s.handCosts}
+                onChange={(v) => updateTableSettings({ handCosts: v })}
               />
               <Toggle
                 label={t('Mana counter on the battlefield (goes up when you tap lands and other mana sources)')}

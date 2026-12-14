@@ -77,6 +77,20 @@ cliente → servidor
   {"type": "ink", "board": <user_id do campo>, "id": "<traço>", "pts": [[x, y], ...], "done": false}
       (caneta: pedaços do traço enquanto ele é desenhado, em coordenadas do campo de 0 a 1; não fica
       na mesa, só vai para quem está conectado, como {"type": "ink", "by": <user_id>, "seat": n, ...})
+  {"type": "react", "sticker": "<nome>" | "emoji": "<emoji>", "card": "<carta>" | null}
+      (reação: sticker do Upkeeper ou emoji para a mesa toda, ou em cima de uma carta do campo; não fica
+      na mesa, vai para quem está conectado como {"type": "react", "by", "seat", "sticker"|"emoji", "card"})
+  {"type": "clone", "card", "n": 1..10}  (várias cópias de uma vez)
+  {"type": "sort_hand", "by": "type"|"color"|"cost"}   {"type": "pay", "card"}  (paga o custo: mana em
+      aberto e vira as fontes certas)
+  {"type": "reveal_next"}  (vira a carta do topo para as reveladas, uma a uma: cascata, descobrir)
+  {"type": "reveal_bottom"}  (as reveladas que sobraram vão para o fundo em ordem aleatória)
+  {"type": "request_library", "player": <id>, "to": "up"|"down"|"battlefield", "n": 4 | null}
+  {"type": "answer_library", "from": <id de quem pediu>, "accept": true}  (quem pediu, com o próprio id, desiste)
+  {"type": "library_cards"}  (depois do "sim": as cartas que dá para escolher, só para quem pediu,
+      como {"type": "library_cards", "owner", "cards"})   {"type": "take_library", "card"}
+  {"type": "box_add", "x", "y", "w", "h", "label"}   {"type": "box_set", "box", "x"?, "y"?, "w"?, "h"?, "label"?, "n"?}
+  {"type": "box_remove", "box"}  (caixas no seu campo, em frações do campo, com nome e marcador)
   {"type": "abandon"} (sai de vez: o lugar fica livre; a resposta é {"type": "abandoned"} e a conexão fecha)
   Qualquer ação pode levar "cid" (número crescente do cliente); o estado volta com "ack".
 servidor → cliente
@@ -123,6 +137,12 @@ AUTH_TIMEOUT = 10  # segundos para mandar o token depois de conectar
 MAX_MESSAGE = 64 * 1024
 RATE, BURST = 15.0, 45.0
 INK_RATE, INK_BURST = 25.0, 50.0
+REACT_RATE, REACT_BURST = 0.6, 4.0  # reações: umas poucas seguidas, depois uma a cada ~2 s
+# Reações: os stickers do Upkeeper (frontend/public/img/stickers) e os emojis da lista
+STICKERS = {
+    "happy", "celebrate", "trophy", "smug", "thinking", "wait", "surprised", "oops", "you", "sad", "angry", "sleepy",
+}  # fmt: skip
+REACT_EMOJI = {"👍", "👏", "😂", "😮", "😱", "😭", "😡", "🤔", "🔥", "💀", "❤️", "🎉", "👀", "🙏", "🤝", "⚔️"}
 # Ação em várias cartas de uma vez ("each"): as que valem para cada carta e o máximo de cartas
 EACH_KINDS = {
     "counter", "stat", "toggle_stats", "clone", "shake", "invert", "highlight", "lock", "face_down", "flip", "note", "symbol",
@@ -202,6 +222,8 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
     refilled = 0.0
     ink_tokens = INK_BURST  # caneta: balde à parte (manda pedaços do traço várias vezes por segundo)
     ink_refilled = 0.0
+    react_tokens = REACT_BURST  # reações: balde à parte, mais apertado
+    react_refilled = 0.0
     throttled = 0
     throttle_since = 0.0
     warned = 0.0
@@ -297,6 +319,9 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         if kind == "ink":
             await self.ink(content)
             return
+        if kind == "react":
+            await self.react(content)
+            return
         if not self._allow():
             now = asyncio.get_running_loop().time()
             if now - self.throttle_since > 10:
@@ -354,6 +379,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                 self.table.sync_teams(lives, adopt=self.uid if kind in ("load_deck", "restart") else None)
             if not quiet:
                 self.table.prune_marks()  # marcadores e notas de quem saiu do cemitério/exílio
+                self.table.stamp_zones()  # em que turno cada carta chegou onde está
             # Conquistas antes da foto do desfazer: elas mexem no lugar (menor vida...) e, depois
             # da foto, o desfazer achava que outra ação tinha mexido nele ("undo_conflict")
             if not quiet and not (kind == "peek" and content.get("quiet")):
@@ -492,7 +518,34 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                 helper=msg.get("helper") is True,
             )
         elif kind == "clone":
-            t.clone(uid, str(msg.get("card")))
+            t.clone(uid, str(msg.get("card")), n=_int(msg.get("n"), 1))
+        elif kind == "sort_hand":
+            t.sort_hand(uid, msg.get("by"))
+        elif kind == "pay":
+            t.pay(uid, msg.get("card"))
+        elif kind == "reveal_next":
+            t.reveal_next(uid)
+        elif kind == "reveal_bottom":
+            t.reveal_bottom(uid)
+        elif kind == "request_library":
+            n = msg.get("n")
+            t.request_library(uid, _int(msg.get("player")), msg.get("to"), None if n is None else _int(n, 0))
+        elif kind == "answer_library":
+            t.answer_library(uid, _int(msg.get("from")), msg.get("accept") is True)
+        elif kind == "library_cards":
+            owner, cards = t.library_cards(uid)
+            await self.send_json({"type": "library_cards", "owner": owner, "cards": cards})
+            return True
+        elif kind == "take_library":
+            t.take_library(uid, msg.get("card"))
+        elif kind == "box_add":
+            t.box_add(uid, msg.get("x"), msg.get("y"), msg.get("w"), msg.get("h"), msg.get("label"))
+        elif kind == "box_set":
+            n = msg.get("n")
+            t.box_set(uid, msg.get("box"), msg.get("x"), msg.get("y"), msg.get("w"), msg.get("h"), msg.get("label"),
+                      None if n is None else _int(n, 0))
+        elif kind == "box_remove":
+            t.box_remove(uid, msg.get("box"))
         elif kind == "roll":
             t.roll(uid, _int(msg.get("sides"), 0))
         elif kind == "chat":
@@ -685,6 +738,42 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                 error = err
         if not done and error:
             raise error
+
+    async def react(self, msg: dict) -> None:
+        """
+        Reação (sticker do Upkeeper ou emoji) para a mesa toda ou em cima de uma carta do campo: vai
+        direto para quem está conectado, sem gravar nem contar como alteração. Só quem está sentado.
+        """
+        if self.spectator or not self.joined:
+            return
+        now = asyncio.get_running_loop().time()
+        self.react_tokens = min(REACT_BURST, self.react_tokens + (now - self.react_refilled) * REACT_RATE)
+        self.react_refilled = now
+        if self.react_tokens < 1:
+            return
+        sticker, emoji, card = msg.get("sticker"), msg.get("emoji"), msg.get("card")
+        seat = self.table.seat_of(self.uid)
+        if seat is None or (sticker not in STICKERS and emoji not in REACT_EMOJI):
+            return
+        if card is not None:
+            try:
+                self.table._on_field(card)
+            except state.ActionError:
+                return
+        self.react_tokens -= 1
+        await self.channel_layer.group_send(self.group, {
+            "type": "table.react",
+            "by": self.uid,
+            "seat": seat["seat"],
+            **({"sticker": sticker} if sticker in STICKERS else {"emoji": emoji}),
+            "card": card,
+            "at": round(now * 1000),
+        })
+
+    async def table_react(self, event):
+        if self.user is None:
+            return
+        await self.send_json({k: v for k, v in event.items() if k != "type"} | {"type": "react"})
 
     async def ink(self, msg: dict) -> None:
         """

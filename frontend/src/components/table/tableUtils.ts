@@ -158,6 +158,8 @@ type Ctx = {
   cardAction: (card: TableCard, index: number) => void
   /** Cartas selecionadas agora (lidas na hora: a lista muda sem redesenhar as cartas) */
   selected: () => string[]
+  /** Reação (sticker ou emoji) para a mesa toda (card null) ou em cima de uma carta do campo */
+  react: (r: { sticker?: string; emoji?: string; card: string | null }) => void
 }
 export const TableCtx = createContext<Ctx>({
   send: () => {},
@@ -171,6 +173,7 @@ export const TableCtx = createContext<Ctx>({
   toggleSelect: () => {},
   cardAction: () => {},
   selected: () => [],
+  react: () => {},
 })
 export const useTable = () => useContext(TableCtx)
 
@@ -190,6 +193,7 @@ export const zoneLabel = (t: (s: string) => string, z: string) =>
     exile: t('Exile'),
     command: t('Command zone'),
     facedown: t('Facedown pile'),
+    revealed: t('Revealed cards'),
   })[z] ?? z
 
 /** Força/resistência que a carta mostra no campo (já com os marcadores +1/+1 e -1/-1), ou null. */

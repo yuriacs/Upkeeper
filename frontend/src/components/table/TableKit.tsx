@@ -6,6 +6,7 @@ import {
   Check,
   ChevronRight,
   CirclePlus,
+  Coins,
   Copy,
   Crosshair,
   Eye,
@@ -24,6 +25,7 @@ import {
   RotateCw,
   Send,
   Shapes,
+  SmilePlus,
   Sparkles,
   StickyNote,
   Swords,
@@ -72,6 +74,7 @@ import {
 } from './tableUtils'
 import { isDragging, startCardDrag, useDropTarget, type DragCard, type DropPoint } from './drag'
 import { CardImg } from './CardImg'
+import { ReactionPicker } from './ReactionPicker'
 
 /*
  * Peças da mesa virtual: carta, verso, prévia ampliada, menu da carta e visualizador de zona.
@@ -170,6 +173,7 @@ function CardViewBase({
 }) {
   const t = useT()
   const { preview, openMenu, pickCard, toggleSelect, players, you } = useTable()
+  const { showSince } = useTableSettings()
   const field = isField(card) ? card : null
   const hidden = !card.image // virada para baixo e você não pode ver
   // Outra face da carta de duas faces só para você: L na mão, Shift+L no campo (backView.ts)
@@ -184,7 +188,9 @@ function CardViewBase({
   const look = sleeveLook(hidden ? players.find((p) => p.id === ownerId) : null)
   const menu = (e: MouseEvent) => {
     // Cartas do campo: menu para qualquer jogador. Nas outras zonas, só o dono.
-    if (!mine && zone !== 'battlefield') return
+    // Carta emprestada (pegou do grimório de outro jogador): só quem pegou mexe nela
+    const lentToYou = card.lent === you
+    if (!mine && !lentToYou && zone !== 'battlefield') return
     e.preventDefault()
     openMenu({ card, zone, tapped, tax, x: e.clientX, y: e.clientY })
   }
@@ -196,7 +202,7 @@ function CardViewBase({
       draggable={false}
       onDragStart={(e) => e.preventDefault()}
       onPointerDown={
-        mine && !field?.locked
+        (mine || card.lent === you) && !field?.locked
           ? (e) =>
               startCardDrag(e, { id: card.id, from: zone, attach: card.attach ?? null, name: card.name }, () =>
                 onHover ? onHover(null) : preview(null),
@@ -231,7 +237,7 @@ function CardViewBase({
           : field?.highlight
             ? 'shadow-[0_0_0_2px_#facc15,0_0_16px_rgba(250,204,21,0.65)]'
             : 'shadow-md shadow-black/50'
-      } ${mine && !field?.locked ? `cursor-grab active:cursor-grabbing ${zone === 'battlefield' ? 'touch-none' : ''}` : ''} ${className}`}
+      } ${(mine || card.lent === you) && !field?.locked ? `cursor-grab active:cursor-grabbing ${zone === 'battlefield' ? 'touch-none' : ''}` : ''} ${className}`}
     >
       {hidden ? (
         <div
@@ -265,6 +271,7 @@ function CardViewBase({
       ) : (
         (card.note || card.counters) && <PileBadges card={card} small={width < 60} />
       )}
+      {showSince && !!card.since && zone !== 'hand' && !hidden && <SinceBadge turn={card.since} small={width < 60} />}
     </div>
   )
 }
@@ -276,7 +283,7 @@ function CardViewBase({
 const fieldKey = (c: TableCard | FieldCard) =>
   isField(c)
     ? JSON.stringify({ ...c, x: 0, y: 0 })
-    : c.image + c.name + (c.counters ? JSON.stringify(c.counters) : '') + (c.note ?? '')
+    : c.image + c.name + (c.counters ? JSON.stringify(c.counters) : '') + (c.note ?? '') + (c.since ?? '') + (c.lent ?? '')
 export const CardView = memo(CardViewBase, (a, b) => {
   // Mesmo objeto (o delta do servidor preserva as cartas que não mudaram): só confere o resto
   if (a.card !== b.card && (a.card.id !== b.card.id || fieldKey(a.card) !== fieldKey(b.card))) return false
@@ -285,6 +292,22 @@ export const CardView = memo(CardViewBase, (a, b) => {
   if (a.onHover !== b.onHover || a.selected !== b.selected) return false
   return (a.onDoubleClick === undefined) === (b.onDoubleClick === undefined)
 })
+
+/** Turno em que a carta chegou onde está (campo, cemitério, exílio), no canto de baixo à esquerda */
+function SinceBadge({ turn, small }: { turn: number; small: boolean }) {
+  const t = useT()
+  return (
+    <span
+      title={t('Arrived here on turn {n}', { n: turn })}
+      aria-label={t('Arrived here on turn {n}', { n: turn })}
+      className={`pointer-events-none absolute bottom-[3%] left-[3%] rounded bg-ink/80 leading-none font-semibold text-parchment/75 ring-1 ring-parchment/25 ${
+        small ? 'px-0.5 py-px text-[0.45rem]' : 'px-1 py-0.5 text-[0.55rem]'
+      }`}
+    >
+      {t('T{n}', { n: turn })}
+    </span>
+  )
+}
 
 /** Marcadores, ficha, imposto, nota, símbolo e travas desenhados por cima da carta no campo. */
 function CardBadges({ card, tax, small }: { card: FieldCard; tax?: number; small: boolean }) {
@@ -738,7 +761,7 @@ const counterKinds = (card: FieldCard): string[] => {
   return [...base, ...Object.keys(card.counters).filter((k) => !base.includes(k))]
 }
 
-type Sub = 'counters' | 'symbol' | 'send' | 'control' | 'note' | null
+type Sub = 'counters' | 'symbol' | 'send' | 'control' | 'note' | 'react' | null
 
 /**
  * Menu da carta (botão direito, ou clique na mão). No campo vale para qualquer carta, sua ou de
@@ -878,8 +901,9 @@ export function CardMenu({
   selection?: string[]
 }) {
   const t = useT()
-  const { send, players, startPick, you } = useTable()
+  const { send, players, startPick, you, react } = useTable()
   const [sub, setSub] = useState<Sub>(null)
+  const [cloneN, setCloneN] = useState(1)
   // A nota fica aberta mesmo passando o mouse por outras linhas (e já abre pelo atalho N)
   const [noteOpen, setNoteOpen] = useState(target.sub === 'note')
   const [note, setNote] = useState(() => (isField(target.card) ? (target.card.note ?? '') : ''))
@@ -945,15 +969,37 @@ export function CardMenu({
     [zoneLabel(t, 'facedown'), Layers, () => move('facedown')],
   ]
 
+  // Carta do exílio de outro jogador que ele te deixou pegar do grimório: você só pode jogá-la
+  if (!field && card.lent === you && zone === 'exile') {
+    return (
+      <div role="menu" style={{ left, top, width }} {...stop} className={shell}>
+        {header}
+        <button role="menuitem" onClick={run(() => move('battlefield'))} className={row}>
+          <Send className="h-4 w-4 shrink-0 text-parchment/50" aria-hidden />
+          {t('Play it (to your battlefield)')}
+        </button>
+      </div>
+    )
+  }
+
   if (!field) {
     const options: [string, LucideIcon, () => void][] = [
+      ...(zone === 'hand' && card.cost
+        ? ([[t('Pay the cost ({cost})', { cost: card.cost }), Coins, () => send({ type: 'pay', card: id })]] as [
+            string,
+            LucideIcon,
+            () => void,
+          ][])
+        : []),
       ...(zone === 'hand' && card.back
         ? ([[t('See the other face (only you)'), Repeat2, () => toggleBackView(id)]] as [string, LucideIcon, () => void][])
         : []),
       ...(zone !== 'library' && zone !== 'facedown'
         ? ([[t('Cast (put on the stack)'), Layers, () => send({ type: 'cast', card: id })]] as [string, LucideIcon, () => void][])
         : []),
-      [t('Reveal to everyone'), Sparkles, () => send({ type: 'reveal', card: id })],
+      ...(zone !== 'revealed'
+        ? ([[t('Reveal to everyone'), Sparkles, () => send({ type: 'reveal', card: id })]] as [string, LucideIcon, () => void][])
+        : []),
       ...(zone !== 'battlefield'
         ? ([
             [
@@ -1277,6 +1323,10 @@ export function CardMenu({
         {card.name && !field.token && !field.helper && item(t('Official rulings'), BookOpen, () => openRulings(card.name), 'Q')}
         {field.slot != null && field.owner === you && !field.controller &&
           item(t('Cast (put on the stack)'), Layers, () => send({ type: 'cast', card: id }))}
+        {field.slot != null && field.owner === you && !field.controller && field.cost &&
+          item(t('Pay the cost ({cost})', { cost: field.cost + (target.tax ? ` +${target.tax * 2}` : '') }), Coins, () =>
+            send({ type: 'pay', card: id }),
+          )}
         {!field.helper && item(t('Put an ability on the stack'), Zap, () => send({ type: 'ability', card: id, text: '' }), '⇧Space')}
         {/* Quem controla dá o controle; os outros pedem (quem controla aceita ou recusa) */}
         {!canEdit && item(t('Request control'), Hand, () => send({ type: 'request_control', card: id }))}
@@ -1303,7 +1353,41 @@ export function CardMenu({
               )),
             ),
           )}
-        {item(t('Clone card (token)'), Copy, () => act({ type: 'clone' }), 'K')}
+        <div className="flex items-center" onMouseEnter={() => setSub(null)}>
+          <button
+            role="menuitem"
+            onClick={run(() => act(cloneN > 1 ? { type: 'clone', n: cloneN } : { type: 'clone' }))}
+            className={`${row} min-w-0 flex-1`}
+          >
+            <Copy className="h-4 w-4 shrink-0 text-parchment/50" aria-hidden />
+            <span className="truncate">{cloneN > 1 ? t('Clone ×{n} (tokens)', { n: cloneN }) : t('Clone card (token)')}</span>
+            {cloneN === 1 && <kbd className={kbd}>K</kbd>}
+          </button>
+          <input
+            type="number"
+            min={1}
+            max={10}
+            value={cloneN}
+            onChange={(e) => setCloneN(Math.max(1, Math.min(10, Math.trunc(Number(e.target.value)) || 1)))}
+            aria-label={t('How many copies (up to 10)')}
+            title={t('How many copies (up to 10)')}
+            className="mr-3 w-11 shrink-0 rounded border border-line bg-ink px-1 py-0.5 text-center text-xs focus:border-gold focus:outline-none"
+          />
+        </div>
+        {opener(
+          'react',
+          t('React on this card'),
+          SmilePlus,
+          subPanel(
+            'react',
+            <ReactionPicker
+              onPick={(r) => {
+                react({ ...r, card: id })
+                onClose()
+              }}
+            />,
+          ),
+        )}
         {item(t('Target…'), Crosshair, () => startPick('target', card), 'O')}
         {field.attached_to
           ? item(t('Detach'), Unlink2, () => send({ type: 'attach', card: id, to: null }))
@@ -1625,6 +1709,7 @@ export function LibraryMenu({
   onClose,
   onPeek,
   onPickDeck,
+  onAskLibrary,
 }: {
   x: number
   y: number
@@ -1632,6 +1717,8 @@ export function LibraryMenu({
   onClose: () => void
   onPeek: (n: number | null) => void
   onPickDeck: () => void
+  /** Pedir uma carta do grimório de um oponente (só com oponentes na mesa) */
+  onAskLibrary?: () => void
 }) {
   const t = useT()
   const { send } = useTable()
@@ -1782,6 +1869,7 @@ export function LibraryMenu({
         {confirmScoop ? t('Click again: all your cards go back to the library') : t('Scoop deck')}
       </button>
       {plain(t('Change deck'), onPickDeck)}
+      {onAskLibrary && plain(t('Take from an opponent’s library…'), onAskLibrary)}
       {line}
       {opener(
         'more',
@@ -1807,6 +1895,7 @@ export function LibraryMenu({
         <kbd className="rounded border border-line px-1 text-[0.6rem] leading-4 text-parchment/50">T</kbd>
       </button>
       {numbered('walk', t('Reveal from top'), (n) => send({ type: 'reveal_top', n }))}
+      {plain(t('Reveal until found (cascade, discover)'), () => send({ type: 'reveal_next' }), undefined, empty)}
       {numbered('scry', t('Scry'), (n) => onPeek(n), 'G')}
       {plain(t('Find card'), () => onPeek(null), 'F', empty)}
       {line}

@@ -10,10 +10,12 @@ import { type FieldCard, type TableCard, type TablePlayer, type ZoneName } from 
 import { ordinal, useI18n, useT } from '../../lib/i18n'
 import { isUploadedImage } from '../../lib/moderation'
 import SupporterBadge, { FounderBadge } from '../SupporterBadge'
-import { Avatar, ManaBox, PerkImageReport } from './PlayerPanel'
+import { Avatar, LifeNumber, ManaBox, PerkImageReport } from './PlayerPanel'
 import { CMD_LABEL, CMD_PAD, CMD_STAT, REF_BOARD, SEAT_TINT, SMALL_MIN, clamp01 } from './tableLook'
 import { CardImg } from './CardImg'
 import { InkLayer } from './InkLayer'
+import { FieldBoxes } from './FieldBoxes'
+import { arrangeBox, boxAt, cardsIn } from './boxLayout'
 
 /** Campo de um jogador: as cartas ficam onde o dono soltou (posição em fração do campo). */
 /**
@@ -107,25 +109,30 @@ function BoardBase({
     window.addEventListener('mouseup', up)
   }
   const large = size === 'large'
-  const { boardScale, reduceMotion, showSymbols, showBoardNames, showPlaymats, manaCounter } = useTableSettings()
+  const { boardScale, reduceMotion, showSymbols, showBoardNames, showPlaymats, manaCounter, gridSnap } = useTableSettings()
   // Oponente: cemitério (e exílio) em pilhas no canto do campo, com a carta de cima à mostra
   const piles = !facing && !!player?.deck
   const pileW = large ? 58 : 42
   // Campo pequeno (destaque, todos iguais): as posições são frações do campo de quem jogou, então a
   // carta encolhe na mesma proporção do campo, para não ficarem umas em cima das outras
   const [area, setArea] = useState<{ w: number; h: number } | null>(null)
+  // (o tamanho da camada também serve à grade e às caixas, nos dois tamanhos de campo)
   useEffect(() => {
     const el = layer.current
-    if (!el || large) return
+    if (!el) return
     const ro = new ResizeObserver(([e]) => setArea({ w: e.contentRect.width, h: e.contentRect.height }))
     ro.observe(el)
     return () => ro.disconnect()
-  }, [large])
+  }, [])
   const fit = !large && area ? Math.min(area.w / REF_BOARD.w, area.h / REF_BOARD.h) : 1
   const w = large
     ? Math.round(BOARD_CARD.large * boardScale)
     : Math.round(Math.max(SMALL_MIN, Math.min(BOARD_CARD.small, BOARD_CARD.large * fit) * boardScale))
   const h = w * CARD_RATIO
+  const sizes = area ? { W: area.w, H: area.h, w, h } : null
+  const boxes = player?.boxes ?? []
+  // Grade para encaixar as cartas (só no seu campo): pequena, média ou grande, pela largura da carta
+  const cell = mine && gridSnap ? Math.max(8, Math.round(w * [0, 0.25, 0.5, 1][gridSnap])) : 0
   // Cartas presas (equipamentos, auras) aparecem atrás da carta em que estão, um pouco deslocadas
   const field = player?.battlefield ?? []
   const ids = new Set(field.map((c) => c.id))
@@ -231,8 +238,14 @@ function BoardBase({
         // Posição relativa à camada das cartas (abaixo da faixa do nome, sem a coluna das pilhas)
         const r = (layer.current ?? e.currentTarget).getBoundingClientRect()
         const scale = w / dragInfo.w
-        const x = clamp01((e.clientX - dragInfo.dx * scale - r.left) / Math.max(1, r.width - w))
-        const y = clamp01((e.clientY - dragInfo.dy * scale - r.top) / Math.max(1, r.height - h))
+        let x = clamp01((e.clientX - dragInfo.dx * scale - r.left) / Math.max(1, r.width - w))
+        let y = clamp01((e.clientY - dragInfo.dy * scale - r.top) / Math.max(1, r.height - h))
+        // Grade ligada: o canto da carta vai para o ponto da grade mais perto
+        if (cell) {
+          const snap = (v: number, span: number) => clamp01((Math.round((v * span) / cell) * cell) / Math.max(1, span))
+          x = snap(x, r.width - w)
+          y = snap(y, r.height - h)
+        }
         // Arrastou uma carta selecionada: o grupo todo anda junto
         const dragged = field.find((c) => c.id === card.id)
         if (dragged && selection.has(card.id) && selection.size > 1) {
@@ -255,12 +268,21 @@ function BoardBase({
           return
         }
         // Solto no quadro da zona do comandante: o comandante vai para a vaga dele
-        send({ type: 'move', card: card.id, to: 'battlefield', x, y, ...(inBox(e) ? { slot: true } : {}) })
+        const toSlot = inBox(e)
+        send({ type: 'move', card: card.id, to: 'battlefield', x, y, ...(toSlot ? { slot: true } : {}) })
+        // Solto dentro de uma caixa: as cartas dela se arrumam (a que chegou entra na ordem pelo ponto)
+        const inside = !toSlot && sizes && !card.attach ? boxAt(boxes, { x, y }, sizes) : null
+        if (inside && sizes) {
+          const others = cardsIn(inside, field, sizes, you).filter((c) => c.id !== card.id)
+          send({ type: 'place_many', places: arrangeBox(inside, [...others, { id: card.id, x, y }], sizes) })
+        }
         // Equipamento/aura que acabou de entrar: pede a carta onde prender (Esc deixa solta)
         if (card.attach && card.from !== 'battlefield')
           startPick('attach', { id: card.id, name: card.name ?? '', image: '', back: '' })
       }}
       onMouseDown={startMarquee}
+      // As reações para a mesa toda aparecem no meio do campo de quem reagiu (Reactions.tsx)
+      data-board-seat={seat}
       // Clicar no campo (o seu ou o de outro jogador) mostra as zonas dele ao lado da mão e,
       // no split, traz o campo para o foco. Também limpa a seleção.
       onClick={() => {
@@ -323,7 +345,7 @@ function BoardBase({
               </span>
             )}
             {player.out != null && <OutBadge place={player.out} />}
-            <span className="font-semibold">{player.life}</span>
+            <LifeNumber life={player.life} flash={!mine} className="font-semibold" label={t('Life')} />
             {player.deck && (
               <span className="hidden sm:inline" title={t('Hand') + ' · ' + t('Library')}>
                 ✋ {player.counts.hand} · ▤ {player.counts.library}
@@ -402,6 +424,21 @@ function BoardBase({
         className={`absolute bottom-0 left-0 ${large ? 'top-11' : 'top-8'}`}
         style={{ right: piles ? pileW + 16 : 0 }}
       >
+        {/* Grade (a sua, ligada nas configurações): linhas bem fracas onde as cartas encaixam */}
+        {cell > 0 && (
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)',
+              backgroundSize: `${cell}px ${cell}px`,
+            }}
+          />
+        )}
+        {player && (
+          <FieldBoxes boxes={boxes} field={field} size={sizes} mine={mine} facing={facing} you={you} send={send} />
+        )}
         {player?.deck && (
           <div
             ref={cmdBox}
