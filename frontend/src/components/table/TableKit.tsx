@@ -36,7 +36,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react'
-import { memo, useEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactNode } from 'react'
 import type {
   DrawTarget,
   EachAction,
@@ -924,6 +924,17 @@ export function CardMenu({
   const [custom, setCustom] = useState('')
   const [customN, setCustomN] = useState(1)
   const saved = useSavedCounters()
+  const boxRef = useRef<HTMLDivElement>(null)
+  const [fit, setFit] = useState<{ top: number; max?: number } | null>(null)
+  useLayoutEffect(() => {
+    const el = boxRef.current
+    if (!el) return
+    // offsetHeight: sem contar os submenus abertos ao lado (com rolagem, a altura do conteúdo)
+    const h = el.style.maxHeight ? el.scrollHeight : el.offsetHeight
+    const room = window.innerHeight - 16
+    const next = h > room ? { top: 8, max: room } : { top: Math.max(8, Math.min(target.y, window.innerHeight - h - 8)) }
+    setFit((cur) => (cur && cur.top === next.top && cur.max === next.max ? cur : next))
+  }, [target.x, target.y, target.card.id, noteOpen])
   useEffect(() => {
     const close = () => onClose()
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -955,10 +966,13 @@ export function CardMenu({
   const left = Math.max(8, Math.min(target.x, window.innerWidth - width - 8))
   const flyLeft = left + width * 2 + 16 > window.innerWidth
   const pile = zone === 'graveyard' || zone === 'exile'
-  const top = Math.max(
+  const guess = Math.max(
     8,
     Math.min(target.y, window.innerHeight - (field ? 560 : pile ? 560 : 340) - (card.acts?.length ?? 0) * 44),
   )
+  // Depois de desenhar, a altura de verdade: o menu sobe até caber; mais alto que a tela, rola por dentro
+  const top = fit?.top ?? guess
+  const fitStyle = fit?.max ? { maxHeight: fit.max, overflowY: 'auto' as const } : undefined
   const shell = 'fixed z-50 rounded-lg border border-line bg-surface py-1 text-sm shadow-2xl shadow-black/70'
   const row = 'flex w-full items-center gap-2.5 px-3 py-1.5 text-left transition hover:bg-parchment/10 hover:text-gold'
   const kbd = 'ml-auto rounded border border-line px-1 text-[0.6rem] leading-4 text-parchment/50'
@@ -986,7 +1000,7 @@ export function CardMenu({
   // Carta do exílio de outro jogador que ele te deixou pegar do grimório: você só pode jogá-la
   if (!field && card.lent === you && zone === 'exile') {
     return (
-      <div role="menu" style={{ left, top, width }} {...stop} className={shell}>
+      <div ref={boxRef} role="menu" style={{ left, top, width, ...fitStyle }} {...stop} className={shell}>
         {header}
         <button role="menuitem" onClick={run(() => move('battlefield'))} className={row}>
           <Send className="h-4 w-4 shrink-0 text-parchment/50" aria-hidden />
@@ -1039,7 +1053,7 @@ export function CardMenu({
         : []),
     ]
     return (
-      <div role="menu" style={{ left, top, width }} {...stop} className={shell}>
+      <div ref={boxRef} role="menu" style={{ left, top, width, ...fitStyle }} {...stop} className={shell}>
         {header}
         {/* Mágica na mão, no cemitério ou no exílio (flashback, foretell...): os atalhos dela (ao usar o
             último, ela vai para o cemitério) */}
@@ -1097,7 +1111,7 @@ export function CardMenu({
   )
 
   return (
-    <div role="menu" style={{ left, top, width }} {...stop} className={shell}>
+    <div ref={boxRef} role="menu" style={{ left, top, width, ...fitStyle }} {...stop} className={shell}>
       {header}
       {/* Ações rápidas em ícones */}
       <div className="flex items-center gap-1 border-b border-line px-2 py-1.5">
@@ -1145,6 +1159,44 @@ export function CardMenu({
           tipSide="bottom"
           onClick={run(() => act({ type: 'highlight' }))}
         />
+        {/* Ações curtas também em ícone (o menu ficava mais alto que a tela) */}
+        <IconButton
+          size="sm"
+          icon={EyeOff}
+          label={field.face_down ? t('Turn face up') : t('Turn face down')}
+          hotkey="J"
+          active={field.face_down}
+          tipSide="bottom"
+          onClick={run(() => act({ type: 'face_down' }))}
+        />
+        {!field.helper && (
+          <IconButton
+            size="sm"
+            icon={Zap}
+            label={t('Put an ability on the stack')}
+            hotkey="Shift+Space"
+            tipSide="bottom"
+            onClick={run(() => send({ type: 'ability', card: id, text: '' }))}
+          />
+        )}
+        <IconButton
+          size="sm"
+          icon={Crosshair}
+          label={t('Target…')}
+          hotkey="O"
+          tipSide="bottom"
+          onClick={run(() => startPick('target', card))}
+        />
+        {card.name && !field.token && !field.helper && (
+          <IconButton
+            size="sm"
+            icon={BookOpen}
+            label={t('Official rulings')}
+            hotkey="Q"
+            tipSide="bottom"
+            onClick={run(() => openRulings(card.name))}
+          />
+        )}
       </div>
 
       {canEdit && !field.face_down && <ShortcutRows card={field} row={row} onDone={onClose} />}
@@ -1333,16 +1385,9 @@ export function CardMenu({
       </div>
 
       <div className="border-t border-line py-1">
-        {item(
-          field.face_down ? t('Turn face up') : t('Turn face down'),
-          EyeOff,
-          () => act({ type: 'face_down' }),
-          'J',
-        )}
         {card.back && !field.face_down && item(t('Other face'), Repeat2, () => act({ type: 'flip' }), 'L')}
         {card.back && !field.face_down &&
           item(t('Peek at the other face (only you)'), Eye, () => toggleBackView(peekKey(id, 'battlefield', field.flipped)), '⇧L')}
-        {card.name && !field.token && !field.helper && item(t('Official rulings'), BookOpen, () => openRulings(card.name), 'Q')}
         {!!card.since && !field.face_down && !sinceAll &&
           item(hasSinceBadge(id) ? t('Hide the turn it arrived') : t('Show the turn it arrived'), History, () => toggleSinceBadge(id))}
         {field.slot != null && field.owner === you && !field.controller &&
@@ -1351,7 +1396,6 @@ export function CardMenu({
           item(t('Pay the cost ({cost})', { cost: field.cost + (target.tax ? ` +${target.tax * 2}` : '') }), Coins, () =>
             send({ type: 'pay', card: id }),
           )}
-        {!field.helper && item(t('Put an ability on the stack'), Zap, () => send({ type: 'ability', card: id, text: '' }), '⇧Space')}
         {/* Quem controla dá o controle; os outros pedem (quem controla aceita ou recusa) */}
         {!canEdit && item(t('Request control'), Hand, () => send({ type: 'request_control', card: id }))}
         {canEdit &&
@@ -1412,7 +1456,6 @@ export function CardMenu({
             />,
           ),
         )}
-        {item(t('Target…'), Crosshair, () => startPick('target', card), 'O')}
         {field.attached_to
           ? item(t('Detach'), Unlink2, () => send({ type: 'attach', card: id, to: null }))
           : item(
