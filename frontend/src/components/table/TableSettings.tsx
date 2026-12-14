@@ -100,6 +100,13 @@ export default function TableSettingsDialog({
                 ]}
                 onChange={(v) => updateTableSettings({ gridSnap: v })}
               />
+              {s.gridSnap > 0 && (
+                <Toggle
+                  label={t('Show the grid lines (off: cards still snap, the grid is just invisible)')}
+                  checked={s.gridVisible}
+                  onChange={(v) => updateTableSettings({ gridVisible: v })}
+                />
+              )}
               <Toggle
                 label={t('Turn badge (T3) on every card: the turn it arrived where it is. Off: only on the cards you pick in the card menu')}
                 checked={s.showSince}

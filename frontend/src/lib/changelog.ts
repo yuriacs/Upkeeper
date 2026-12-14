@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'The battlefield grid can be invisible: in the table settings, turn off “Show the grid lines” and your cards still snap into place, without the lines on the screen.',
+        pt: 'A grade do campo pode ficar invisível: nas configurações da mesa, desligue “Mostrar as linhas da grade” e as cartas continuam encaixando, sem as linhas na tela.',
+      },
+      {
+        tag: 'table',
         en: 'Whispers at the table: next to the chat box, pick a player instead of “Everyone” and only that player sees the message (a lock marks it in the chat). The chat also shows who is typing, and “… is whispering to you” only to whoever is getting the whisper.',
         pt: 'Cochicho na mesa: ao lado do campo do chat, escolha um jogador no lugar de “Todos” e só ele vê a mensagem (um cadeado marca no chat). O chat também mostra quem está digitando, e “… está cochichando com você” só para quem vai receber.',
       },

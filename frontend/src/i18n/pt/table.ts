@@ -1260,4 +1260,5 @@ export const table: Record<string, string> = {
   'Costs on the cards in your hand: dim the ones you can’t pay and the “Pay the cost” option. Off: as it was before': 'Custo nas cartas da mão: apaga as que você não consegue pagar e mostra a opção “Pagar o custo”. Desligado: como era antes',
   'Show the turn it arrived': 'Mostrar o turno em que chegou',
   'Hide the turn it arrived': 'Esconder o turno em que chegou',
+  'Show the grid lines (off: cards still snap, the grid is just invisible)': 'Mostrar as linhas da grade (desligado: as cartas continuam encaixando, só a grade fica invisível)',
 }

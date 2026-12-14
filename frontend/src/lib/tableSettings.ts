@@ -43,6 +43,8 @@ export type TableSettings = {
   soundboardVolume: number
   /** Grade para encaixar as cartas ao soltar no seu campo: 0 desligada, 1 pequena, 2 média, 3 grande */
   gridSnap: 0 | 1 | 2 | 3
+  /** Linhas da grade à mostra (desligado: as cartas continuam encaixando, só a grade some) */
+  gridVisible: boolean
   /** Custo na carta da mão, as que a sua mana não paga apagadas e o "Pagar o custo" (desligado: como era antes) */
   handCosts: boolean
   /** Turno em que a carta chegou ao campo (ou ao cemitério, exílio) num canto de todas as cartas.
@@ -70,6 +72,7 @@ export const DEFAULT_SETTINGS: TableSettings = {
   soundboardMuted: false,
   soundboardVolume: 0.6,
   gridSnap: 0,
+  gridVisible: true,
   handCosts: true,
   showSince: false,
 }

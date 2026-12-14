@@ -109,7 +109,7 @@ function BoardBase({
     window.addEventListener('mouseup', up)
   }
   const large = size === 'large'
-  const { boardScale, reduceMotion, showSymbols, showBoardNames, showPlaymats, manaCounter, gridSnap } = useTableSettings()
+  const { boardScale, reduceMotion, showSymbols, showBoardNames, showPlaymats, manaCounter, gridSnap, gridVisible } = useTableSettings()
   // Oponente: cemitério (e exílio) em pilhas no canto do campo, com a carta de cima à mostra
   const piles = !facing && !!player?.deck
   const pileW = large ? 58 : 42
@@ -425,7 +425,7 @@ function BoardBase({
         style={{ right: piles ? pileW + 16 : 0 }}
       >
         {/* Grade (a sua, ligada nas configurações): linhas bem fracas onde as cartas encaixam */}
-        {cell > 0 && (
+        {cell > 0 && gridVisible && (
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 opacity-[0.07]"
