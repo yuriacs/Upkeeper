@@ -18,6 +18,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-14',
     changes: [
       {
+        tag: 'fix',
+        en: 'The card menu fits the screen again: it moves up to show every option (like commander tax), scrolls on short screens, and turn face down, put an ability on the stack, target and official rulings became icons at the top.',
+        pt: 'O menu da carta voltou a caber na tela: ele sobe para mostrar todas as opções (como a taxa de comandante), rola em telas baixas, e virar para baixo, pôr habilidade na pilha, mirar e regras oficiais viraram ícones no topo.',
+      },
+      {
         tag: 'table',
         en: 'The battlefield grid can be invisible: in the table settings, turn off “Show the grid lines” and your cards still snap into place, without the lines on the screen.',
         pt: 'A grade do campo pode ficar invisível: nas configurações da mesa, desligue “Mostrar as linhas da grade” e as cartas continuam encaixando, sem as linhas na tela.',
