@@ -1,3 +1,4 @@
+import { CARD_RATIO } from './tableUtils'
 import { Droplet, Flame, Leaf, Moon } from 'lucide-react'
 import { type TablePlayer } from '../../hooks/useTableSocket'
 
@@ -43,3 +44,8 @@ export const SEAT_DOT = ['bg-gold', 'bg-sky-400', 'bg-emerald-400', 'bg-violet-4
 export const NO_PLAYERS: TablePlayer[] = []
 
 export const overlapFor = (n: number, width: number) => (n > 8 ? -Math.min(width * 0.55, (n - 8) * 6 + 16) : 4)
+
+/** Cartas da mão um pouco maiores no leque */
+export const FAN_SCALE = 1.2
+/** Altura da faixa da mão em leque: a carta do meio aparece quase inteira, as das pontas descem */
+export const fanHeight = (width: number) => Math.round(width * CARD_RATIO * 0.78)

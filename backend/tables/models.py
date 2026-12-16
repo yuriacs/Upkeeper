@@ -200,6 +200,20 @@ class GameReplayPlayer(models.Model):
         constraints = [models.UniqueConstraint(fields=["replay", "user"], name="unique_replay_player")]
 
 
+class CustomSymbols(models.Model):
+    """Símbolos próprios que a pessoa criou para marcar cartas (tables/symbols.py): lista de emoji e nome."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="custom_symbols")
+    items = models.JSONField("símbolos", default=list)
+
+    class Meta:
+        verbose_name = "símbolos próprios"
+        verbose_name_plural = "símbolos próprios"
+
+    def __str__(self):
+        return f"símbolos de {self.user_id}"
+
+
 class SoundClip(models.Model):
     """Um som do soundboard da mesa (tables/sounds.py). Só o admin envia, já recortado no navegador."""
 

@@ -23,6 +23,7 @@ import zlib
 from achievements.catalog import COUNTERS_NEEDED, CREATURES_NEEDED, SNAKE_EYES_ROLLS
 
 from . import card_actions
+from .symbols import parse as parse_symbol
 
 # Tamanhos de mesa que quem abre escolhe: 2 (um contra um), 4 ("3+": começa com quem estiver
 # sentado, até 4) ou 5. Mesa salva sem tamanho fica com DEFAULT_SEATS.
@@ -163,7 +164,8 @@ SYMBOLS = {
     "flying", "deathtouch", "lifelink", "trample", "vigilance", "first_strike", "double_strike", "haste",
     "hexproof", "indestructible", "menace", "reach",
 }  # fmt: skip
-MAX_SYMBOLS = len(SYMBOLS)  # todos cabem (o cliente quebra em colunas)
+MAX_CUSTOM_SYMBOLS = 8  # símbolos próprios (tables/symbols.py) numa carta
+MAX_SYMBOLS = len(SYMBOLS) + MAX_CUSTOM_SYMBOLS  # todos cabem (o cliente quebra em colunas)
 MAX_COUNTER_KINDS = 16
 PUBLIC_ZONES = {"battlefield", "graveyard", "exile", "command", "revealed"}
 PRIVATE_ZONES = {"hand", "facedown"}  # o dono vê, os outros só a quantidade
@@ -2672,14 +2674,17 @@ class Table:
         """Liga/desliga um símbolo na carta (vários ao mesmo tempo, ex.: voar + toque mortífero); None tira todos."""
         seat = self._require(user_id)
         owner, item = self._on_field(card_id)
-        if symbol is not None and symbol not in SYMBOLS:
-            raise ActionError("bad_symbol")
+        if symbol is not None and (not isinstance(symbol, str) or symbol not in SYMBOLS):
+            symbol = parse_symbol(symbol)  # símbolo próprio: emoji e nome de quem marcou
+            if symbol is None:
+                raise ActionError("bad_symbol")
         current = _symbols(item)
+        custom = [s for s in current if s not in SYMBOLS]
         if symbol is None:
             current = []
         elif symbol in current:
             current.remove(symbol)
-        elif len(current) >= MAX_SYMBOLS:
+        elif len(current) >= MAX_SYMBOLS or (symbol not in SYMBOLS and len(custom) >= MAX_CUSTOM_SYMBOLS):
             raise ActionError("too_many_symbols")
         else:
             current.append(symbol)

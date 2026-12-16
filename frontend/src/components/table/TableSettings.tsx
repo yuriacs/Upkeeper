@@ -84,10 +84,24 @@ export default function TableSettingsDialog({
                 shown={`${pct(s.handScale)} · ${handW}px`}
                 onChange={(v) => updateTableSettings({ handScale: v })}
               />
-              <Toggle
-                label={t('Compact hand: show only the top of the cards (they rise on hover)')}
-                checked={s.compactHand}
-                onChange={(v) => updateTableSettings({ compactHand: v })}
+              <Choice<'whole' | 'compact' | 'fan'>
+                label={t('Your hand (the cards rise on hover)')}
+                value={s.handFan ? 'fan' : s.compactHand ? 'compact' : 'whole'}
+                options={[
+                  ['whole', t('Whole cards')],
+                  ['compact', t('Compact: only the top')],
+                  ['fan', t('Fan')],
+                ]}
+                onChange={(v) => updateTableSettings(v === 'fan' ? { handFan: true } : { handFan: false, compactHand: v === 'compact' })}
+              />
+              <Choice<'up' | 'down'>
+                label={t('Attached cards (auras, equipment) peek out')}
+                value={s.attachSide}
+                options={[
+                  ['up', t('Above the card')],
+                  ['down', t('Below the card')],
+                ]}
+                onChange={(v) => updateTableSettings({ attachSide: v })}
               />
               <Choice<0 | 1 | 2 | 3>
                 label={t('Grid to snap cards on your battlefield')}

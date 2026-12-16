@@ -21,3 +21,10 @@ const randomIcon = (name: string, y: number, line: number) =>
   ])
 export const RandomTop = randomIcon('random-top', 7, 3)
 export const RandomBottom = randomIcon('random-bottom', 3, 21)
+
+/** Três cartas em leque: a mão num arco */
+export const FanIcon = createLucideIcon('hand-fan', [
+  ['rect', { x: '8.5', y: '4', width: '7', height: '11', rx: '1.2', key: 'mid' }],
+  ['path', { d: 'M8.5 6.2 4 7.6a1 1 0 0 0-.6 1.3l3 8.6a1 1 0 0 0 1.3.6l2.3-.8', key: 'left' }],
+  ['path', { d: 'm15.5 6.2 4.5 1.4a1 1 0 0 1 .6 1.3l-3 8.6a1 1 0 0 1-1.3.6l-2.3-.8', key: 'right' }],
+])

@@ -81,7 +81,7 @@ def export_account(user) -> dict:
     from pools.models import CardArt, FavoriteCard, OwnedPrecon, UserDeck
     from pools.services.card_art import art_url, token_arts
 
-    from tables.models import PlayerGameStats, PlayTime, PlayYear
+    from tables.models import CustomSymbols, PlayerGameStats, PlayTime, PlayYear
 
     from .avatar import avatar_url
 
@@ -108,6 +108,7 @@ def export_account(user) -> dict:
         ],
         "owned_precons": list(OwnedPrecon.objects.filter(user=user).values_list("deck__name", flat=True)),
         "favorite_cards": [str(i) for i in FavoriteCard.objects.filter(user=user).values_list("oracle_id", flat=True)],
+        "custom_symbols": CustomSymbols.objects.filter(user=user).values_list("items", flat=True).first() or [],
         "card_arts": [
             art_url(k) for k in CardArt.objects.filter(owner=user, kind=CardArt.ART).values_list("key", flat=True)
         ],

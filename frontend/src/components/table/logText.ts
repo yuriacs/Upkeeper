@@ -8,6 +8,7 @@ import { fmtClock } from '../../lib/duration'
 import { ordinal } from '../../lib/i18n'
 import { helperByName, helperLabel } from './helpers'
 import { ptText, typeName } from './cardActs'
+import { parseSymbol } from '../../lib/mySymbols'
 import { symbolLabel, zoneLabel } from './tableUtils'
 
 /** Avisos da mesa (turno, quem entrou ou saiu, votações, fim da partida): no registro ficam em azul */
@@ -320,7 +321,7 @@ export function logText(t: T, e: LogItem): string {
     case 'abandon_scheme':
       return t('{who} abandoned {card}', { who, card })
     case 'symbol':
-      return t('{who} marked {card}: {symbol}', { who, card, symbol: symbolLabel(t, e.text ?? '') })
+      return t('{who} marked {card}: {symbol}', { who, card, symbol: [parseSymbol(e.text ?? '')?.emoji, symbolLabel(t, e.text ?? '')].filter(Boolean).join(' ') })
     case 'face_down':
       return t('{who} turned {card} face down', { who, card })
     case 'face_up':

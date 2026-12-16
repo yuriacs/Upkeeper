@@ -76,15 +76,25 @@ import {
 import { isDragging, startCardDrag, useDropTarget, type DragCard, type DropPoint } from './drag'
 import { CardImg } from './CardImg'
 import { ReactionPicker } from './ReactionPicker'
+import { MySymbols } from './MySymbols'
+import { parseSymbol } from '../../lib/mySymbols'
+import { useAuth } from '../../lib/auth'
 import { quoteCard } from '../../lib/tableTyping'
 import { hasSinceBadge, toggleSinceBadge, useSinceBadge } from '../../lib/sinceBadges'
 
-/** Submenu que passaria do fim da tela: sobe o que falta para caber (sem passar do topo) */
+/** Submenu que passaria do fim da tela: sobe o que falta para caber (sem passar do topo), também quando cresce */
 function keepOnScreen(el: HTMLElement | null) {
   if (!el) return
-  const { top, bottom } = el.getBoundingClientRect()
-  const over = Math.min(bottom - (window.innerHeight - 8), top - 8)
-  if (over > 0) el.style.top = `${-over}px`
+  const place = () => {
+    el.style.top = ''
+    const { top, bottom } = el.getBoundingClientRect()
+    const over = Math.min(bottom - (window.innerHeight - 8), top - 8)
+    if (over > 0) el.style.top = `${-over}px`
+  }
+  place()
+  const ro = new ResizeObserver(place)
+  ro.observe(el)
+  return () => ro.disconnect()
 }
 
 
@@ -489,6 +499,21 @@ export function SymbolStrip({
       className={`pointer-events-auto absolute top-0 z-10 grid grid-flow-col gap-0.5 ${side === 'right' ? 'left-full ml-0.5' : 'right-full mr-0.5 [direction:rtl]'}`}
     >
       {symbols.map((key) => {
+        const own = parseSymbol(key)
+        if (own)
+          return (
+            <span
+              key={key}
+              title={own.name}
+              role="img"
+              aria-label={own.name}
+              className={`grid place-items-center rounded-full bg-ink/85 leading-none ring-1 ring-gold/40 ${
+                small ? 'h-3.5 w-3.5 text-[0.5rem]' : 'h-[1.1rem] w-[1.1rem] text-[0.7rem]'
+              }`}
+            >
+              {own.emoji}
+            </span>
+          )
         const Icon = SYMBOL_ICONS[key]
         if (!Icon) return null
         return (
@@ -718,7 +743,10 @@ function PreviewStatus({ card }: { card: FieldCard }) {
     tags.push({ key: 'ctrl', label: t('Controlled by {name}', { name }), Icon: UserRoundCog })
   }
   if (card.token && !card.helper) tags.push({ key: 'token', label: t('Token') })
-  for (const key of card.symbols) tags.push({ key: `s-${key}`, label: symbolLabel(t, key), Icon: SYMBOL_ICONS[key] })
+  for (const key of card.symbols) {
+    const own = parseSymbol(key)
+    tags.push({ key: `s-${key}`, label: own ? `${own.emoji} ${own.name}` : symbolLabel(t, key), Icon: SYMBOL_ICONS[key] })
+  }
   if (!tags.length) return null
   return (
     <div className="mt-2 flex flex-wrap gap-1.5">
@@ -926,6 +954,8 @@ export function CardMenu({
   const { send, players, startPick, you, react } = useTable()
   const { showSince: sinceAll, handCosts } = useTableSettings()
   const [sub, setSub] = useState<Sub>(null)
+  const [symbolEdit, setSymbolEdit] = useState(false)
+  const { user } = useAuth()
   const [cloneN, setCloneN] = useState(1)
   // A nota fica aberta mesmo passando o mouse por outras linhas (e já abre pelo atalho N)
   const [noteOpen, setNoteOpen] = useState(target.sub === 'note')
@@ -1351,7 +1381,16 @@ export function CardMenu({
           subPanel(
             'symbol',
             <div className="w-[13.5rem] p-2">
-              {(
+              {user && (
+                <MySymbols
+                  active={field.symbols}
+                  onPick={(key) => act({ type: 'symbol', symbol: key })}
+                  editing={symbolEdit}
+                  onEditing={setSymbolEdit}
+                />
+              )}
+              {!symbolEdit &&
+                (
                 [
                   [t('Marks'), MARK_KEYS],
                   [t('Abilities'), ABILITY_KEYS],
@@ -1373,7 +1412,7 @@ export function CardMenu({
                   </div>
                 </div>
               ))}
-              {field.symbols.length > 0 && (
+              {!symbolEdit && field.symbols.length > 0 && (
                 <button
                   onClick={run(() => act({ type: 'symbol', symbol: null }))}
                   className="w-full rounded border border-line py-1 text-xs text-parchment/70 hover:text-gold"

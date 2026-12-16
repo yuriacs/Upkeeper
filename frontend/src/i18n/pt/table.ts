@@ -842,7 +842,22 @@ export const table: Record<string, string> = {
   'There is already a request to end the game waiting for an answer.': 'Já tem um pedido para encerrar a partida esperando resposta.',
   'That request to end the game is no longer open.': 'Esse pedido para encerrar a partida não está mais aberto.',
   // Mão compacta
-  'Compact hand: show only the top of the cards (they rise on hover)': 'Mão compacta: mostra só o topo das cartas (elas sobem ao passar o mouse)',
+  'Your hand (the cards rise on hover)': 'Sua mão (as cartas sobem ao passar o mouse)',
+  'Whole cards': 'Cartas inteiras',
+  'Compact: only the top': 'Compacta: só o topo',
+  'Fan': 'Leque',
+  'Hand in a fan': 'Mão em leque',
+  'Hand side by side': 'Mão lado a lado',
+  'Attached cards (auras, equipment) peek out': 'Cartas presas (auras, equipamentos) aparecem',
+  'Above the card': 'Acima da carta',
+  'Below the card': 'Abaixo da carta',
+  // Símbolos próprios
+  'My symbols': 'Meus símbolos',
+  'Symbol name': 'Nome do símbolo',
+  'Any emoji (on Windows: Win + .)': 'Qualquer emoji (no Windows: Win + .)',
+  'Use an emoji, not letters.': 'Use um emoji, não letras.',
+  'You reached the limit of {n} symbols.': 'Você chegou ao limite de {n} símbolos.',
+  'Could not load or save your symbols. Try again.': 'Não deu para carregar ou salvar os seus símbolos. Tente de novo.',
   // Seta da mão
   'Show the whole hand': 'Mostrar a mão inteira',
   'Compact hand (more room for the battlefield)': 'Mão compacta (mais espaço para o campo)',

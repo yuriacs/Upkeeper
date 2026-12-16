@@ -1,10 +1,26 @@
+from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from accounts.friends import friend_ids
 
-from . import state, store
+from . import state, store, symbols
+from .models import CustomSymbols
+
+
+@api_view(["GET", "PUT"])
+@permission_classes([IsAuthenticated])
+def my_symbols(request):
+    """Símbolos próprios da conta. PUT {"symbols": [{"emoji", "name"}, ...]} troca a lista inteira."""
+    if request.method == "PUT":
+        items = symbols.clean_list(request.data.get("symbols"))
+        if items is None:
+            return Response({"detail": "bad_symbol", "code": "bad_symbol"}, status=status.HTTP_400_BAD_REQUEST)
+        CustomSymbols.objects.update_or_create(user=request.user, defaults={"items": items})
+    else:
+        items = CustomSymbols.objects.filter(user=request.user).values_list("items", flat=True).first() or []
+    return Response({"symbols": items, "max": symbols.MAX_MINE})
 
 
 @api_view(["GET"])

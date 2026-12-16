@@ -36,17 +36,18 @@ import {
 } from 'lucide-react'
 import { ManaCost } from '../Mana'
 import { ReactionButton } from './Reactions'
-import { Tombstone } from '../../lib/icons'
+import { FanIcon, Tombstone } from '../../lib/icons'
 import { ToolbarMenu } from './ToolbarMenu'
 import { DiceMenu } from './TableExtras'
 import { SoundboardButton } from './Soundboard'
 import { HAND_CARD, updateTableSettings, useTableSettings } from '../../lib/tableSettings'
 import { CardView, DropZone, IconButton, LibraryMenu } from './TableKit'
 import { CARD_RATIO, useTable } from './tableUtils'
-import { type TablePlayer, type ZoneName } from '../../hooks/useTableSocket'
+import { type TableCard, type TablePlayer, type ZoneName } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
 import { ZoneTile } from './Board'
-import { SEAT_TEXT, overlapFor } from './tableLook'
+import { FAN_SCALE, fanHeight, SEAT_TEXT, overlapFor } from './tableLook'
+import { HandFan } from './HandFan'
 import { keepBackView } from './backView'
 
 /** Faixa de baixo: zonas do jogador selecionado, sua mão e as ações (assistindo: a mão de quem você segue). */
@@ -110,19 +111,33 @@ export function HandBar({
   const handIds = hand.map((c) => c.id).join(',')
   useEffect(() => keepBackView(handIds ? handIds.split(',') : []), [handIds])
   // Muitas cartas na mão: elas se sobrepõem para caber
-  const { handScale, compactHand: compact, handCosts, showSince } = useTableSettings()
-  const handW = Math.round(HAND_CARD * handScale)
+  const { handScale, compactHand, handFan: fan, handCosts, showSince } = useTableSettings()
+  const compact = compactHand || fan // no leque as zonas também ficam compactas
+  const handW = Math.round(HAND_CARD * handScale * (fan ? FAN_SCALE : 1))
   const overlap = overlapFor(hand.length, handW)
   // Mão compacta (como no untap.in): aparece só o topo das cartas; a carta sob o mouse sobe inteira
   // por cima do campo. O resto fica cortado embaixo (clip-path deixa passar só para cima)
   const cardH = Math.round(handW * CARD_RATIO)
   const peekH = Math.max(48, Math.round(cardH * 0.42))
   const handBox = compact
-    ? { style: { height: peekH }, className: 'items-start overflow-visible [clip-path:inset(-100vh_0_0_0)]' }
+    ? { style: { height: fan ? fanHeight(handW) : peekH }, className: 'items-start overflow-visible [clip-path:inset(-100vh_0_0_0)]' }
     : { style: { minHeight: cardH + 10 }, className: 'items-center overflow-x-auto' }
   const lift = compact
     ? { style: { '--lift': `${-(cardH - peekH + 6)}px` } as CSSProperties, className: 'hover:z-40', card: 'group-hover/hand:translate-y-(--lift)' }
     : { style: {}, className: 'hover:z-10', card: 'group-hover/hand:-translate-y-2' }
+  // A carta da sua mão, com o custo (e apagada se a sua mana não paga)
+  const handCard = (c: TableCard) => (
+    <div
+      className={`relative ${
+        handCosts && c.payable === false ? 'opacity-55 saturate-50 transition hover:opacity-100 hover:saturate-100' : ''
+      }`}
+    >
+      <CardView card={c} zone="hand" mine width={handW} menuOnClick />
+      {handCosts && c.cost && (
+        <HandCost cost={c.cost} payable={!!c.payable} onPay={() => send({ type: 'pay', card: c.id })} />
+      )}
+    </div>
+  )
   const btn =
     'rounded-md border border-line px-2.5 py-1 text-xs transition enabled:hover:border-parchment/40 enabled:hover:bg-parchment/10 disabled:opacity-40'
   // Mostrar a mão: para quem (nomes) e os outros jogadores sentados
@@ -468,16 +483,30 @@ export function HandBar({
         </div>
 
         {/* Seta entre as zonas e a mão: mão e zonas inteiras, ou compactas (só o topo das cartas) */}
+        <div className="flex w-6 shrink-0 flex-col gap-1 self-stretch">
         <button
           type="button"
-          onClick={() => updateTableSettings({ compactHand: !compact })}
+          onClick={() => updateTableSettings({ compactHand: !compact, handFan: false })}
           title={compact ? t('Show the whole hand') : t('Compact hand (more room for the battlefield)')}
           aria-label={compact ? t('Show the whole hand') : t('Compact hand (more room for the battlefield)')}
           aria-pressed={!compact}
-          className="flex w-6 shrink-0 items-center justify-center self-stretch rounded-md border border-line text-parchment/60 transition hover:border-gold/60 hover:text-gold"
+          className="flex min-h-0 flex-1 items-center justify-center rounded-md border border-line text-parchment/60 transition hover:border-gold/60 hover:text-gold"
         >
           {compact ? <ChevronUp className="h-4 w-4" aria-hidden /> : <ChevronDown className="h-4 w-4" aria-hidden />}
         </button>
+        <button
+          type="button"
+          onClick={() => updateTableSettings({ handFan: !fan })}
+          title={fan ? t('Hand side by side') : t('Hand in a fan')}
+          aria-label={t('Hand in a fan')}
+          aria-pressed={fan}
+          className={`flex min-h-0 flex-1 items-center justify-center rounded-md border transition hover:border-gold/60 hover:text-gold ${
+            fan ? 'border-gold/60 bg-gold/15 text-gold' : 'border-line text-parchment/60'
+          }`}
+        >
+          <FanIcon className="h-4 w-4" aria-hidden />
+        </button>
+        </div>
 
         {libMenu && me && (
           <LibraryMenu
@@ -500,6 +529,10 @@ export function HandBar({
             {player.hand ? (
               player.hand.length === 0 ? (
                 <span className="w-full text-center text-xs text-parchment/30">{t('Empty hand.')}</span>
+              ) : fan ? (
+                <HandFan items={player.hand} width={handW}>
+                  {(c) => <CardView card={c} zone="hand" mine={false} width={handW} />}
+                </HandFan>
               ) : (
                 player.hand.map((c, i) => (
                   <div
@@ -546,6 +579,10 @@ export function HandBar({
                 <span className="w-full self-center text-center text-xs text-parchment/30">
                   {hasDeck ? t('Your hand is empty.') : t('Your hand')}
                 </span>
+              ) : fan ? (
+                <HandFan items={hand} width={handW}>
+                  {handCard}
+                </HandFan>
               ) : (
                 hand.map((c, i) => (
                   <div
@@ -555,16 +592,7 @@ export function HandBar({
                   >
                     {/* Quem recebe o mouse é a caixa parada; só a carta de dentro sobe. Se a própria
                         carta subisse, saía de baixo do mouse pela borda e voltava, piscando */}
-                    <div
-                      className={`relative transition-transform ${lift.card} ${
-                        handCosts && c.payable === false ? 'opacity-55 saturate-50 hover:opacity-100 hover:saturate-100' : ''
-                      }`}
-                    >
-                      <CardView card={c} zone="hand" mine width={handW} menuOnClick />
-                      {handCosts && c.cost && (
-                        <HandCost cost={c.cost} payable={!!c.payable} onPay={() => send({ type: 'pay', card: c.id })} />
-                      )}
-                    </div>
+                    <div className={`transition-transform ${lift.card}`}>{handCard(c)}</div>
                   </div>
                 ))
               )}

@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { createContext, useContext } from 'react'
+import { parseSymbol } from '../../lib/mySymbols'
 import type { FieldCard, TableAction, TableCard, ZoneName } from '../../hooks/useTableSocket'
 
 export type MenuTarget = {
@@ -108,6 +109,7 @@ export const SYMBOL_ICONS: Record<string, LucideIcon> = {
 }
 
 export const symbolLabel = (t: (s: string) => string, key: string) =>
+  parseSymbol(key)?.name ??
   ({
     attack: t('Attacking'),
     block: t('Blocking'),

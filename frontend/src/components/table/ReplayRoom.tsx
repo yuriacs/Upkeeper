@@ -121,7 +121,7 @@ export function ReplayRoom({ table, controls, side }: { table: TableState; contr
 
   return (
     <TableCtx.Provider value={ctx}>
-      <div className="flex flex-col lg:h-dvh lg:min-h-[40rem] lg:flex-row">
+      <div className="flex flex-col lg:h-dvh lg:min-h-[40rem] lg:flex-row lg:overflow-clip">
         <nav
           aria-label={t('Replay controls')}
           className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-line bg-ink px-2 py-1.5 lg:w-12 lg:flex-col lg:overflow-visible lg:border-r lg:border-b-0 lg:px-0 lg:py-2"

@@ -19,6 +19,21 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'Hand in a fan: bigger cards in an arc, and the one under the mouse rises and straightens up. Turn it on with the fan button next to your hand, or in the table settings.',
+        pt: 'Mão em leque: cartas maiores num arco, e a que está sob o mouse sobe e endireita. Ligue no botão do leque ao lado da mão, ou nas configurações da mesa.',
+      },
+      {
+        tag: 'table',
+        en: 'Attached cards open up: hover a creature with auras or equipment and they fan out beside it, closing when you leave. In the table settings, choose whether they peek out above or below the card.',
+        pt: 'Cartas presas se abrem: passe o mouse numa criatura com auras ou equipamentos e eles abrem em leque ao lado dela, fechando quando você sai. Nas configurações da mesa, escolha se eles aparecem acima ou abaixo da carta.',
+      },
+      {
+        tag: 'table',
+        en: 'Your own symbols: in the card menu → Add symbol → My symbols, create symbols with any emoji and a name. Everyone at the table sees them, with the name on hover, and they are saved to your account.',
+        pt: 'Símbolos próprios: no menu da carta → Adicionar símbolo → Meus símbolos, crie símbolos com qualquer emoji e um nome. Todos na mesa veem, com o nome ao passar o mouse, e eles ficam salvos na sua conta.',
+      },
+      {
+        tag: 'table',
         en: 'Send several cards to the library in a random order: select them on the battlefield, in the graveyard or in exile and choose “Top of library (random order)” or “Bottom of library (random order)”. Shift+Y sends the cards selected on the battlefield straight to the bottom. Nobody sees the order, not even you.',
         pt: 'Mande várias cartas para o grimório em ordem aleatória: selecione no campo, no cemitério ou no exílio e escolha “Topo do grimório (ordem aleatória)” ou “Fundo do grimório (ordem aleatória)”. Shift+Y manda as selecionadas do campo direto para o fundo. Ninguém vê a ordem, nem você.',
       },

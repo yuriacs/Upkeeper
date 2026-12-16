@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Fragment, memo, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { Ban, Eye, SquareDashedMousePointer, Swords } from 'lucide-react'
 import { BOARD_CARD, useTableSettings } from '../../lib/tableSettings'
 import { setHoverPreview, useHoverPreview } from '../../lib/hoverPreview'
@@ -15,6 +15,7 @@ import { CMD_LABEL, CMD_PAD, CMD_STAT, REF_BOARD, SEAT_TINT, SMALL_MIN, clamp01 
 import { CardImg } from './CardImg'
 import { InkLayer } from './InkLayer'
 import { FieldBoxes } from './FieldBoxes'
+import { isDragging } from './drag'
 import { arrangeBox, boxAt, cardsIn } from './boxLayout'
 
 /** Campo de um jogador: as cartas ficam onde o dono soltou (posição em fração do campo). */
@@ -109,7 +110,7 @@ function BoardBase({
     window.addEventListener('mouseup', up)
   }
   const large = size === 'large'
-  const { boardScale, reduceMotion, showSymbols, showBoardNames, showPlaymats, manaCounter, gridSnap, gridVisible } = useTableSettings()
+  const { boardScale, reduceMotion, showSymbols, showBoardNames, showPlaymats, manaCounter, gridSnap, gridVisible, attachSide } = useTableSettings()
   // Oponente: cemitério (e exílio) em pilhas no canto do campo, com a carta de cima à mostra
   const piles = !facing && !!player?.deck
   const pileW = large ? 58 : 42
@@ -158,35 +159,70 @@ function BoardBase({
     const r = cmdBox.current?.getBoundingClientRect()
     return !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
   }
-  const card = (c: FieldCard, host: FieldCard, k: number) => {
-    // Presas: atrás da carta, um pouco para a esquerda e para cima (do ponto de vista do dono do
-    // campo), sem sair do campo
-    const dx = -k * w * 0.28
-    const dy = k * h * 0.12 * (facing ? -1 : 1)
-    // Comandante na zona dele: na vaga do quadro, não no ponto x/y
-    const slot = host.slot ?? null
+  // Conjunto (carta + presas) com o mouse em cima: as presas abrem em leque e tudo vem para a frente.
+  // Uma folga ao sair evita fechar quando o mouse passa no vão entre duas cartas
+  const [fanned, setFanned] = useState<string | null>(null)
+  const fanTimer = useRef(0)
+  useEffect(() => () => window.clearTimeout(fanTimer.current), [])
+  const fanHandlers = (id: string) => ({
+    onMouseEnter: () => {
+      window.clearTimeout(fanTimer.current)
+      if (!isDragging()) setFanned(id)
+    },
+    onMouseLeave: () => {
+      window.clearTimeout(fanTimer.current)
+      fanTimer.current = window.setTimeout(() => setFanned((cur) => (cur === id ? null : cur)), 140)
+    },
+  })
+  /** Para onde as presas de uma carta saem (esquerda; direita se ela está colada na borda) e os passos */
+  const stackOf = (host: FieldCard) => {
+    const n = attached.get(host.id)?.length ?? 0
+    const open = n > 0 && fanned === host.id
+    const left = host.slot != null && player?.deck ? 4 + CMD_PAD + host.slot * (w + CMD_PAD) : ((area?.w ?? 0) - w) * host.x
+    const right = (area?.w ?? 0) - w - left
+    const dir = !area || left >= w * 0.28 * n || left >= right ? -1 : 1
+    const room = area ? (dir < 0 ? left : right) : 0
+    const closed = Math.min(w * 0.28, (w * 1.1) / Math.max(1, n)) // muitas presas: monte mais apertado
+    const stepX = open ? Math.max(closed, Math.min(w * 0.84, room / n)) : closed
+    const up = (facing ? -1 : 1) * (attachSide === 'down' ? -1 : 1)
+    const riseOf = (k: number) => up * h * (open ? 0.12 : Math.min(0.12 * k, 0.36))
+    return { n, open, dir, stepX, riseOf }
+  }
+  const spot = (c: FieldCard, host: FieldCard, dx: number, dy: number): CSSProperties => {
     const statRoom = c.stats ? (large ? 16 : 13) : 0
-    const boxLeft = 4 + CMD_PAD + (slot ?? 0) * (w + CMD_PAD)
-    const boxTop = 4 + CMD_LABEL + CMD_PAD
+    const slot = host.slot ?? null
+    // Comandante na zona dele: na vaga do quadro, não no ponto x/y
+    if (slot !== null && player?.deck) {
+      const boxLeft = 4 + CMD_PAD + slot * (w + CMD_PAD)
+      const boxTop = 4 + CMD_LABEL + CMD_PAD
+      return {
+        left: Math.max(0, boxLeft + dx),
+        top: facing ? `${boxTop + dy}px` : `calc(100% - ${boxTop + h + CMD_STAT - dy}px)`,
+      }
+    }
+    return {
+      left: `clamp(0px, calc((100% - ${w}px) * ${host.x} + ${dx}px), calc(100% - ${w}px))`,
+      // Força/resistência fica logo abaixo da carta: na beira de baixo do campo a carta sobe
+      // um pouco para ela não ser cortada pela divisória
+      top: `clamp(0px, calc((100% - ${h + statRoom}px) * ${facing ? host.y : 1 - host.y} + ${dy}px), calc(100% - ${h + statRoom}px))`,
+    }
+  }
+  const card = (c: FieldCard, host: FieldCard, k: number) => {
+    // Presas: atrás da carta, um pouco para o lado e para cima (ou para baixo, nas configurações), sem
+    // sair do campo
+    const stack = stackOf(host)
+    const dx = k ? stack.dir * k * stack.stepX : 0
+    const dy = k ? stack.riseOf(k) : 0
     return (
       <div
         key={c.id}
         // Mouse em cima: a carta vem para a frente das que a cobrem, com uma sombra para se destacar
-        className="absolute hover:z-30 hover:drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)] focus-within:z-30"
+        className={`absolute hover:z-30 hover:drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)] focus-within:z-30 ${
+          stack.open ? 'z-20' : ''
+        } ${k && !reduceMotion ? 'transition-[left,top] duration-150' : ''}`}
         // Campo dos oponentes espelhado: os terrenos deles ficam do lado deles, longe de você
-        style={
-          slot !== null && player?.deck
-            ? {
-                left: Math.max(0, boxLeft + dx),
-                top: facing ? `${boxTop + dy}px` : `calc(100% - ${boxTop + h + CMD_STAT - dy}px)`,
-              }
-            : {
-                left: `clamp(0px, calc((100% - ${w}px) * ${host.x} + ${dx}px), calc(100% - ${w}px))`,
-                // Força/resistência fica logo abaixo da carta: na beira de baixo do campo a carta sobe
-                // um pouco para ela não ser cortada pela divisória
-                top: `clamp(0px, calc((100% - ${h + statRoom}px) * ${facing ? host.y : 1 - host.y} + ${dy}px), calc(100% - ${h + statRoom}px))`,
-              }
-        }
+        style={spot(c, host, dx, dy)}
+        {...(stack.n ? fanHandlers(host.id) : {})}
       >
         <div
           key={shaking.get(c.id) ?? 0}
@@ -452,10 +488,25 @@ function BoardBase({
             </span>
           </div>
         )}
-        {hosts.map((host) => [
-          ...(attached.get(host.id) ?? []).map((c, i, list) => card(c, host, list.length - i)),
-          card(host, host, 0),
-        ])}
+        {hosts.map((host) => {
+          const list = attached.get(host.id) ?? []
+          const stack = stackOf(host)
+          const reach = stack.n * stack.stepX
+          return (
+            <Fragment key={host.id}>
+              {/* Aberto: uma área invisível atrás do conjunto, para não fechar com o mouse entre as cartas */}
+              {stack.open && (
+                <div
+                  className="absolute z-[19]"
+                  style={{ ...spot(host, host, stack.dir < 0 ? -reach : 0, -h * 0.36), width: w + reach, height: h * 1.72 }}
+                  {...fanHandlers(host.id)}
+                />
+              )}
+              {list.map((c, i) => card(c, host, list.length - i))}
+              {card(host, host, 0)}
+            </Fragment>
+          )
+        })}
         {/* Caneta: traços de qualquer jogador neste campo (e, com a caneta na mão, onde desenhar) */}
         {player && <InkLayer board={player.id} facing={facing} />}
       </div>

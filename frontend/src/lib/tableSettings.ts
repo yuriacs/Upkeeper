@@ -36,6 +36,10 @@ export type TableSettings = {
   manaCounter: boolean
   /** Mão e zonas compactas (como no untap.in): só o topo das cartas; a carta sobe ao passar o mouse */
   compactHand: boolean
+  /** Mão em leque: cartas maiores num arco; a carta sob o mouse sobe e endireita (vale no lugar da compacta) */
+  handFan: boolean
+  /** Auras e equipamentos presos aparecem acima ou abaixo da carta em que estão (só na sua tela) */
+  attachSide: 'up' | 'down'
   /** Aba em segundo plano quando chega a sua vez: título piscando, som e notificação (lib/attention.ts) */
   turnAlert: boolean
   /** Soundboard: não tocar aqui os sons que os jogadores mandam (só para você) e o volume deles */
@@ -68,6 +72,8 @@ export const DEFAULT_SETTINGS: TableSettings = {
   showPlaymats: true,
   manaCounter: false,
   compactHand: true,
+  handFan: false,
+  attachSide: 'up',
   turnAlert: true,
   soundboardMuted: false,
   soundboardVolume: 0.6,

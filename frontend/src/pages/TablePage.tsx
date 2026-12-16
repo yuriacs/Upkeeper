@@ -985,7 +985,7 @@ function TableRoom({ code }: { code: string }) {
           </Link>
         </div>
       )}
-      <div className="flex flex-col lg:h-dvh lg:min-h-[40rem] lg:flex-row">
+      <div className="flex flex-col lg:h-dvh lg:min-h-[40rem] lg:flex-row lg:overflow-clip">
         {/* Barra lateral da mesa (em telas pequenas, uma faixa em cima): sair, convite e opções */}
         <nav
           aria-label={t('Table menu')}

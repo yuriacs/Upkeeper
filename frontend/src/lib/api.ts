@@ -584,6 +584,10 @@ export const api = {
   cardRoles: (cards: { oracle_id: string; name: string }[]) =>
     request<{ roles: Record<string, string[]> }>('/api/cards/roles/', json('POST', { cards })),
   /** Cartas favoritas do deckbuilder (oracle ids) */
+  /** Símbolos próprios para marcar cartas na mesa (lib/mySymbols.ts) */
+  mySymbols: () => request<{ symbols: { emoji: string; name: string }[]; max: number }>('/api/tables/symbols/'),
+  saveMySymbols: (symbols: { emoji: string; name: string }[]) =>
+    request<{ symbols: { emoji: string; name: string }[]; max: number }>('/api/tables/symbols/', json('PUT', { symbols })),
   favoriteCards: () => request<{ oracle_ids: string[]; max: number }>('/api/me/favorite-cards/'),
   setFavoriteCard: (oracleId: string, on: boolean) =>
     request<void>(`/api/me/favorite-cards/${oracleId}/`, json(on ? 'PUT' : 'DELETE')),
