@@ -120,6 +120,12 @@ export const table: Record<string, string> = {
   'Untap selected': 'Desvirar as selecionadas',
   'Tap selected': 'Virar as selecionadas',
   // Cursor ao vivo
+  'Show or hide the other players’ cursors': 'Ver ou esconder o cursor dos outros jogadores',
+  'Show your cursor to the others, or stop showing it': 'Mostrar o seu cursor aos outros, ou parar de mostrar',
+  'You see the other players’ cursors': 'Você vê o cursor dos outros jogadores',
+  'The other players’ cursors are hidden': 'O cursor dos outros jogadores está escondido',
+  'The others see your cursor': 'Os outros veem o seu cursor',
+  'The others no longer see your cursor': 'Os outros não veem mais o seu cursor',
   'See the other players’ cursors and the card they are dragging': 'Ver o cursor dos outros jogadores e a carta que estão arrastando',
   'Show my cursor to the others (a card from your hand appears face down)':
     'Mostrar o meu cursor aos outros (carta da sua mão aparece virada para baixo)',

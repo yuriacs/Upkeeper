@@ -11,7 +11,7 @@ import { readJSON, writeJSON } from './storage'
 /** Teclas padrão que dá para trocar (as fixas: números, Esc, ?, Tab, Ctrl+Z e Ctrl+A) */
 const HOTKEYS = [
   ...[..."XACVMBWFGEDSPZTRYKUHIJLONQ"].map((l) => `Key${l}`),
-  ...[..."XCMTPYUEHLO"].map((l) => `Shift+Key${l}`),
+  ...[..."XCMTPYUEHLOVB"].map((l) => `Shift+Key${l}`),
   'Space',
   'Shift+Space',
   'Backquote',
@@ -29,6 +29,15 @@ function load(): Bindings {
   const saved = readJSON<Bindings>(KEY, {})
   const ok = Object.entries(saved ?? {}).filter(([k, b]) => KNOWN.has(k) && typeof b?.combo === 'string')
   const out = Object.fromEntries(ok)
+  // Atalho novo no site cuja tecla padrão a pessoa já usa em outro: ele fica com a tecla que sobrou
+  const owner = new Map(Object.entries(out).map(([k, b]) => [b.combo, k]))
+  for (const k of HOTKEYS) {
+    if (out[k] || !owner.has(k)) continue
+    let free = k
+    for (let i = 0; owner.has(free) && i < HOTKEYS.length; i++) free = owner.get(free)!
+    out[k] = { combo: free }
+    owner.set(free, k)
+  }
   // Guardado estragado (duas ações na mesma tecla): volta ao padrão
   const used = HOTKEYS.map((k) => out[k]?.combo ?? k)
   return new Set(used).size === used.length ? out : {}

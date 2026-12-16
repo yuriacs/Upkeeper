@@ -939,6 +939,8 @@ export function HotkeyHelp({ onClose }: { onClose: () => void }) {
     { id: 'Shift+KeyC', label: t('Flip a coin') },
     { id: 'Shift+KeyM', label: t('Show or hide the costs and the Pay button in your hand') },
     { id: 'Shift+KeyT', label: t('Show or hide the turn badge on every card (over a card: only on that card)') },
+    { id: 'Shift+KeyV', label: t('Show or hide the other players’ cursors') },
+    { id: 'Shift+KeyB', label: t('Show your cursor to the others, or stop showing it') },
     { id: 'KeyE', label: t('End your turn (pass to the next player)') },
     { id: 'KeyT', label: t('Flip the top of your library (stays revealed until you unflip it)') },
     { id: 'KeyD', label: t('Mill: top card(s) to the graveyard'), many: true },

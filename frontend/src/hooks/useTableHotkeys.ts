@@ -30,6 +30,8 @@ type Handlers = {
   openNote: (card: TableCard) => void
   /** Passar a vez (mostra antes os lembretes da etapa final, se houver) */
   passTurn: () => void
+  /** Ligou ou desligou um dos cursores ao vivo pela tecla (avisa na tela) */
+  cursorChanged: (which: 'theirs' | 'mine', on: boolean) => void
 }
 
 // Atalho com a carta sob o mouse → zona de destino
@@ -121,6 +123,16 @@ export function useTableHotkeys(handlers: Handlers) {
           e.preventDefault()
           return
         }
+      }
+      // Shift+V: ver ou esconder o cursor dos outros (também para quem assiste). Shift+B: mostrar ou não o seu
+      if (e.shiftKey && (e.code === 'KeyV' || (e.code === 'KeyB' && h.me))) {
+        e.preventDefault()
+        if (ev.repeat) return
+        const s = getTableSettings()
+        if (e.code === 'KeyV') updateTableSettings({ showCursors: !s.showCursors })
+        else updateTableSettings({ shareCursor: !s.shareCursor })
+        h.cursorChanged(e.code === 'KeyV' ? 'theirs' : 'mine', e.code === 'KeyV' ? !s.showCursors : !s.shareCursor)
+        return
       }
       if (!h.me) return
       // Shift+O: pega ou guarda a caneta (desenhar no campo); Esc também guarda

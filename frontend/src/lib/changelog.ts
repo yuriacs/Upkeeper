@@ -19,8 +19,8 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
-        en: 'See the other players’ cursors on the battlefields, live, with the card they are dragging (a card from the hand appears face down). In the table settings you can hide theirs or stop showing yours.',
-        pt: 'Veja ao vivo o cursor dos outros jogadores nos campos, com a carta que estão arrastando (carta da mão aparece virada para baixo). Nas configurações da mesa dá para esconder o dos outros ou deixar de mostrar o seu.',
+        en: 'See the other players’ cursors on the battlefields, live, with the card they are dragging (a card from the hand appears face down). Shift+V hides or shows theirs and Shift+B stops showing yours (also in the table settings).',
+        pt: 'Veja ao vivo o cursor dos outros jogadores nos campos, com a carta que estão arrastando (carta da mão aparece virada para baixo). Shift+V esconde ou mostra o dos outros e Shift+B deixa de mostrar o seu (também nas configurações da mesa).',
       },
       {
         tag: 'site',

@@ -361,6 +361,13 @@ function TableRoom({ code }: { code: string }) {
     const timer = setTimeout(() => setDismissed(error.at), 3000)
     return () => clearTimeout(timer)
   }, [error])
+  // Aviso curto da tecla que liga e desliga os cursores
+  const [cursorNote, setCursorNote] = useState('')
+  useEffect(() => {
+    if (!cursorNote) return
+    const timer = setTimeout(() => setCursorNote(''), 2000)
+    return () => clearTimeout(timer)
+  }, [cursorNote])
   const toast =
     error && error.at > dismissed && error.code !== 'too_fast'
       ? t(ERRORS[error.code] ?? 'That action is not allowed.')
@@ -677,6 +684,16 @@ function TableRoom({ code }: { code: string }) {
     peek: (n) => send({ type: 'peek', n }),
     startPick,
     passTurn,
+    cursorChanged: (which, on) =>
+      setCursorNote(
+        which === 'theirs'
+          ? on
+            ? t('You see the other players’ cursors')
+            : t('The other players’ cursors are hidden')
+          : on
+            ? t('The others see your cursor')
+            : t('The others no longer see your cursor'),
+      ),
   })
 
   // Treino: Tab troca o lugar com que você joga (fora de campos de texto e janelas abertas)
@@ -1893,6 +1910,14 @@ function TableRoom({ code }: { code: string }) {
             }}
           />
         </Suspense>
+      )}
+      {cursorNote && !toast && (
+        <div
+          role="status"
+          className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-line bg-surface px-4 py-2 text-sm shadow-xl"
+        >
+          {cursorNote}
+        </div>
       )}
       {toast && (
         <div
