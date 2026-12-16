@@ -10,14 +10,27 @@ import type { Replay } from '../lib/replay'
  * Aparece o nome de quem ligou e o de quem autorizou aparecer nos posts do Upkeeper; os outros
  * jogadores ficam como "Jogador N". Qualquer jogador desliga, e o link para de abrir.
  */
-export default function ShareReplay({ id, share }: { id: number; share: string | null }) {
+export default function ShareReplay({
+  id,
+  share,
+  listed = false,
+  views = 0,
+}: {
+  id: number
+  share: string | null
+  /** Na lista de replays públicos (/replays) */
+  listed?: boolean
+  views?: number
+}) {
   const t = useT()
   const queryClient = useQueryClient()
   const [copied, setCopied] = useState(false)
   const toggle = useMutation({
-    mutationFn: (on: boolean) => api.shareReplay(id, on),
-    onSuccess: ({ share: key }) =>
-      queryClient.setQueryData<Replay>(['replay', String(id)], (old) => (old ? { ...old, share: key } : old)),
+    mutationFn: ({ on, listed: inList }: { on: boolean; listed?: boolean }) => api.shareReplay(id, on, inList),
+    onSuccess: ({ share: key, listed: inList }) => {
+      queryClient.setQueryData<Replay>(['replay', String(id)], (old) => (old ? { ...old, share: key, listed: inList } : old))
+      void queryClient.invalidateQueries({ queryKey: ['public-replays'] })
+    },
   })
   const url = share ? `${window.location.origin}/replay/shared/${share}` : ''
   const copy = async () => {
@@ -30,7 +43,7 @@ export default function ShareReplay({ id, share }: { id: number; share: string |
       <button
         type="button"
         disabled={toggle.isPending}
-        onClick={() => toggle.mutate(true)}
+        onClick={() => toggle.mutate({ on: true })}
         title={t(
           'Anyone with the link can watch this replay, no account needed. Your name shows; other players show only if they allowed their name in Upkeeper posts.',
         )}
@@ -62,7 +75,7 @@ export default function ShareReplay({ id, share }: { id: number; share: string |
         <button
           type="button"
           disabled={toggle.isPending}
-          onClick={() => toggle.mutate(false)}
+          onClick={() => toggle.mutate({ on: false })}
           aria-label={t('Turn off link')}
           title={t('Turn off link')}
           className="rounded-md border border-line px-2 hover:border-red-400/60 hover:text-red-400 disabled:opacity-60"
@@ -75,6 +88,19 @@ export default function ShareReplay({ id, share }: { id: number; share: string |
           'Anyone with the link can watch this replay, no account needed. Your name shows; other players show only if they allowed their name in Upkeeper posts.',
         )}
       </p>
+      <label className="flex cursor-pointer items-start gap-2 text-xs text-parchment/80">
+        <input
+          type="checkbox"
+          checked={listed}
+          disabled={toggle.isPending}
+          onChange={(e) => toggle.mutate({ on: true, listed: e.target.checked })}
+          className="mt-0.5 accent-gold"
+        />
+        <span>
+          {t('Show in the public replays')}
+          {views > 0 && <span className="text-parchment/45"> · {t('{n} view(s)', { n: views })}</span>}
+        </span>
+      </label>
     </div>
   )
 }

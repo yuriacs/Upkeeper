@@ -78,9 +78,25 @@ export type Replay = {
   table?: string | null
   /** Chave do link público (só para quem jogou); null: desligado */
   share?: string | null
+  /** Aparece na lista de replays públicos */
+  listed?: boolean
+  /** Vezes vista pelo link público */
+  views?: number
   /** Aberta pelo link público: jogadores que não autorizaram aparecem como "Player N" */
   shared?: boolean
 }
+/** Uma partida da lista pública (/replays) */
+export type PublicReplay = {
+  /** Chave do link público */
+  key: string
+  finished_at: string
+  turns: number
+  minutes: number
+  views: number
+  winner: string | null
+  players: { name: string; deck: string }[]
+}
+
 export type ReplaySummary = {
   id: number
   finished_at: string
@@ -137,7 +153,9 @@ export function replayAliases(r: Replay, label: (seat: number) => string): Repla
   )
   if (!alias.size) return r
   const swap = (value: unknown): unknown => {
-    if (typeof value === 'string') return alias.get(value) ?? value
+    if (typeof value === 'string')
+      // Vencedor de um 2x2: os nomes da dupla juntos
+      return alias.get(value) ?? value.split(' & ').map((v) => alias.get(v) ?? v).join(' & ')
     if (Array.isArray(value)) return value.map(swap)
     if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, swap(v)]))
     return value

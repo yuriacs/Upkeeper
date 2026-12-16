@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CircleHelp, Copy, Printer, Crown, Hand, ImagePlus, Images, Layers, LayoutGrid, Lightbulb, List, Plus, Repeat2, Search, Sparkles, Star, X } from 'lucide-react'
+import { CircleHelp, Copy, ListChecks, Printer, Crown, Hand, ImagePlus, Images, Layers, LayoutGrid, Lightbulb, List, Plus, Repeat2, Search, Sparkles, Star, X } from 'lucide-react'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ColorIdentity } from '../components/Mana'
@@ -7,6 +7,7 @@ import { CardText } from '../components/CardText'
 import { ColorBalance, DeckView, Playtest, type GroupBy, type SortBy, type ViewAs } from '../components/builder/DeckView'
 import { withArt } from '../lib/cardArts'
 import { CARD_TYPES, cardTypeLabel, problemText } from '../components/builder/labels'
+import { SelectionBar, useSelection } from '../components/builder/Selection'
 import { Curve } from '../components/builder/Curve'
 import { Suggestions } from '../components/builder/Suggestions'
 import { Favorites } from '../components/builder/Favorites'
@@ -207,9 +208,12 @@ function Builder({
     staleTime: Infinity,
   })
 
+  // Última ação em várias cartas: dá para desfazer até a próxima mudança no deck
+  const [undo, setUndo] = useState<{ deck: BuilderDeck; text: string } | null>(null)
   const update = (fn: (d: BuilderDeck) => BuilderDeck) => {
     setDeck(fn)
     setDirty(true)
+    setUndo(null)
   }
   const addTo = (d: BuilderDeck, card: BuilderCard, qty = 1, category?: string): BuilderDeck => {
     if (d.commanders.some((c) => c.name === card.name) && maxCopies(card) === 1) return d
@@ -233,19 +237,57 @@ function Builder({
     }))
   const addMaybe = (card: BuilderCard) =>
     update((d) => (d.maybe.some((e) => e.card.name === card.name) ? d : { ...d, maybe: [...d.maybe, { card, qty: 1 }] }))
-  const toMaybe = (cardId: string) =>
-    update((d) => {
-      const e = d.cards.find((x) => x.card.id === cardId)
-      if (!e) return d
-      const cards = d.cards.filter((x) => x !== e)
-      return { ...d, cards, maybe: d.maybe.some((m) => m.card.name === e.card.name) ? d.maybe : [...d.maybe, e] }
-    })
-  const fromMaybe = (cardId: string) =>
-    update((d) => {
-      const e = d.maybe.find((x) => x.card.id === cardId)
-      if (!e) return d
-      return { ...addTo(d, e.card, e.qty, e.category), maybe: d.maybe.filter((x) => x !== e) }
-    })
+  const intoMaybe = (d: BuilderDeck, cardId: string): BuilderDeck => {
+    const e = d.cards.find((x) => x.card.id === cardId)
+    if (!e) return d
+    const cards = d.cards.filter((x) => x !== e)
+    return { ...d, cards, maybe: d.maybe.some((m) => m.card.name === e.card.name) ? d.maybe : [...d.maybe, e] }
+  }
+  const outOfMaybe = (d: BuilderDeck, cardId: string): BuilderDeck => {
+    const e = d.maybe.find((x) => x.card.id === cardId)
+    if (!e) return d
+    return { ...addTo(d, e.card, e.qty, e.category), maybe: d.maybe.filter((x) => x !== e) }
+  }
+  const toMaybe = (cardId: string) => update((d) => intoMaybe(d, cardId))
+  const fromMaybe = (cardId: string) => update((d) => outOfMaybe(d, cardId))
+  // Várias cartas de uma vez (Selection.tsx)
+  const selection = useSelection(deck)
+  const picked = (prefix: 'd:' | 'm:') => [...selection.keys].filter((k) => k.startsWith(prefix)).map((k) => k.slice(2))
+  const bulk = (text: string, fn: (d: BuilderDeck) => BuilderDeck) => {
+    const before = deck
+    update(fn)
+    setUndo({ deck: before, text })
+    selection.clear()
+  }
+  const removePicked = () => {
+    const main = new Set(picked('d:'))
+    const extra = new Set(picked('m:'))
+    bulk(t('{n} card(s) removed', { n: main.size + extra.size }), (d) => ({
+      ...d,
+      cards: d.cards.filter((e) => !main.has(e.card.id)),
+      maybe: d.maybe.filter((e) => !extra.has(e.card.id)),
+    }))
+  }
+  const maybePicked = () => {
+    const ids = picked('d:')
+    bulk(t('{n} card(s) moved to the maybeboard', { n: ids.length }), (d) => ids.reduce(intoMaybe, d))
+  }
+  const deckPicked = () => {
+    const ids = picked('m:')
+    bulk(t('{n} card(s) moved to the deck', { n: ids.length }), (d) => ids.reduce(outOfMaybe, d))
+  }
+  const categoryPicked = (category: Role | undefined) => {
+    const ids = new Set(picked('d:'))
+    bulk(t('Category of {n} card(s) changed', { n: ids.size }), (d) => ({
+      ...d,
+      cards: d.cards.map((e) => (!ids.has(e.card.id) ? e : category ? { ...e, category } : { card: e.card, qty: e.qty })),
+    }))
+  }
+  const undoBulk = () => {
+    if (!undo) return
+    setDeck(undo.deck)
+    setUndo(null)
+  }
   const removeMaybe = (cardId: string) => update((d) => ({ ...d, maybe: d.maybe.filter((e) => e.card.id !== cardId) }))
   const setCommander = (card: BuilderCard) =>
     update((d) => {
@@ -320,6 +362,7 @@ function Builder({
     clearDraft(id)
     setDeck(saved ? { ...saved, ...savedMaybe } : EMPTY)
     setDirty(false)
+    setUndo(null)
   }
   const copyList = async () => {
     try {
@@ -568,6 +611,19 @@ function Builder({
               className="w-32 rounded-lg border border-line bg-surface px-2 py-1 text-sm focus:border-gold focus:outline-none"
             />
             <QuickAdd onAdd={add} />
+            <button
+              type="button"
+              onClick={() => selection.setActive(!selection.active)}
+              aria-pressed={selection.active}
+              disabled={!deck.cards.length && !deck.maybe.length}
+              title={t('Select several cards to move or remove at once (or Ctrl + click a card, Shift + click up to another)')}
+              className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1 text-sm transition disabled:opacity-40 ${
+                selection.active ? 'border-gold bg-gold/15 text-gold' : 'border-line text-parchment/80 hover:border-parchment/40'
+              }`}
+            >
+              <ListChecks className="h-4 w-4" aria-hidden />
+              {t('Select')}
+            </button>
             {canBatch && (
               <button
                 onClick={() => setBatchArts(true)}
@@ -610,10 +666,21 @@ function Builder({
             }}
             onMaybeToDeck={fromMaybe}
             onMaybeRemove={removeMaybe}
+            selection={selection}
           />
         </section>
       </div>
 
+      <SelectionBar
+        selection={selection}
+        undo={undo?.text ?? null}
+        onRemove={removePicked}
+        onMaybe={maybePicked}
+        onDeck={deckPicked}
+        onCategory={categoryPicked}
+        onUndo={undoBulk}
+        onCloseUndo={() => setUndo(null)}
+      />
       {playtest && <Playtest deck={deck} onClose={() => setPlaytest(false)} />}
       {printFor && (
         <PrintPicker

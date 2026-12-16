@@ -1,3 +1,4 @@
+from django.core.cache import cache
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -112,6 +113,7 @@ def my_replays(request):
             "finished_at": row.finished_at.isoformat(),
             "turns": row.turns,
             **summary,
+            "players": [{"name": p["name"], "deck": p["deck"]} for p in summary["players"]],
             "table": _restored_table(row),
         })
     return Response({"replays": out})
@@ -142,6 +144,8 @@ def replay_detail(request, pk: int):
         "restorable": data.get("winner") is None and bool(data["turns"]),
         "table": _restored_table(row),
         "share": row.share or None,
+        "listed": row.listed,
+        "views": row.views,
     })
 
 
@@ -150,23 +154,100 @@ def replay_detail(request, pk: int):
 def share_replay(request, pk: int):
     """
     Liga ({"on": true}) ou desliga o link público da partida. Qualquer jogador dela pode: quem liga
-    aparece com o nome; quem desliga tira a partida do ar para todos. Resposta: {"share": chave | null}.
+    aparece com o nome; quem desliga tira a partida do ar para todos. {"on": true, "listed": true | false}
+    também põe ou tira da página de replays públicos. Resposta: {"share": chave | null, "listed": bool}.
     """
     import secrets
 
-    from .models import GameReplay
+    from .models import GameReplay, replay_summary
 
     row = GameReplay.objects.filter(pk=pk, players__user=request.user).first()
     if row is None:
         return Response({"detail": "not_found"}, status=404)
+    listed = request.data.get("listed")
     if request.data.get("on") is True:
         if not row.share:
             row.share = secrets.token_urlsafe(16)
-        row.shared_by = request.user
+        if row.shared_by_id is None or not isinstance(listed, bool):
+            row.shared_by = request.user
+        if isinstance(listed, bool):
+            row.listed = listed
+            if listed:  # o resumo das partidas antigas não tem de quem é cada nome
+                row.summary = replay_summary(_replay_data(row))
     else:
-        row.share, row.shared_by = "", None
-    row.save(update_fields=["share", "shared_by"])
-    return Response({"share": row.share or None})
+        row.share, row.shared_by, row.listed = "", None, False
+    row.save(update_fields=["share", "shared_by", "listed", "summary"])
+    cache.delete_many([_public_key(sort) for sort in PUBLIC_SORTS])
+    return Response({"share": row.share or None, "listed": row.listed})
+
+
+# ---- replays públicos (a página /replays) ----------------------------------------------------
+
+PUBLIC_SORTS = {"views": ("-views", "-finished_at"), "recent": ("-finished_at",)}
+PUBLIC_LIMIT = 50
+PUBLIC_CACHE = 2 * 60  # a lista é a mesma para todos
+VIEW_AGAIN = 6 * 60 * 60  # a mesma pessoa conta de novo depois disso
+
+
+def _public_key(sort: str) -> str:
+    return f"public-replays:{sort}"
+
+
+def _shown_ids(ids) -> set[int]:
+    """Quem autorizou aparecer pelo nome (PrivateProfile.social_opt_in)."""
+    from accounts.models import PrivateProfile
+
+    return set(PrivateProfile.objects.filter(user_id__in=ids, social_opt_in=True).values_list("user_id", flat=True))
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def public_replays(request):
+    """
+    As partidas que um jogador pôs na lista pública: ?sort=views (mais vistas) ou recent. Nomes como no
+    link público: quem compartilhou e quem autorizou; os outros são "Player N".
+    """
+    from .models import GameReplay, swap_names
+
+    sort = request.query_params.get("sort")
+    sort = sort if sort in PUBLIC_SORTS else "views"
+    if (out := cache.get(_public_key(sort))) is not None:
+        return Response({"replays": out})
+    rows = list(GameReplay.objects.filter(listed=True).exclude(share="").defer("data", "resume")
+                .order_by(*PUBLIC_SORTS[sort])[:PUBLIC_LIMIT])
+    shown = _shown_ids({p["user"] for r in rows for p in r.summary["players"] if p.get("user")})
+    out = []
+    for row in rows:
+        players = row.summary["players"]
+        ok = shown | {row.shared_by_id}
+        alias = {p["name"]: f"Player {p['seat']}" for p in players if p.get("user") not in ok}
+        out.append({
+            "key": row.share,
+            "finished_at": row.finished_at.isoformat(),
+            "turns": row.turns,
+            "views": row.views,
+            "minutes": row.summary["minutes"],
+            "winner": swap_names(row.summary["winner"], alias),
+            "players": [{"name": alias.get(p["name"], p["name"]), "deck": p["deck"]} for p in players],
+        })
+    cache.set(_public_key(sort), out, PUBLIC_CACHE)
+    return Response({"replays": out})
+
+
+def _count_view(request, row) -> None:
+    """Mais uma vista do link público: uma por pessoa (conta ou endereço) a cada algumas horas, sem guardar quem foi."""
+    import hashlib
+
+    from django.db.models import F
+    from rest_framework.throttling import BaseThrottle
+
+    from .models import GameReplay
+
+    who = f"u{request.user.id}" if request.user.is_authenticated else BaseThrottle().get_ident(request)
+    seen = hashlib.sha256(f"{row.pk}:{who}".encode()).hexdigest()[:24]
+    if cache.add(f"replay-view:{seen}", 1, VIEW_AGAIN):
+        GameReplay.objects.filter(pk=row.pk).update(views=F("views") + 1)
+        row.views += 1
 
 
 def _public_names(row, data: dict) -> dict:
@@ -175,22 +256,13 @@ def _public_names(row, data: dict) -> dict:
     aparecer nos posts do Upkeeper (PrivateProfile.social_opt_in); os outros viram "Player N" (o
     lugar), que a página traduz. Sem ids de conta e sem o código da mesa.
     """
-    from accounts.models import PrivateProfile
+    from .models import swap_names
 
-    ids = [p["user"] for p in data["players"] if p.get("user")]
-    shown = set(PrivateProfile.objects.filter(user_id__in=ids, social_opt_in=True).values_list("user_id", flat=True))
+    shown = _shown_ids([p["user"] for p in data["players"] if p.get("user")])
     if row.shared_by_id:
         shown.add(row.shared_by_id)
     alias = {p["name"]: f"Player {p['seat']}" for p in data["players"] if p.get("user") not in shown}
-
-    def scrub(value):
-        if isinstance(value, dict):
-            return {k: scrub(v) for k, v in value.items()}
-        if isinstance(value, list):
-            return [scrub(v) for v in value]
-        return alias.get(value, value) if isinstance(value, str) else value
-
-    data = scrub(data)
+    data = swap_names(data, alias)
     for p in data["players"]:
         p.pop("user", None)
     for turn in data["turns"]:
@@ -209,10 +281,11 @@ def shared_replay(request, key: str):
     row = GameReplay.objects.filter(share=key).first() if key else None
     if row is None:
         return Response({"detail": "not_found"}, status=404)
+    _count_view(request, row)
     data = _public_names(row, _replay_data(row))
     return Response({
         "id": row.pk, "finished_at": row.finished_at.isoformat(), "you": None, **data,
-        "restorable": False, "table": None, "shared": True,
+        "restorable": False, "table": None, "shared": True, "views": row.views,
     })
 
 

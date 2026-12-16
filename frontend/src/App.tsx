@@ -39,6 +39,7 @@ const ForgotPasswordPage = lazyPage(() => import('./pages/ForgotPasswordPage'))
 const LoginPage = lazyPage(() => import('./pages/LoginPage'))
 const OAuthCallbackPage = lazyPage(() => import('./pages/OAuthCallbackPage'))
 const MyDrawsPage = lazyPage(() => import('./pages/MyDrawsPage'))
+const ReplaysPage = lazyPage(() => import('./pages/ReplaysPage'))
 const ReplayPage = lazyPage(() => import('./pages/ReplayPage'))
 const NotFoundPage = lazyPage(() => import('./pages/NotFoundPage'))
 const PoolPage = lazyPage(() => import('./pages/PoolPage'))
@@ -642,6 +643,7 @@ export default function App() {
                 <Route path="/pack-opening" element={<PackOpeningPage />} />
                 <Route path="/u/:username" element={<ProfilePage />} />
                 <Route path="/history" element={<MyDrawsPage />} />
+                <Route path="/replays" element={<ReplaysPage />} />
                 <Route path="/replay/:id" element={<ReplayPage />} />
                 <Route path="/replay/shared/:shareKey" element={<ReplayPage />} />
                 <Route path="/admin" element={<AdminPage />} />
@@ -824,6 +826,9 @@ export default function App() {
                 className="rounded-full border border-line px-3 py-1 text-gold/80 transition hover:border-parchment/40 hover:text-gold"
               >
                 ☕ {t('Support the project')}
+              </Link>
+              <Link to="/replays" className="underline hover:text-gold">
+                {t('Public replays')}
               </Link>
               <Link to="/pack-opening" className="underline hover:text-gold">
                 {t('Open boosters')}

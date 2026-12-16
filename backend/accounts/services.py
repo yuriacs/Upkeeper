@@ -14,17 +14,10 @@ def _forget_in_replays(user):
     import json
     import zlib
 
-    from tables.models import GameReplay, replay_summary
-
-    def scrub(value):
-        if isinstance(value, dict):
-            return {k: scrub(v) for k, v in value.items()}
-        if isinstance(value, list):
-            return [scrub(v) for v in value]
-        return DELETED_NAME if value == user.username else value
+    from tables.models import GameReplay, replay_summary, swap_names
 
     for row in GameReplay.objects.filter(players__user=user):
-        data = scrub(json.loads(zlib.decompress(bytes(row.data))))
+        data = swap_names(json.loads(zlib.decompress(bytes(row.data))), {user.username: DELETED_NAME})
         for p in data.get("players", []):
             if p.get("user") == user.pk:
                 p["user"] = None

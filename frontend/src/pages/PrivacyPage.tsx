@@ -159,7 +159,9 @@ function BodyPt() {
             O <strong>rever</strong> de uma partida é só de quem jogou, até um dos jogadores ligar o link público. Quem
             tiver esse link vê a partida (cartas, vida e o que aconteceu, sem o chat); aparecem o nome de usuário de
             quem ligou e o de quem autorizou o nome nos posts do Upkeeper, e os outros ficam como “Jogador 2”,
-            “Jogador 3”... Qualquer jogador da partida desliga o link.
+            “Jogador 3”... Com o link ligado, um jogador também pode pôr a partida na página de replays públicos, com os
+            mesmos nomes e quantas vezes foi vista (sem guardar quem viu). Qualquer jogador da partida desliga o link, e
+            ela sai das duas.
           </li>
           <li>
             A sua <strong>retrospectiva do ano</strong> é só sua e mostra o nome de quem mais jogou com você (como no
@@ -380,7 +382,9 @@ function BodyEn() {
             A game's <strong>replay</strong> is only for the people who played it, until one of them turns on the public
             link. Anyone with that link sees the game (cards, life and what happened, without the chat); it shows the
             username of whoever turned it on and of those who allowed their name in Upkeeper's posts, and the others
-            appear as “Player 2”, “Player 3”... Any player in the game can turn the link off.
+            appear as “Player 2”, “Player 3”... With the link on, a player can also add the game to the public replays page,
+            with the same names and how many times it was watched (without keeping who watched). Any player in the game
+            can turn the link off, which takes it out of both.
           </li>
           <li>
             Your <strong>year in review</strong> is yours alone and shows the names of the people who played with you the

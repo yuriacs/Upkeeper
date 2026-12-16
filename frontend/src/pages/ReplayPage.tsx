@@ -319,7 +319,7 @@ export default function ReplayPage() {
             {t('This game went past {n} turns: only the first {n} were kept.', { n: r.turns.length })}
           </p>
         )}
-        {!r.shared && <ShareReplay id={r.id} share={r.share ?? null} />}
+        {!r.shared && <ShareReplay id={r.id} share={r.share ?? null} listed={r.listed} views={r.views} />}
         {(r.restorable || r.table) && (
           <RestoreTable
             id={r.id}

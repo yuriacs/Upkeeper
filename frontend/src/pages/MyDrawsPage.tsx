@@ -136,7 +136,12 @@ function Replays() {
   if (!rows.length) return null
   return (
     <section className="space-y-3">
-      <h2 className="text-sm text-parchment/60">{t('Games to replay')}</h2>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-sm text-parchment/60">{t('Games to replay')}</h2>
+        <Link to="/replays" className="text-sm text-gold underline-offset-4 hover:underline">
+          {t('Public replays')}
+        </Link>
+      </div>
       <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface/60">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-wrap items-center hover:bg-parchment/[0.04]">

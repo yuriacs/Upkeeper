@@ -18,6 +18,21 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'site',
+        en: 'Public replays: a page with the games players chose to show, the most watched first. To add yours, open the game in your history, share the link and check “Show in the public replays”. Names follow the same rule as the link.',
+        pt: 'Replays públicos: uma página com as partidas que os jogadores escolheram mostrar, as mais vistas primeiro. Para pôr a sua, abra a partida no histórico, compartilhe o link e marque “Mostrar nos replays públicos”. Os nomes seguem a mesma regra do link.',
+      },
+      {
+        tag: 'deal',
+        en: 'Deckbuilder: select several cards (the “Select” button, Ctrl + click or Shift + click) and remove them, move them to the maybeboard or change their category at once, with undo.',
+        pt: 'Deckbuilder: selecione várias cartas (botão “Selecionar”, Ctrl + clique ou Shift + clique) e tire, mande ao maybeboard ou troque a categoria de todas de uma vez, com desfazer.',
+      },
+      {
+        tag: 'privacy',
+        en: 'Replays of two-player team games opened by the public link now also hide the winner’s name when that player didn’t allow it.',
+        pt: 'Replays de partidas em duplas abertos pelo link público agora também escondem o nome do vencedor quando ele não autorizou.',
+      },
+      {
         tag: 'account',
         en: 'Your settings now follow your account: table settings, hotkeys, site color and mute are the same on any computer you sign in to.',
         pt: 'As suas configurações agora acompanham a conta: as da mesa, as teclas de atalho, a cor do site e o mudo ficam iguais em qualquer computador em que você entrar.',

@@ -1,5 +1,5 @@
 import { ArrowLeftRight, CircleCheck, Crown, Hand, ImagePlus, Layers, Lightbulb, Minus, Plus, Repeat2, Shuffle, Star, Trash2, X } from 'lucide-react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { ManaCost } from '../Mana'
 import { useFavorites } from '../../lib/favorites'
 import { toggleBuilderBack, useBuilderBack } from '../../lib/builderHover'
@@ -23,6 +23,7 @@ import {
   type RoleMap,
 } from '../../lib/deckbuilder'
 import { roleLabel, typeGroupLabel, type T } from './labels'
+import { deckKey, maybeKey, PickMark, type Selection } from './Selection'
 
 export type GroupBy = 'role' | 'type' | 'cmc'
 export type SortBy = 'name' | 'cmc' | 'price'
@@ -128,6 +129,7 @@ export function DeckView({
   actions,
   onMaybeToDeck,
   onMaybeRemove,
+  selection,
 }: {
   deck: BuilderDeck
   roles: RoleMap
@@ -138,12 +140,25 @@ export function DeckView({
   actions: Actions
   onMaybeToDeck: (id: string) => void
   onMaybeRemove: (id: string) => void
+  /** Várias cartas marcadas (Selection.tsx) */
+  selection: Selection
 }) {
   const { t } = useI18n()
   const q = filter.trim().toLowerCase()
   const match = (e: DeckEntry) => !q || e.card.name.toLowerCase().includes(q) || e.card.typeLine.toLowerCase().includes(q)
   const groups = grouped(deck.cards.filter(match), groupBy, sortBy, roles, t)
   const maybe = deck.maybe.filter(match)
+  // Na ordem da tela: o Shift + clique marca tudo entre duas cartas
+  const order = [...groups.flatMap((g) => g.entries.map((e) => deckKey(e.card.id))), ...maybe.map((e) => maybeKey(e.card.id))]
+  const pick = (key: string): Pick => ({
+    on: selection.keys.has(key),
+    active: selection.active,
+    onClick: (ev) => selection.click(ev, key, order),
+    // Shift + clique não seleciona o texto da página
+    onMouseDown: (ev) => ev.shiftKey && ev.preventDefault(),
+  })
+  const pickGroup = (entries: DeckEntry[]) =>
+    selection.active ? () => selection.group(entries.map((e) => deckKey(e.card.id))) : undefined
   if (!deck.cards.length && !deck.maybe.length)
     return <p className="py-10 text-center text-sm text-parchment/50">{t('Your deck is empty. Search cards to add them.')}</p>
   return (
@@ -154,10 +169,10 @@ export function DeckView({
           groups={groups}
           render={(g) => (
             <section key={g.key}>
-              <GroupTitle label={g.label} entries={g.entries} />
+              <GroupTitle label={g.label} entries={g.entries} onPick={pickGroup(g.entries)} />
               <ul className="divide-y divide-line/60 rounded-lg border border-line bg-surface/40">
                 {g.entries.map((e) => (
-                  <Row key={e.card.id} e={e} deck={deck} roles={roles} actions={actions} />
+                  <Row key={e.card.id} e={e} deck={deck} roles={roles} actions={actions} pick={pick(deckKey(e.card.id))} />
                 ))}
               </ul>
             </section>
@@ -167,10 +182,10 @@ export function DeckView({
         <div className="flex flex-wrap gap-4">
           {groups.map((g) => (
             <section key={g.key} className="w-[9.5rem]">
-              <GroupTitle label={g.label} entries={g.entries} />
+              <GroupTitle label={g.label} entries={g.entries} onPick={pickGroup(g.entries)} />
               <div className="flex flex-col">
                 {g.entries.map((e, i) => (
-                  <StackCard key={e.card.id} e={e} first={i === 0} actions={actions} />
+                  <StackCard key={e.card.id} e={e} first={i === 0} actions={actions} pick={pick(deckKey(e.card.id))} />
                 ))}
               </div>
             </section>
@@ -187,11 +202,11 @@ export function DeckView({
           </h3>
           <ul className="grid gap-x-4 rounded-lg border border-dashed border-sky-400/30 bg-surface/30 @2xl:grid-cols-2 @6xl:grid-cols-3">
             {maybe.map((e) => (
-              <li
+              <MaybeRow
                 key={e.card.id}
+                pick={pick(maybeKey(e.card.id))}
                 onMouseEnter={() => actions.onHover(e.card)}
                 onMouseLeave={() => actions.onHover(null)}
-                className="flex items-center gap-2 px-2 py-1 text-sm"
               >
                 <span className="min-w-0 flex-1 truncate">{e.card.name}</span>
                 <ManaCost cost={e.card.manaCost.split(' // ')[0]} className="shrink-0 text-xs" />
@@ -201,12 +216,43 @@ export function DeckView({
                 <IconBtn label={t('Remove {name}', { name: e.card.name })} onClick={() => onMaybeRemove(e.card.id)}>
                   <X className="h-3.5 w-3.5" aria-hidden />
                 </IconBtn>
-              </li>
+              </MaybeRow>
             ))}
           </ul>
         </section>
       )}
     </div>
+  )
+}
+
+type Pick = {
+  on: boolean
+  active: boolean
+  onClick: (e: MouseEvent) => void
+  onMouseDown: (e: MouseEvent) => void
+}
+
+function MaybeRow({
+  pick,
+  children,
+  ...hover
+}: {
+  pick: Pick
+  children: ReactNode
+  onMouseEnter: () => void
+  onMouseLeave: () => void
+}) {
+  return (
+    <li
+      {...hover}
+      onClick={pick.onClick}
+      onMouseDown={pick.onMouseDown}
+      aria-selected={pick.active ? pick.on : undefined}
+      className={`flex items-center gap-2 px-2 py-1 text-sm ${pick.active ? 'cursor-pointer' : ''} ${pick.on ? 'bg-gold/15' : ''}`}
+    >
+      {pick.active && <PickMark on={pick.on} />}
+      {children}
+    </li>
   )
 }
 
@@ -254,10 +300,23 @@ function Columns({ groups, render }: { groups: DeckGroup[]; render: (g: DeckGrou
   )
 }
 
-function GroupTitle({ label, entries }: { label: string; entries: DeckEntry[] }) {
+/** Título do grupo; selecionando várias cartas, clicar nele marca o grupo inteiro */
+function GroupTitle({ label, entries, onPick }: { label: string; entries: DeckEntry[]; onPick?: () => void }) {
+  const t = useT()
+  const text = (
+    <>
+      {label} <span className="text-parchment/40">({entries.reduce((n, e) => n + e.qty, 0)})</span>
+    </>
+  )
   return (
     <h3 className="mb-1 text-xs font-semibold tracking-wide text-parchment/60 uppercase">
-      {label} <span className="text-parchment/40">({entries.reduce((n, e) => n + e.qty, 0)})</span>
+      {onPick ? (
+        <button type="button" onClick={onPick} title={t('Select the whole group')} className="tracking-wide uppercase hover:text-gold">
+          {text}
+        </button>
+      ) : (
+        text
+      )}
     </h3>
   )
 }
@@ -266,7 +325,7 @@ function GroupTitle({ label, entries }: { label: string; entries: DeckEntry[] })
  * Uma carta na lista: quantidade, nome (com o máximo de espaço), custo e preço. Os botões (−/+,
  * categoria, coroa, maybeboard) aparecem por cima do custo ao passar o mouse ou tocar na linha.
  */
-function Row({ e, deck, roles, actions }: { e: DeckEntry; deck: BuilderDeck; roles: RoleMap; actions: Actions }) {
+function Row({ e, deck, roles, actions, pick }: { e: DeckEntry; deck: BuilderDeck; roles: RoleMap; actions: Actions; pick: Pick }) {
   const { t, locale } = useI18n()
   const shown = withArt(e.card, actions.arts, actions.backArts)
   const auto = roleOf({ ...e, category: undefined }, roles)
@@ -275,8 +334,14 @@ function Row({ e, deck, roles, actions }: { e: DeckEntry; deck: BuilderDeck; rol
       tabIndex={0}
       onMouseEnter={() => actions.onHover(shown)}
       onMouseLeave={() => actions.onHover(null)}
-      className="group relative flex items-center gap-2 px-2 py-1 text-sm outline-none focus-visible:bg-gold/5"
+      onClick={pick.onClick}
+      onMouseDown={pick.onMouseDown}
+      aria-selected={pick.active ? pick.on : undefined}
+      className={`group relative flex items-center gap-2 px-2 py-1 text-sm outline-none focus-visible:bg-gold/5 ${
+        pick.active ? 'cursor-pointer hover:bg-parchment/[0.05]' : ''
+      } ${pick.on ? 'bg-gold/15' : ''}`}
     >
+      {pick.active && <PickMark on={pick.on} />}
       <span className={`w-4 shrink-0 text-right tabular-nums ${e.qty > 1 ? 'font-semibold text-gold' : 'text-parchment/50'}`}>{e.qty}</span>
       <span className="min-w-0 flex-1 truncate" title={e.card.name}>
         {e.card.name}
@@ -290,7 +355,12 @@ function Row({ e, deck, roles, actions }: { e: DeckEntry; deck: BuilderDeck; rol
       <span className="w-12 shrink-0 text-right text-xs text-parchment/50 tabular-nums">
         {e.card.priceUsd != null ? money(e.card.priceUsd * e.qty, 'USD', locale) : '—'}
       </span>
-      <div className="absolute inset-y-0 right-1 hidden items-center gap-0.5 bg-ink pl-2 shadow-[-12px_0_12px_-4px] shadow-ink group-focus-within:flex group-hover:flex">
+      {/* Selecionando várias, a linha inteira é para marcar: os botões saem da frente */}
+      <div
+        className={`absolute inset-y-0 right-1 hidden items-center gap-0.5 bg-ink pl-2 shadow-[-12px_0_12px_-4px] shadow-ink ${
+          pick.active ? '' : 'group-focus-within:flex group-hover:flex'
+        }`}
+      >
         <select
           value={e.category ?? ''}
           onChange={(ev) => actions.onCategory(e.card.id, (ev.target.value || undefined) as Role | undefined)}
@@ -337,7 +407,7 @@ function Row({ e, deck, roles, actions }: { e: DeckEntry; deck: BuilderDeck; rol
 }
 
 /** Uma carta na pilha (só o topo à mostra, como no Archidekt); ao passar o mouse, botões de −/+ */
-function StackCard({ e, first, actions }: { e: DeckEntry; first: boolean; actions: Actions }) {
+function StackCard({ e, first, actions, pick }: { e: DeckEntry; first: boolean; actions: Actions; pick: Pick }) {
   const { t } = useI18n()
   const shown = withArt(e.card, actions.arts, actions.backArts)
   const back = useBuilderBack(e.card.id) && !!shown.back
@@ -345,14 +415,18 @@ function StackCard({ e, first, actions }: { e: DeckEntry; first: boolean; action
     <div
       onMouseEnter={() => actions.onHover(shown)}
       onMouseLeave={() => actions.onHover(null)}
-      className={`group relative transition hover:z-10 ${first ? '' : '-mt-[10.4rem]'}`}
+      onClick={pick.onClick}
+      onMouseDown={pick.onMouseDown}
+      aria-selected={pick.active ? pick.on : undefined}
+      className={`group relative transition hover:z-10 ${first ? '' : '-mt-[10.4rem]'} ${pick.active ? 'cursor-pointer' : ''}`}
     >
       <img
         src={back ? shown.back : shown.small}
         alt={e.card.name}
         loading="lazy"
-        className="aspect-[488/680] w-full rounded-[4.5%] bg-surface object-cover shadow-md shadow-black/60"
+        className={`aspect-[488/680] w-full rounded-[4.5%] bg-surface object-cover shadow-md shadow-black/60 ${pick.on ? 'ring-2 ring-gold' : ''}`}
       />
+      {pick.active && <PickMark on={pick.on} className="absolute top-1 left-1 h-5 w-5" />}
       {e.qty > 1 && (
         <span className="absolute top-6 left-1 rounded-full bg-gold px-1.5 text-xs font-bold text-ink">×{e.qty}</span>
       )}
@@ -361,7 +435,7 @@ function StackCard({ e, first, actions }: { e: DeckEntry; first: boolean; action
           <CircleCheck className="h-3.5 w-3.5 text-emerald-400" aria-label={t('In your collection')} />
         </span>
       )}
-      <div className="absolute top-1 right-1 flex gap-0.5 opacity-0 transition group-hover:opacity-100">
+      <div className={`absolute top-1 right-1 flex gap-0.5 opacity-0 transition ${pick.active ? 'hidden' : 'group-hover:opacity-100'}`}>
         <IconBtn label={t('Remove one')} onClick={() => actions.onQty(e.card.id, -1)} boxed solid>
           <Minus className="h-3.5 w-3.5" aria-hidden />
         </IconBtn>

@@ -1,3 +1,5 @@
+import json
+import zlib
 from unittest import mock
 
 from asgiref.sync import async_to_sync
@@ -213,6 +215,54 @@ class ReplayTests(TestCase):
         # Qualquer jogador desliga: o link para de abrir
         self.assertIsNone(call(self.beto, "post", f"/api/tables/replays/{pk}/share/", {"on": False}).json()["share"])
         self.assertEqual(self.client.get(f"/api/tables/replays/shared/{key}/").status_code, 404)
+
+    def test_public_list(self):
+        from django.core.cache import cache
+
+        from tables.models import GameReplay
+
+        cache.clear()  # as vistas contadas por outro teste
+        PrivateProfile.objects.update(social_opt_in=False)
+        self.play()
+        pk = async_to_sync(store.save_replay)(self.t.take_replay())
+        row = GameReplay.objects.get(pk=pk)
+        data = json.loads(zlib.decompress(bytes(row.data)))
+        data["winner"] = "ana & beto"  # dupla de um 2x2
+        row.data = zlib.compress(json.dumps(data).encode())
+        row.summary = {**row.summary, "players": [{"name": "ana", "deck": "x"}, {"name": "beto", "deck": "y"}]}  # antigo
+        row.save()
+
+        def share(user, body):
+            token, _ = Token.objects.get_or_create(user=user)
+            return self.client.post(f"/api/tables/replays/{pk}/share/", body, content_type="application/json",
+                                    HTTP_AUTHORIZATION=f"Token {token.key}").json()
+
+        def public(sort="views"):
+            return self.client.get(f"/api/tables/replays/public/?sort={sort}").json()["replays"]
+
+        key = share(self.ana, {"on": True})["share"]
+        self.assertEqual(public(), [])  # ligar o link não põe na lista
+        self.assertEqual(share(self.beto, {"on": True, "listed": True}), {"share": key, "listed": True})
+        for sort in ("views", "recent"):
+            (item,) = public(sort)
+            # quem ligou o link continua sendo a ana; beto não autorizou o nome
+            self.assertEqual([p["name"] for p in item["players"]], ["ana", "Player 2"])
+            self.assertEqual((item["key"], item["views"], item["winner"]), (key, 0, "ana & Player 2"))
+            self.assertEqual(set(item["players"][0]), {"name", "deck"})
+        # Vista: uma por pessoa a cada algumas horas
+        for _ in range(3):
+            shown = self.client.get(f"/api/tables/replays/shared/{key}/").json()
+        self.assertEqual((shown["views"], shown["winner"]), (1, "ana & Player 2"))
+        self.client.get(f"/api/tables/replays/shared/{key}/", REMOTE_ADDR="10.0.0.9")
+        cache.delete_many(["public-replays:views", "public-replays:recent"])
+        self.assertEqual(public()[0]["views"], 2)
+        # Sai da lista sem desligar o link; desligar o link tira dos dois
+        self.assertEqual(share(self.ana, {"on": True, "listed": False}), {"share": key, "listed": False})
+        self.assertEqual(public(), [])
+        share(self.ana, {"on": True, "listed": True})
+        self.assertEqual(share(self.beto, {"on": False}), {"share": None, "listed": False})
+        self.assertEqual(public(), [])
+        self.assertNotIn("user", str(self.client.get("/api/tables/replays/", HTTP_AUTHORIZATION=f"Token {Token.objects.get(user=self.ana).key}").json()["replays"][0]["players"]))
 
     def test_deleted_account_leaves_no_name(self):
         from accounts.services import DELETED_NAME, delete_account

@@ -1,5 +1,5 @@
 import type { Recap, SiteRecap } from './recap'
-import type { Replay, ReplaySummary } from './replay'
+import type { Replay, PublicReplay, ReplaySummary } from './replay'
 import type {
   AccountSettings,
   NewAchievement,
@@ -383,8 +383,9 @@ export const api = {
   /** A partida pelo link público (sem conta) */
   sharedReplay: (key: string) => request<Replay>(`/api/tables/replays/shared/${encodeURIComponent(key)}/`),
   /** Liga ou desliga o link público da partida (qualquer jogador dela) */
-  shareReplay: (id: number, on: boolean) =>
-    request<{ share: string | null }>(`/api/tables/replays/${id}/share/`, json('POST', { on })),
+  shareReplay: (id: number, on: boolean, listed?: boolean) =>
+    request<{ share: string | null; listed: boolean }>(`/api/tables/replays/${id}/share/`, json('POST', { on, listed })),
+  publicReplays: (sort: 'views' | 'recent') => request<{ replays: PublicReplay[] }>(`/api/tables/replays/public/?sort=${sort}`),
   /** Abre de novo a mesa de uma partida que fechou sem vencedor (cada um volta ao seu lugar) */
   /** `moment`: turno e ação (índices; ação null = fim do turno) para voltar dali; sem, do fim */
   restoreReplay: (id: string | number, moment?: { turn: number; event: number | null }) =>

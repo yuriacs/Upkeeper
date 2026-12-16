@@ -230,6 +230,17 @@ export const tableShared: Record<string, string> = {
   'End of turn {n}': 'Fim do turno {n}',
   'Life of each player at the end of each turn': 'Vida de cada jogador no fim de cada turno',
   // Link público do rever
+  // Replays públicos (/replays)
+  'Public replays': 'Replays públicos',
+  'Commander games played here that the players chose to show. Watch them play by play.':
+    'Partidas de Commander jogadas aqui que os jogadores escolheram mostrar. Veja jogada por jogada.',
+  'Most watched': 'Mais vistos',
+  'Most recent': 'Mais recentes',
+  'Views': 'Vezes visto',
+  '{n} view(s)': 'visto {n} vez(es)',
+  'Show in the public replays': 'Mostrar nos replays públicos',
+  'No public replays yet. Be the first: open a game in your history, share the link and check “Show in the public replays”.':
+    'Nenhum replay público ainda. Seja o primeiro: abra uma partida no seu histórico, compartilhe o link e marque “Mostrar nos replays públicos”.',
   'Share link': 'Compartilhar link',
   'Public link': 'Link público',
   'Turn off link': 'Desligar o link',

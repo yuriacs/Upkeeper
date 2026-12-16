@@ -176,6 +176,9 @@ class GameReplay(models.Model):
     # Quem ligou o link: o nome dele aparece; o dos outros só se autorizou (PrivateProfile.social_opt_in)
     shared_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL,
                                   related_name="+")
+    # Na página de replays públicos (só com o link ligado, e se um jogador marcou) e quantas vezes foi vista
+    listed = models.BooleanField("na lista pública", default=False, db_index=True)
+    views = models.PositiveIntegerField("vezes vista", default=0)
 
     class Meta:
         verbose_name = "partida para rever"
@@ -183,13 +186,33 @@ class GameReplay(models.Model):
 
 
 def replay_summary(data: dict) -> dict:
-    """O resumo de uma partida para rever (GameReplay.data já aberto): a lista do histórico."""
+    """O resumo de uma partida para rever (GameReplay.data já aberto): a lista do histórico e a pública."""
     return {
         "minutes": round((data["ended"] - data["started"]) / 60),
         "winner": data.get("winner"),
-        "players": [{"name": p["name"], "deck": p["deck"].get("name")} for p in data["players"]],
+        # "user" e "seat" só para esconder nomes na lista pública: nunca saem na resposta
+        "players": [
+            {"name": p["name"], "deck": p["deck"].get("name"), "user": p.get("user"), "seat": p.get("seat")}
+            for p in data["players"]
+        ],
         "restorable": data.get("winner") is None and bool(data["turns"]),
     }
+
+
+def swap_names(value, names: dict[str, str]):
+    """
+    Troca nomes de jogador em toda a partida (textos que são só o nome, ou nomes de uma dupla juntos por
+    " & ", como o vencedor de um 2x2).
+    """
+    if isinstance(value, dict):
+        return {k: swap_names(v, names) for k, v in value.items()}
+    if isinstance(value, list):
+        return [swap_names(v, names) for v in value]
+    if not isinstance(value, str):
+        return value
+    if " & " in value and value not in names:
+        return " & ".join(names.get(part, part) for part in value.split(" & "))
+    return names.get(value, value)
 
 
 class GameReplayPlayer(models.Model):
