@@ -64,7 +64,7 @@ def _played_at(entry) -> datetime | None:
     return draw.result_at if draw is not None else entry.result.finished_at
 
 
-def _games(user):
+def games_of(user):
     """Partidas terminadas da conta: sorteios (com resultado) e mesas sem sorteio."""
     from tables.models import TableResultEntry
 
@@ -79,7 +79,7 @@ def _games(user):
     return rows
 
 
-def _commander(entry):
+def commander_of(entry):
     deck = entry.deck or entry.user_deck
     return deck.face_commander if deck else None
 
@@ -94,14 +94,14 @@ def build_profile(user) -> dict:
     from pools.serializers import UserDeckSummarySerializer
     from tables.models import PlayTime
 
-    rows = _games(user)
+    rows = games_of(user)
     games = len(rows)
     wins = sum(1 for _, won in rows if won)
     played: Counter = Counter()
     won_with: Counter = Counter()
     cards = {}
     for entry, won in rows:
-        card = _commander(entry)
+        card = commander_of(entry)
         if card is None:
             continue
         played[card.name] += 1
@@ -116,6 +116,8 @@ def build_profile(user) -> dict:
         }
         for name, n in played.most_common(TOP_COMMANDERS)
     ]
+    from . import showcase
+
     decks = UserDeck.objects.filter(owner=user).select_related("owner", "face_commander").order_by("-updated_at")
     precons = OwnedPrecon.objects.filter(user=user).count()
     counts = {
@@ -130,7 +132,7 @@ def build_profile(user) -> dict:
     # Cada comandante conta do dia da primeira partida com ele
     first_with: dict[str, datetime | None] = {}
     for entry, _ in sorted(rows, key=lambda r: (_played_at(r[0]) is not None, _played_at(r[0]) or DATES_SINCE)):
-        if (card := _commander(entry)) is not None:
+        if (card := commander_of(entry)) is not None:
             first_with.setdefault(card.name, _played_at(entry))
     friends: dict[int, datetime | None] = {}
     for a, b, at in Friendship.objects.filter(accepted=True).filter(Q(from_user=user) | Q(to_user=user)).values_list(
@@ -202,8 +204,10 @@ def build_profile(user) -> dict:
         # Meses em que foi campeão da temporada (decks/services/seasons.py)
         "seasons": seasons.titles(user),
         "commanders": commanders,
-        "decks": UserDeckSummarySerializer(decks[:24], many=True).data,
+        "decks": [showcase.public_deck(d) for d in UserDeckSummarySerializer(decks[:24], many=True).data],
         "achievements": achievements,
+        # Topo do perfil: o que a pessoa escolheu destacar (accounts/showcase.py)
+        "showcase": showcase.build(user, rows, list(decks), {a["key"] for a in achievements if a["earned"]}),
     }
 
 

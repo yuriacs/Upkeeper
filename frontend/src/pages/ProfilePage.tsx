@@ -14,6 +14,7 @@ import { useI18n } from '../lib/i18n'
 import { isUploadedImage } from '../lib/moderation'
 import { defaultRecapYear } from '../lib/recap'
 import { ACHIEVEMENTS } from '../lib/achievements'
+import ProfileShowcase from '../components/ProfileShowcase'
 import VersusCard from '../components/VersusCard'
 import Trophy from '../components/Trophy'
 
@@ -162,6 +163,8 @@ export default function ProfilePage() {
           ))}
         </ul>
       )}
+
+      <ProfileShowcase profile={p} mine={mine} />
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {tiles.map(([label, value]) => (

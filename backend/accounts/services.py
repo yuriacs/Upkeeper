@@ -65,6 +65,15 @@ def _supporter_export(user):
     return {k: data[k] for k in keys}
 
 
+def _showcase_export(user):
+    from .models import ProfileShowcase
+
+    row = ProfileShowcase.objects.filter(user=user).select_related("deck").first()
+    if row is None:
+        return None
+    return {"commander": row.commander, "deck": row.deck.name if row.deck else None, "achievements": row.achievements}
+
+
 def _donation_export(user):
     from .models import DonationClaim
     from .supporter import claim_info
@@ -121,6 +130,7 @@ def export_account(user) -> dict:
         "token_arts": token_arts(user),
         "avatar": avatar_url(user),
         "supporter": _supporter_export(user),
+        "profile_showcase": _showcase_export(user),
         "donation_claim": _donation_export(user),
         "seconds_played": PlayTime.objects.filter(user=user).values_list("seconds", flat=True).first() or 0,
         # Retrospectiva do ano: as horas de cada ano e os números de cada partida (cartas, dados, vida)

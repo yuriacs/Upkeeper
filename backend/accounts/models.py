@@ -336,6 +336,18 @@ class ProfileBanner(models.Model):
         return f"banner de {self.user_id}"
 
 
+class ProfileShowcase(models.Model):
+    """Vitrine do perfil público (accounts/showcase.py): comandante, deck e conquistas que a pessoa destacou."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="showcase")
+    commander = models.CharField("comandante", max_length=255, blank=True)  # nome da carta; vazio: o mais jogado
+    deck = models.ForeignKey("pools.UserDeck", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    achievements = models.JSONField("conquistas", default=list)  # chaves, na ordem escolhida (até 3)
+
+    def __str__(self):
+        return f"vitrine de {self.user_id}"
+
+
 class DeckPlaymat(models.Model):
     """
     Fundo do campo de um deck montado (enfeite de Fundador). Na mesa, ao carregar este deck, o campo

@@ -464,6 +464,16 @@ export const account: Record<string, string> = {
   'Request sent': 'Pedido enviado',
   'Wants to be your friend': 'Quer ser seu amigo',
   'Most played commanders': 'Comandantes mais jogados',
+  // Vitrine do perfil
+  'Profile showcase': 'Vitrine do perfil',
+  'Edit showcase': 'Editar vitrine',
+  'Could not save. Try again.': 'Não deu para salvar. Tente de novo.',
+  'Featured commander': 'Comandante em destaque',
+  'Favorite deck': 'Deck favorito',
+  'Most played (automatic)': 'Mais jogado (automático)',
+  'You have no achievements yet.': 'Você ainda não tem conquistas.',
+  'Choose a commander, a deck and up to three achievements to show at the top of your profile.':
+    'Escolha um comandante, um deck e até três conquistas para mostrar no topo do seu perfil.',
   'Played {n} · Won {w}': 'Jogou {n} · Venceu {w}',
   'Achievements': 'Conquistas',
   'Decks': 'Decks',

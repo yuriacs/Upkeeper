@@ -729,6 +729,12 @@ export type AchievementKey =
 /** Conquista ganha que o site ainda não avisou (GET /api/achievements/new/) */
 export type NewAchievement = { key: AchievementKey; earned_at: string }
 /** Perfil público (/u/:nome) */
+/** Vitrine do perfil: o que a pessoa escolheu (commander vazio: o mais jogado) */
+export type ShowcaseChoice = { commander: string; deck: string | null; achievements: AchievementKey[] }
+export type MyShowcase = ShowcaseChoice & {
+  options: { commanders: { name: string; image: string }[]; decks: { id: string; name: string }[] }
+}
+
 export type PublicProfile = {
   username: string
   /** Foto de perfil (null sem foto) */
@@ -754,6 +760,12 @@ export type PublicProfile = {
     seconds_played?: number
   }
   commanders: { name: string; image: string; games: number; wins: number }[]
+  /** Destaques no topo do perfil (ProfileShowcase.tsx) */
+  showcase?: {
+    commander: { name: string; image: string; games: number; wins: number } | null
+    deck: DeckSummary | null
+    achievements: AchievementKey[]
+  }
   /** Rating (todas as partidas) de cada ranking; null antes de ter partidas para contar */
   ratings?: { draws: number | null; tables: number | null }
   /** Meses (AAAA-MM-01) em que foi campeão da temporada */

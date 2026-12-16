@@ -18,6 +18,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'account',
+        en: 'Profile showcase: the top of your profile now features a commander with its art, your favorite deck and up to three achievements. Choose them with “Edit showcase” on your profile; without a choice, your most played commander shows up.',
+        pt: 'Vitrine no perfil: o topo do seu perfil agora destaca um comandante com a arte dele, o seu deck favorito e até três conquistas. Escolha em “Editar vitrine” no seu perfil; sem escolha, aparece o seu comandante mais jogado.',
+      },
+      {
         tag: 'table',
         en: 'Hand in a fan: bigger cards in an arc, and the one under the mouse rises and straightens up. Turn it on with the fan button next to your hand, or in the table settings.',
         pt: 'Mão em leque: cartas maiores num arco, e a que está sob o mouse sobe e endireita. Ligue no botão do leque ao lado da mão, ou nas configurações da mesa.',

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import friends, views
+from . import friends, showcase, views
 
 urlpatterns = [
     path("register/", views.register, name="register"),
@@ -23,6 +23,7 @@ urlpatterns = [
     path("me/playmat/", views.me_playmat, name="me-playmat"),
     path("me/decks/<int:pk>/playmat/", views.me_deck_playmat, name="me-deck-playmat"),
     path("me/sleeve/", views.me_sleeve, name="me-sleeve"),
+    path("me/showcase/", showcase.me_showcase, name="me-showcase"),
     path("me/banner/", views.me_banner, name="me-banner"),
     path("supporter-poll/", views.supporter_poll, name="supporter-poll"),
     path("me/donation/", views.me_donation, name="me-donation"),

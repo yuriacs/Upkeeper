@@ -40,7 +40,9 @@ import type {
   SocialPost,
   SocialRequest,
   SocialStatus,
+  MyShowcase,
   PublicProfile,
+  ShowcaseChoice,
   GlobalStats,
   QueuePick,
   QueueStatus,
@@ -450,6 +452,9 @@ export const api = {
   },
   dismissInvite: (id: number) => request<Friends>(`/api/auth/friends/invites/${id}/`, json('DELETE')),
   profile: (username: string) => request<PublicProfile>(`/api/users/${encodeURIComponent(username)}/`),
+  /** Vitrine do seu perfil: a escolha e as opções do editor */
+  myShowcase: () => request<MyShowcase>('/api/auth/me/showcase/'),
+  saveShowcase: (choice: ShowcaseChoice) => request<MyShowcase>('/api/auth/me/showcase/', json('PUT', choice)),
   /** Conquistas ganhas que o site ainda não avisou, e marcar o aviso como visto */
   /** Um precon ao acaso para a mesa (regras da mesa, cores que o deck precisa ter, slugs que não servem) */
   randomPrecon: (o: { bracket: number | null; price: number | null; tutors: number | null; colors: string; exclude: string[] }) => {
