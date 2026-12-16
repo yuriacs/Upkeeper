@@ -92,6 +92,7 @@ cliente → servidor
       aberto e vira as fontes certas)
   {"type": "reveal_next"}  (vira a carta do topo para as reveladas, uma a uma: cascata, descobrir)
   {"type": "reveal_bottom"}  (as reveladas que sobraram vão para o fundo em ordem aleatória)
+  {"type": "reveal_back"}  (para de revelar: as que sobraram voltam ao topo, na mesma ordem)
   {"type": "request_library", "player": <id>, "to": "up"|"down"|"battlefield", "n": 4 | null}
       "to": "play_up"|"play_down"|"play_mine": jogar o topo (no campo do dono, para cima ou para baixo, ou
       virada para baixo no campo de quem pediu); com o "sim" do dono, acontece na hora
@@ -548,6 +549,8 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             t.reveal_next(uid)
         elif kind == "reveal_bottom":
             t.reveal_bottom(uid)
+        elif kind == "reveal_back":
+            t.reveal_back(uid)
         elif kind == "request_library":
             n = msg.get("n")
             t.request_library(uid, _int(msg.get("player")), msg.get("to"), None if n is None else _int(n, 0))

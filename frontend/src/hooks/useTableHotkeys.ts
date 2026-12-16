@@ -196,9 +196,9 @@ export function useTableHotkeys(handlers: Handlers) {
         }
         handled = true
       }
-      // Carta de duas faces na mão: L mostra o verso só para você (no campo, o L vira a carta para todos)
-      if (card?.zone === 'hand' && e.code === 'KeyL' && !e.shiftKey) {
-        if (card.card.back) toggleBackView(card.card.id)
+      // Carta de duas faces na mão ou olhando o grimório (vidência): L mostra o verso só para você (no campo, o L vira a carta para todos)
+      if ((card?.zone === 'hand' || card?.zone === 'library') && e.code === 'KeyL' && !e.shiftKey) {
+        if (card.card.back) toggleBackView(peekKey(card.card.id, card.zone))
         e.preventDefault()
         return
       }

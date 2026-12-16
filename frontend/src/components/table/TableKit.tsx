@@ -203,9 +203,9 @@ function CardViewBase({
   const showSince = useSinceBadge(card.id) || sinceAll
   const field = isField(card) ? card : null
   const hidden = !card.image // virada para baixo e você não pode ver
-  // Outra face da carta de duas faces só para você: L na mão, Shift+L no campo (backView.ts)
+  // Outra face da carta de duas faces só para você: L na mão e no grimório, Shift+L no campo (backView.ts)
   const peek =
-    card.back && (zone === 'hand' || (field && !field.face_down)) ? peekKey(card.id, zone, field?.flipped) : undefined
+    card.back && (zone === 'hand' || zone === 'library' || (field && !field.face_down)) ? peekKey(card.id, zone, field?.flipped) : undefined
   const back = useBackView(peek)
   // Carta do campo que sai da tela: a espiada acaba (se voltar, volta do lado que está na mesa)
   const onField = !!field
@@ -1068,8 +1068,8 @@ export function CardMenu({
             () => void,
           ][])
         : []),
-      ...(zone === 'hand' && card.back
-        ? ([[t('See the other face (only you)'), Repeat2, () => toggleBackView(id)]] as [string, LucideIcon, () => void][])
+      ...((zone === 'hand' || zone === 'library') && card.back
+        ? ([[t('See the other face (only you)'), Repeat2, () => toggleBackView(peekKey(id, zone))]] as [string, LucideIcon, () => void][])
         : []),
       ...(zone !== 'library' && zone !== 'facedown'
         ? ([[t('Cast (put on the stack)'), Layers, () => send({ type: 'cast', card: id })]] as [string, LucideIcon, () => void][])

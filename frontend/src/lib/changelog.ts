@@ -19,6 +19,16 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'Scry: the library menu now says it by name, and each card has buttons to send it to the bottom or the graveyard. Two-faced cards have a button (or L) to see the other face, only for you; it also works when searching your library.',
+        pt: 'Scry: o menu do grimório agora traz a opção pelo nome, e cada carta tem botões para mandar ao fundo ou ao cemitério. Cartas de duas faces têm um botão (ou L) para ver o verso, só para você; também vale ao buscar no grimório.',
+      },
+      {
+        tag: 'table',
+        en: 'Revealing from the top: “Stop revealing” puts the cards back on top in the same order, and you can filter the row by card type (creatures, instants, lands...).',
+        pt: 'Revelar do topo: “Parar de revelar” devolve as cartas ao topo na mesma ordem, e dá para filtrar a fileira por tipo (criaturas, mágicas instantâneas, terrenos...).',
+      },
+      {
+        tag: 'table',
         en: 'Piles on the battlefield: “Add to the battlefield → Make a pile” (or select cards and make a pile with them). Face up or face down, only yours or shared so everyone can draw from it. Drop cards on it, drag it around, shuffle it. A card drawn by another player goes back to its owner when it hits the graveyard, exile or library.',
         pt: 'Montes no campo: “Adicionar ao campo → Fazer um monte” (ou selecione cartas e faça um monte com elas). Aberto ou fechado, só seu ou liberado para todos comprarem. Solte cartas em cima, arraste pelo campo, embaralhe. A carta que outro jogador comprar volta ao dono quando for para o cemitério, o exílio ou o grimório.',
       },

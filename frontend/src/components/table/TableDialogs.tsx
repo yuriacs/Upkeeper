@@ -14,7 +14,7 @@ import {
   useTokenPicks,
   type SavedToken,
 } from '../../lib/tokenPicks'
-import { ImagePlus, RotateCcw, Star } from 'lucide-react'
+import { ArrowDownFromLine, ImagePlus, Repeat2, RotateCcw, Star } from 'lucide-react'
 import { canBind, hotkeyName, rebind, resetHotkeys, useHotkeys } from '../../lib/hotkeys'
 import { useQueryClient } from '@tanstack/react-query'
 import CardArtDialog from '../builder/CardArtDialog'
@@ -22,6 +22,8 @@ import { api } from '../../lib/api'
 import { TOKEN_ARTS_KEY, tokenImage, useTokenArts } from '../../lib/tokenArts'
 import { actLabel, searchWhat, type CardAct } from './cardActs'
 import { CardView, TypeChips } from './TableKit'
+import { clearLibraryBackViews, peekKey, toggleBackView, useBackView } from './backView'
+import { Tombstone } from '../../lib/icons'
 import { CustomTokens } from './CustomTokens'
 import type { CardSpec } from '../../lib/cardRender'
 import { useTypeFilter } from './typeFilter'
@@ -364,6 +366,9 @@ export function LibraryViewer({
     hoverKeys(c ? { card: c, zone: 'library', mine: true, tapped: false } : null)
   }
   useEffect(() => () => hoverKeys(null), [hoverKeys])
+  // Carta de duas faces mostrando o verso (só para você): vale enquanto a janela está aberta
+  const hoverBack = useBackView(hover?.back ? peekKey(hover.id, 'library') : undefined)
+  useEffect(() => clearLibraryBackViews, [])
   const q = filter.trim().toLowerCase()
   const byId = new Map(cards.map((c) => [c.id, c]))
   const ordered =
@@ -389,9 +394,12 @@ export function LibraryViewer({
   }
   const btn =
     'rounded-md border border-line px-3 py-1.5 text-sm transition hover:border-parchment/40 hover:bg-parchment/10'
+  // Vidência: para o fundo ou o cemitério sem abrir o menu da carta
+  const away =
+    'flex flex-1 items-center justify-center gap-1 rounded-md border border-line py-1 text-xs text-parchment/80 transition hover:border-gold hover:text-gold'
   return (
     <Modal
-      title={mode === 'search' ? t('Search your library') : t('Top of your library')}
+      title={mode === 'search' ? t('Search your library') : t('Scry: top of your library')}
       onClose={onClose}
       cardKeys
       footer={
@@ -414,7 +422,7 @@ export function LibraryViewer({
       <div className="flex flex-wrap items-center gap-3 px-4 pt-3 text-xs text-parchment/50">
         <span>
           {mode === 'top'
-            ? t('Leftmost is the top. Drag to change the order; click a card to move it (to the bottom for scry).')
+            ? t('Leftmost is the top. Drag to change the order, use the buttons to send a card away, or click it for the other options.')
             : t('Click a card to move it. Only you see these cards.')}
         </span>
         {mode === 'search' && (
@@ -431,7 +439,7 @@ export function LibraryViewer({
       {/* Some quando a carta sai do grimório (atalho de teclado) */}
       {hover?.image && byId.has(hover.id) && (
         <img
-          src={hover.image}
+          src={(hoverBack && hover.back) || hover.image}
           alt={hover.name}
           className="pointer-events-none fixed top-24 right-6 z-[60] hidden w-64 rounded-[4.5%] shadow-2xl shadow-black lg:block"
         />
@@ -472,6 +480,38 @@ export function LibraryViewer({
               </span>
             )}
             <CardView card={c} zone="library" mine width={128} menuOnClick onHover={onHover} />
+            {c.back && (
+              <button
+                type="button"
+                onClick={() => toggleBackView(peekKey(c.id, 'library'))}
+                title={t('See the other face (only you)')}
+                aria-label={`${t('See the other face (only you)')}: ${c.name}`}
+                className="absolute top-[8.4rem] right-1.5 grid h-8 w-8 place-items-center rounded-full bg-ink/90 text-parchment ring-1 ring-line transition hover:text-gold hover:ring-gold"
+              >
+                <Repeat2 className="h-4 w-4" aria-hidden />
+              </button>
+            )}
+            {mode === 'top' && (
+              <div className="mt-1 flex gap-1">
+                <button
+                  type="button"
+                  onClick={() => send({ type: 'move', card: c.id, to: 'library', position: 'bottom' })}
+                  className={away}
+                >
+                  <ArrowDownFromLine className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  {t('Bottom')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => send({ type: 'move', card: c.id, to: 'graveyard' })}
+                  title={t('To the graveyard')}
+                  aria-label={`${t('To the graveyard')}: ${c.name}`}
+                  className={`${away} max-w-9`}
+                >
+                  <Tombstone className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                </button>
+              </div>
+            )}
           </ReorderSlot>
         ))}
       </div>
@@ -893,7 +933,7 @@ export function HotkeyHelp({ onClose }: { onClose: () => void }) {
     { id: 'KeyB', label: t('Focus the chat') },
     { id: 'KeyW', label: t('Create a token') },
     { id: 'KeyF', label: t('Search your library') },
-    { id: 'KeyG', label: t('Look at the top # cards (3 by default)'), many: true },
+    { id: 'KeyG', label: t('Scry: look at the top # cards (3 by default)'), many: true },
     { id: 'Backquote', label: t('Roll a d6') },
     { id: 'Shift+Backquote', label: t('Roll a d20') },
     { id: 'Shift+KeyC', label: t('Flip a coin') },

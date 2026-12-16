@@ -99,6 +99,18 @@ class ExtrasTests(SimpleTestCase):
         with self.assertRaises(state.ActionError):
             self.t.reveal_bottom(1)
 
+    def test_stop_revealing(self):
+        lib = self.ana["zones"]["library"]
+        before = list(lib)
+        for _ in range(4):
+            self.t.reveal_next(1)
+        self.t.move(1, before[1], "hand")
+        self.t.reveal_back(1)  # o resto volta ao topo, na ordem em que estava
+        self.assertEqual(self.ana["zones"]["revealed"], [])
+        self.assertEqual(self.ana["zones"]["library"], [before[0], *before[2:]])
+        with self.assertRaises(state.ActionError):
+            self.t.reveal_back(1)
+
     # ---- pedir uma carta do grimório de outro ----
 
     def test_library_request_to_battlefield(self):

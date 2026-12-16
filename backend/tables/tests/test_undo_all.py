@@ -83,7 +83,7 @@ class UndoEveryActionTests(TestCase):
         seat["zones"]["hand"].append(bear)
         t.reveal_next(a)
         t.box_add(a, 0.5, 0.0, 0.3, 0.4, "Combat")
-        t.pile_new(a, "Meu", False, False, 3)
+        t.pile_new(a, "Meu", False, False, 12)  # grande o bastante para o embaralhar sempre mudar a ordem
         t.pile_new(self.beto.id, "De todos", False, True, 4)
         t.pile_draw(a, self.beto.id, "p1", 1)  # uma carta do Beto na mão da Ana
         mine = t.seat_of(a)["zones"]["hand"]
@@ -164,6 +164,7 @@ class UndoEveryActionTests(TestCase):
             "pay": {"card": hand[-1]},
             "reveal_next": {},
             "reveal_bottom": {},
+            "reveal_back": {},
             "take_library": {"card": t.seat_of(self.beto.id)["zones"]["library"][0]},
             "box_add": {"x": 0.1, "y": 0.1, "w": 0.3, "h": 0.3, "label": "Mana"},
             "box_set": {"box": "b1", "n": 3},

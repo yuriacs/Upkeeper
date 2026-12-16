@@ -205,7 +205,7 @@ export function HandBar({
               },
               {
                 icon: ScanEye,
-                label: t('Look at the top {n} cards', { n: topN }),
+                label: t('Scry: look at the top {n}', { n: topN }),
                 hotkey: 'G',
                 disabled: !me?.counts.library,
                 onClick: () => onPeek(topN),

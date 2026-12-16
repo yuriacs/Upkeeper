@@ -455,7 +455,7 @@ export type TableAction =
   | { type: 'clone'; card: string; n?: number }
   | { type: 'sort_hand'; by: HandSort }
   | { type: 'pay'; card: string }
-  | { type: 'reveal_next' | 'reveal_bottom' | 'library_cards' }
+  | { type: 'reveal_next' | 'reveal_bottom' | 'reveal_back' | 'library_cards' }
   | { type: 'request_library'; player: number; to: LibraryDest; n: number | null }
   | { type: 'answer_library'; from: number; accept: boolean }
   | { type: 'take_library'; card: string }

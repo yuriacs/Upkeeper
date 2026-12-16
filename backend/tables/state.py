@@ -112,7 +112,7 @@ UNDOABLE = {
     "tap_many", "move_many", "place_many", "arrange", "card_action", "each", "zone_counter", "zone_note",
     "random_hand", "attractions", "open_attraction", "planes", "planeswalk", "planar_roll", "schemes", "scheme",
     "abandon_scheme", "cast", "ability", "resolve", "unstack", "concede", "sort_hand", "reveal_next",
-    "reveal_bottom", "take_library", "answer_library", "box_add", "box_set", "box_remove", "pay",
+    "reveal_bottom", "reveal_back", "take_library", "answer_library", "box_add", "box_set", "box_remove", "pay",
     "pile_new", "pile_set", "pile_put", "pile_draw", "pile_shuffle", "pile_remove",
 }  # fmt: skip
 MAX_CLONES = 10  # cópias de uma vez ("clonar" com quantidade)
@@ -3830,6 +3830,16 @@ class Table:
         n = len(left)
         seat["zones"]["revealed"] = []
         self._log(seat, "reveal_bottom", n=n)
+
+    def reveal_back(self, user_id: int) -> None:
+        """Para de revelar: as reveladas que sobraram voltam ao topo do grimório, na ordem em que estavam."""
+        seat = self._require(user_id)
+        left = seat["zones"]["revealed"]
+        if not left:
+            raise ActionError("nothing_revealed")
+        seat["zones"]["library"][:0] = left
+        seat["zones"]["revealed"] = []
+        self._log(seat, "reveal_back", n=len(left))
 
     # ---- pedir uma carta do grimório de outro jogador ----------------------------------------
 

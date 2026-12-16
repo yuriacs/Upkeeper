@@ -405,6 +405,8 @@ export function logText(t: T, e: LogItem): string {
       return t('{who} revealed {card} from the top ({n} revealed)', { who, card, n: e.n ?? 1 })
     case 'reveal_bottom':
       return t('{who} put the {n} revealed card(s) on the bottom of their library in a random order', { who, n: e.n ?? 0 })
+    case 'reveal_back':
+      return t('{who} stopped revealing: {n} card(s) back on top of their library', { who, n: e.n ?? 0 })
     case 'library_ask':
       if (String(e.to).startsWith('play_'))
         return t('{who} asked {target} to play the top card of their library', { who, target: e.target ?? '' })

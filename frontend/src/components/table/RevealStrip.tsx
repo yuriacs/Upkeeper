@@ -1,13 +1,15 @@
 /*
  * Revelar do topo até achar (cascade, discover): as cartas viradas uma a uma ficam numa fileira que
  * todos veem. O dono tem a vaga de virar mais uma, manda cada carta para onde quiser (ou arrasta) e,
- * no fim, põe o resto no fundo do grimório em ordem aleatória.
+ * no fim, põe o resto no fundo do grimório em ordem aleatória ou só para de revelar (o resto volta
+ * ao topo, na mesma ordem). Cada um pode filtrar a fileira por tipo de carta.
  */
-import { ArrowDownFromLine, Ban, Hand, Plus, Send } from 'lucide-react'
+import { ArrowDownFromLine, Ban, Hand, Plus, Send, X } from 'lucide-react'
 import type { TablePlayer, ZoneName } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
 import { Tombstone } from '../../lib/icons'
-import { CardBack, CardView } from './TableKit'
+import { CardBack, CardView, TypeChips } from './TableKit'
+import { useTypeFilter } from './typeFilter'
 import { useTable } from './tableUtils'
 
 const W = 92
@@ -28,35 +30,47 @@ function Strip({ player, mine }: { player: TablePlayer; mine: boolean }) {
   const t = useT()
   const { send } = useTable()
   const cards = player.revealed
+  // Filtro por tipo, igual ao do cemitério; o número de cada carta segue o da ordem em que saiu
+  const types = useTypeFilter(cards)
   const libraryLeft = player.counts.library
   const move = (card: string, to: ZoneName) => send({ type: 'move', card, to })
   const btn = 'grid h-6 w-6 place-items-center rounded border border-line bg-ink/90 text-parchment/70 hover:border-gold hover:text-gold'
+  const end =
+    'inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-parchment/80 hover:border-gold hover:text-gold'
   return (
     <section
       aria-label={t('Revealed cards of {name}', { name: player.name })}
       className="pointer-events-auto max-w-full rounded-xl border border-gold/50 bg-ink/95 p-2 shadow-2xl shadow-black/80"
     >
-      <header className="mb-1.5 flex items-center gap-2 px-1 text-xs">
+      <header className="mb-1.5 flex flex-wrap items-center gap-2 px-1 text-xs">
         <span className="font-semibold text-gold">
           {mine ? t('Revealing from the top') : t('{name} is revealing from the top', { name: player.name })}
         </span>
         <span className="text-parchment/50">{t('{n} revealed', { n: cards.length })}</span>
         {mine && (
-          <button
-            onClick={() => send({ type: 'reveal_bottom' })}
-            className="ml-auto inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-parchment/80 hover:border-gold hover:text-gold"
-          >
-            <ArrowDownFromLine className="h-3.5 w-3.5" aria-hidden />
-            {t('Rest to the bottom (random order)')}
-          </button>
+          <div className="ml-auto flex flex-wrap gap-1.5">
+            <button onClick={() => send({ type: 'reveal_bottom' })} className={end}>
+              <ArrowDownFromLine className="h-3.5 w-3.5" aria-hidden />
+              {t('Rest to the bottom (random order)')}
+            </button>
+            <button
+              onClick={() => send({ type: 'reveal_back' })}
+              title={t('The cards go back on top of your library, in the same order')}
+              className={end}
+            >
+              <X className="h-3.5 w-3.5" aria-hidden />
+              {t('Stop revealing')}
+            </button>
+          </div>
         )}
       </header>
+      <TypeChips f={types} className="mb-1.5 px-1" />
       <div className="flex max-w-[calc(100vw-2rem)] items-end gap-1.5 overflow-x-auto pb-1">
-        {cards.map((c, i) => (
+        {types.cards.map((c) => (
           <div key={c.id} className="group relative shrink-0 animate-[flip-in_0.35s_ease-out]">
             <CardView card={c} zone="revealed" mine={mine} width={W} />
             <span className="pointer-events-none absolute -top-1 -left-1 grid h-5 min-w-5 place-items-center rounded-full bg-ink px-1 text-[0.6rem] font-bold text-parchment/70 ring-1 ring-line">
-              {i + 1}
+              {cards.indexOf(c) + 1}
             </span>
             {mine && (
               <div className="absolute inset-x-0 bottom-1 hidden justify-center gap-1 group-hover:flex">
