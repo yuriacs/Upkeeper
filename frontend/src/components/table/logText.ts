@@ -144,6 +144,7 @@ export function logText(t: T, e: LogItem): string {
         return e.position === 'bottom'
           ? t('{who} put {card} on the bottom of the library', { who, card })
           : t('{who} put {card} on top of the library', { who, card })
+      if (e.down) return t('{who} put a card from {from} onto the battlefield face down', { who, from: zoneLabel(t, String(e.frm)) })
       return t('{who} moved {card} from {from} to {to}', {
         who,
         card,
@@ -391,6 +392,7 @@ export function logText(t: T, e: LogItem): string {
         e.to_owner && e.to_owner !== who && e.to_ref
           ? t('{owner}’s {card}', { owner: e.to_owner, card: e.to ?? t('a card') })
           : (e.to ?? t('a card'))
+      if (e.refs) return t('{who}: {n} cards target {target}', { who, n: e.n ?? e.refs.length, target })
       return t('{who}: {card} targets {target}', { who, card, target })
     }
     case 'token':
@@ -404,6 +406,8 @@ export function logText(t: T, e: LogItem): string {
     case 'reveal_bottom':
       return t('{who} put the {n} revealed card(s) on the bottom of their library in a random order', { who, n: e.n ?? 0 })
     case 'library_ask':
+      if (String(e.to).startsWith('play_'))
+        return t('{who} asked {target} to play the top card of their library', { who, target: e.target ?? '' })
       return e.n
         ? t('{who} asked {target} for a card from the top {n} of their library', { who, target: e.target ?? '', n: e.n })
         : t('{who} asked {target} for a card from their library', { who, target: e.target ?? '' })
@@ -411,6 +415,15 @@ export function logText(t: T, e: LogItem): string {
       return t('{who} let {target} take a card from their library', { who, target: e.target ?? '' })
     case 'library_no':
       return t('{who} refused {target} a card from their library', { who, target: e.target ?? '' })
+    case 'library_play':
+      return e.to === 'play_up'
+        ? t('{who} played {card} from the top of the library (asked by {target})', { who, card, target: e.target ?? '' })
+        : e.to === 'play_mine'
+          ? t('{target} got the top card of {who}’s library, face down', { who, target: e.target ?? '' })
+          : t('{who} put the top card of the library onto the battlefield face down (asked by {target})', {
+              who,
+              target: e.target ?? '',
+            })
     case 'library_take':
       return e.to === 'down'
         ? t('{who} took a card from the library of {target}, face down', { who, target: e.target ?? '' })

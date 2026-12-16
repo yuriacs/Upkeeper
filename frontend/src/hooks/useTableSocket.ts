@@ -194,6 +194,10 @@ export type LogItem = {
   /** Passar o turno: quanto durou o turno de quem passou (segundos) */
   took?: number
   winner?: string | null
+  /** Alvo com várias cartas de uma vez */
+  refs?: string[]
+  /** Carta que entrou no campo já virada para baixo (soltar com Alt) */
+  down?: boolean
   /** Carta da ação (sacudir, alvo) e dono, quando a carta é de outro jogador */
   ref?: string
   owner?: string
@@ -288,7 +292,8 @@ export type LibraryRequest = {
   granted: boolean
   until: number
 }
-export type LibraryDest = 'up' | 'down' | 'battlefield'
+/** play_*: jogar a carta do topo, sem escolher (no campo do dono, para cima ou para baixo, ou no seu, para baixo) */
+export type LibraryDest = 'up' | 'down' | 'battlefield' | 'play_up' | 'play_down' | 'play_mine'
 export type FieldBox = { id: string; x: number; y: number; w: number; h: number; label: string; n: number }
 /** Reação de um jogador (sticker do Upkeeper ou emoji), para a mesa toda ou em cima de uma carta */
 export type Reaction = { by: number; seat: number; sticker?: string; emoji?: string; card: string | null; at: number }
@@ -405,7 +410,7 @@ export type EachAction =
 export type TableAction =
   | { type: 'load_deck'; kind: 'precon' | 'user'; ref: string; for_ai?: boolean }
   | { type: 'draw'; n?: number }
-  | { type: 'move'; card: string; to: ZoneName; x?: number; y?: number; position?: 'top' | 'bottom'; slot?: boolean }
+  | { type: 'move'; card: string; to: ZoneName; x?: number; y?: number; position?: 'top' | 'bottom'; slot?: boolean; down?: boolean }
   | { type: 'tap'; card: string }
   | { type: 'untap_all' | 'shuffle' | 'mulligan' | 'restart' | 'arrange' }
   | { type: 'life'; delta: number }
@@ -459,7 +464,7 @@ export type TableAction =
   | { type: 'set_afk'; player: number; afk: boolean }
   | { type: 'show_hand'; to: number | null | 'spectators'; show: boolean }
   | { type: 'attach'; card: string; to: string | null }
-  | { type: 'target'; card: string; to_card?: string; to_player?: number }
+  | { type: 'target'; card?: string; cards?: string[]; to_card?: string; to_player?: number }
   | { type: 'roll'; sides: number }
   | { type: 'roll_start'; seats: boolean }
   | { type: 'phase'; phase: TurnPhase }

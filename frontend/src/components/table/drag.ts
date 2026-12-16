@@ -12,7 +12,7 @@ import type { ZoneName } from '../../hooks/useTableSocket'
 
 export type DragCard = { id: string; from: ZoneName; attach?: string | null; name?: string }
 /** Onde a carta foi solta (o mesmo formato que os alvos liam do DragEvent) */
-export type DropPoint = { clientX: number; clientY: number; currentTarget: HTMLElement }
+export type DropPoint = { clientX: number; clientY: number; currentTarget: HTMLElement; altKey?: boolean }
 
 export type DropTarget = {
   /** Aceita esta carta? (senão o alvo de fora tenta) */
@@ -55,10 +55,11 @@ function targetAt(x: number, y: number, card: DragCard): HTMLElement | null {
   return null
 }
 
-const point = (e: { clientX: number; clientY: number }, el: HTMLElement): DropPoint => ({
+const point = (e: { clientX: number; clientY: number; altKey?: boolean }, el: HTMLElement): DropPoint => ({
   clientX: e.clientX,
   clientY: e.clientY,
   currentTarget: el,
+  altKey: e.altKey,
 })
 
 function setOver(el: HTMLElement | null, e: { clientX: number; clientY: number }) {
@@ -68,7 +69,7 @@ function setOver(el: HTMLElement | null, e: { clientX: number; clientY: number }
   if (el) targets.get(el)?.current?.over?.(point(e, el))
 }
 
-function end(drop: { clientX: number; clientY: number } | null) {
+function end(drop: { clientX: number; clientY: number; altKey?: boolean } | null) {
   const a = active
   cleanup?.()
   cleanup = null
@@ -148,9 +149,14 @@ export function startCardDrag(e: ReactPointerEvent<HTMLElement>, card: DragCard,
     // left/top (não transform): a carta virada gira pela classe, e um translate giraria junto
     a.ghost.style.left = `${ev.clientX - a.offX}px`
     a.ghost.style.top = `${ev.clientY - a.offY}px`
+    faceDown(ev.altKey)
     setOver(targetAt(ev.clientX, ev.clientY, a.card), ev)
   }
 
+  // Alt segurado: no campo a carta entra virada para baixo (a cópia escurece para avisar)
+  const faceDown = (on: boolean) => {
+    if (active && card.from !== 'battlefield') active.ghost.style.filter = on ? 'brightness(0.35) grayscale(1)' : ''
+  }
   const up = (ev: PointerEvent) => {
     if (ev.pointerId !== id) return
     if (!started) {
@@ -162,6 +168,12 @@ export function startCardDrag(e: ReactPointerEvent<HTMLElement>, card: DragCard,
   }
   const cancel = () => (started ? end(null) : stop())
   const key = (ev: KeyboardEvent) => {
+    if (ev.key === 'Alt' && started) {
+      ev.preventDefault() // no Windows, o Alt sozinho leva o foco para o menu do navegador
+      faceDown(ev.type === 'keydown')
+      return
+    }
+    if (ev.type === 'keyup') return
     if (ev.key === 'Escape' && started) {
       ev.stopPropagation()
       end(null)
@@ -177,6 +189,7 @@ export function startCardDrag(e: ReactPointerEvent<HTMLElement>, card: DragCard,
     window.removeEventListener('pointercancel', cancel)
     window.removeEventListener('blur', cancel)
     window.removeEventListener('keydown', key, true)
+    window.removeEventListener('keyup', key, true)
     document.removeEventListener('visibilitychange', hidden)
     if (cleanup === stop) cleanup = null
   }
@@ -185,6 +198,7 @@ export function startCardDrag(e: ReactPointerEvent<HTMLElement>, card: DragCard,
   window.addEventListener('pointercancel', cancel)
   window.addEventListener('blur', cancel)
   window.addEventListener('keydown', key, true)
+  window.addEventListener('keyup', key, true)
   document.addEventListener('visibilitychange', hidden)
   cleanup = stop
 }

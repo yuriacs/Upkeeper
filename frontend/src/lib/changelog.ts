@@ -19,6 +19,26 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'Target with several cards at once: select them and press O (or use “Target with N cards” in the card menu), and one click points them all at the same card or player. Hold Shift to pick more than one target.',
+        pt: 'Mire com várias cartas de uma vez: selecione e aperte O (ou use “Mirar com N cartas” no menu da carta), e um clique aponta todas para a mesma carta ou jogador. Segure Shift para escolher mais de um alvo.',
+      },
+      {
+        tag: 'table',
+        en: 'Play the top card of an opponent’s library: ask from the library menu, and if they accept the card goes straight to the battlefield, face up on their side, face down where nobody sees it, or face down on your side where only you see it.',
+        pt: 'Jogue a carta do topo do grimório de um oponente: peça pelo menu do grimório e, se ele aceitar, a carta vai direto para o campo, virada para cima no lado dele, virada para baixo sem ninguém ver, ou virada para baixo no seu lado, onde só você vê.',
+      },
+      {
+        tag: 'table',
+        en: 'Hold Alt as you drop a card on the battlefield and it enters face down, without showing the others what it is.',
+        pt: 'Segure Alt ao soltar uma carta no campo e ela entra virada para baixo, sem os outros verem qual é.',
+      },
+      {
+        tag: 'table',
+        en: 'Copy the table as text: the clipboard button on the left bar copies everything you can see in the game, ready to paste into any AI and ask for advice. Players show up as “Opponent 1”, “Opponent 2”…',
+        pt: 'Copie a mesa em texto: o botão da prancheta na barra da esquerda copia tudo o que você vê na partida, pronto para colar em qualquer IA e pedir uma análise. Os jogadores aparecem como “Oponente 1”, “Oponente 2”…',
+      },
+      {
+        tag: 'table',
         en: 'Eight new Upkeeper stickers for reactions: laughing, in love, nervous, panicking, whatever, suspicious, scheming and shy.',
         pt: 'Oito stickers novos do Upkeeper nas reações: rindo, apaixonado, nervoso, em pânico, tanto faz, desconfiado, tramando e com vergonha.',
       },

@@ -291,8 +291,10 @@ function BoardBase({
           send({ type: 'place_many', places })
           return
         }
+        // Soltou com Alt: entra virada para baixo (a que já está no campo só muda de lugar)
+        const down = !!e.altKey && card.from !== 'battlefield'
         // Equipamento/aura solto em cima de outra carta: já prende nela
-        const host = card.attach
+        const host = card.attach && !down
           ? document
               .elementsFromPoint(e.clientX, e.clientY)
               .map((el) => el.closest('[data-card-id]')?.getAttribute('data-card-id'))
@@ -304,8 +306,8 @@ function BoardBase({
           return
         }
         // Solto no quadro da zona do comandante: o comandante vai para a vaga dele
-        const toSlot = inBox(e)
-        send({ type: 'move', card: card.id, to: 'battlefield', x, y, ...(toSlot ? { slot: true } : {}) })
+        const toSlot = !down && inBox(e)
+        send({ type: 'move', card: card.id, to: 'battlefield', x, y, ...(toSlot ? { slot: true } : {}), ...(down ? { down } : {}) })
         // Solto dentro de uma caixa: as cartas dela se arrumam (a que chegou entra na ordem pelo ponto)
         const inside = !toSlot && sizes && !card.attach ? boxAt(boxes, { x, y }, sizes) : null
         if (inside && sizes) {
@@ -313,7 +315,7 @@ function BoardBase({
           send({ type: 'place_many', places: arrangeBox(inside, [...others, { id: card.id, x, y }], sizes) })
         }
         // Equipamento/aura que acabou de entrar: pede a carta onde prender (Esc deixa solta)
-        if (card.attach && card.from !== 'battlefield')
+        if (card.attach && !down && card.from !== 'battlefield')
           startPick('attach', { id: card.id, name: card.name ?? '', image: '', back: '' })
       }}
       onMouseDown={startMarquee}

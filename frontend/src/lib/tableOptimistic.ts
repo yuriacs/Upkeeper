@@ -79,7 +79,7 @@ export function applyLocal(state: TableState, action: TableAction): TableState {
 
   switch (action.type) {
     case 'move':
-      changed = moveCard(me, action.card, action.to, action.x, action.y)
+      changed = moveCard(me, action.card, action.to, action.x, action.y, action.down)
       break
     case 'untap_all':
       me.battlefield = me.battlefield.map((c) => (c.tapped ? { ...c, tapped: false } : c))
@@ -121,7 +121,7 @@ export function applyLocal(state: TableState, action: TableAction): TableState {
   return { ...state, players }
 }
 
-function moveCard(me: TablePlayer, id: string, to: ZoneName, x?: number, y?: number): boolean {
+function moveCard(me: TablePlayer, id: string, to: ZoneName, x?: number, y?: number, down = false): boolean {
   // Já no campo e indo para o campo: só reposiciona
   const onField = me.battlefield.find((c) => c.id === id)
   // Carta de outro dono (controle trocado) saindo do campo: vai para o dono, espera o servidor
@@ -162,7 +162,7 @@ function moveCard(me: TablePlayer, id: string, to: ZoneName, x?: number, y?: num
         y: y ?? 0.5,
         tapped: false,
         counters: {},
-        stats: null,
+        stats: down ? { p: 2, t: 2 } : null,
         base: null,
         token: false,
         helper: false,
@@ -173,7 +173,7 @@ function moveCard(me: TablePlayer, id: string, to: ZoneName, x?: number, y?: num
         inverted: false,
         highlight: false,
         locked: false,
-        face_down: false,
+        face_down: down,
         flipped: false,
         note: null,
         symbols: [],

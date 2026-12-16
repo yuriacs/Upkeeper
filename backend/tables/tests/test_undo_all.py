@@ -85,6 +85,7 @@ class UndoEveryActionTests(TestCase):
         t.box_add(a, 0.5, 0.0, 0.3, 0.4, "Combat")
         t.request_library(a, self.beto.id, "battlefield", None)
         t.answer_library(self.beto.id, a, True)
+        t.request_library(self.beto.id, a, "play_up")
         t.stamp_zones()  # como o consumer faz depois de cada ação
         t.track_achievements()  # como o consumer faz depois de cada ação
         t.online = {self.ana.id: 1}  # Beto desconectado: o desfazer vale na hora, sem esperar o "ok" dele
@@ -103,6 +104,7 @@ class UndoEveryActionTests(TestCase):
         return {
             "load_deck": {"kind": "precon", "ref": self.slug},
             "draw": {"n": 1},
+            "answer_library": {"from": self.beto.id, "accept": True},
             "move": {"card": hand[0], "to": "battlefield", "x": 0.5, "y": 0.5},
             "tap": {"card": bf[0]},
             "untap_all": {},

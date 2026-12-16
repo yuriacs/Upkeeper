@@ -1228,7 +1228,7 @@ export function CardMenu({
         <IconButton
           size="sm"
           icon={Crosshair}
-          label={t('Target…')}
+          label={group ? t('Target with {n} cards…', { n: group.length }) : t('Target…')}
           hotkey="O"
           tipSide="bottom"
           onClick={run(() => startPick('target', card))}
@@ -1848,7 +1848,7 @@ export function LibraryMenu({
   onPeek: (n: number | null) => void
   onPickDeck: () => void
   /** Pedir uma carta do grimório de um oponente (só com oponentes na mesa) */
-  onAskLibrary?: () => void
+  onAskLibrary?: (mode: 'take' | 'play') => void
 }) {
   const t = useT()
   const { send } = useTable()
@@ -1999,7 +1999,8 @@ export function LibraryMenu({
         {confirmScoop ? t('Click again: all your cards go back to the library') : t('Scoop deck')}
       </button>
       {plain(t('Change deck'), onPickDeck)}
-      {onAskLibrary && plain(t('Take from an opponent’s library…'), onAskLibrary)}
+      {onAskLibrary && plain(t('Take from an opponent’s library…'), () => onAskLibrary('take'))}
+      {onAskLibrary && plain(t('Play the top of an opponent’s library…'), () => onAskLibrary('play'))}
       {line}
       {opener(
         'more',

@@ -112,7 +112,7 @@ UNDOABLE = {
     "tap_many", "move_many", "place_many", "arrange", "card_action", "each", "zone_counter", "zone_note",
     "random_hand", "attractions", "open_attraction", "planes", "planeswalk", "planar_roll", "schemes", "scheme",
     "abandon_scheme", "cast", "ability", "resolve", "unstack", "concede", "sort_hand", "reveal_next",
-    "reveal_bottom", "take_library", "box_add", "box_set", "box_remove", "pay",
+    "reveal_bottom", "take_library", "answer_library", "box_add", "box_set", "box_remove", "pay",
 }  # fmt: skip
 MAX_CLONES = 10  # cópias de uma vez ("clonar" com quantidade)
 # Caixas no campo (zona do comandante extra, área de combate...): retângulos do dono, com um nome e
@@ -122,6 +122,9 @@ BOX_LABEL_MAX = 24
 BOX_MIN = 0.08  # menor largura/altura de uma caixa (fração do campo)
 LIBRARY_TIMEOUT = 90  # segundos para o dono responder ao pedido de uma carta do grimório dele
 LIBRARY_TO = ("up", "down", "battlefield")
+# Pedir para jogar o topo (sem escolher carta): virada para cima no campo do dono, virada para baixo lá
+# (ninguém vê, nem o dono) ou virada para baixo no campo de quem pediu (só ele vê)
+LIBRARY_PLAY = ("play_up", "play_down", "play_mine")
 HAND_SORTS = ("type", "color", "cost")
 # Espaço livre e "organizar" no campo (coordenadas de 0 a 1): uma carta de 62 px num campo de
 # ~1000 px ocupa uns 0,06 na largura e uns 0,2 na altura
@@ -846,6 +849,7 @@ class Table:
             for item in s["zones"]["battlefield"]:
                 if item.get("controller") == user_id:
                     item["controller"] = None
+                    item.pop("eyes", None)
 
     def _detach_from(self, host: dict) -> None:
         """A carta saiu do campo: o que estava preso nela fica solto no mesmo lugar."""
@@ -1143,12 +1147,13 @@ class Table:
         position: str = "top",
         log: bool = True,
         slot: bool = False,
+        down: bool = False,
     ) -> str | None:
         """
         Move uma carta. Da mão, do grimório e das pilhas só o dono mexe; do campo qualquer jogador
         manda para as zonas do dono (destruir, exilar, devolver à mão...). Arrastar no campo é de
         quem controla a carta. `slot`: comandante solto na zona do comandante (sem ponto, ele
-        também volta para lá).
+        também volta para lá). `down`: entra no campo já virada para baixo (soltar com Alt).
         """
         actor = self._require(user_id)
         if to not in ZONES:
@@ -1192,6 +1197,7 @@ class Table:
             if log:
                 self._log(actor, "token_gone", card=card["name"], owner=other)
             return card["name"]
+        down = down and to == "battlefield"
         if to == "battlefield":
             point = _is_num(x) and _is_num(y)
             if card.get("commander") and (slot or not point):
@@ -1205,8 +1211,10 @@ class Table:
                 item = _field_item(card_id, _clamp01(x, 0.5), _clamp01(y, 0.5), card)
                 if lent:  # carta de outro que te emprestaram: entra no seu campo, sob o seu controle
                     item["controller"] = user_id
+                if down:
+                    item.update(_FACE_DOWN, stats={"p": 2, "t": 2}, counters={})
                 zones["battlefield"].append(item)
-                if frm == "hand" and _kind_of(card) == "land":
+                if frm == "hand" and _kind_of(card) == "land" and not down:
                     self._count_land(seat["user_id"])
         elif to == "library" and card.get("attraction"):
             # Atração não entra no grimório: volta para o mini-grimório de Atrações
@@ -1223,7 +1231,7 @@ class Table:
         else:
             zones[to].append(card_id)
         # O nome só vai para o log se a carta saiu ou entrou numa zona que todos veem
-        public = (frm in PUBLIC_ZONES and not hidden) or to in PUBLIC_ZONES
+        public = (frm in PUBLIC_ZONES and not hidden) or (to in PUBLIC_ZONES and not down)
         if not log:
             return self._card_name(seat, card_id) if public else None
         self._log(
@@ -1235,6 +1243,7 @@ class Table:
             to=to,
             position=position if to == "library" else None,
             owner=other,
+            **({"down": True} if down else {}),
         )
 
     # ---- várias cartas de uma vez (seleção) ---------------------------------------------
@@ -2002,9 +2011,9 @@ class Table:
         self._cooldown(user_id)
         self._field_log(seat, "shake", owner, item, ref=card_id)
 
-    def _cooldown(self, user_id: int) -> None:
+    def _cooldown(self, user_id: int, wait: float = SHAKE_COOLDOWN) -> None:
         now = time.monotonic()
-        if now - self._shaken.get(user_id, 0.0) < SHAKE_COOLDOWN:
+        if now - self._shaken.get(user_id, 0.0) < wait:
             raise ActionError("too_fast")
         self._shaken[user_id] = now
 
@@ -2480,7 +2489,7 @@ class Table:
         if card_id is not None:
             owner, item = self._on_field(str(card_id))
             card = owner["cards"][item["id"]]
-            if item.get("face_down") and user_id not in (owner["user_id"], item.get("controller")):
+            if item.get("face_down") and user_id not in _eyes(owner, item):
                 name = ""
             else:
                 name, image = card["name"], card["image"]
@@ -2712,6 +2721,7 @@ class Table:
         item.pop("eot", None)  # a força/resistência recomeça (2/2 virada para baixo, a impressa virada para cima)
         if item.get("face_down"):
             item["face_down"] = False
+            item.pop("eyes", None)
             item["stats"] = _base_stats(owner["cards"][card_id])
             self._field_log(seat, "face_up", owner, item)
         else:
@@ -2739,6 +2749,8 @@ class Table:
         if target is None:
             raise ActionError("bad_player")
         item["controller"] = None if target is owner else target["user_id"]
+        if item.get("eyes"):  # só quem controlava via a carta: agora é quem recebeu
+            item["eyes"] = [target["user_id"]]
         item["attached_to"] = None
         self.control_requests.pop(card_id, None)
         self._field_log(seat, "control", owner, item, to=target["name"])
@@ -2793,7 +2805,7 @@ class Table:
                 continue
             owner, item = self._on_field(cid)
             card = owner["cards"][cid]
-            hidden = item.get("face_down") and viewer_id != req["to"]
+            hidden = item.get("face_down") and (viewer_id != req["to"] or viewer_id not in _eyes(owner, item))
             out.append({
                 "card": cid,
                 "name": "" if hidden else card["name"],
@@ -2892,9 +2904,21 @@ class Table:
         host_name = None if host.get("face_down") else host_owner["cards"][host["id"]]["name"]
         self._field_log(seat, "attach", owner, item, to=host_name)
 
-    def target(self, user_id: int, card_id: str, to_card=None, to_player=None) -> None:
-        """Seta de alvo: da carta para outra carta do campo ou para um jogador (some em segundos)."""
+    def target(self, user_id: int, card_id: str, to_card=None, to_player=None, cards=None) -> None:
+        """
+        Seta de alvo: da carta para outra carta do campo ou para um jogador (some em segundos). `cards`:
+        várias cartas no mesmo alvo, um registro só.
+        """
         seat = self._require(user_id)
+        refs = None
+        if cards is not None:
+            refs = [c for c in self._batch(cards) if c != to_card]
+            if not refs:
+                raise ActionError("bad_target")
+            for cid in refs:
+                self._on_field(cid)
+            card_id = refs[0]
+            refs = refs if len(refs) > 1 else None
         owner, item = self._on_field(card_id)
         extra: dict = {"ref": card_id}
         if to_card is not None:
@@ -2909,8 +2933,11 @@ class Table:
             extra.update(to_seat=target["seat"], to=target["name"])
         else:
             raise ActionError("bad_target")
-        self._cooldown(user_id)
-        self._field_log(seat, "target", owner, item, **extra)
+        self._cooldown(user_id, 0.15)  # com Shift, vários alvos em seguida
+        if refs:
+            self._log(seat, "target", card=None, n=len(refs), refs=refs, **extra)
+        else:
+            self._field_log(seat, "target", owner, item, **extra)
 
     def _board_items(self, user_id: int) -> list[dict]:
         """Cartas que aparecem no campo desta conta: as suas e as que ela controla (soltas, não presas)."""
@@ -3422,9 +3449,11 @@ class Table:
             if copy["stats"] and item.get("eot"):  # ... menos o "+N/+N até o fim do turno", que não se copia
                 copy["stats"]["p"] -= item["eot"]["p"]
                 copy["stats"]["t"] -= item["eot"]["t"]
+            if item.get("face_down"):  # cópia de uma virada para baixo também é: não conta qual é a carta
+                copy.update(_FACE_DOWN, eyes=sorted(u for u in _eyes(owner, item) if u))
             seat["zones"]["battlefield"].append(copy)
         if log:
-            self._log(seat, "clone", card=src["name"], n=n if n > 1 else None)
+            self._log(seat, "clone", card=None if item.get("face_down") else src["name"], n=n if n > 1 else None)
 
     def roll(self, user_id: int, sides: int) -> None:
         seat = self._require(user_id)
@@ -3797,7 +3826,9 @@ class Table:
         target = self.seat_of(to_id) if isinstance(to_id, int) and not isinstance(to_id, bool) else None
         if target is None or target is seat or not target["deck"]:
             raise ActionError("bad_player")
-        if dest not in LIBRARY_TO or (n is not None and (not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= 20)):
+        if dest in LIBRARY_PLAY:
+            n = 1
+        if dest not in LIBRARY_TO + LIBRARY_PLAY or (n is not None and (not isinstance(n, int) or isinstance(n, bool) or not 1 <= n <= 20)):
             raise ActionError("bad_amount")
         if not target["zones"]["library"]:
             raise ActionError("library_empty")
@@ -3822,8 +3853,30 @@ class Table:
             return
         if req["granted"]:
             return
+        if req["dest"] in LIBRARY_PLAY:
+            del self.library_requests[uid]
+            self._play_top(seat, self.seat_of(uid), req["dest"])
+            return
         req["granted"], req["at"] = True, time.time()
         self._log(seat, "library_yes", target=self.seat_of(uid)["name"])
+
+    def _play_top(self, owner: dict, asker: dict, dest: str) -> None:
+        """O dono deixou: a carta do topo do grimório dele vai direto para o campo combinado."""
+        library = owner["zones"]["library"]
+        if not library:
+            raise ActionError("library_empty")
+        cid = library.pop(0)
+        card = owner["cards"][cid]
+        up, mine = dest == "play_up", dest == "play_mine"
+        x, y = self._free_spot((asker if mine else owner)["user_id"], card if up else {"kind": "creature"})
+        item = _field_item(cid, x, y, card)
+        if not up:
+            item.update(_FACE_DOWN, stats={"p": 2, "t": 2}, counters={}, eyes=[asker["user_id"]] if mine else [])
+        if mine:
+            item["controller"] = asker["user_id"]
+        owner["zones"]["battlefield"].append(item)
+        self._log(owner, "library_play", target=asker["name"], to=dest,
+                  card=card["name"] if up else None, ref=cid if up else None)
 
     def library_cards(self, user_id: int) -> tuple[int, list[dict]]:
         """O grimório (ou as N do topo) que o dono deixou você ver: (dono, cartas)."""
@@ -4024,7 +4077,7 @@ class Table:
             if since and since[1]:
                 shown["since"] = since[1]
             hidden = _field_card(item, c, owner, controller, found, hidden=True) if item.get("face_down") else None
-            boards.setdefault(board(owner, item), []).append((shown, hidden, owner["user_id"], controller))
+            boards.setdefault(board(owner, item), []).append((shown, hidden, _eyes(owner, item)))
 
         players = []
         for seat in sorted(self.data["seats"].values(), key=lambda s: s["seat"]):
@@ -4118,8 +4171,8 @@ class Table:
         mates = self.mates(viewer_id)
         field = {
             b: [
-                hidden if hidden is not None and not mates & {owner, controller} else shown
-                for shown, hidden, owner, controller in items
+                hidden if hidden is not None and not mates & eyes else shown
+                for shown, hidden, eyes in items
             ]
             for b, items in sh["boards"].items()
         }
@@ -4819,6 +4872,14 @@ def _attach_kind(type_line: str) -> str | None:
     if "Aura" in front:
         return "aura"
     return None
+
+
+_FACE_DOWN = {"face_down": True, "tapped": False}
+
+
+def _eyes(owner: dict, item: dict) -> set:
+    """Quem vê a frente de uma carta virada para baixo: o dono e quem controla, ou só quem está em "eyes"."""
+    return set(item["eyes"]) if "eyes" in item else {owner["user_id"], item.get("controller")}
 
 
 def _field_item(cid: str, x: float, y: float, card: dict | None = None) -> dict:

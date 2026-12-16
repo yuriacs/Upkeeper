@@ -266,7 +266,7 @@ export function DiceMenu() {
 export function TargetArrows({ log, start }: { log: LogItem[]; start: number | null }) {
   const [seen, setSeen] = useState(0)
   const [, setFrame] = useState(0)
-  const active = log.filter((e) => e.kind === 'target' && e.ref && (e.id ?? 0) > Math.max(start ?? Infinity, seen))
+  const active = log.filter((e) => e.kind === 'target' && (e.ref || e.refs) && (e.id ?? 0) > Math.max(start ?? Infinity, seen))
   const lastId = active.at(-1)?.id ?? 0
   useEffect(() => {
     if (!lastId) return
@@ -291,15 +291,18 @@ export function TargetArrows({ log, start }: { log: LogItem[]; start: number | n
     return r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null
   }
   const arrows = active.flatMap((e) => {
-    const from = center(`[data-card-id="${e.ref}"]`)
     const to = e.to_ref ? center(`[data-card-id="${e.to_ref}"]`) : center(`[data-seat-avatar="${e.to_seat}"]`)
-    if (!from || !to) return []
-    // Para um pouco antes do centro do alvo, para a ponta não ficar escondida
-    const dx = to.x - from.x
-    const dy = to.y - from.y
-    const len = Math.max(1, Math.hypot(dx, dy))
-    const end = { x: to.x - (dx / len) * 18, y: to.y - (dy / len) * 18 }
-    return [{ id: e.id, from, to: end, target: to }]
+    if (!to) return []
+    return (e.refs ?? [e.ref]).flatMap((ref) => {
+      const from = center(`[data-card-id="${ref}"]`)
+      if (!from) return []
+      // Para um pouco antes do centro do alvo, para a ponta não ficar escondida
+      const dx = to.x - from.x
+      const dy = to.y - from.y
+      const len = Math.max(1, Math.hypot(dx, dy))
+      const end = { x: to.x - (dx / len) * 18, y: to.y - (dy / len) * 18 }
+      return [{ id: `${e.id}-${ref}`, from, to: end, target: to }]
+    })
   })
   return (
     <svg className="pointer-events-none fixed inset-0 z-[35] h-full w-full" aria-hidden>

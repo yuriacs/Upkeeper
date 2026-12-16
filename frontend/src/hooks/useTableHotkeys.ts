@@ -21,6 +21,8 @@ type Handlers = {
   selection: () => string[]
   onSelection: (action: 'tap' | ZoneName, position?: 'top' | 'bottom', random?: boolean) => void
   clearSelection: () => void
+  /** Mirar com as cartas selecionadas (o próximo clique escolhe o alvo) */
+  targetSelection: () => void
   /** Seleciona todas as cartas do seu campo */
   selectAll: () => void
   /** Abre o menu da carta já no campo da nota */
@@ -172,6 +174,7 @@ export function useTableHotkeys(handlers: Handlers) {
         else if (move && !e.shiftKey) h.onSelection(move.to, move.position)
         else if (e.code === 'KeyY') h.onSelection('library', 'bottom', true) // Shift+Y: fundo, em ordem aleatória
         else if (e.code === 'KeyH') each({ type: e.shiftKey ? 'highlight' : 'shake' })
+        else if (e.code === 'KeyO' && !e.shiftKey) h.targetSelection()
         else if (e.code === 'KeyI') each({ type: 'invert' })
         else if (e.code === 'KeyJ') each({ type: 'face_down' })
         else if (e.code === 'KeyL') each({ type: 'flip' })

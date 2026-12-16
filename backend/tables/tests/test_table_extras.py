@@ -157,6 +157,82 @@ class ExtrasTests(SimpleTestCase):
         with self.assertRaises(state.ActionError):
             self.t.request_library(1, 1, "up", None)  # do próprio grimório, não
 
+    # ---- pedir para jogar o topo ----
+
+    def seen(self, viewer, card):
+        """O nome da carta do campo como este jogador a vê."""
+        return next(c["name"] for p in self.t.view(viewer)["players"] for c in p["battlefield"] if c["id"] == card)
+
+    def test_play_top_face_up(self):
+        beto = self.t.seat_of(2)
+        top = beto["zones"]["library"][0]
+        self.t.request_library(1, 2, "play_up")
+        self.assertIn(top, beto["zones"]["library"])  # só depois do "sim"
+        self.t.answer_library(2, 1, True)
+        item = next(i for i in beto["zones"]["battlefield"] if i["id"] == top)
+        self.assertIsNone(item.get("controller"))
+        self.assertEqual(self.t.library_requests, {})
+        self.assertEqual(self.t.data["log"][-1]["card"], beto["cards"][top]["name"])
+
+    def test_play_top_face_down_nobody_sees(self):
+        beto = self.t.seat_of(2)
+        top = beto["zones"]["library"][0]
+        self.t.request_library(1, 2, "play_down")
+        self.t.answer_library(2, 1, True)
+        self.assertEqual((self.seen(1, top), self.seen(2, top)), ("", ""))
+        self.assertIsNone(self.t.data["log"][-1]["card"])
+        self.t.face_down(2, top)  # vira para cima: todos veem; virar de novo segue a regra comum
+        self.assertTrue(self.seen(1, top))
+        self.t.face_down(2, top)
+        self.assertEqual(self.seen(1, top), "")
+        self.assertTrue(self.seen(2, top))
+
+    def test_play_top_under_my_control_only_i_see(self):
+        beto = self.t.seat_of(2)
+        top = beto["zones"]["library"][0]
+        self.t.request_library(1, 2, "play_mine")
+        self.t.answer_library(2, 1, True)
+        self.assertTrue(self.seen(1, top))
+        self.assertEqual(self.seen(2, top), "")
+        self.t.give_control(1, top, 2)  # devolveu: agora é o Beto que vê
+        self.assertEqual(self.seen(1, top), "")
+        self.assertTrue(self.seen(2, top))
+
+    def test_clone_of_face_down_stays_hidden(self):
+        beto = self.t.seat_of(2)
+        top = beto["zones"]["library"][0]
+        self.t.request_library(1, 2, "play_down")
+        self.t.answer_library(2, 1, True)
+        self.t.clone(1, top)
+        copy = self.ana["zones"]["battlefield"][-1]["id"]
+        self.assertEqual((self.seen(1, copy), self.seen(2, copy)), ("", ""))
+        self.assertIsNone(self.t.data["log"][-1]["card"])
+
+    # ---- soltar virada para baixo e mirar com várias ----
+
+    def test_drop_face_down(self):
+        cid = self.ana["zones"]["library"][0]
+        self.t.move(1, cid, "battlefield", 0.4, 0.4, down=True)
+        self.assertEqual(self.seen(2, cid), "")
+        self.assertTrue(self.seen(1, cid))
+        entry = self.t.data["log"][-1]
+        self.assertEqual((entry["card"], entry["down"]), (None, True))
+        self.assertNotIn("ref", {k for k, v in entry.items() if v})
+
+    def test_target_with_many(self):
+        ids = self.ana["zones"]["library"][:3]
+        for cid in ids:
+            self.t.move(1, cid, "battlefield", 0.4, 0.4)
+        self.t.target(1, "None", to_player=2, cards=ids)
+        entry = self.t.data["log"][-1]
+        self.assertEqual((entry["kind"], entry["refs"], entry["n"]), ("target", ids, 3))
+        self.t._shaken.clear()
+        self.t.target(1, "None", to_card=ids[0], cards=ids)  # o alvo não mira em si mesmo
+        self.assertEqual(self.t.data["log"][-1]["refs"], ids[1:])
+        self.t._shaken.clear()
+        with self.assertRaises(state.ActionError):
+            self.t.target(1, "None", to_card=ids[0], cards=[ids[0]])
+
     # ---- caixas ----
 
     def test_boxes(self):

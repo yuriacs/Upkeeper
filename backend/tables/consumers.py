@@ -11,6 +11,7 @@ cliente → servidor
   {"type": "load_deck", "kind": "precon"|"user", "ref": "<slug ou id>"}
   {"type": "draw", "n": 1}
   {"type": "move", "card": "c12", "to": "battlefield", "x": 0.4, "y": 0.6, "position": "top"|"bottom"}
+      ("down": true: entra no campo já virada para baixo)
   {"type": "tap", "card": "c12"}       {"type": "untap_all"}     {"type": "shuffle"}
   {"type": "arrange"}  (organiza o seu campo em fileiras)
   {"type": "mulligan"}                  {"type": "restart"}       {"type": "life", "delta": -1}
@@ -43,6 +44,7 @@ cliente → servidor
   {"type": "note", "card", "text"}   {"type": "symbol", "card", "symbol": "attack"|...|null}
   {"type": "control", "card", "to": <user_id>}   {"type": "attach", "card", "to": "<carta>"|null}
   {"type": "target", "card", "to_card": "<carta>"} ou {"type": "target", "card", "to_player": <user_id>}
+      ("cards": [...] no lugar de "card": várias cartas no mesmo alvo)
   Cemitério e exílio (só o dono): {"type": "zone_counter", "card", "kind": "Time", "delta": 1}
   {"type": "zone_note", "card", "text"}  (somem quando a carta sai da pilha)
   {"type": "random_hand", "to": "reveal"|"graveyard"|"exile"}  (o servidor sorteia uma carta da sua mão)
@@ -91,6 +93,8 @@ cliente → servidor
   {"type": "reveal_next"}  (vira a carta do topo para as reveladas, uma a uma: cascata, descobrir)
   {"type": "reveal_bottom"}  (as reveladas que sobraram vão para o fundo em ordem aleatória)
   {"type": "request_library", "player": <id>, "to": "up"|"down"|"battlefield", "n": 4 | null}
+      "to": "play_up"|"play_down"|"play_mine": jogar o topo (no campo do dono, para cima ou para baixo, ou
+      virada para baixo no campo de quem pediu); com o "sim" do dono, acontece na hora
   {"type": "answer_library", "from": <id de quem pediu>, "accept": true}  (quem pediu, com o próprio id, desiste)
   {"type": "library_cards"}  (depois do "sim": as cartas que dá para escolher, só para quem pediu,
       como {"type": "library_cards", "owner", "cards"})   {"type": "take_library", "card"}
@@ -473,7 +477,8 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         elif kind == "move":
             to = msg.get("to")
             position = "bottom" if msg.get("position") == "bottom" else "top"
-            t.move(uid, str(msg.get("card")), to, msg.get("x"), msg.get("y"), position, slot=msg.get("slot") is True)
+            t.move(uid, str(msg.get("card")), to, msg.get("x"), msg.get("y"), position,
+                   slot=msg.get("slot") is True, down=msg.get("down") is True)
         elif kind == "tap":
             t.tap(uid, str(msg.get("card")))
         elif kind == "untap_all":
@@ -674,7 +679,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             host = msg.get("to")
             t.attach(uid, str(msg.get("card")), None if host is None else str(host))
         elif kind == "target":
-            t.target(uid, str(msg.get("card")), msg.get("to_card"), msg.get("to_player"))
+            t.target(uid, str(msg.get("card")), msg.get("to_card"), msg.get("to_player"), msg.get("cards"))
         elif kind == "undo":
             t.request_undo(uid)
         elif kind == "rewind":

@@ -24,6 +24,9 @@ import {
   VolumeX,
   UserPlus,
   Swords,
+  Check,
+  ClipboardList,
+  Crosshair,
   Flag,
   PenLine,
 } from 'lucide-react'
@@ -87,6 +90,7 @@ import { PlayerPanel, TurnClock } from '../components/table/PlayerPanel'
 import { CloseBanner, ControlRequests, EndBanner, IdleWarning, StartWait, TurnPrompt, UndoBanner } from '../components/table/TableBanners'
 import { RevealStrip } from '../components/table/RevealStrip'
 import { ReactionLayer } from '../components/table/Reactions'
+import { tableText } from '../lib/tableText'
 import { LibraryPickDialog, LibraryRequestBanners, LibraryRequestDialog } from '../components/table/LibraryRequests'
 import { TableLog } from '../components/table/TableLog'
 import { NO_PLAYERS, VIEW_KEY, VIEW_MODES, opponentGrid, type ViewMode } from '../components/table/tableLook'
@@ -314,7 +318,8 @@ function TableRoom({ code }: { code: string }) {
   const [inviting, setInviting] = useState(false)
   const [leaving, setLeaving] = useState(false)
   // Pedir carta do grimório de um oponente: a janela de pedir
-  const [askLibrary, setAskLibrary] = useState(false)
+  const [textCopied, setTextCopied] = useState(false)
+  const [askLibrary, setAskLibrary] = useState<'take' | 'play' | null>(null)
   // Assistindo: o jogador que você está seguindo (o campo dele fica grande, embaixo)
   const [follow, setFollow] = useState<number | null>(null)
   const previewTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -500,23 +505,35 @@ function TableRoom({ code }: { code: string }) {
     mode: PickMode
     card: string
     name: string
+    /** Mirar com várias cartas selecionadas */
+    cards?: string[]
     kind?: TableCard['attach']
     act?: { index: number; n?: number; player: boolean; label: string }
   } | null>(null)
   const choosingRef = useRef(choosing)
+  // Mirando com Shift: depois de um alvo, continua escolhendo outros
+  const shiftDown = useRef(false)
   useEffect(() => {
     choosingRef.current = choosing
   })
   useEffect(() => {
     if (!choosing) return
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setChoosing(null)
+    const down = (e: PointerEvent) => (shiftDown.current = e.shiftKey)
     window.addEventListener('keydown', esc)
-    return () => window.removeEventListener('keydown', esc)
+    window.addEventListener('pointerdown', down, true)
+    return () => {
+      window.removeEventListener('keydown', esc)
+      window.removeEventListener('pointerdown', down, true)
+    }
   }, [choosing])
   const startPick = useCallback(
     (mode: PickMode, card: TableCard) => {
       setMenu(null)
-      setChoosing({ mode, card: card.id, name: card.name, kind: card.attach })
+      // A carta é uma das selecionadas: mira com todas de uma vez
+      const group = mode === 'target' ? [...selectedRef.current] : []
+      const cards = group.length > 1 && group.includes(card.id) ? group : undefined
+      setChoosing({ mode, card: card.id, name: card.name, kind: card.attach, cards })
     },
     [setChoosing],
   )
@@ -528,14 +545,14 @@ function TableRoom({ code }: { code: string }) {
         // A própria carta também pode ser o alvo ("desvire a permanente alvo")
         if (zone === 'battlefield' && !c.act.player)
           send({ type: 'card_action', card: c.card, index: c.act.index, n: c.act.n, target: id })
-      } else if (zone === 'battlefield' && id !== c.card) {
+      } else if (zone === 'battlefield' && (c.cards || id !== c.card)) {
         send(
           c.mode === 'target'
-            ? { type: 'target', card: c.card, to_card: id }
+            ? { type: 'target', ...(c.cards ? { cards: c.cards } : { card: c.card }), to_card: id }
             : { type: 'attach', card: c.card, to: id },
         )
       }
-      setChoosing(null)
+      if (c.mode !== 'target' || !shiftDown.current) setChoosing(null)
       return true
     },
     [send, setChoosing],
@@ -607,12 +624,19 @@ function TableRoom({ code }: { code: string }) {
     }
   }
 
+  const targetSelection = () => {
+    const ids = [...selected]
+    const first = (table?.players ?? []).flatMap((p) => p.battlefield).find((c) => c.id === ids[0])
+    if (first) startPick('target', first)
+  }
+
   useTableHotkeys({
     send,
     me,
     selection: () => [...selectedRef.current],
     onSelection: (action, position, random) => sendSelection(action, position, random),
     clearSelection,
+    targetSelection,
     selectAll,
     openNote: (card) => setMenu({ card, zone: 'battlefield', x: pointer.x, y: pointer.y, sub: 'note' }),
     hovered: () => hovered.current,
@@ -902,10 +926,11 @@ function TableRoom({ code }: { code: string }) {
     if (c) {
       // Mirando: clicar num jogador (foto ou campo vazio) mira nele
       const target = bySeat.get(seat)
-      if (c.mode === 'target' && target) send({ type: 'target', card: c.card, to_player: target.id })
+      if (c.mode === 'target' && target) 
+        send({ type: 'target', ...(c.cards ? { cards: c.cards } : { card: c.card }), to_player: target.id })
       if (c.mode === 'act' && c.act?.player && target)
         send({ type: 'card_action', card: c.card, index: c.act.index, n: c.act.n, player: target.id })
-      setChoosing(null)
+      if (c.mode !== 'target' || !shiftDown.current) setChoosing(null)
       return
     }
     if (watching) {
@@ -1056,6 +1081,20 @@ function TableRoom({ code }: { code: string }) {
             disabled={!me}
             onClick={togglePen}
           />
+          <IconButton
+            icon={textCopied ? Check : ClipboardList}
+            active={textCopied}
+            label={textCopied ? t('Copied') : t('Copy the table as text, to paste into any AI and ask for advice')}
+            tipSide="right"
+            disabled={!table?.players.length}
+            onClick={() => {
+              if (!table) return
+              void navigator.clipboard?.writeText(tableText(t, table)).then(() => {
+                setTextCopied(true)
+                setTimeout(() => setTextCopied(false), 1500)
+              })
+            }}
+          />
           <span className="ml-auto lg:mt-auto lg:ml-0" />
           <IconButton
             icon={Flag}
@@ -1176,7 +1215,7 @@ function TableRoom({ code }: { code: string }) {
                 onExtraDeck={setExtraDeck}
                 landsPlayed={activePlayer && table && me ? (table.turn.lands?.[String(me.id)] ?? 0) : null}
                 onAskLibrary={
-                  me && table && table.players.some((p) => p.id !== me.id && !p.out) ? () => setAskLibrary(true) : undefined
+                  me && table && table.players.some((p) => p.id !== me.id && !p.out) ? setAskLibrary : undefined
                 }
                 phaseBar={
                   activePlayer && table ? (
@@ -1603,10 +1642,11 @@ function TableRoom({ code }: { code: string }) {
       {askLibrary && table && me && (
         <LibraryRequestDialog
           opponents={table.players.filter((p) => p.id !== me.id && !p.out).map((p) => ({ id: p.id, name: p.name }))}
-          onClose={() => setAskLibrary(false)}
+          play={askLibrary === 'play'}
+          onClose={() => setAskLibrary(null)}
           onSend={(player, to, n) => {
             send({ type: 'request_library', player, to, n })
-            setAskLibrary(false)
+            setAskLibrary(null)
           }}
         />
       )}
@@ -1690,6 +1730,13 @@ function TableRoom({ code }: { code: string }) {
           />
           <IconButton
             size="sm"
+            icon={Crosshair}
+            label={selected.size > 1 ? t('Target with {n} cards…', { n: selected.size }) : t('Target…')}
+            hotkey="O"
+            onClick={targetSelection}
+          />
+          <IconButton
+            size="sm"
             icon={Hand}
             label={t('Return to hand')}
             hotkey="R"
@@ -1757,12 +1804,17 @@ function TableRoom({ code }: { code: string }) {
                     action: choosing.act.label,
                   })
               : choosing.mode === 'target'
-              ? t('Choose a card or a player for {card} to target', { card: choosing.name || t('a card') })
+              ? choosing.cards
+                ? t('Choose a card or a player for the {n} cards to target', { n: choosing.cards.length })
+                : t('Choose a card or a player for {card} to target', { card: choosing.name || t('a card') })
               : choosing.kind === 'equipment'
                 ? t('Choose the card to equip {card} to', { card: choosing.name || t('a card') })
                 : choosing.kind === 'aura'
                   ? t('Choose the card to enchant with {card}', { card: choosing.name || t('a card') })
                   : t('Choose the card to attach {card} to', { card: choosing.name || t('a card') })}
+            {choosing.mode === 'target' && (
+              <span className="ml-2 text-xs text-parchment/50">{t('Hold Shift for several targets')}</span>
+            )}
             {choosing.mode === 'attach' && (
               <span className="ml-2 text-xs text-parchment/50">{t('Esc leaves it unattached')}</span>
             )}

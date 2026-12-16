@@ -33,6 +33,7 @@ import {
   SquareDashed,
   ListOrdered,
   HandHelping,
+  Layers,
 } from 'lucide-react'
 import { ManaCost } from '../Mana'
 import { ReactionButton } from './Reactions'
@@ -94,7 +95,7 @@ export function HandBar({
   /** Terrenos que você jogou neste turno (null: sem turno rolando, o botão some) */
   landsPlayed?: number | null
   /** Pedir uma carta do grimório de um oponente (só com oponentes na mesa) */
-  onAskLibrary?: () => void
+  onAskLibrary?: (mode: 'take' | 'play') => void
 }) {
   const t = useT()
   const { send } = useTable()
@@ -215,7 +216,10 @@ export function HandBar({
                 onClick: () => send({ type: 'reveal_next' }),
               },
               ...(onAskLibrary
-                ? [{ icon: HandHelping, label: t('Take from an opponent’s library…'), onClick: onAskLibrary }]
+                ? [
+                    { icon: HandHelping, label: t('Take from an opponent’s library…'), onClick: () => onAskLibrary('take') },
+                    { icon: Layers, label: t('Play the top of an opponent’s library…'), onClick: () => onAskLibrary('play') },
+                  ]
                 : []),
             ]}
             extra={() => (

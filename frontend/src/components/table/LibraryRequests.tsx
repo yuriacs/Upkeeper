@@ -11,8 +11,17 @@ import { useT } from '../../lib/i18n'
 import { CardImg } from './CardImg'
 import { Modal } from './Modal'
 
+const PLAY = ['play_up', 'play_down', 'play_mine'] as const
+const isPlay = (dest: LibraryDest) => dest.startsWith('play_')
+
 const libraryDestLabel = (t: (s: string) => string, dest: LibraryDest) =>
-  dest === 'up'
+  dest === 'play_up'
+    ? t('face up on their battlefield')
+    : dest === 'play_down'
+      ? t('face down on their battlefield (nobody sees it)')
+      : dest === 'play_mine'
+        ? t('face down on your battlefield, under your control (only you see it)')
+        : dest === 'up'
     ? t('face up (in their exile, you can play it)')
     : dest === 'down'
       ? t('face down on your side')
@@ -20,7 +29,13 @@ const libraryDestLabel = (t: (s: string) => string, dest: LibraryDest) =>
 
 /** O mesmo destino, dito para o dono do grimório */
 const ownerDestLabel = (t: (s: string) => string, dest: LibraryDest) =>
-  dest === 'up'
+  dest === 'play_up'
+    ? t('face up on your battlefield')
+    : dest === 'play_down'
+      ? t('face down on your battlefield (nobody sees it)')
+      : dest === 'play_mine'
+        ? t('face down on their battlefield, under their control (only they see it)')
+        : dest === 'up'
     ? t('face up in your exile (they can play it)')
     : dest === 'down'
       ? t('face down on their side')
@@ -29,10 +44,13 @@ const ownerDestLabel = (t: (s: string) => string, dest: LibraryDest) =>
 /** Janela de pedir: oponente, quantas cartas olhar e para onde a escolhida vai */
 export function LibraryRequestDialog({
   opponents,
+  play = false,
   onSend,
   onClose,
 }: {
   opponents: { id: number; name: string }[]
+  /** Jogar a carta do topo, sem escolher (o padrão é olhar e pegar uma) */
+  play?: boolean
   onSend: (player: number, to: LibraryDest, n: number | null) => void
   onClose: () => void
 }) {
@@ -40,13 +58,13 @@ export function LibraryRequestDialog({
   const [player, setPlayer] = useState(opponents[0]?.id ?? 0)
   const [all, setAll] = useState(true)
   const [n, setN] = useState(1)
-  const [dest, setDest] = useState<LibraryDest>('battlefield')
+  const [dest, setDest] = useState<LibraryDest>(play ? 'play_up' : 'battlefield')
   const chip = (on: boolean) =>
     `rounded-md border px-3 py-1.5 text-sm transition ${on ? 'border-gold bg-gold/15 text-gold' : 'border-line hover:border-parchment/40'}`
   return (
     <Modal
       narrow
-      title={t('Take a card from an opponent’s library')}
+      title={play ? t('Play the top card of an opponent’s library') : t('Take a card from an opponent’s library')}
       onClose={onClose}
       footer={
         <>
@@ -55,7 +73,7 @@ export function LibraryRequestDialog({
           </button>
           <button
             disabled={!player}
-            onClick={() => onSend(player, dest, all ? null : n)}
+            onClick={() => onSend(player, dest, play ? 1 : all ? null : n)}
             className="inline-flex items-center gap-1.5 rounded-md btn-ember px-3 py-1.5 text-sm font-semibold text-ink disabled:opacity-40"
           >
             <Send className="h-4 w-4" aria-hidden />
@@ -66,7 +84,9 @@ export function LibraryRequestDialog({
     >
       <div className="space-y-4 overflow-y-auto px-4 py-4 text-sm">
         <p className="text-parchment/60">
-          {t('For cards that take from another player’s library. They have to allow it; then you choose the card.')}
+          {play
+            ? t('They have to allow it; then their top card goes straight to the battlefield.')
+            : t('For cards that take from another player’s library. They have to allow it; then you choose the card.')}
         </p>
         <fieldset>
           <legend className="mb-1.5 text-parchment/70">{t('Whose library')}</legend>
@@ -78,7 +98,7 @@ export function LibraryRequestDialog({
             ))}
           </div>
         </fieldset>
-        <fieldset>
+        {!play && <fieldset>
           <legend className="mb-1.5 text-parchment/70">{t('Look at')}</legend>
           <div className="flex flex-wrap items-center gap-1.5">
             <button type="button" onClick={() => setAll(true)} className={chip(all)}>
@@ -99,11 +119,11 @@ export function LibraryRequestDialog({
               />
             )}
           </div>
-        </fieldset>
+        </fieldset>}
         <fieldset>
           <legend className="mb-1.5 text-parchment/70">{t('The card goes')}</legend>
           <div className="flex flex-col gap-1.5">
-            {(['battlefield', 'up', 'down'] as const).map((d) => (
+            {(play ? PLAY : (['battlefield', 'up', 'down'] as const)).map((d) => (
               <button key={d} type="button" onClick={() => setDest(d)} className={`${chip(dest === d)} text-left`}>
                 {libraryDestLabel(t, d)}
               </button>
@@ -155,7 +175,14 @@ export function LibraryRequestBanners({
               </span>
             </p>
             <p className="mt-1 text-sm text-parchment">
-              {asking
+              {isPlay(r.dest)
+                ? asking
+                  ? t('{name} asks you to play the top card of your library, {dest}', {
+                      name: r.from_name,
+                      dest: ownerDestLabel(t, r.dest),
+                    })
+                  : t('You asked {name} to play the top card of their library', { name: r.to_name })
+                : asking
                 ? r.n
                   ? t('{name} wants to look at the top {n} cards of your library and take one, {dest}', {
                       name: r.from_name,
