@@ -105,6 +105,10 @@ function BodyPt() {
             atualizar suas partidas, vitórias e rating no seu perfil do servidor; ela some se você desligar no Discord.
           </li>
           <li>
+            <strong>Preferências:</strong> as configurações da mesa, as teclas de atalho, a cor do site e o mudo, para
+            valerem em qualquer computador. Só você as recebe.
+          </li>
+          <li>
             <strong>No seu navegador</strong> (armazenamento local, não são cookies de rastreamento): sua sessão, a
             chave do seu perfil privado (apagada quando você sai da conta), a última mesa configurada e os decks
             marcados antes do login.
@@ -321,6 +325,10 @@ function BodyEn() {
             on the server only names people who allowed it. If you turn on Linked Roles in Discord, the site keeps,
             encrypted, the permission Discord gives to update your games, wins and rating on your server profile; it is
             deleted if you turn it off in Discord.
+          </li>
+          <li>
+            <strong>Preferences:</strong> your table settings, hotkeys, site color and mute, so they work on any
+            computer. Only you receive them.
           </li>
           <li>
             <strong>In your browser</strong> (local storage, not tracking cookies): your session, the key to your private

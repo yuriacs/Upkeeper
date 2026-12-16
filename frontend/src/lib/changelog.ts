@@ -18,6 +18,21 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'account',
+        en: 'Your settings now follow your account: table settings, hotkeys, site color and mute are the same on any computer you sign in to.',
+        pt: 'As suas configurações agora acompanham a conta: as da mesa, as teclas de atalho, a cor do site e o mudo ficam iguais em qualquer computador em que você entrar.',
+      },
+      {
+        tag: 'table',
+        en: 'Don’t want stickers and emojis popping up? Turn reactions off in the reactions panel itself or in the table settings. It only changes your screen, and one click on the same button brings them back.',
+        pt: 'Não quer stickers e emojis aparecendo? Desligue as reações no próprio painel delas ou nas configurações da mesa. Só muda a sua tela, e um clique no mesmo botão traz de volta.',
+      },
+      {
+        tag: 'table',
+        en: 'Replays: copy a link to the exact moment you are watching, and whoever opens it lands on that play.',
+        pt: 'Replay: copie o link do momento exato em que você está, e quem abrir cai direto naquela jogada.',
+      },
+      {
         tag: 'table',
         en: 'Scry: the library menu now says it by name, and each card has buttons to send it to the bottom or the graveyard. Two-faced cards have a button (or L) to see the other face, only for you; it also works when searching your library.',
         pt: 'Scry: o menu do grimório agora traz a opção pelo nome, e cada carta tem botões para mandar ao fundo ou ao cemitério. Cartas de duas faces têm um botão (ou L) para ver o verso, só para você; também vale ao buscar no grimório.',

@@ -1,6 +1,7 @@
 import type { Recap, SiteRecap } from './recap'
 import type { Replay, ReplaySummary } from './replay'
 import type {
+  AccountSettings,
   NewAchievement,
   PilotKey,
   AdminOverview,
@@ -457,6 +458,9 @@ export const api = {
   profile: (username: string) => request<PublicProfile>(`/api/users/${encodeURIComponent(username)}/`),
   /** Vitrine do seu perfil: a escolha e as opções do editor */
   myShowcase: () => request<MyShowcase>('/api/auth/me/showcase/'),
+  /** Preferências do site (lib/accountSettings.ts). keepalive: termina mesmo se a aba fechar */
+  saveSettings: (settings: AccountSettings) =>
+    request<void>('/api/auth/me/settings/', { ...json('PUT', { settings }), keepalive: true }),
   saveShowcase: (choice: ShowcaseChoice) => request<MyShowcase>('/api/auth/me/showcase/', json('PUT', choice)),
   /** Conquistas ganhas que o site ainda não avisou, e marcar o aviso como visto */
   /** Um precon ao acaso para a mesa (regras da mesa, cores que o deck precisa ter, slugs que não servem) */

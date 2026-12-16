@@ -1,8 +1,9 @@
 /**
- * Cor do site, por navegador. "gold" é o padrão (dourado no site, laranja na mesa); as outras valem
+ * Cor do site, no navegador e na conta. "gold" é o padrão (dourado no site, laranja na mesa); as outras valem
  * em tudo, inclusive na mesa. As cores ficam no index.css, em html[data-theme='...'].
  */
 import { useSyncExternalStore } from 'react'
+import { accountSettingsChanged, onAccountSettings, SETTING_KEYS } from './accountSettings'
 import { readJSON, writeJSON } from './storage'
 
 export const THEMES = ['gold', 'ember', 'blue', 'green', 'violet', 'rose', 'silver'] as const
@@ -30,9 +31,12 @@ export const themeName = (t: (s: string) => string, theme: Theme) =>
     silver: t('Silver'),
   })[theme]
 
-const KEY = 'upkeeper:theme'
-const saved = readJSON<string>(KEY, 'gold')
-let current: Theme = (THEMES as readonly string[]).includes(saved) ? (saved as Theme) : 'gold'
+const KEY = SETTING_KEYS.theme
+function load(): Theme {
+  const saved = readJSON<string>(KEY, 'gold')
+  return (THEMES as readonly string[]).includes(saved) ? (saved as Theme) : 'gold'
+}
+let current = load()
 const listeners = new Set<() => void>()
 
 /** Põe o tema no <html> (antes do primeiro desenho da página) e na barra do navegador do celular */
@@ -44,12 +48,19 @@ export function applyTheme() {
   if (ink) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ink)
 }
 
-export function setTheme(theme: Theme) {
+function apply(theme: Theme) {
   current = theme
-  writeJSON(KEY, theme)
   applyTheme()
   listeners.forEach((fn) => fn())
 }
+
+export function setTheme(theme: Theme) {
+  writeJSON(KEY, theme)
+  apply(theme)
+  accountSettingsChanged()
+}
+
+onAccountSettings('theme', () => apply(load()))
 
 export function useTheme(): Theme {
   return useSyncExternalStore(

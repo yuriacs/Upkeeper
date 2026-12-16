@@ -1,10 +1,11 @@
 /**
- * Teclas da mesa trocadas pelo jogador (neste navegador). Cada atalho tem uma tecla padrão ("KeyD",
+ * Teclas da mesa trocadas pelo jogador (no navegador e na conta). Cada atalho tem uma tecla padrão ("KeyD",
  * "Shift+KeyH"); aqui fica qual tecla a pessoa aperta no lugar dela. Antes de agir, a mesa traduz a
  * tecla apertada para a padrão (resolveHotkey), então useTableHotkeys só conhece as padrão.
  * Trocar por uma tecla que já tem uso troca as duas de lugar: nenhum atalho fica sem tecla.
  */
 import { useSyncExternalStore } from 'react'
+import { accountSettingsChanged, onAccountSettings, SETTING_KEYS } from './accountSettings'
 import { readJSON, writeJSON } from './storage'
 
 /** Teclas padrão que dá para trocar (as fixas: números, Esc, ?, Tab, Ctrl+Z e Ctrl+A) */
@@ -22,7 +23,7 @@ const KNOWN = new Set(HOTKEYS)
 type Binding = { combo: string; name?: string }
 type Bindings = Record<string, Binding>
 
-const KEY = 'upkeeper:hotkeys'
+const KEY = SETTING_KEYS.hotkeys
 
 function load(): Bindings {
   const saved = readJSON<Bindings>(KEY, {})
@@ -41,12 +42,19 @@ function index(b: Bindings) {
   return new Map(HOTKEYS.map((k) => [b[k]?.combo ?? k, k]))
 }
 
-function commit(next: Bindings) {
+function apply(next: Bindings) {
   current = next
   byPressed = index(next)
-  writeJSON(KEY, next)
   listeners.forEach((fn) => fn())
 }
+
+function commit(next: Bindings) {
+  writeJSON(KEY, next)
+  apply(next)
+  accountSettingsChanged()
+}
+
+onAccountSettings('hotkeys', () => apply(load()))
 
 type Pressed = { code: string; shiftKey: boolean }
 const comboOf = (e: Pressed) => (e.shiftKey ? 'Shift+' : '') + e.code

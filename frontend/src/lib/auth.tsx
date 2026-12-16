@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { expectAccountSettings, startAccountSettings, stopAccountSettings } from './accountSettings'
 import { loginAccount, registerAccount } from './account'
 import { api, ApiError, setAuthToken } from './api'
 import { localDecks } from './localDecks'
@@ -29,6 +30,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 // Define o token já na carga do módulo, antes da primeira requisição
 const initial = readJSON<Stored>(TOKEN_KEY, null)
 setAuthToken(initial?.token ?? null)
+if (initial) expectAccountSettings(initial.user.id)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
@@ -37,6 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const ready = true
 
   const clear = useCallback(() => {
+    stopAccountSettings()
     writeJSON(TOKEN_KEY, null)
     setAuthToken(null)
     setSession(null)
@@ -52,6 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       writeJSON(TOKEN_KEY, { token, user })
       setAuthToken(token, clear)
       setSession({ token, user })
+      startAccountSettings(user)
       // Leva para a conta os precons marcados antes do login (salvos só no navegador)
       const local = localDecks.get()
       if (local.length) {
@@ -81,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Regrava a sessão com os dados novos (e sem campos antigos, como o e-mail)
           writeJSON(TOKEN_KEY, { token: initial.token, user })
           setSession({ token: initial.token, user })
+          startAccountSettings(user)
         }
       } catch (err) {
         if (cancelled) return

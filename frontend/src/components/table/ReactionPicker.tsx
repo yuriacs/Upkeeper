@@ -1,6 +1,8 @@
 /* Seletor de reação: stickers do Upkeeper e emojis (usado no menu da carta e na barra). */
+import { EyeOff } from 'lucide-react'
 import { useT } from '../../lib/i18n'
 import { REACT_EMOJI, STICKERS, stickerLabel, stickerUrl } from '../../lib/tableReactions'
+import { updateTableSettings } from '../../lib/tableSettings'
 
 /** Stickers e emojis num quadro; escolher manda a reação (e fecha) */
 export function ReactionPicker({ onPick }: { onPick: (r: { sticker?: string; emoji?: string }) => void }) {
@@ -33,6 +35,14 @@ export function ReactionPicker({ onPick }: { onPick: (r: { sticker?: string; emo
           </button>
         ))}
       </div>
+      <button
+        type="button"
+        onClick={() => updateTableSettings({ showReactions: false })}
+        className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-md border-t border-line pt-2 pb-1 text-xs text-parchment/60 transition hover:text-gold"
+      >
+        <EyeOff className="h-3.5 w-3.5" aria-hidden />
+        {t('Turn reactions off (only on your screen)')}
+      </button>
     </div>
   )
 }

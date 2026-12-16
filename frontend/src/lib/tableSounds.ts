@@ -3,6 +3,7 @@
  * O navegador só libera o áudio depois do primeiro clique na página; antes disso os sons são ignorados.
  */
 import type { LogItem } from '../hooks/useTableSocket'
+import { accountSettingsChanged, onAccountSettings, SETTING_KEYS } from './accountSettings'
 import { stopClips } from './soundClips'
 import { readJSON, writeJSON } from './storage'
 
@@ -10,7 +11,7 @@ export type SoundName =
   | 'coin' | 'dice' | 'shuffle' | 'draw' | 'reveal' | 'chat' | 'join' | 'turn' | 'win' | 'shake' | 'target'
   | 'alert' | 'ok' | 'play' | 'your_turn'
 
-const MUTE_KEY = 'precon-draft:table-muted'
+const MUTE_KEY = SETTING_KEYS.muted
 let muted = readJSON<boolean>(MUTE_KEY, false)
 let ctx: AudioContext | null = null
 
@@ -18,9 +19,15 @@ export const isMuted = () => muted
 export function setMuted(value: boolean) {
   muted = value
   writeJSON(MUTE_KEY, value)
+  accountSettingsChanged()
   // O mudo geral cala também o soundboard, inclusive o que já está tocando
   if (value) stopClips()
 }
+
+onAccountSettings('muted', () => {
+  muted = readJSON<boolean>(MUTE_KEY, false)
+  if (muted) stopClips()
+})
 
 function audio(): AudioContext | null {
   if (typeof window === 'undefined' || !('AudioContext' in window)) return null

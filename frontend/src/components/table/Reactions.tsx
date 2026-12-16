@@ -4,11 +4,11 @@
  */
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { SmilePlus } from 'lucide-react'
+import { MessageCircleOff, SmilePlus } from 'lucide-react'
 import { useT } from '../../lib/i18n'
 import { stickerLabel, stickerUrl, useReactions, type ShownReaction } from '../../lib/tableReactions'
 import { ReactionPicker } from './ReactionPicker'
-import { useTableSettings } from '../../lib/tableSettings'
+import { updateTableSettings, useTableSettings } from '../../lib/tableSettings'
 import { IconButton } from './TableKit'
 import { useTable } from './tableUtils'
 
@@ -17,6 +17,7 @@ export function ReactionButton({ disabled }: { disabled?: boolean }) {
   const t = useT()
   const { react } = useTable()
   const [open, setOpen] = useState(false)
+  const { showReactions } = useTableSettings()
   const box = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     if (!open) return
@@ -31,6 +32,18 @@ export function ReactionButton({ disabled }: { disabled?: boolean }) {
       window.removeEventListener('keydown', esc)
     }
   }, [open])
+  // Desligadas: o botão fica, riscado, e religa num clique
+  if (!showReactions)
+    return (
+      <IconButton
+        icon={MessageCircleOff}
+        label={t('Reactions are off: turn them on')}
+        onClick={() => {
+          setOpen(false)
+          updateTableSettings({ showReactions: true })
+        }}
+      />
+    )
   return (
     <span ref={box} className="relative">
       <IconButton
@@ -60,7 +73,8 @@ export function ReactionButton({ disabled }: { disabled?: boolean }) {
  */
 export function ReactionLayer({ names }: { names: Map<number, string> }) {
   const shown = useReactions()
-  if (!shown.length) return null
+  const { showReactions } = useTableSettings()
+  if (!showReactions || !shown.length) return null
   return createPortal(
     <div className="pointer-events-none fixed inset-0 z-[60]" aria-live="polite">
       {shown.map((r) => (

@@ -1,8 +1,9 @@
 /*
- * Configurações da mesa virtual, por navegador (localStorage). Qualquer componente lê com
+ * Configurações da mesa virtual, no navegador (localStorage) e na conta (lib/accountSettings.ts). Qualquer componente lê com
  * useTableSettings() e redesenha quando algo muda na janela de configurações.
  */
 import { useSyncExternalStore } from 'react'
+import { accountSettingsChanged, onAccountSettings, SETTING_KEYS } from './accountSettings'
 import { readJSON, writeJSON } from './storage'
 
 export type PreviewSide = 'auto' | 'left' | 'right'
@@ -58,6 +59,8 @@ export type TableSettings = {
   /** Turno em que a carta chegou ao campo (ou ao cemitério, exílio) num canto de todas as cartas.
    *  Desligado (padrão): só nas cartas em que você pedir, pelo menu da carta (lib/sinceBadges.ts) */
   showSince: boolean
+  /** Stickers e emojis que os jogadores mandam (desligado: não aparecem na sua tela) */
+  showReactions: boolean
 }
 
 export const DEFAULT_SETTINGS: TableSettings = {
@@ -87,12 +90,13 @@ export const DEFAULT_SETTINGS: TableSettings = {
   gridVisible: true,
   handCosts: true,
   showSince: false,
+  showReactions: true,
 }
 
 export const BOARD_CARD = { large: 104, small: 60 } as const
 export const HAND_CARD = 84
 
-const KEY = 'precon-draft:table-settings'
+const KEY = SETTING_KEYS.table
 const OLD_AUTO_UNTAP = 'precon-draft:table-auto-untap' // versão anterior guardava só isto
 /** Sobe quando um padrão muda e o valor salvo antigo (que era só o padrão de antes) deve ser esquecido */
 const VERSION = 3
@@ -110,10 +114,18 @@ function load(): TableSettings {
   }
 }
 
-const save = () => writeJSON(KEY, { ...current, v: VERSION })
+const save = () => {
+  writeJSON(KEY, { ...current, v: VERSION })
+  accountSettingsChanged()
+}
 
 let current = load()
 const listeners = new Set<() => void>()
+
+onAccountSettings('table', () => {
+  current = load()
+  listeners.forEach((fn) => fn())
+})
 
 export function getTableSettings(): TableSettings {
   return current

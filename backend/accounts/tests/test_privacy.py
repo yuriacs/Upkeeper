@@ -310,6 +310,8 @@ SNAPSHOT = {
     "accounts.DiscordPost": {"key"},
     # Vitrine do perfil público: nome de carta e chaves de conquista, escolhidos em listas
     "accounts.ProfileShowcase": {"commander", "achievements"},
+    # Preferências do site: tamanhos, teclas e cor escolhidos (só a própria pessoa recebe; nada pessoal)
+    "accounts.SiteSettings": {"data"},
     "accounts.SupporterPoll": {"question", "options"},  # escritas pelo admin, públicas na página Apoie
     "accounts.PixCharge": {"mp_id"},  # id numérico do pagamento no Mercado Pago, some ao pagar ou vencer
     # Catálogo de cartas e decks oficiais (nada pessoal)

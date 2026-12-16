@@ -1330,6 +1330,13 @@ export const table: Record<string, string> = {
   'That key can’t be used here: choose a letter, a symbol, an arrow or Space, with or without Shift.': 'Essa tecla não pode ser usada aqui: escolha uma letra, um símbolo, uma seta ou o Espaço, com ou sem Shift.',
   '{a} already had a use: the two shortcuts swapped keys (the other one is now {b}).': '{a} já tinha uso: os dois atalhos trocaram de tecla (o outro agora é {b}).',
   'Click a key to change it (Esc cancels). A key with one use over a card and another with no card under the mouse changes in both lists. Saved on this browser.': 'Clique numa tecla para trocar (Esc cancela). A tecla que faz uma coisa sobre uma carta e outra sem carta sob o mouse muda nas duas listas. Fica salvo neste navegador.',
+  // Reações desligadas, link para um momento do replay
+  'Turn reactions off (only on your screen)': 'Desligar as reações (só na sua tela)',
+  'Reactions are off: turn them on': 'Reações desligadas: ligar de novo',
+  'Show reactions (stickers and emojis the players send)': 'Mostrar as reações (stickers e emojis que os jogadores mandam)',
+  'Copy a link to this moment': 'Copiar o link deste momento',
+  'Copy a link to this moment (only the players can open it; turn on the share link for everyone)':
+    'Copiar o link deste momento (só quem jogou abre; ligue o link público para todos)',
   // Montes no campo
   'Pile': 'Monte',
   'face up: everyone sees the cards': 'aberto: todos veem as cartas',

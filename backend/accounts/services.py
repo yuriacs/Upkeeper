@@ -95,6 +95,7 @@ def export_account(user) -> dict:
     from .avatar import avatar_url
 
     from .serializers import profile_of
+    from .site_settings import settings_of
 
     private = profile_of(user)
     entries = DrawEntry.objects.filter(player=user).select_related("draw", "deck", "user_deck")
@@ -131,6 +132,7 @@ def export_account(user) -> dict:
         "avatar": avatar_url(user),
         "supporter": _supporter_export(user),
         "profile_showcase": _showcase_export(user),
+        "site_settings": settings_of(user),
         "donation_claim": _donation_export(user),
         "seconds_played": PlayTime.objects.filter(user=user).values_list("seconds", flat=True).first() or 0,
         # Retrospectiva do ano: as horas de cada ano e os números de cada partida (cartas, dados, vida)

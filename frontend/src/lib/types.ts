@@ -373,7 +373,12 @@ export type User = {
   avatar?: string | null
   /** Apoiador do site: situação e escolhas dos enfeites */
   supporter?: SupporterInfo
+  /** Preferências do site salvas na conta (lib/accountSettings.ts); null para quem nunca salvou */
+  settings?: AccountSettings | null
 }
+
+/** O que fica salvo na conta: cada parte como o navegador a guarda */
+export type AccountSettings = { table?: unknown; hotkeys?: unknown; theme?: unknown; muted?: unknown }
 
 /** Apoiador (doação ativada pelo admin): só enfeites, nada de Magic fica pago */
 export type SupporterInfo = {

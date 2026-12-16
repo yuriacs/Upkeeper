@@ -1,12 +1,14 @@
 import '../i18n/ptTable' // traduções da mesa (carregam junto com esta página)
 import { useQuery } from '@tanstack/react-query'
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
   Download,
   Gauge,
+  Link2,
   LogOut,
   Pause,
   Play,
@@ -15,7 +17,7 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { logText } from '../components/table/logText'
 import { IconButton } from '../components/table/TableKit'
 import RestoreTable from '../components/RestoreTable'
@@ -76,7 +78,10 @@ export default function ReplayPage() {
     })
     return out
   }, [steps])
-  const [index, setIndex] = useState(0)
+  // ?at=57: link para um momento (a ação 57 da partida, contando do começo)
+  const [params] = useSearchParams()
+  const [index, setIndex] = useState(() => Math.max(0, Number.parseInt(params.get('at') ?? '', 10) || 0))
+  const [copied, setCopied] = useState(false)
   const [playingState, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [muted, setMutedState] = useState(isMuted)
@@ -146,7 +151,7 @@ export default function ReplayPage() {
   }, [i])
 
   // Som de cada ação ao avançar uma por vez (tocando ou na próxima ação); pular não toca
-  const heard = useRef(0)
+  const heard = useRef(index)
   useEffect(() => {
     const prev = heard.current
     heard.current = i
@@ -193,6 +198,19 @@ export default function ReplayPage() {
     a.download = `upkeeper-partida-${r.id}.txt`
     a.click()
     URL.revokeObjectURL(a.href)
+  }
+
+  // Com o link público ligado, ele; sem ele, o endereço que só quem jogou abre
+  const key = shareKey ?? r.share
+  const copyMoment = async () => {
+    const path = key ? `/replay/shared/${key}` : `/replay/${r.id}`
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${path}?at=${i}`)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1800)
+    } catch {
+      /* sem acesso à área de transferência */
+    }
   }
 
   const controls = (
@@ -265,6 +283,19 @@ export default function ReplayPage() {
           setMuted(!muted)
           setMutedState(!muted)
         }}
+      />
+      <IconButton
+        icon={copied ? Check : Link2}
+        label={
+          copied
+            ? t('Link copied')
+            : key
+              ? t('Copy a link to this moment')
+              : t('Copy a link to this moment (only the players can open it; turn on the share link for everyone)')
+        }
+        tipSide="right"
+        active={copied}
+        onClick={() => void copyMoment()}
       />
       <IconButton icon={Download} label={t('Download as text')} tipSide="right" onClick={download} />
     </>

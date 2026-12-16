@@ -233,6 +233,11 @@ export default function TableSettingsDialog({
                 checked={s.manaCounter}
                 onChange={(v) => updateTableSettings({ manaCounter: v })}
               />
+              <Toggle
+                label={t('Show reactions (stickers and emojis the players send)')}
+                checked={s.showReactions}
+                onChange={(v) => updateTableSettings({ showReactions: v })}
+              />
               <Toggle label={t('Sounds')} checked={!muted} onChange={(v) => onMuted(!v)} />
               <Toggle
                 label={t('When it’s my turn and the table is in another tab: blink the tab title, play a sound and show a notification')}

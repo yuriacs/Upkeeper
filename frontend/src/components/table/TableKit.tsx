@@ -956,7 +956,7 @@ export function CardMenu({
 }) {
   const t = useT()
   const { send, players, startPick, you, react } = useTable()
-  const { showSince: sinceAll, handCosts } = useTableSettings()
+  const { showSince: sinceAll, handCosts, showReactions } = useTableSettings()
   const [sub, setSub] = useState<Sub>(null)
   const [symbolEdit, setSymbolEdit] = useState(false)
   const { user } = useAuth()
@@ -1501,7 +1501,7 @@ export function CardMenu({
             className="mr-3 w-11 shrink-0 rounded border border-line bg-ink px-1 py-0.5 text-center text-xs focus:border-gold focus:outline-none"
           />
         </div>
-        {opener(
+        {showReactions && opener(
           'react',
           t('React on this card'),
           SmilePlus,

@@ -46,18 +46,25 @@ class UserSerializer(serializers.ModelSerializer):
     avatar = serializers.SerializerMethodField()
     # Apoiador (accounts/supporter.py): situação e escolhas dos enfeites
     supporter = serializers.SerializerMethodField()
+    # Preferências do site salvas na conta (accounts/site_settings.py); null para quem nunca salvou
+    settings = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             "id", "username", "is_admin", "has_password", "social", "auth_scheme", "has_email", "has_vault",
-            "username_next_change", "social_opt_in", "discord_dm", "avatar", "supporter",
+            "username_next_change", "social_opt_in", "discord_dm", "avatar", "supporter", "settings",
         ]  # fmt: skip
 
     def get_supporter(self, user):
         from .supporter import info
 
         return info(user)
+
+    def get_settings(self, user) -> dict | None:
+        from .site_settings import settings_of
+
+        return settings_of(user)
 
     def get_avatar(self, user):
         from .avatar import avatar_url

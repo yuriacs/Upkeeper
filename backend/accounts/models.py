@@ -348,6 +348,21 @@ class ProfileShowcase(models.Model):
         return f"vitrine de {self.user_id}"
 
 
+class SiteSettings(models.Model):
+    """Preferências do site salvas na conta (accounts/site_settings.py): mesa, teclas, cor e mudo."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="site_settings")
+    data = models.JSONField("preferências", default=dict)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "preferências do site"
+        verbose_name_plural = "preferências do site"
+
+    def __str__(self):
+        return f"preferências de {self.user_id}"
+
+
 class DeckPlaymat(models.Model):
     """
     Fundo do campo de um deck montado (enfeite de Fundador). Na mesa, ao carregar este deck, o campo
