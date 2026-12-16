@@ -335,6 +335,13 @@ def stats_overview(request):
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
+def deck_choices(request):
+    """Escolha do deck na mesa: as suas partidas com cada deck e os precons mais jogados no site."""
+    return Response(stats.deck_choices(request.user))
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
 def season_stats(request):
     """Temporada mensal: ranking do mês (?month=AAAA-MM; sem, o atual) e os últimos campeões."""
     from .services import seasons

@@ -1326,6 +1326,17 @@ export const table: Record<string, string> = {
   'That key can’t be used here: choose a letter, a symbol, an arrow or Space, with or without Shift.': 'Essa tecla não pode ser usada aqui: escolha uma letra, um símbolo, uma seta ou o Espaço, com ou sem Shift.',
   '{a} already had a use: the two shortcuts swapped keys (the other one is now {b}).': '{a} já tinha uso: os dois atalhos trocaram de tecla (o outro agora é {b}).',
   'Click a key to change it (Esc cancels). A key with one use over a card and another with no card under the mouse changes in both lists. Saved on this browser.': 'Clique numa tecla para trocar (Esc cancela). A tecla que faz uma coisa sobre uma carta e outra sem carta sob o mouse muda nas duas listas. Fica salvo neste navegador.',
+  // Partidas com cada deck e populares, na escolha do deck
+  '{n} win': '{n} vitória',
+  'Your games with this deck': 'Suas partidas com este deck',
+  'You: {games} · {wins}': 'Você: {games} · {wins}',
+  '1 game on the site': '1 partida no site',
+  '{n} games on the site': '{n} partidas no site',
+  'Popular': 'Populares',
+  'Could not load. Try again in a moment.': 'Não deu para carregar. Tente de novo daqui a pouco.',
+  'The ones you play the most': 'Os que você mais joga',
+  'Most played precons on the site': 'Precons mais jogados no site',
+  'No finished games yet.': 'Nenhuma partida encerrada ainda.',
   // Cochicho e "digitando"
   'You → {name}': 'Você → {name}',
   '{name} → you': '{name} → você',

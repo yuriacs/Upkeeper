@@ -14,6 +14,7 @@ import type {
   AdminGameSource,
   AuthResponse,
   DeckDetail,
+  DeckChoices,
   DeckSummary,
   DonationClaim,
   Draw,
@@ -357,6 +358,8 @@ export const api = {
    */
   stats: (source: 'draws' | 'tables' = 'draws', players: number | null = null) =>
     request<GlobalStats>(`/api/stats/?source=${source}${players ? `&players=${players}` : ''}`),
+  /** Escolha do deck na mesa: as suas partidas com cada deck e os precons mais jogados */
+  deckChoices: () => request<DeckChoices>('/api/stats/decks/'),
   /** Temporada do mês (`month` AAAA-MM; sem, a atual) */
   season: (month?: string) => request<Season>(`/api/stats/season/${month ? `?month=${month}` : ''}`),
   /** Os decks que um deck mais enfrentou (precon pelo slug, deck da pool pelo id) */

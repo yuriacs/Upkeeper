@@ -18,6 +18,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'table',
+        en: 'Choosing your deck at the table now shows how many games you played and won with each one. A new “Popular” tab lists the decks you play the most and the most played precons on the site.',
+        pt: 'A escolha do deck na mesa agora mostra quantas partidas você jogou e venceu com cada um. A aba nova “Populares” traz os decks que você mais joga e os precons mais jogados no site.',
+      },
+      {
         tag: 'site',
         en: 'Site colors: besides the gold, choose ember, blue, green, violet, rose or silver in the language menu at the top (or in the table settings). The table changes too.',
         pt: 'Cores do site: além do dourado, escolha brasa, azul, verde, violeta, rosa ou prata no menu de idioma, no topo (ou nas configurações da mesa). A mesa muda junto.',

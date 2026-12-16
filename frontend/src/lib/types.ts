@@ -40,6 +40,16 @@ export type DeckSummary = {
   created_at?: string
 }
 
+/** Escolha do deck na mesa (decks/services/stats.py: deck_choices) */
+export type DeckChoices = {
+  /** Suas partidas e vitórias com cada deck (precon pelo slug, deck seu pelo id) */
+  played: Record<DeckKind, Record<string, { games: number; wins: number }>>
+  /** Os decks que você mais jogou */
+  most_played: DeckSummary[]
+  /** Precons mais jogados no site */
+  popular: { deck: DeckSummary; games: number }[]
+}
+
 /** Pasta e etiquetas de um deck no Meu pool */
 export type PoolOrganize = { folder: string; tags: string[]; added?: string }
 

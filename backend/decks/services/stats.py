@@ -318,6 +318,79 @@ def room_scoreboard(room) -> list[dict]:
     return sorted(board, key=lambda r: (-r["wins"], -r["win_rate"], r["name"].casefold()))
 
 
+POPULAR = 20  # precons na aba "Populares" da escolha do deck
+MOST_PLAYED = 6
+POPULAR_KEY = "stats:popular-precons"
+POPULAR_SECONDS = 600
+
+
+def popular_precons() -> list[dict]:
+    """Os precons mais jogados no site: partidas de sorteio e de mesa somadas (RankingRow)."""
+    from django.db.models import Sum
+
+    from ..serializers import DeckListSerializer
+
+    cached = cache.get(POPULAR_KEY)
+    if cached is not None:
+        return cached
+    rows = (RankingRow.objects.filter(size=0, kind=RankingRow.KIND_PRECON).values("ref")
+            .annotate(total=Sum("games")).order_by("-total", "ref")[:POPULAR * 2])
+    decks = Deck.objects.filter(is_active=True).select_related("edition", "face_commander").in_bulk([r["ref"] for r in rows])
+    out = [{"deck": DeckListSerializer(decks[r["ref"]]).data, "games": r["total"]} for r in rows if r["ref"] in decks]
+    out = out[:POPULAR]
+    cache.set(POPULAR_KEY, out, POPULAR_SECONDS)
+    return out
+
+
+def deck_totals(user) -> dict[tuple[str, int], list[int]]:
+    """[partidas, vitórias] da conta com cada deck ("precon" ou "user", id), de sorteios e de mesas."""
+    from tables.models import TableResultEntry
+
+    finished = finished_entries().filter(player=user)
+    tables = TableResultEntry.objects.filter(player=user)
+    totals: dict[tuple[str, int], list[int]] = {}
+    for kind, field in (("precon", "deck"), ("user", "user_deck")):
+        with_deck = {f"{field}__isnull": False}
+        played = _rows(finished.filter(**with_deck), field)
+        played += tables.filter(**with_deck).values(field).annotate(
+            games=Count("id"), wins=Count("id", filter=Q(won=True)))
+        for r in played:
+            t = totals.setdefault((kind, r[field]), [0, 0])
+            t[0] += r["games"]
+            t[1] += r["wins"]
+    return totals
+
+
+def deck_choices(user) -> dict:
+    """
+    Para escolher o deck na mesa: partidas e vitórias da conta com cada deck que ela ainda pode usar
+    (precons do catálogo e os decks dela), os que ela mais jogou e os precons mais jogados no site.
+    """
+    from pools.models import UserDeck
+    from pools.serializers import UserDeckSummarySerializer
+
+    from ..serializers import DeckListSerializer
+
+    data = {"played": {"precon": {}, "user": {}}, "most_played": [], "popular": popular_precons()}
+    if not user.is_authenticated:
+        return data
+    totals = deck_totals(user)
+    precons = Deck.objects.filter(is_active=True).select_related("edition", "face_commander").in_bulk(
+        [pk for kind, pk in totals if kind == "precon"])
+    own = UserDeck.objects.filter(owner=user).select_related("owner", "face_commander").in_bulk(
+        [pk for kind, pk in totals if kind == "user"])
+    for (kind, pk), (games, wins) in sorted(totals.items(), key=lambda x: (-x[1][0], -x[1][1], x[0])):
+        deck = (precons if kind == "precon" else own).get(pk)
+        if deck is None:
+            continue  # apagado, fora do catálogo, ou o deck de outra pessoa (sorteio da pool do grupo)
+        ref = deck.slug if kind == "precon" else str(deck.pk)
+        data["played"][kind][ref] = {"games": games, "wins": wins}
+        if len(data["most_played"]) < MOST_PLAYED:
+            serializer = DeckListSerializer if kind == "precon" else UserDeckSummarySerializer
+            data["most_played"].append(serializer(deck).data)
+    return data
+
+
 def user_stats(user) -> dict:
     """
     Resumo para a página "Meu histórico": sorteios recebidos e partidas terminadas, somando as dos
@@ -337,16 +410,7 @@ def user_stats(user) -> dict:
         entries.filter(deck__isnull=False).values("deck").annotate(n=Count("id")).order_by("-n", "deck")[:3]
     )
     # Melhores decks: precons e decks montados, nas partidas de sorteio e de mesa
-    totals: dict[tuple[str, int], list[int]] = {}
-    for kind, field in (("precon", "deck"), ("user", "user_deck")):
-        for r in _rows(finished.filter(**{f"{field}__isnull": False}), field):
-            t = totals.setdefault((kind, r[field]), [0, 0])
-            t[0], t[1] = t[0] + r["games"], t[1] + r["wins"]
-        for r in tables.filter(**{f"{field}__isnull": False}).values(field).annotate(
-            games=Count("id"), wins=Count("id", filter=Q(won=True))
-        ):
-            t = totals.setdefault((kind, r[field]), [0, 0])
-            t[0], t[1] = t[0] + r["games"], t[1] + r["wins"]
+    totals = deck_totals(user)
     best = sorted(
         ((k, g, w) for k, (g, w) in totals.items() if w), key=lambda x: (-x[2], -(x[2] / x[1]))
     )[:3]
