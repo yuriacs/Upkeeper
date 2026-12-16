@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Settings, LayoutPanelLeft, RectangleHorizontal, Swords } from 'lucide-react'
 import { isMuted, setMuted } from '../../lib/tableSounds'
-import { getTableSettings } from '../../lib/tableSettings'
+import { getTableSettings, useTableSettings } from '../../lib/tableSettings'
 import { setHoverPreview } from '../../lib/hoverPreview'
 import { IconButton, ZoneViewer } from './TableKit'
 import { TableCtx } from './tableUtils'
@@ -26,6 +26,7 @@ const noop = () => {}
  */
 export function ReplayRoom({ table, controls, side }: { table: TableState; controls: ReactNode; side: ReactNode }) {
   const t = useT()
+  const chatLeft = useTableSettings().chatSide === 'left'
   useEffect(() => {
     document.documentElement.classList.add('table-orange')
     return () => document.documentElement.classList.remove('table-orange')
@@ -143,7 +144,7 @@ export function ReplayRoom({ table, controls, side }: { table: TableState; contr
           <IconButton icon={Settings} label={t('Table settings')} tipSide="right" onClick={() => setShowSettings(true)} />
         </nav>
 
-        <div className="grid min-h-0 min-w-0 flex-1 lg:grid-cols-[minmax(0,1fr)_17rem]">
+        <div className={`grid min-h-0 min-w-0 flex-1 ${chatLeft ? 'lg:grid-cols-[17rem_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_17rem]'}`}>
           <section className="flex min-h-0 flex-col">
             {view === 'duel' ? (
               <div className="relative flex min-h-[13rem] border-b border-line lg:min-h-0 lg:flex-1">
@@ -183,7 +184,7 @@ export function ReplayRoom({ table, controls, side }: { table: TableState; contr
               onHistory={noop}
             />
           </section>
-          <aside className="order-first flex min-h-0 flex-col gap-2 border-line p-3 lg:order-none lg:border-l">
+          <aside className={`order-first flex min-h-0 flex-col gap-2 border-line p-3 ${chatLeft ? 'lg:border-r' : 'lg:order-none lg:border-l'}`}>
             {side}
           </aside>
         </div>

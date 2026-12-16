@@ -226,6 +226,7 @@ export default function ReplayPage() {
         icon={playing ? Pause : Play}
         label={playing ? t('Pause') : t('Autoplay')}
         hotkey={t('Space')}
+            fixedKey
         tipSide="right"
         active={playing}
         onClick={togglePlay}
@@ -318,7 +319,7 @@ export default function ReplayPage() {
           value={i}
           onChange={(e) => manual(Number(e.target.value))}
           aria-label={t('Moment of the game')}
-          className="mt-2 w-full accent-[#e4572e]"
+          className="mt-2 w-full accent-gold"
         />
         <p className="text-[0.7rem] text-parchment/50 tabular-nums">
           {step.event !== null

@@ -13,6 +13,7 @@ import { app as appPt } from '../i18n/pt/app'
 import { ApiError, isTransient } from '../lib/api'
 import { AuthProvider } from '../lib/auth'
 import { guardDomMutations } from '../lib/domGuard'
+import { applyTheme } from '../lib/theme'
 import 'mana-font/css/mana.min.css'
 import '../index.css'
 import './app.css'
@@ -21,6 +22,7 @@ import { watchInstall } from './install'
 
 addPt(appPt)
 guardDomMutations()
+applyTheme()
 watchInstall()
 // Chegou ao app: o "recarregar para abrir o app" do site (OpenApp em src/App.tsx) cumpriu o papel
 try {

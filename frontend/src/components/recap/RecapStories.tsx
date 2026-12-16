@@ -690,7 +690,7 @@ function buildSlides(r: Recap, t: T, locale: string, actions: { replay: () => vo
                   const Icon = ACHIEVEMENTS[k].icon
                   return (
                     <li key={k} className="flex flex-col items-center gap-1.5">
-                      <span className="grid h-12 w-12 place-items-center rounded-full border border-gold/60 bg-gold/10 text-gold shadow-[0_0_18px_rgba(236,185,63,0.25)]">
+                      <span className="grid h-12 w-12 place-items-center rounded-full border border-gold/60 bg-gold/10 text-gold shadow-[0_0_18px_rgb(var(--gold-rgb)/0.25)]">
                         <Icon className="h-6 w-6" aria-hidden />
                       </span>
                       <span className="text-xs leading-tight text-parchment/80">{achievementName(t, k)}</span>

@@ -132,7 +132,7 @@ export const TableLog = memo(function TableLog({
   ]
   return (
     // Brilho dourado enquanto se digita: o teclado está no chat, não na mesa
-    <div className="flex max-h-64 min-h-32 flex-1 flex-col rounded-lg border border-line bg-surface/60 transition-shadow focus-within:border-gold/60 focus-within:shadow-[0_0_14px_2px_rgb(236_185_63/0.35)] lg:max-h-none lg:min-h-40">
+    <div className="flex max-h-64 min-h-32 flex-1 flex-col rounded-lg border border-line bg-surface/60 transition-shadow focus-within:border-gold/60 focus-within:shadow-[0_0_14px_2px_rgb(var(--gold-rgb)/0.35)] lg:max-h-none lg:min-h-40">
       <div className="flex gap-4 border-b border-line px-3 pt-2 text-xs font-semibold tracking-wide uppercase">
         {tabs.map(([key, label]) => {
           const fresh = key === 'chat' && unread > 0

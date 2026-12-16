@@ -174,7 +174,7 @@ function Users() {
               setSuspended(e.target.checked)
               setPage(1)
             }}
-            className="accent-[#e4572e]"
+            className="accent-gold"
           />
           {t('Suspended only')}
         </label>

@@ -398,7 +398,7 @@ export default function TutorialPage() {
         {won && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/45 animate-[fade-in_0.6s_ease-out]">
             <div className="flex flex-col items-center gap-2 text-center">
-              <Trophy className="h-14 w-14 text-gold drop-shadow-[0_0_18px_rgb(236_185_63/0.7)]" aria-hidden />
+              <Trophy className="h-14 w-14 text-gold drop-shadow-[0_0_18px_rgb(var(--gold-rgb)/0.7)]" aria-hidden />
               <p className="font-epic text-metal text-5xl font-bold tracking-wide sm:text-6xl">{tx(TEXT.victory)}</p>
             </div>
           </div>
@@ -453,7 +453,7 @@ export default function TutorialPage() {
               key={moodOf(step.id)}
               src={mascot(moodOf(step.id))}
               alt=""
-              className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_0_12px_rgb(236_185_63/0.35)] animate-[fade-in_0.3s_ease-out]"
+              className="h-14 w-14 shrink-0 object-contain drop-shadow-[0_0_12px_rgb(var(--gold-rgb)/0.35)] animate-[fade-in_0.3s_ease-out]"
             />
             <div className="min-w-0 flex-1">
               <p className="flex items-baseline justify-between gap-2">

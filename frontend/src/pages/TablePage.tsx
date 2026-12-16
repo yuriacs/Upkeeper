@@ -434,6 +434,12 @@ function TableRoom({ code }: { code: string }) {
   }, [inkWho, sendInk])
   // Ao receber o turno: oferece desvirar tudo + comprar (ou faz sozinho, se marcado)
   const settings = useTableSettings()
+  const chatLeft = settings.chatSide === 'left'
+  // Avisos fixos no canto de baixo à esquerda abrem espaço para o chat (classe lida em HandBar e LibraryRequests)
+  useEffect(() => {
+    document.documentElement.classList.toggle('chat-left', chatLeft)
+    return () => document.documentElement.classList.remove('chat-left')
+  }, [chatLeft])
   const autoUntap = settings.autoUntap
   const [promptDone, setPromptDone] = useState(0)
   const freshTurn = myTurn && !!me?.deck && turnNumber > Math.max(turnStart ?? Infinity, promptDone)
@@ -1159,7 +1165,7 @@ function TableRoom({ code }: { code: string }) {
           {closesAt && status === 'open' && (
             <IdleWarning closesAt={closesAt} onKeep={() => send({ type: 'keep_alive' })} />
           )}
-          <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_17rem]">
+          <div className={`grid min-h-0 flex-1 ${chatLeft ? 'lg:grid-cols-[17rem_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_17rem]'}`}>
             <section className="relative flex min-h-0 flex-col">
               {/* Pilha: no canto de cima à direita do campo (longe da zona do comandante, à esquerda) */}
               {!!table?.stack?.length && <StackPanel stack={table.stack} players={table.players} canAct={!!me} />}
@@ -1192,7 +1198,7 @@ function TableRoom({ code }: { code: string }) {
                 {me && (
                   <div
                     aria-hidden
-                    className={`pointer-events-none absolute inset-0 z-10 shadow-[inset_0_0_18px_2px_rgb(236_185_63/0.3)] ring-1 ring-gold/40 ring-inset transition-opacity duration-200 ${
+                    className={`pointer-events-none absolute inset-0 z-10 shadow-[inset_0_0_18px_2px_rgb(var(--gold-rgb)/0.3)] ring-1 ring-gold/40 ring-inset transition-opacity duration-200 ${
                       typing ? 'opacity-0' : 'opacity-100'
                     }`}
                   />
@@ -1231,7 +1237,7 @@ function TableRoom({ code }: { code: string }) {
             </section>
 
             {/* Jogadores e log */}
-            <aside className="order-first flex min-h-0 flex-col gap-2 border-line p-3 lg:order-none lg:border-l">
+            <aside className={`order-first flex min-h-0 flex-col gap-2 border-line p-3 ${chatLeft ? 'lg:border-r' : 'lg:order-none lg:border-l'}`}>
               {/* Mesa, conexão e turno */}
               <div className="rounded-lg border border-line bg-surface px-3 py-2">
                 <div className="flex items-center gap-2">

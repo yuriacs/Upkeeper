@@ -24,7 +24,7 @@ function Toggle({ on, onChange, label }: { on: boolean; onChange: (on: boolean) 
   return (
     <label className="flex items-center justify-between gap-3 px-4 py-3">
       <span className="text-sm font-semibold">{label}</span>
-      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 accent-[#ecb93f]" />
+      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="h-5 w-5 accent-gold" />
     </label>
   )
 }

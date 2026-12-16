@@ -179,4 +179,13 @@ export const shell: Record<string, string> = {
   'See mine': 'Ver a minha',
   'Your year on {site} in screens to post: games, commander of the year, colors, rivals and luck with the dice.':
     'Seu ano no {site} em telas para postar: partidas, comandante do ano, cores, rivais e a sorte nos dados.',
+  // Cores do site (menu de idioma e configurações da mesa)
+  'Site colors': 'Cores do site',
+  'Gold (standard)': 'Dourado (padrão)',
+  'Ember': 'Brasa',
+  'Island blue': 'Azul da Ilha',
+  'Forest green': 'Verde da Floresta',
+  'Violet': 'Violeta',
+  'Rose': 'Rosa',
+  'Silver': 'Prata',
 }

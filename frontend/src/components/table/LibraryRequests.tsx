@@ -157,7 +157,7 @@ export function LibraryRequestBanners({
   const open = requests.filter((r) => r.until + 5 > now)
   if (!open.length) return null
   return (
-    <div className="fixed bottom-4 left-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2">
+    <div className="fixed bottom-4 left-4 z-50 [.chat-left_&]:lg:left-[21rem] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2">
       {open.map((r) => {
         const asking = r.to === you
         return (

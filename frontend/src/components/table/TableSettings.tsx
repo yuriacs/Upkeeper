@@ -12,6 +12,7 @@ import {
   useTableSettings,
   type PreviewSide,
 } from '../../lib/tableSettings'
+import ThemePicker from '../ThemePicker'
 import { CARD_RATIO } from './tableUtils'
 
 /**
@@ -103,6 +104,28 @@ export default function TableSettingsDialog({
                 ]}
                 onChange={(v) => updateTableSettings({ attachSide: v })}
               />
+              <Choice<'left' | 'right'>
+                label={t('Chat and players column')}
+                value={s.chatSide}
+                options={[
+                  ['left', t('On the left')],
+                  ['right', t('On the right')],
+                ]}
+                onChange={(v) => updateTableSettings({ chatSide: v })}
+              />
+              <Choice<'left' | 'right'>
+                label={t('Your zones (library, graveyard…), next to your hand')}
+                value={s.zonesSide}
+                options={[
+                  ['left', t('On the left')],
+                  ['right', t('On the right')],
+                ]}
+                onChange={(v) => updateTableSettings({ zonesSide: v })}
+              />
+              <div>
+                <p className="mb-2 text-sm">{t('Site colors')}</p>
+                <ThemePicker />
+              </div>
               <Choice<0 | 1 | 2 | 3>
                 label={t('Grid to snap cards on your battlefield')}
                 value={s.gridSnap}
@@ -315,7 +338,7 @@ function Slider({
         value={value}
         disabled={disabled}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="mt-1.5 w-full accent-[#e4572e]"
+        className="mt-1.5 w-full accent-gold"
       />
     </label>
   )

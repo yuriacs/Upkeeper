@@ -350,7 +350,7 @@ function Simulator({ c, locale }: { c: Copy; locale: string }) {
                 value={r}
                 onChange={(e) => set(i, Number(e.target.value))}
                 aria-label={i === 0 ? c.winner : c.loser.replace('{n}', String(i))}
-                className="w-full accent-[#ecb93f]"
+                className="w-full accent-gold"
               />
               <span className="text-right text-parchment tabular-nums">{r}</span>
               <span className={`text-right font-semibold tabular-nums ${delta >= 0 ? 'text-emerald-300' : 'text-red-300'}`}>

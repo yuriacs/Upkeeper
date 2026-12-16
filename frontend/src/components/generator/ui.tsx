@@ -37,7 +37,7 @@ export function Choice({
       disabled={disabled}
       aria-pressed={on}
       className={`rounded-xl border p-4 text-left transition disabled:opacity-40 ${
-        on ? 'border-gold bg-gold/10 shadow-[0_0_24px_rgb(236_185_63/0.15)]' : 'border-line bg-surface/60 hover:border-parchment/30'
+        on ? 'border-gold bg-gold/10 shadow-[0_0_24px_rgb(var(--gold-rgb)/0.15)]' : 'border-line bg-surface/60 hover:border-parchment/30'
       } ${className}`}
     >
       {children}

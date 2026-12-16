@@ -40,6 +40,10 @@ export type TableSettings = {
   handFan: boolean
   /** Auras e equipamentos presos aparecem acima ou abaixo da carta em que estão (só na sua tela) */
   attachSide: 'up' | 'down'
+  /** Coluna do chat e dos jogadores: à direita (padrão) ou à esquerda do campo */
+  chatSide: 'left' | 'right'
+  /** Suas zonas (grimório, cemitério...): à esquerda (padrão) ou à direita da mão */
+  zonesSide: 'left' | 'right'
   /** Aba em segundo plano quando chega a sua vez: título piscando, som e notificação (lib/attention.ts) */
   turnAlert: boolean
   /** Soundboard: não tocar aqui os sons que os jogadores mandam (só para você) e o volume deles */
@@ -74,6 +78,8 @@ export const DEFAULT_SETTINGS: TableSettings = {
   compactHand: true,
   handFan: false,
   attachSide: 'up',
+  chatSide: 'right',
+  zonesSide: 'left',
   turnAlert: true,
   soundboardMuted: false,
   soundboardVolume: 0.6,

@@ -93,7 +93,7 @@ function LiveTable({ table }: { table: AdminTable }) {
                 checked={winner === p.id}
                 onChange={() => setWinner(p.id)}
                 aria-label={t('{name} won', { name: p.name })}
-                className="accent-[#e4572e]"
+                className="accent-gold"
               />
             ) : (
               <span
@@ -117,7 +117,7 @@ function LiveTable({ table }: { table: AdminTable }) {
               name={`winner-${table.code}`}
               checked={winner === null}
               onChange={() => setWinner(null)}
-              className="accent-[#e4572e]"
+              className="accent-gold"
             />
             {t('No winner')}
           </label>

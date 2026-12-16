@@ -228,7 +228,7 @@ function BoardBase({
           key={shaking.get(c.id) ?? 0}
           className={
             shaking.has(c.id)
-              ? `${reduceMotion ? '' : 'animate-[card-shake_0.55s_ease-in-out_2]'} rounded-[6%] shadow-[0_0_0_2px_#e4572e,0_0_22px_rgba(228,87,46,0.75)]`
+              ? `${reduceMotion ? '' : 'animate-[card-shake_0.55s_ease-in-out_2]'} rounded-[6%] shadow-[0_0_0_2px_var(--color-gold),0_0_22px_rgb(var(--gold-rgb)/0.75)]`
               : ''
           }
         >
@@ -332,7 +332,7 @@ function BoardBase({
         onSelect()
       }}
       className={`relative min-h-0 flex-1 overflow-hidden bg-gradient-to-b to-transparent ${player?.out != null ? 'grayscale-[0.7]' : ''} [&+&]:border-t [&+&]:border-line ${SEAT_TINT[seat - 1]} ${
-        active ? 'shadow-[inset_0_0_0_2px_rgba(228,87,46,0.55)]' : ''
+        active ? 'shadow-[inset_0_0_0_2px_rgb(var(--gold-rgb)/0.55)]' : ''
       } ${choosing ? 'cursor-crosshair' : mine ? '' : 'cursor-pointer'}`}
     >
       {/* Fundo do campo escolhido pelo apoiador, escurecido para as cartas continuarem legíveis */}

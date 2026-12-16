@@ -47,6 +47,7 @@ import type {
   ZoneName,
 } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
+import { Hint } from './Hint'
 import { RandomBottom, RandomTop, Tombstone } from '../../lib/icons'
 import { cardImage } from '../../lib/cardImage'
 import { isUploadedImage, reportImage } from '../../lib/moderation'
@@ -112,6 +113,7 @@ export function IconButton({
   text,
   label,
   hotkey,
+  fixedKey = false,
   onClick,
   disabled,
   active,
@@ -124,6 +126,8 @@ export function IconButton({
   text?: string
   label: string
   hotkey?: string
+  /** A tecla não é dos atalhos da mesa (rever a partida): mostra como veio */
+  fixedKey?: boolean
   onClick: () => void
   disabled?: boolean
   active?: boolean
@@ -158,7 +162,7 @@ export function IconButton({
       >
         {label}
         {hotkey && (
-          <kbd className="ml-1.5 rounded border border-line px-1 text-[0.6rem] text-parchment/60">{hotkey}</kbd>
+          <kbd className="ml-1.5 rounded border border-line px-1 text-[0.6rem] text-parchment/60">{fixedKey ? hotkey : <Hint k={hotkey} />}</kbd>
         )}
       </span>
     </button>
@@ -290,11 +294,11 @@ function CardViewBase({
       {/* Espiando a outra face no campo: só você vê; para os outros a carta segue como está */}
       {back && field && (
         <span
-          title={t('Other face, only you see it (Shift+L to go back)')}
+          title={t('Other face, only you see it')}
           className="pointer-events-none absolute inset-0 grid place-items-start justify-end rounded-[6%] ring-2 ring-sky-300/80"
         >
           <span className="m-[4%] rounded-full bg-sky-950/90 p-0.5 text-sky-200 ring-1 ring-sky-300/80">
-            <Eye className={width < 60 ? 'h-2.5 w-2.5' : 'h-3 w-3'} aria-label={t('Other face, only you see it (Shift+L to go back)')} />
+            <Eye className={width < 60 ? 'h-2.5 w-2.5' : 'h-3 w-3'} aria-label={t('Other face, only you see it')} />
           </span>
         </span>
       )}
@@ -629,7 +633,7 @@ export function CardBack({
 /** Carta ampliada ao passar o mouse: aparece do lado oposto ao cursor. */
 export function CardPreviewPanel({ card, side }: { card: TableCard | null; side: 'left' | 'right' }) {
   const t = useT()
-  const { previewEnabled, previewWidth, previewSide, previewText, reduceMotion } = useTableSettings()
+  const { previewEnabled, previewWidth, previewSide, previewText, reduceMotion, chatSide } = useTableSettings()
   const field = card && isField(card) ? card : null
   // Carta mostrando a outra face só para você (L na mão, Shift+L no campo): a prévia também mostra
   const back = useBackView(
@@ -644,7 +648,7 @@ export function CardPreviewPanel({ card, side }: { card: TableCard | null; side:
       // Nunca maior que a altura da tela (com o texto da carta, a imagem cede espaço para ele)
       style={{ width: `min(${previewWidth}px, calc((100dvh - ${text ? '19rem' : '8rem'}) / 1.4))` }}
       className={`pointer-events-none fixed top-24 z-[45] hidden lg:block ${reduceMotion ? '' : 'animate-[fade-in_0.12s_ease-out]'} ${
-        where === 'left' ? 'left-6' : 'right-[19rem]'
+        where === 'left' ? (chatSide === 'left' ? 'left-[21.5rem]' : 'left-6') : chatSide === 'left' ? 'right-6' : 'right-[19rem]'
       }`}
     >
       <div className="relative">
@@ -657,7 +661,7 @@ export function CardPreviewPanel({ card, side }: { card: TableCard | null; side:
       {field && <PreviewStatus card={field} />}
       {!field && card.back && (
         <p className="mx-auto mt-2 w-fit rounded-md bg-ink/95 px-2 py-1 text-center text-xs text-parchment/80 ring-1 ring-line">
-          <kbd className="rounded border border-line bg-ink px-1 font-mono text-[0.65rem]">L</kbd>{' '}
+          <kbd className="rounded border border-line bg-ink px-1 font-mono text-[0.65rem]"><Hint k="L" /></kbd>{' '}
           {back ? t('Showing the back (only you see it)') : t('Two faces: see the back')}
         </p>
       )}
@@ -667,7 +671,7 @@ export function CardPreviewPanel({ card, side }: { card: TableCard | null; side:
             back ? 'text-sky-200 ring-sky-300/70' : 'text-parchment/80 ring-line'
           }`}
         >
-          <kbd className="rounded border border-line bg-ink px-1 font-mono text-[0.65rem]">Shift L</kbd>{' '}
+          <kbd className="rounded border border-line bg-ink px-1 font-mono text-[0.65rem]"><Hint k="Shift L" /></kbd>{' '}
           {back ? t('Other face, only you see it (on the table it has not turned)') : t('Peek at the other face (only you)')}
         </p>
       )}
@@ -679,7 +683,7 @@ export function CardPreviewPanel({ card, side }: { card: TableCard | null; side:
       {text && <CardText name={card.name} back={field ? field.flipped !== back : back} className="mt-2" />}
       {text && (
         <p className="mt-1.5 text-center text-[0.7rem] text-parchment/50">
-          <kbd className="rounded border border-line bg-ink px-1 font-mono text-[0.6rem]">Q</kbd> {t('Official rulings')}
+          <kbd className="rounded border border-line bg-ink px-1 font-mono text-[0.6rem]"><Hint k="Q" /></kbd> {t('Official rulings')}
         </p>
       )}
     </div>
@@ -1136,7 +1140,7 @@ export function CardMenu({
     <button key={label} role="menuitem" onClick={run(fn)} onMouseEnter={() => setSub(null)} className={row}>
       <Icon className="h-4 w-4 shrink-0 text-parchment/50" aria-hidden />
       <span className="truncate">{label}</span>
-      {hotkey && <kbd className={kbd}>{hotkey}</kbd>}
+      {hotkey && <kbd className={kbd}><Hint k={hotkey} /></kbd>}
     </button>
   )
   const opener = (key: Exclude<Sub, null>, label: string, Icon: LucideIcon, panel?: ReactNode) => (
@@ -1484,7 +1488,7 @@ export function CardMenu({
           >
             <Copy className="h-4 w-4 shrink-0 text-parchment/50" aria-hidden />
             <span className="truncate">{cloneN > 1 ? t('Clone ×{n} (tokens)', { n: cloneN }) : t('Clone card (token)')}</span>
-            {cloneN === 1 && <kbd className={kbd}>K</kbd>}
+            {cloneN === 1 && <kbd className={kbd}><Hint k="K" /></kbd>}
           </button>
           <input
             type="number"
@@ -1917,7 +1921,7 @@ export function LibraryMenu({
         {label}
       </button>
       {stepper(key)}
-      {hotkey ? <kbd className={kbd}>{hotkey}</kbd> : <span className="w-[1.1rem]" />}
+      {hotkey ? <kbd className={kbd}><Hint k={hotkey} /></kbd> : <span className="w-[1.1rem]" />}
     </div>
   )
   const plain = (label: string, fn: () => void, hotkey?: string, disabled = false) => (
@@ -1930,7 +1934,7 @@ export function LibraryMenu({
       className={`${row} disabled:opacity-40`}
     >
       <span className="truncate">{label}</span>
-      {hotkey && <kbd className={`ml-auto ${kbd}`}>{hotkey}</kbd>}
+      {hotkey && <kbd className={`ml-auto ${kbd}`}><Hint k={hotkey} /></kbd>}
     </button>
   )
   const opener = (key: 'more' | 'bottom' | 'to', label: string, panel: ReactNode) => (
@@ -2023,7 +2027,7 @@ export function LibraryMenu({
         <span className={`ml-auto text-xs ${player.top_revealed ? 'text-gold' : 'text-parchment/40'}`}>
           {player.top_revealed ? t('On') : t('Off')}
         </span>
-        <kbd className="rounded border border-line px-1 text-[0.6rem] leading-4 text-parchment/50">T</kbd>
+        <kbd className="rounded border border-line px-1 text-[0.6rem] leading-4 text-parchment/50"><Hint k="T" /></kbd>
       </button>
       {numbered('walk', t('Reveal from top'), (n) => send({ type: 'reveal_top', n }))}
       {plain(t('Reveal until found (cascade, discover)'), () => send({ type: 'reveal_next' }), undefined, empty)}

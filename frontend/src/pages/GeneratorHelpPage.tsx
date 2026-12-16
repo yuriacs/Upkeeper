@@ -368,7 +368,7 @@ function ScoreSimulator({ c, locale }: { c: Copy; locale: string }) {
                 disabled={off}
                 onChange={(e) => setValues({ ...values, [key]: Number(e.target.value) })}
                 aria-label={label}
-                className="w-full accent-[#ecb93f]"
+                className="w-full accent-gold"
               />
               <span className="text-right text-parchment tabular-nums">{values[key]}%</span>
             </li>
@@ -446,7 +446,7 @@ function BudgetSimulator({ c, locale }: { c: Copy; locale: string }) {
           value={budget}
           onChange={(e) => setBudget(Number(e.target.value))}
           aria-label={c.budget}
-          className="w-full accent-[#ecb93f]"
+          className="w-full accent-gold"
         />
         <span className="text-right font-display text-2xl text-gold tabular-nums">{money(budget, 'USD', locale, true)}</span>
       </div>

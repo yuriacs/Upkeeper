@@ -104,7 +104,7 @@ function DiscordDmToggle() {
         checked={on}
         disabled={save.isPending}
         onChange={(e) => save.mutate(e.target.checked)}
-        className="mt-1 h-4 w-4 accent-[#ecb93f]"
+        className="mt-1 h-4 w-4 accent-gold"
       />
       <span>
         <span className="block font-semibold">{t('Notify me by Discord direct message')}</span>
@@ -131,7 +131,7 @@ function SocialOptInCard() {
         checked={on}
         disabled={save.isPending}
         onChange={(e) => save.mutate(e.target.checked)}
-        className="mt-1 h-4 w-4 accent-[#ecb93f]"
+        className="mt-1 h-4 w-4 accent-gold"
       />
       <span>
         <span className="block font-semibold">{t('Show my name in Upkeeper’s social media posts')}</span>

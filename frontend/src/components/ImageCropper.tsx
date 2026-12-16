@@ -203,7 +203,7 @@ export default function ImageCropper({
                 value={zoom}
                 onChange={(e) => zoomTo(Number(e.target.value))}
                 aria-label={t('Zoom')}
-                className="min-w-0 flex-1 accent-[#ecb93f]"
+                className="min-w-0 flex-1 accent-gold"
               />
               <button
                 onClick={() => zoomTo(zoom + 0.25)}
@@ -214,7 +214,7 @@ export default function ImageCropper({
               </button>
               {dimPreview && (
                 <label className="flex items-center gap-2 text-sm text-parchment/70">
-                  <input type="checkbox" checked={dim} onChange={(e) => setDim(e.target.checked)} className="accent-[#ecb93f]" />
+                  <input type="checkbox" checked={dim} onChange={(e) => setDim(e.target.checked)} className="accent-gold" />
                   {t('Preview as at the table')}
                 </label>
               )}

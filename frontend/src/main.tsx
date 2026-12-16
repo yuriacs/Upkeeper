@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
 import { guardDomMutations } from './lib/domGuard'
+import { applyTheme } from './lib/theme'
 import { ApiError, isTransient } from './lib/api'
 import { AuthProvider } from './lib/auth'
 import LanguageProvider from './components/LanguageProvider'
@@ -29,6 +30,7 @@ const queryClient = new QueryClient({
 })
 
 guardDomMutations()
+applyTheme()
 watchActivity(queryClient)
 
 createRoot(document.getElementById('root')!).render(

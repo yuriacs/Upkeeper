@@ -5,9 +5,9 @@ import { type TablePlayer } from '../../hooks/useTableSocket'
 /* Cores, ícones e medidas da mesa virtual, usados pela página da mesa e pelo rever. */
 
 // Cor de cada cadeira (classes escritas por extenso para o Tailwind encontrar)
-export const SEAT_BORDER = ['border-l-gold', 'border-l-sky-400', 'border-l-emerald-400', 'border-l-violet-400']
-export const SEAT_TEXT = ['text-gold', 'text-sky-400', 'text-emerald-400', 'text-violet-400']
-export const SEAT_RING = ['ring-gold', 'ring-sky-400', 'ring-emerald-400', 'ring-violet-400']
+export const SEAT_BORDER = ['border-l-seat1', 'border-l-sky-400', 'border-l-emerald-400', 'border-l-violet-400']
+export const SEAT_TEXT = ['text-seat1', 'text-sky-400', 'text-emerald-400', 'text-violet-400']
+export const SEAT_RING = ['ring-seat1', 'ring-sky-400', 'ring-emerald-400', 'ring-violet-400']
 // Ícone de cada cadeira (no lugar da inicial do nome), um por cor
 export const SEAT_ICONS = [Flame, Droplet, Leaf, Moon]
 /** Zona do comandante: margem interna do quadro e altura da faixa do nome (px) */
@@ -15,7 +15,7 @@ export const CMD_PAD = 6
 export const CMD_LABEL = 14
 /** Espaço embaixo da carta no quadro para a força/resistência, que fica logo abaixo da carta */
 export const CMD_STAT = 10
-export const SEAT_TINT = ['from-gold/[0.08]', 'from-sky-400/[0.08]', 'from-emerald-400/[0.08]', 'from-violet-400/[0.08]', 'from-rose-400/[0.08]']
+export const SEAT_TINT = ['from-seat1/[0.08]', 'from-sky-400/[0.08]', 'from-emerald-400/[0.08]', 'from-violet-400/[0.08]', 'from-rose-400/[0.08]']
 
 // Split: o oponente em foco aparece grande e os outros pequenos ao lado. Full: todos do mesmo tamanho.
 // Duel: como um 1 contra 1, só um oponente (quem está jogando, ou o que você clicou neste turno).
@@ -39,7 +39,7 @@ export const OPPONENT_GRID = [
 ]
 export const opponentGrid = (n: number) => OPPONENT_GRID[Math.min(Math.max(n, 1), OPPONENT_GRID.length) - 1]
 
-export const SEAT_DOT = ['bg-gold', 'bg-sky-400', 'bg-emerald-400', 'bg-violet-400', 'bg-rose-400']
+export const SEAT_DOT = ['bg-seat1', 'bg-sky-400', 'bg-emerald-400', 'bg-violet-400', 'bg-rose-400']
 
 export const NO_PLAYERS: TablePlayer[] = []
 

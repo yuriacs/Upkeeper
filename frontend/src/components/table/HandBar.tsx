@@ -112,7 +112,7 @@ export function HandBar({
   const handIds = hand.map((c) => c.id).join(',')
   useEffect(() => keepBackView(handIds ? handIds.split(',') : []), [handIds])
   // Muitas cartas na mão: elas se sobrepõem para caber
-  const { handScale, compactHand, handFan: fan, handCosts, showSince } = useTableSettings()
+  const { handScale, compactHand, handFan: fan, handCosts, showSince, zonesSide } = useTableSettings()
   const compact = compactHand || fan // nos dois a mão mostra só uma parte das cartas
   const handW = Math.round(HAND_CARD * handScale * (fan ? FAN_SCALE : 1))
   const overlap = overlapFor(hand.length, handW)
@@ -454,7 +454,7 @@ export function HandBar({
           <div className="w-full max-w-[30rem]">{phaseBar}</div>
         </div>
       )}
-      <div className="flex items-stretch gap-3 px-3 py-2">
+      <div className={`flex items-stretch gap-3 px-3 py-2 ${zonesSide === 'right' ? 'flex-row-reverse' : ''}`}>
         <div className="flex flex-col">
           <p className="mb-1 flex items-center gap-2 text-[0.7rem] font-semibold tracking-wide uppercase">
             <span className={SEAT_TEXT[seat - 1]}>{t('Zones · {name}', { name: player?.name ?? '—' })}</span>
@@ -721,7 +721,7 @@ export function RevealedHands({ players, you }: { players: TablePlayer[]; you: n
   }
   if (!showing.length) return null
   return (
-    <div className="fixed bottom-44 left-16 z-40 flex max-w-[min(40rem,calc(100vw-6rem))] flex-col gap-2">
+    <div className="fixed bottom-44 left-16 z-40 [.chat-left_&]:lg:left-[21rem] flex max-w-[min(40rem,calc(100vw-6rem))] flex-col gap-2">
       {showing.map((p) => {
         const closed = collapsed.has(p.id)
         const toggle = () =>

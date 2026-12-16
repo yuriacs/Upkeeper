@@ -275,7 +275,7 @@ export default function ScanPage() {
               ))}
               {/* Onde fica o nome: ajuda a encaixar a carta */}
               <span className="absolute inset-x-[4%] top-[2.5%] h-[9%] rounded border border-dashed border-gold/35" aria-hidden />
-              {phase === 'reading' && <span className="scan-line absolute inset-x-2 h-0.5 bg-gold/80 shadow-[0_0_12px_rgb(236_185_63)]" aria-hidden />}
+              {phase === 'reading' && <span className="scan-line absolute inset-x-2 h-0.5 bg-gold/80 shadow-[0_0_12px_rgb(var(--gold-rgb))]" aria-hidden />}
               {engine === 'loading' && camera.status === 'live' && (
                 <div className="absolute inset-x-6 top-1/2 -translate-y-1/2 space-y-2 rounded-xl bg-black/75 p-4 text-center text-sm">
                   <p>{t('Preparing the card reader…')}</p>

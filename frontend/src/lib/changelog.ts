@@ -18,6 +18,21 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'site',
+        en: 'Site colors: besides the gold, choose ember, blue, green, violet, rose or silver in the language menu at the top (or in the table settings). The table changes too.',
+        pt: 'Cores do site: além do dourado, escolha brasa, azul, verde, violeta, rosa ou prata no menu de idioma, no topo (ou nas configurações da mesa). A mesa muda junto.',
+      },
+      {
+        tag: 'table',
+        en: 'Change the hotkeys: open the hotkey list (?) and click a key to choose another one. If it already had a use, the two shortcuts swap keys.',
+        pt: 'Troque as teclas de atalho: abra a lista de atalhos (?) e clique numa tecla para escolher outra. Se ela já tinha uso, os dois atalhos trocam de tecla.',
+      },
+      {
+        tag: 'table',
+        en: 'Choose the side of the chat and of your zones (library, graveyard…): left or right, in the table settings.',
+        pt: 'Escolha o lado do chat e o das suas zonas (grimório, cemitério…): esquerda ou direita, nas configurações da mesa.',
+      },
+      {
         tag: 'table',
         en: 'Target with several cards at once: select them and press O (or use “Target with N cards” in the card menu), and one click points them all at the same card or player. Hold Shift to pick more than one target.',
         pt: 'Mire com várias cartas de uma vez: selecione e aperte O (ou use “Mirar com N cartas” no menu da carta), e um clique aponta todas para a mesma carta ou jogador. Segure Shift para escolher mais de um alvo.',

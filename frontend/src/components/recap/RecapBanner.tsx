@@ -12,7 +12,7 @@ export default function RecapBanner({ year }: { year: number }) {
   return (
     <section
       aria-labelledby="recap-banner"
-      className="reveal relative isolate overflow-hidden rounded-2xl border border-gold/40 bg-[linear-gradient(115deg,rgba(236,185,63,0.16),rgba(20,20,23,0.92)_45%)] px-6 py-7 sm:px-10"
+      className="reveal relative isolate overflow-hidden rounded-2xl border border-gold/40 bg-[linear-gradient(115deg,rgb(var(--gold-rgb)/0.16),rgba(20,20,23,0.92)_45%)] px-6 py-7 sm:px-10"
     >
       <div aria-hidden className="absolute -top-20 -right-12 -z-10 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
       <div className="flex flex-wrap items-center gap-6">

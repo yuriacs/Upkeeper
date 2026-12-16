@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronUp, type LucideIcon } from 'lucide-react'
+import { Hint } from './Hint'
 
 export type MenuRow = {
   icon?: LucideIcon
@@ -96,7 +97,7 @@ export function ToolbarMenu({
                 </span>
                 <span className="min-w-0 flex-1 truncate">{r.label}</span>
                 {r.hotkey && (
-                  <kbd className="rounded border border-line px-1 text-[0.6rem] leading-4 text-parchment/50">{r.hotkey}</kbd>
+                  <kbd className="rounded border border-line px-1 text-[0.6rem] leading-4 text-parchment/50"><Hint k={r.hotkey} /></kbd>
                 )}
               </button>
             )

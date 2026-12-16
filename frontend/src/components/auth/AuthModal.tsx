@@ -67,7 +67,7 @@ export default function AuthModal({
     <Dialog open={open} onOpenChange={(v) => !v && onDismiss()}>
       <DialogContent
         from="bottom"
-        className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto rounded-2xl border-gold/15 bg-ink p-0 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),0_0_0_1px_rgb(236_185_63/0.06)] sm:max-w-[880px] md:grid md:grid-cols-[1fr_1.1fr] md:overflow-hidden [&>button]:z-10 [&>button]:text-parchment/70"
+        className="max-h-[calc(100dvh-2rem)] gap-0 overflow-y-auto rounded-2xl border-gold/15 bg-ink p-0 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),0_0_0_1px_rgb(var(--gold-rgb)/0.06)] sm:max-w-[880px] md:grid md:grid-cols-[1fr_1.1fr] md:overflow-hidden [&>button]:z-10 [&>button]:text-parchment/70"
       >
         <div className="hidden md:flex">
           <AuthShowcase />

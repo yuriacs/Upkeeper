@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { getTableSettings, updateTableSettings } from '../lib/tableSettings'
+import { resolveHotkey } from '../lib/hotkeys'
 import { toggleSinceBadge } from '../lib/sinceBadges'
 import { peekKey, toggleBackView } from '../components/table/backView'
 import { pointer, type HoverTarget, type PickMode } from '../components/table/tableUtils'
@@ -43,7 +44,7 @@ const MOVE_KEYS: Record<string, Move> = {
 }
 
 const FIELD_KEYS = ['Space', 'KeyH', 'KeyI', 'KeyJ', 'KeyL', 'KeyK', 'KeyO', 'KeyU', 'KeyN']
-const fieldKey = (e: KeyboardEvent) => FIELD_KEYS.includes(e.code) || (!!MOVE_KEYS[e.code] && !e.shiftKey)
+const fieldKey = (e: Pick<KeyboardEvent, 'code' | 'shiftKey'>) => FIELD_KEYS.includes(e.code) || (!!MOVE_KEYS[e.code] && !e.shiftKey)
 
 /**
  * Atalhos de teclado da mesa (no estilo do untap.in). Usa `event.code`, então funciona igual em
@@ -58,8 +59,9 @@ export function useTableHotkeys(handlers: Handlers) {
   useEffect(() => {
     let digits = ''
     let digitsAt = 0
-    const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null
+    const onKey = (ev: KeyboardEvent) => {
+      let e: Pick<KeyboardEvent, 'code' | 'key' | 'shiftKey' | 'ctrlKey' | 'metaKey' | 'altKey' | 'preventDefault'> = ev
+      const el = ev.target as HTMLElement | null
       if (el && (el.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(el.tagName))) return
       // Ctrl+Z (Cmd+Z no Mac): desfazer a sua última ação (os outros jogadores aprovam)
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.code === 'KeyZ') {
@@ -78,6 +80,13 @@ export function useTableHotkeys(handlers: Handlers) {
         return
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return
+      // Teclas trocadas pelo jogador (lib/hotkeys.ts): daqui para baixo, só as teclas padrão
+      const digit = /^Digit\d$/.test(e.code)
+      if (e.key !== '?' && !digit) {
+        const k = resolveHotkey(ev)
+        if (!k) return
+        e = { ...k, key: ev.key, ctrlKey: false, metaKey: false, altKey: false, preventDefault: () => ev.preventDefault() }
+      }
       // Com uma janela aberta, o teclado é dela. Nas de cartas (cemitério, exílio, grimório), os
       // atalhos de mover valem para a carta sob o mouse lá dentro
       const dialogs = [...document.querySelectorAll('[role="dialog"]')]

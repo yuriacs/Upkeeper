@@ -115,7 +115,7 @@ function CardInspector({ card, onClose }: { card: HomeArt | null; onClose: () =>
             <>
               <Dialog.Title className="font-epic text-xl tracking-wide text-parchment sm:text-2xl">{card.commander}</Dialog.Title>
               <div className="inspect-stage relative aspect-[5/7] h-[min(72dvh,calc((100vw-2rem)*1.4))]">
-                <div aria-hidden className="absolute -inset-16 -z-10 rounded-full bg-[radial-gradient(circle,rgb(236_185_63/0.3),transparent_65%)] blur-3xl" />
+                <div aria-hidden className="absolute -inset-16 -z-10 rounded-full bg-[radial-gradient(circle,rgb(var(--gold-rgb)/0.3),transparent_65%)] blur-3xl" />
                 <HandledCard src={card.card} name={card.commander} />
               </div>
               <Dialog.Description className="text-xs tracking-[0.15em] text-parchment/55 uppercase">
@@ -174,8 +174,8 @@ export default function CardCarousel({ className = '' }: { className?: string })
       <div className="carousel-stage relative mx-auto aspect-[5/7] w-[var(--card)]">
         {/* Brilho dourado atrás da carta do centro */}
         {/* Sombra escura atrás do leque, para as cartas se destacarem da arte do fundo */}
-        <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 h-[125%] w-[330%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(9_9_11/0.92),rgb(9_9_11/0.6)_55%,transparent)]" />
-        <div aria-hidden className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(circle,rgb(236_185_63/0.3),transparent_65%)] blur-2xl" />
+        <div aria-hidden className="absolute top-1/2 left-1/2 -z-10 h-[125%] w-[330%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--color-ink)_92%,transparent),color-mix(in_srgb,var(--color-ink)_60%,transparent)_55%,transparent)]" />
+        <div aria-hidden className="absolute -inset-10 -z-10 rounded-full bg-[radial-gradient(circle,rgb(var(--gold-rgb)/0.3),transparent_65%)] blur-2xl" />
         {cards.map((c, i) => {
           // Distância até o centro, no caminho mais curto (o carrossel dá a volta)
           let off = i - active

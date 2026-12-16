@@ -4,7 +4,7 @@ import type { Replay } from '../lib/replay'
 
 // Cor de cada lugar, a mesma família da mesa (SEAT_TEXT), um tom abaixo para as linhas lerem bem
 // no fundo escuro (paleta conferida: claridade, daltonismo e contraste)
-const SEAT_LINE = ['var(--color-gold)', '#0284c7', '#059669', '#8b5cf6']
+const SEAT_LINE = ['var(--color-seat1)', '#0284c7', '#059669', '#8b5cf6']
 const W = 280
 const H = 112
 const PAD = { top: 8, right: 8, bottom: 16, left: 24 }

@@ -166,7 +166,7 @@ export default function CollectionPage() {
                 </div>
                 <div className="flex items-center justify-between">
                   <label className="flex items-center gap-2 text-sm text-parchment/80">
-                    <input type="checkbox" checked={foil} onChange={(e) => setFoil(e.target.checked)} className="h-4 w-4 accent-[#ecb93f]" />
+                    <input type="checkbox" checked={foil} onChange={(e) => setFoil(e.target.checked)} className="h-4 w-4 accent-gold" />
                     {t('Foil only')}
                   </label>
                   {activeFilters > 0 && (

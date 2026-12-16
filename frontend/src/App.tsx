@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
+import ThemePicker from './components/ThemePicker'
 import { Award, Boxes, ChevronDown, Dices, GraduationCap, Heart, History, Layers, Library, LogOut, Medal, Package, Shield, Sparkles, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Logo from './components/Logo'
@@ -108,7 +109,7 @@ function LegacyOrNotFound() {
 
 // Links do menu: condensados e maiúsculos (como os títulos), com um marcador dourado no ativo
 const linkClass = ({ isActive }: { isActive: boolean }) =>
-  `nav-link font-display relative inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-[1.05rem] tracking-[0.08em] transition-colors hover:text-gold after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-gold after:shadow-[0_0_10px_rgb(236_185_63/0.8)] after:transition-opacity ${
+  `nav-link font-display relative inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2 text-[1.05rem] tracking-[0.08em] transition-colors hover:text-gold after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-gold after:shadow-[0_0_10px_rgb(var(--gold-rgb)/0.8)] after:transition-opacity ${
     isActive ? 'text-parchment after:opacity-100' : 'text-parchment/80 after:opacity-0'
   }`
 
@@ -311,6 +312,7 @@ function FriendsLink({ compact = false }: { compact?: boolean }) {
 
 function LanguageSwitch({ align = 'right' }: { align?: 'left' | 'right' }) {
   const { lang, setLang } = useI18n()
+  const t = useT()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const options = [
@@ -341,7 +343,7 @@ function LanguageSwitch({ align = 'right' }: { align?: 'left' | 'right' }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Language: ${current[2]}`}
+        aria-label={`Language: ${current[2]} · ${t('Site colors')}`}
         className={`grid h-9 w-9 place-items-center rounded-full border text-xs font-bold tracking-wide transition ${
           open ? 'border-gold text-gold' : 'border-parchment/35 text-parchment/85 hover:border-gold/70 hover:text-gold'
         }`}
@@ -374,6 +376,10 @@ function LanguageSwitch({ align = 'right' }: { align?: 'left' | 'right' }) {
               {lang === code && <span aria-hidden>✓</span>}
             </button>
           ))}
+          <div className="mt-1 w-40 border-t border-line px-3 pt-2 pb-2">
+            <p className="mb-2 text-xs text-parchment/50">{t('Site colors')}</p>
+            <ThemePicker />
+          </div>
         </div>
       )}
     </div>
@@ -538,7 +544,7 @@ function SupportButton({ icon = false }: { icon?: boolean }) {
       className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition ${
         active
           ? 'border border-gold/60 text-gold hover:bg-gold/10'
-          : 'bg-gradient-to-r from-[#f5c84c] to-[#e0a52a] text-ink shadow-[0_0_18px_rgba(236,185,63,0.35)] hover:brightness-110'
+          : 'bg-gold text-ink shadow-[0_0_18px_rgb(var(--gold-rgb)/0.35)] hover:brightness-110'
       }`}
     >
       <Heart className="h-3.5 w-3.5" fill="currentColor" aria-hidden />

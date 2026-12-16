@@ -154,7 +154,7 @@ export default function RecapPage() {
             className="absolute inset-y-0 right-0 -z-10 h-full w-full object-cover opacity-45 [mask-image:linear-gradient(to_left,black_25%,transparent_85%)] lg:w-2/3"
           />
         )}
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(70%_90%_at_15%_40%,rgba(236,185,63,0.18),transparent_70%)]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(70%_90%_at_15%_40%,rgb(var(--gold-rgb)/0.18),transparent_70%)]" />
         <div className="mx-auto max-w-[1200px] px-5 pt-32 pb-16 sm:px-8 lg:px-16">
           <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.35em] text-gold uppercase">
             <Sparkles className="h-4 w-4" aria-hidden />

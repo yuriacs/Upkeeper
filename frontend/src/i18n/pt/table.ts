@@ -11,7 +11,7 @@ export const table: Record<string, string> = {
   'Two faces: see the back': 'Duas faces: ver o verso',
   'See the other face (only you)': 'Ver a outra face (só você)',
   'Peek at the other face (only you)': 'Espiar a outra face (só você)',
-  'Other face, only you see it (Shift+L to go back)': 'Outra face, só você vê (Shift+L para voltar)',
+  'Other face, only you see it': 'Outra face, só você vê',
   'Other face, only you see it (on the table it has not turned)': 'Outra face, só você vê (na mesa ela não virou)',
   'Peek at the other face of a battlefield card (only you see it; it does not turn on the table)':
     'Espiar a outra face de uma carta do campo (só você vê; na mesa ela não vira)',
@@ -975,7 +975,6 @@ export const table: Record<string, string> = {
   'The name and power/toughness are what the table uses (the image is not read).': 'O nome e a força/resistência são o que a mesa usa (a imagem não é lida).',
   // Marcadores e notas no cemitério e no exílio
   'Time': 'Tempo',
-  'Silver': 'Prata',
   'Midway': 'Midway',
   'Counters and note': 'Marcadores e nota',
   'Click a card to move it, or to put counters and a note on it.': 'Clique numa carta para movê-la ou para pôr marcadores e uma nota nela.',
@@ -1274,7 +1273,7 @@ export const table: Record<string, string> = {
   'That box is gone.': 'Essa caixa não existe mais.',
   'Box names use up to 24 characters.': 'O nome da caixa tem até 24 caracteres.',
   // Mirar com várias, topo do grimório alheio, Alt ao soltar e mesa em texto
-  'Play the top of an opponent’s library…': 'Jogar o topo de um oponente…',
+  'Play the top of an opponent’s library…': 'Jogar topo de oponente…',
   'face up on their battlefield': 'virada para cima no campo dele',
   'face down on their battlefield (nobody sees it)': 'virada para baixo no campo dele (ninguém vê)',
   'face down on your battlefield, under your control (only you see it)': 'virada para baixo no seu campo, sob o seu controle (só você vê)',
@@ -1315,6 +1314,18 @@ export const table: Record<string, string> = {
   'Hold Shift for several targets': 'Segure Shift para vários alvos',
   'Alt + drop': 'Alt + soltar',
   'Drop a card on the battlefield face down (hold Alt as you let go)': 'Soltar a carta no campo virada para baixo (segure Alt ao soltar)',
+  // Lado do chat e das zonas, cores do site e troca de teclas
+  'Chat and players column': 'Coluna do chat e dos jogadores',
+  'Your zones (library, graveyard…), next to your hand': 'Suas zonas (grimório, cemitério…), ao lado da mão',
+  'On the left': 'À esquerda',
+  'On the right': 'À direita',
+  'Undo your last action': 'Desfazer a sua última ação',
+  'Click to change this key': 'Clique para trocar esta tecla',
+  'Press a key…': 'Aperte uma tecla…',
+  'Restore the standard keys': 'Voltar às teclas padrão',
+  'That key can’t be used here: choose a letter, a symbol, an arrow or Space, with or without Shift.': 'Essa tecla não pode ser usada aqui: escolha uma letra, um símbolo, uma seta ou o Espaço, com ou sem Shift.',
+  '{a} already had a use: the two shortcuts swapped keys (the other one is now {b}).': '{a} já tinha uso: os dois atalhos trocaram de tecla (o outro agora é {b}).',
+  'Click a key to change it (Esc cancels). A key with one use over a card and another with no card under the mouse changes in both lists. Saved on this browser.': 'Clique numa tecla para trocar (Esc cancela). A tecla que faz uma coisa sobre uma carta e outra sem carta sob o mouse muda nas duas listas. Fica salvo neste navegador.',
   // Cochicho e "digitando"
   'You → {name}': 'Você → {name}',
   '{name} → you': '{name} → você',

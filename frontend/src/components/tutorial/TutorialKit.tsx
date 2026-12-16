@@ -232,7 +232,7 @@ export function PlayerBadge({
   return (
     <div
       className={`flex items-center gap-3 rounded-xl border px-3 py-2 transition ${
-        active ? 'border-gold/60 bg-gold/5 shadow-[0_0_24px_-8px_rgb(236_185_63/0.6)]' : 'border-line bg-ink/60'
+        active ? 'border-gold/60 bg-gold/5 shadow-[0_0_24px_-8px_rgb(var(--gold-rgb)/0.6)]' : 'border-line bg-ink/60'
       }`}
     >
       <span

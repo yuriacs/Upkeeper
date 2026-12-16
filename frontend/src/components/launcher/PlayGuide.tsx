@@ -287,7 +287,7 @@ export default function PlayGuide({ onNewTable }: { onNewTable: () => void }) {
           note={t('Free, no install.')}
         />
         {/* O tabuleiro de verdade, numa moldura de tela */}
-        <figure className="reveal mt-8 overflow-hidden rounded-xl border border-gold/20 bg-black shadow-[0_40px_90px_-30px_rgb(0_0_0/0.95),0_0_60px_-20px_rgb(236_185_63/0.25)]">
+        <figure className="reveal mt-8 overflow-hidden rounded-xl border border-gold/20 bg-black shadow-[0_40px_90px_-30px_rgb(0_0_0/0.95),0_0_60px_-20px_rgb(var(--gold-rgb)/0.25)]">
           <picture>
             <source media="(max-width: 640px)" srcSet="/img/board-sm.webp" />
             <img
@@ -303,7 +303,7 @@ export default function PlayGuide({ onNewTable }: { onNewTable: () => void }) {
         <ul className="mt-6 grid gap-px overflow-hidden rounded-lg border border-parchment/10 bg-parchment/10 sm:grid-cols-2 lg:grid-cols-4">
           {features.map(([Icon, title, text], i) => (
             <li key={title} style={{ '--i': i % 4 } as CSSProperties} className="reveal group bg-ink p-6 transition hover:bg-[#100e0b]">
-              <Icon className="h-5 w-5 text-gold transition group-hover:drop-shadow-[0_0_8px_rgb(236_185_63/0.8)]" aria-hidden />
+              <Icon className="h-5 w-5 text-gold transition group-hover:drop-shadow-[0_0_8px_rgb(var(--gold-rgb)/0.8)]" aria-hidden />
               <p className="mt-4 font-semibold text-parchment">{title}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-parchment/60">{text}</p>
             </li>
@@ -324,7 +324,7 @@ export default function PlayGuide({ onNewTable }: { onNewTable: () => void }) {
                 key={d.to}
                 to={d.to}
                 style={{ '--i': i } as CSSProperties}
-                className="reveal group relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-lg border border-parchment/10 p-6 transition hover:border-gold/60 hover:shadow-[0_0_40px_-10px_rgb(236_185_63/0.45)]"
+                className="reveal group relative isolate flex min-h-72 flex-col justify-end overflow-hidden rounded-lg border border-parchment/10 p-6 transition hover:border-gold/60 hover:shadow-[0_0_40px_-10px_rgb(var(--gold-rgb)/0.45)]"
               >
                 <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_50%_30%,#3a2a12,#0b0b0d_70%)]" />
                 {image && (
@@ -354,7 +354,7 @@ export default function PlayGuide({ onNewTable }: { onNewTable: () => void }) {
       <section className="reveal relative isolate overflow-hidden rounded-xl border border-gold/20 px-6 py-14 text-center">
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_120%,rgb(236_185_63/0.22),transparent_60%),linear-gradient(180deg,#0d0b08,#09090b)]"
+          className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_120%,rgb(var(--gold-rgb)/0.22),transparent_60%),linear-gradient(180deg,var(--color-ink),var(--color-ink))]"
         />
         <p className="text-[0.7rem] font-semibold tracking-[0.3em] text-gold uppercase">{t('Commander online')}</p>
         <p className="font-epic mt-3 text-3xl font-semibold text-parchment sm:text-4xl">{t('Your table is waiting')}</p>

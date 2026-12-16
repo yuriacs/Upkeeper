@@ -105,7 +105,7 @@ export default function ModeSelect({
                   onMouseEnter={() => setFocus(c.mode)}
                   className={`group relative isolate flex aspect-[3/2] flex-col justify-end overflow-hidden rounded-lg border text-left transition duration-300 sm:aspect-[3/2] lg:aspect-[3/4.4] ${
                     active
-                      ? 'border-gold/80 shadow-[0_0_0_1px_rgb(236_185_63/0.35),0_0_40px_-6px_rgb(236_185_63/0.45)]'
+                      ? 'border-gold/80 shadow-[0_0_0_1px_rgb(var(--gold-rgb)/0.35),0_0_40px_-6px_rgb(var(--gold-rgb)/0.45)]'
                       : 'border-parchment/10 opacity-80 hover:opacity-100'
                   }`}
                 >

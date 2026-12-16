@@ -19,6 +19,8 @@
   --color-parchment: #f2f2f0;
   --color-gold: #ecb93f;
   --color-line: #2a2a30;
+  /* Primeiro lugar da mesa: não muda com a cor do site, para não ficar igual à de outro jogador */
+  --color-seat1: #ecb93f;
 }
 
 html {
@@ -26,7 +28,7 @@ html {
 }
 
 ::selection {
-  background: rgb(236 185 63 / 0.4);
+  background: rgb(var(--gold-rgb) / 0.4);
 }
 
 /* Na camada base, para que componentes (ex.: campos do shadcn) possam trocar o foco por um anel */
@@ -218,12 +220,12 @@ body {
 @utility btn-fire {
   color: var(--color-gold);
   background-color: rgb(8 7 6 / 0.92);
-  border: 1.5px solid rgb(236 185 63 / 0.55);
+  border: 1.5px solid rgb(var(--gold-rgb) / 0.55);
   transition:
     color 0.2s,
     border-color 0.2s;
   &:hover {
-    color: #fff1bf;
+    color: var(--metal-hi);
     border-color: var(--color-gold);
     animation: ember-glow 1.6s ease-in-out infinite;
   }
@@ -234,20 +236,20 @@ body {
   0%,
   100% {
     box-shadow:
-      0 0 0 1px rgb(236 185 63 / 0.7),
-      0 0 14px -2px rgb(236 185 63 / 0.55),
+      0 0 0 1px rgb(var(--gold-rgb) / 0.7),
+      0 0 14px -2px rgb(var(--gold-rgb) / 0.55),
       0 0 28px -6px rgb(255 120 30 / 0.35);
   }
   40% {
     box-shadow:
       0 0 0 1px rgb(255 214 120 / 0.9),
-      0 0 20px 0 rgb(236 185 63 / 0.7),
+      0 0 20px 0 rgb(var(--gold-rgb) / 0.7),
       0 0 38px -4px rgb(255 120 30 / 0.5);
   }
   70% {
     box-shadow:
-      0 0 0 1px rgb(236 185 63 / 0.75),
-      0 0 16px -1px rgb(236 185 63 / 0.6),
+      0 0 0 1px rgb(var(--gold-rgb) / 0.75),
+      0 0 16px -1px rgb(var(--gold-rgb) / 0.6),
       0 0 30px -6px rgb(255 120 30 / 0.4);
   }
 }
@@ -291,24 +293,37 @@ body {
 }
 
 :root {
-  --background: #09090b;
+  /* A cor de destaque em canais, para as sombras e brilhos com transparência */
+  --gold-rgb: 236 185 63;
+  /* Metal das letras e molduras, do brilho à sombra */
+  --metal-rgb: 255 226 150;
+  --metal-hi: #fff1bf;
+  --metal-1: #fff6d6;
+  --metal-1b: #fff3c9;
+  --metal-2: #f1cf73;
+  --metal-2b: #f0c95a;
+  --metal-3: #b98322;
+  --metal-4: #c98a1c;
+  --metal-5: #8a5a12;
+  --metal-6: #4a3108;
+  --background: var(--color-ink);
   --foreground: #f2f2f0;
-  --card: #141417;
+  --card: var(--color-surface);
   --card-foreground: #f2f2f0;
-  --popover: #141417;
+  --popover: var(--color-surface);
   --popover-foreground: #f2f2f0;
-  --primary: #ecb93f;
+  --primary: var(--color-gold);
   --primary-foreground: #1a1204;
   --secondary: #1c1c20;
   --secondary-foreground: #f2f2f0;
   --muted: #1c1c20;
   --muted-foreground: rgb(242 242 240 / 0.6);
-  --accent: rgb(236 185 63 / 0.12);
-  --accent-foreground: #ecb93f;
+  --accent: rgb(var(--gold-rgb) / 0.12);
+  --accent-foreground: var(--color-gold);
   --destructive: #f87171;
-  --border: #2a2a30;
-  --input: #2a2a30;
-  --ring: #ecb93f;
+  --border: var(--color-line);
+  --input: var(--color-line);
+  --ring: var(--color-gold);
   --radius: 0.625rem;
 }
 
@@ -318,15 +333,78 @@ body {
  */
 html.table-orange {
   --color-gold: #e4572e;
-  --primary: #e4572e;
+  --color-seat1: #e4572e;
+  --gold-rgb: 228 87 46;
   --primary-foreground: #09090b;
-  --accent: rgb(228 87 46 / 0.12);
-  --accent-foreground: #e4572e;
-  --ring: #e4572e;
 }
 
-html.table-orange ::selection {
-  background: rgb(228 87 46 / 0.4);
+/*
+ * Cores do site (lib/theme.ts): cada tema troca o destaque e dá um leve tom ao fundo. Vem depois da
+ * mesa laranja para valer nela também. O dourado é o padrão e não tem bloco aqui.
+ */
+html[data-theme='ember'] {
+  --color-gold: #e4572e;
+  --gold-rgb: 228 87 46;
+  --color-ink: #0c0908;
+  --color-surface: #181311;
+  --color-line: #332823;
+}
+html[data-theme='blue'] {
+  --color-gold: #5aa9f5;
+  --gold-rgb: 90 169 245;
+  --color-ink: #070b11;
+  --color-surface: #0f1620;
+  --color-line: #223042;
+}
+html[data-theme='green'] {
+  --color-gold: #63c67f;
+  --gold-rgb: 99 198 127;
+  --color-ink: #070c09;
+  --color-surface: #101813;
+  --color-line: #233329;
+}
+html[data-theme='violet'] {
+  --color-gold: #ab8cf5;
+  --gold-rgb: 171 140 245;
+  --color-ink: #0b0911;
+  --color-surface: #161320;
+  --color-line: #2e2842;
+}
+html[data-theme='rose'] {
+  --color-gold: #f07aa8;
+  --gold-rgb: 240 122 168;
+  --color-ink: #0e090b;
+  --color-surface: #1a1216;
+  --color-line: #38272f;
+}
+html[data-theme='silver'] {
+  --color-gold: #c8ccd6;
+  --gold-rgb: 200 204 214;
+}
+html[data-theme] {
+  --primary-foreground: #09090b;
+  --metal-rgb: var(--gold-rgb);
+  --metal-hi: color-mix(in srgb, var(--color-gold) 30%, white);
+  --metal-1: color-mix(in srgb, var(--color-gold) 18%, white);
+  --metal-1b: color-mix(in srgb, var(--color-gold) 25%, white);
+  --metal-2: color-mix(in srgb, var(--color-gold) 75%, white);
+  --metal-2b: color-mix(in srgb, var(--color-gold) 85%, white);
+  --metal-3: color-mix(in srgb, var(--color-gold) 68%, black);
+  --metal-4: color-mix(in srgb, var(--color-gold) 75%, black);
+  --metal-5: color-mix(in srgb, var(--color-gold) 50%, black);
+  --metal-6: color-mix(in srgb, var(--color-gold) 28%, black);
+}
+html[data-theme] .btn-ember {
+  color: #09090b;
+  box-shadow: none;
+}
+html[data-theme] .btn-ember:hover:not(:disabled) {
+  animation: none;
+  filter: brightness(1.1);
+}
+html[data-theme] .btn-fire:hover {
+  color: var(--color-parchment);
+  animation: none;
 }
 
 html.table-orange .btn-ember {
@@ -342,7 +420,7 @@ html.table-orange .btn-ember:hover:not(:disabled) {
 /* Palavra mágica do título: letras douradas que se desfazem em faíscas e se materializam */
 .magic-letter {
   display: inline-block;
-  background: linear-gradient(180deg, #fff3c9 0%, #f0c95a 48%, #c98a1c 100%);
+  background: linear-gradient(180deg, var(--metal-1b) 0%, var(--metal-2b) 48%, var(--metal-4) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -396,9 +474,9 @@ html.table-orange .btn-ember:hover:not(:disabled) {
   width: var(--size, 3px);
   height: var(--size, 3px);
   border-radius: 9999px;
-  background: #fff1bf;
+  background: var(--metal-hi);
   box-shadow:
-    0 0 6px 2px rgb(236 185 63 / 0.9),
+    0 0 6px 2px rgb(var(--gold-rgb) / 0.9),
     0 0 14px 4px rgb(255 140 40 / 0.45);
   opacity: 0;
   animation: magic-spark 0.9s ease-out both;
@@ -431,21 +509,21 @@ html.table-orange .btn-ember:hover:not(:disabled) {
 .play-plate {
   clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);
   background:
-    linear-gradient(90deg, rgb(236 185 63 / 0.04) 0%, rgb(236 185 63 / 0.12) 45%, rgb(255 226 150 / 0.22) 100%),
+    linear-gradient(90deg, rgb(var(--gold-rgb) / 0.04) 0%, rgb(var(--gold-rgb) / 0.12) 45%, rgb(var(--metal-rgb) / 0.22) 100%),
     linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(0 0 0 / 0.3)),
     linear-gradient(90deg, rgb(10 9 8 / 0.94), rgb(22 18 10 / 0.96));
-  border-top: 1px solid rgb(255 226 150 / 0.35);
+  border-top: 1px solid rgb(var(--metal-rgb) / 0.35);
   border-bottom: 1px solid rgb(120 80 10 / 0.6);
   transition: filter 0.25s;
 }
 
 .play-plate:hover,
 .play-plate:focus-visible {
-  filter: brightness(1.25) drop-shadow(0 0 22px rgb(236 185 63 / 0.45));
+  filter: brightness(1.25) drop-shadow(0 0 22px rgb(var(--gold-rgb) / 0.45));
 }
 
 .text-metal {
-  background: linear-gradient(180deg, #fff6d6 0%, #f1cf73 40%, #b98322 75%, #f1cf73 100%);
+  background: linear-gradient(180deg, var(--metal-1) 0%, var(--metal-2) 40%, var(--metal-3) 75%, var(--metal-2) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -454,7 +532,7 @@ html.table-orange .btn-ember:hover:not(:disabled) {
 /* Variante retangular da placa (sem o chanfro), com moldura dourada */
 .play-plate.is-square {
   clip-path: none;
-  border: 1px solid rgb(236 185 63 / 0.45);
+  border: 1px solid rgb(var(--gold-rgb) / 0.45);
   border-radius: 4px;
 }
 
@@ -482,7 +560,7 @@ html.table-orange .btn-ember:hover:not(:disabled) {
 .play-plate.is-left {
   clip-path: polygon(0 0, 86% 0, 100% 100%, 0 100%);
   background:
-    linear-gradient(270deg, rgb(236 185 63 / 0.04) 0%, rgb(236 185 63 / 0.12) 45%, rgb(255 226 150 / 0.22) 100%),
+    linear-gradient(270deg, rgb(var(--gold-rgb) / 0.04) 0%, rgb(var(--gold-rgb) / 0.12) 45%, rgb(var(--metal-rgb) / 0.22) 100%),
     linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(0 0 0 / 0.3)),
     linear-gradient(270deg, rgb(10 9 8 / 0.94), rgb(22 18 10 / 0.96));
 }
@@ -526,9 +604,9 @@ html.table-orange .btn-ember:hover:not(:disabled) {
   inset: 0;
   padding: 1.5px;
   border-radius: 0.3rem;
-  background: linear-gradient(160deg, #fff1bf 0%, #f1cf73 35%, #c98a1c 75%, #8a5a12 100%);
+  background: linear-gradient(160deg, var(--metal-hi) 0%, var(--metal-2) 35%, var(--metal-4) 75%, var(--metal-5) 100%);
   box-shadow:
-    0 0 0 1px #4a3108,
+    0 0 0 1px var(--metal-6),
     0 6px 14px -4px rgb(0 0 0 / 0.85);
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.5s;
 }
@@ -548,7 +626,7 @@ html.table-orange .btn-ember:hover:not(:disabled) {
 .fan-inner img {
   width: 88%;
   height: auto;
-  filter: drop-shadow(0 0 4px rgb(236 185 63 / 0.45));
+  filter: drop-shadow(0 0 4px rgb(var(--gold-rgb) / 0.45));
 }
 
 /* Losangos nos cantos do miolo */
@@ -608,7 +686,7 @@ html.table-orange .btn-ember:hover:not(:disabled) {
   position: absolute;
   inset: 6px 0 auto;
   height: 1px;
-  background: linear-gradient(90deg, rgb(255 226 150 / 0), rgb(255 226 150 / 0.5) 30%, rgb(255 226 150 / 0) 85%);
+  background: linear-gradient(90deg, rgb(var(--metal-rgb) / 0), rgb(var(--metal-rgb) / 0.5) 30%, rgb(var(--metal-rgb) / 0) 85%);
 }
 
 /* Ícone dos links do menu: dourado apagado, acende no link ativo e no hover */
@@ -616,7 +694,7 @@ html.table-orange .btn-ember:hover:not(:disabled) {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
-  color: rgb(236 185 63 / 0.55);
+  color: rgb(var(--gold-rgb) / 0.55);
   transition: color 0.2s;
 }
 
@@ -665,7 +743,7 @@ a.active > .nav-icon {
   border-radius: 9999px;
   background: #ffe7a3;
   box-shadow:
-    0 0 6px 2px rgb(236 185 63 / 0.85),
+    0 0 6px 2px rgb(var(--gold-rgb) / 0.85),
     0 0 14px 4px rgb(255 120 30 / 0.45);
   opacity: 0;
 }
@@ -1022,8 +1100,8 @@ a.active > .nav-icon {
 .carousel-card.is-center .card-face,
 .inspect-stage .card-face {
   box-shadow:
-    0 0 0 1px rgb(236 185 63 / 0.55),
-    0 0 40px -6px rgb(236 185 63 / 0.6),
+    0 0 0 1px rgb(var(--gold-rgb) / 0.55),
+    0 0 40px -6px rgb(var(--gold-rgb) / 0.6),
     0 30px 70px -20px rgb(0 0 0 / 0.95);
 }
 
@@ -1046,7 +1124,7 @@ a.active > .nav-icon {
   place-items: center;
   border: 3px solid #2a1a0a;
   background:
-    radial-gradient(circle at 50% 45%, rgb(236 185 63 / 0.25), transparent 55%),
+    radial-gradient(circle at 50% 45%, rgb(var(--gold-rgb) / 0.25), transparent 55%),
     /* Textura bem leve de couro/papel (ruído), só para não ficar chapado */
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.73 0 0 0 0 0.25 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     linear-gradient(160deg, #2a1608, #0b0806 70%);
@@ -1065,7 +1143,7 @@ a.active > .nav-icon {
   content: '';
   width: 16cqw;
   height: 1px;
-  background: linear-gradient(90deg, rgb(236 185 63 / 0), rgb(236 185 63 / 0.8));
+  background: linear-gradient(90deg, rgb(var(--gold-rgb) / 0), rgb(var(--gold-rgb) / 0.8));
 }
 
 .back-rule::after {
@@ -1077,7 +1155,7 @@ a.active > .nav-icon {
   height: 2.4cqw;
   flex-shrink: 0;
   transform: rotate(45deg);
-  border: 1px solid rgb(236 185 63 / 0.75);
+  border: 1px solid rgb(var(--gold-rgb) / 0.75);
 }
 
 .back-eyebrow {
@@ -1093,11 +1171,11 @@ a.active > .nav-icon {
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  background: linear-gradient(180deg, #fff6d6 0%, #f1cf73 40%, #b98322 75%, #f1cf73 100%);
+  background: linear-gradient(180deg, var(--metal-1) 0%, var(--metal-2) 40%, var(--metal-3) 75%, var(--metal-2) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 10px rgb(236 185 63 / 0.35));
+  filter: drop-shadow(0 0 10px rgb(var(--gold-rgb) / 0.35));
 }
 
 /* Reflexo que segue o mouse */
@@ -1145,7 +1223,7 @@ a.active > .nav-icon {
   top: 2.25rem;
   bottom: 2.25rem;
   width: 1px;
-  background: linear-gradient(180deg, rgb(236 185 63 / 0.1), rgb(236 185 63 / 0.6), rgb(236 185 63 / 0.1));
+  background: linear-gradient(180deg, rgb(var(--gold-rgb) / 0.1), rgb(var(--gold-rgb) / 0.6), rgb(var(--gold-rgb) / 0.1));
   overflow: hidden;
 }
 
@@ -1153,7 +1231,7 @@ a.active > .nav-icon {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent, #fff1bf, transparent);
+  background: linear-gradient(180deg, transparent, var(--metal-hi), transparent);
   height: 30%;
   animation: steps-run-y 3.2s ease-in-out infinite;
 }
@@ -1166,13 +1244,13 @@ a.active > .nav-icon {
     bottom: auto;
     width: auto;
     height: 1px;
-    background: linear-gradient(90deg, rgb(236 185 63 / 0.1), rgb(236 185 63 / 0.6), rgb(236 185 63 / 0.1));
+    background: linear-gradient(90deg, rgb(var(--gold-rgb) / 0.1), rgb(var(--gold-rgb) / 0.6), rgb(var(--gold-rgb) / 0.1));
   }
 
   .steps-line::after {
     height: auto;
     width: 25%;
-    background: linear-gradient(90deg, transparent, #fff1bf, transparent);
+    background: linear-gradient(90deg, transparent, var(--metal-hi), transparent);
     animation-name: steps-run-x;
   }
 }
@@ -1207,10 +1285,10 @@ a.active > .nav-icon {
   color: var(--color-gold);
   background: radial-gradient(circle at 50% 35%, #2c2008, #0b0a08 70%);
   box-shadow:
-    0 0 0 1px rgb(236 185 63 / 0.55),
-    0 0 0 6px #09090b,
-    0 0 0 7px rgb(236 185 63 / 0.2),
-    0 0 28px -6px var(--tint, rgb(236 185 63 / 0.6));
+    0 0 0 1px rgb(var(--gold-rgb) / 0.55),
+    0 0 0 6px var(--color-ink),
+    0 0 0 7px rgb(var(--gold-rgb) / 0.2),
+    0 0 28px -6px var(--tint, rgb(var(--gold-rgb) / 0.6));
   transition:
     transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.4s;
@@ -1220,9 +1298,9 @@ a.active > .nav-icon {
   transform: translateY(-4px) scale(1.05);
   box-shadow:
     0 0 0 1px var(--color-gold),
-    0 0 0 6px #09090b,
-    0 0 0 7px rgb(236 185 63 / 0.45),
-    0 0 40px -4px var(--tint, rgb(236 185 63 / 0.8));
+    0 0 0 6px var(--color-ink),
+    0 0 0 7px rgb(var(--gold-rgb) / 0.45),
+    0 0 40px -4px var(--tint, rgb(var(--gold-rgb) / 0.8));
 }
 
 /* Número do passo, num losango na base do medalhão */
@@ -1580,13 +1658,13 @@ html.card-dragging * {
   0%,
   100% {
     box-shadow:
-      0 0 0 2px rgb(236 185 63 / 0.85),
-      0 0 14px 2px rgb(236 185 63 / 0.45);
+      0 0 0 2px rgb(var(--gold-rgb) / 0.85),
+      0 0 14px 2px rgb(var(--gold-rgb) / 0.45);
   }
   50% {
     box-shadow:
       0 0 0 3px rgb(255 214 120 / 1),
-      0 0 26px 6px rgb(236 185 63 / 0.7);
+      0 0 26px 6px rgb(var(--gold-rgb) / 0.7);
   }
 }
 @keyframes tut-enter {
@@ -1611,7 +1689,7 @@ html.card-dragging * {
 @media (prefers-reduced-motion: reduce) {
   .tut-target {
     animation: none;
-    box-shadow: 0 0 0 3px rgb(236 185 63 / 0.95);
+    box-shadow: 0 0 0 3px rgb(var(--gold-rgb) / 0.95);
   }
 }
 

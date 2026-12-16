@@ -14,7 +14,8 @@ import {
   useTokenPicks,
   type SavedToken,
 } from '../../lib/tokenPicks'
-import { ImagePlus, Star } from 'lucide-react'
+import { ImagePlus, RotateCcw, Star } from 'lucide-react'
+import { canBind, hotkeyName, rebind, resetHotkeys, useHotkeys } from '../../lib/hotkeys'
 import { useQueryClient } from '@tanstack/react-query'
 import CardArtDialog from '../builder/CardArtDialog'
 import { api } from '../../lib/api'
@@ -843,72 +844,147 @@ function HelperGrid({ onPick }: { onPick: () => void }) {
   )
 }
 
-/** Lista de atalhos de teclado da mesa. */
+type HotkeyRow = { id: string; label: string; many?: boolean } | { fixed: string; label: string }
+
+/** Atalhos de teclado da mesa: a lista, e clicar numa tecla para trocar (lib/hotkeys.ts) */
 export function HotkeyHelp({ onClose }: { onClose: () => void }) {
   const t = useT()
-  const global: [string, string][] = [
-    ['X', t('Untap all your cards')],
-    ['Shift + X', t('Untap all and draw a card')],
-    ['A', t('Arrange your battlefield in rows')],
-    ['# C', t('Draw a card (or # cards)')],
-    ['V', t('Shuffle your library')],
-    ['M', t('Mulligan')],
-    ['B', t('Focus the chat')],
-    ['W', t('Create a token')],
-    ['F', t('Search your library')],
-    ['# G', t('Look at the top # cards (3 by default)')],
-    ['`', t('Roll a d6')],
-    ['Shift + `', t('Roll a d20')],
-    ['Shift + C', t('Flip a coin')],
-    ['Shift + M', t('Show or hide the costs and the Pay button in your hand')],
-    ['Shift + T', t('Show or hide the turn badge on every card (over a card: only on that card)')],
-    ['E', t('End your turn (pass to the next player)')],
-    ['T', t('Flip the top of your library (stays revealed until you unflip it)')],
-    ['# D', t('Mill: top card(s) to the graveyard')],
-    ['# S', t('Exile the top card(s)')],
-    ['# P', t('Top card(s) to the facedown pile')],
-    ['# Z', t('Play the top card(s)')],
-    ['Shift + P', t('Play the top card face down')],
-    ['?', t('Show this help')],
+  const bindings = useHotkeys()
+  const [editing, setEditing] = useState<string | null>(null)
+  const [note, setNote] = useState('')
+  useEffect(() => {
+    if (!editing) return
+    const key = (e: KeyboardEvent) => {
+      // Antes de todo mundo: o Esc só desiste da troca (não fecha a janela)
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if (['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return
+      if (e.key === 'Escape') return setEditing(null)
+      if (!canBind(e)) {
+        setNote(t('That key can’t be used here: choose a letter, a symbol, an arrow or Space, with or without Shift.'))
+        return
+      }
+      const other = rebind(editing, e)
+      setEditing(null)
+      setNote(
+        other
+          ? t('{a} already had a use: the two shortcuts swapped keys (the other one is now {b}).', {
+              a: hotkeyName(t, editing),
+              b: hotkeyName(t, other),
+            })
+          : '',
+      )
+    }
+    const away = () => setEditing(null)
+    window.addEventListener('keydown', key, true)
+    window.addEventListener('pointerdown', away)
+    return () => {
+      window.removeEventListener('keydown', key, true)
+      window.removeEventListener('pointerdown', away)
+    }
+  }, [editing, t])
+  const global: HotkeyRow[] = [
+    { id: 'KeyX', label: t('Untap all your cards') },
+    { id: 'Shift+KeyX', label: t('Untap all and draw a card') },
+    { id: 'KeyA', label: t('Arrange your battlefield in rows') },
+    { id: 'KeyC', label: t('Draw a card (or # cards)'), many: true },
+    { id: 'KeyV', label: t('Shuffle your library') },
+    { id: 'KeyM', label: t('Mulligan') },
+    { id: 'KeyB', label: t('Focus the chat') },
+    { id: 'KeyW', label: t('Create a token') },
+    { id: 'KeyF', label: t('Search your library') },
+    { id: 'KeyG', label: t('Look at the top # cards (3 by default)'), many: true },
+    { id: 'Backquote', label: t('Roll a d6') },
+    { id: 'Shift+Backquote', label: t('Roll a d20') },
+    { id: 'Shift+KeyC', label: t('Flip a coin') },
+    { id: 'Shift+KeyM', label: t('Show or hide the costs and the Pay button in your hand') },
+    { id: 'Shift+KeyT', label: t('Show or hide the turn badge on every card (over a card: only on that card)') },
+    { id: 'KeyE', label: t('End your turn (pass to the next player)') },
+    { id: 'KeyT', label: t('Flip the top of your library (stays revealed until you unflip it)') },
+    { id: 'KeyD', label: t('Mill: top card(s) to the graveyard'), many: true },
+    { id: 'KeyS', label: t('Exile the top card(s)'), many: true },
+    { id: 'KeyP', label: t('Top card(s) to the facedown pile'), many: true },
+    { id: 'KeyZ', label: t('Play the top card(s)'), many: true },
+    { id: 'Shift+KeyP', label: t('Play the top card face down') },
+    { fixed: '?', label: t('Show this help') },
+    { fixed: 'Ctrl + Z', label: t('Undo your last action') },
   ]
-  const hover: [string, string][] = [
-    [t('Space'), t('Default action: tap/untap, or play from your hand')],
-    ['D', t('Send to graveyard')],
-    ['S', t('Send to exile')],
-    ['P', t('Send to facedown pile')],
-    ['R', t('Return to hand')],
-    ['T', t('Put on top of library')],
-    ['Y', t('Put on bottom of library')],
-    ['Shift + Y', t('Put the selected cards on the bottom of the library in a random order')],
-    ['K', t('Copy (token)')],
-    ['U', t('Add a +1/+1 counter')],
-    ['Shift + U', t('Remove a +1/+1 counter')],
-    ['Shift + E', t('Reveal to everyone')],
-    ['H', t('Shake the card (yours or an opponent’s)')],
-    ['Shift + H', t('Highlight the card')],
-    ['I', t('Invert the card')],
-    ['J', t('Turn face down / face up')],
-    ['L', t('Show the other face (in your hand, only you see it)')],
-    ['Shift + L', t('Peek at the other face of a battlefield card (only you see it; it does not turn on the table)')],
-    ['Shift + O', t('Pen: draw on the battlefield (Esc puts it away)')],
-    ['O', t('Target…')],
-    ['N', t('Write a note on the card')],
-    [t('Alt + drop'), t('Drop a card on the battlefield face down (hold Alt as you let go)')],
-    ['Q', t('Official rulings of the card (any card, yours or an opponent’s)')],
-    ['Shift + Space', t('Cast the card (it goes on the stack); on the battlefield, put one of its abilities on the stack')],
-    [t('Ctrl/Shift + click'), t('Select several cards (or drag a box on an empty spot): the right-click menu and the card shortcuts apply to all of them')],
-    ['Ctrl + A', t('Select all your cards (the total power/toughness shows on the battlefield)')],
+  const hover: HotkeyRow[] = [
+    { id: 'Space', label: t('Default action: tap/untap, or play from your hand') },
+    { id: 'KeyD', label: t('Send to graveyard') },
+    { id: 'KeyS', label: t('Send to exile') },
+    { id: 'KeyP', label: t('Send to facedown pile') },
+    { id: 'KeyR', label: t('Return to hand') },
+    { id: 'KeyT', label: t('Put on top of library') },
+    { id: 'KeyY', label: t('Put on bottom of library') },
+    { id: 'Shift+KeyY', label: t('Put the selected cards on the bottom of the library in a random order') },
+    { id: 'KeyK', label: t('Copy (token)') },
+    { id: 'KeyU', label: t('Add a +1/+1 counter') },
+    { id: 'Shift+KeyU', label: t('Remove a +1/+1 counter') },
+    { id: 'Shift+KeyE', label: t('Reveal to everyone') },
+    { id: 'KeyH', label: t('Shake the card (yours or an opponent’s)') },
+    { id: 'Shift+KeyH', label: t('Highlight the card') },
+    { id: 'KeyI', label: t('Invert the card') },
+    { id: 'KeyJ', label: t('Turn face down / face up') },
+    { id: 'KeyL', label: t('Show the other face (in your hand, only you see it)') },
+    { id: 'Shift+KeyL', label: t('Peek at the other face of a battlefield card (only you see it; it does not turn on the table)') },
+    { id: 'Shift+KeyO', label: t('Pen: draw on the battlefield (Esc puts it away)') },
+    { id: 'KeyO', label: t('Target…') },
+    { id: 'KeyN', label: t('Write a note on the card') },
+    { fixed: t('Alt + drop'), label: t('Drop a card on the battlefield face down (hold Alt as you let go)') },
+    { id: 'KeyQ', label: t('Official rulings of the card (any card, yours or an opponent’s)') },
+    { id: 'Shift+Space', label: t('Cast the card (it goes on the stack); on the battlefield, put one of its abilities on the stack') },
+    { fixed: t('Ctrl/Shift + click'), label: t('Select several cards (or drag a box on an empty spot): the right-click menu and the card shortcuts apply to all of them') },
+    { fixed: 'Ctrl + A', label: t('Select all your cards (the total power/toughness shows on the battlefield)') },
   ]
-  const row = ([key, label]: [string, string]) => (
-    <li key={key} className="flex items-center gap-3 py-1">
-      <kbd className="min-w-16 rounded border border-line bg-surface px-1.5 py-0.5 text-center font-mono text-xs">
-        {key}
-      </kbd>
-      <span className="text-sm text-parchment/80">{label}</span>
+  const keyClass = 'min-w-16 shrink-0 rounded border px-1.5 py-0.5 text-center font-mono text-xs'
+  const row = (r: HotkeyRow) => (
+    <li key={'id' in r ? r.id : r.fixed} className="flex items-center gap-3 py-1">
+      {'id' in r ? (
+        <button
+          type="button"
+          title={t('Click to change this key')}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.currentTarget.blur() // a barra de espaço apertada em seguida não clica no botão de novo
+            setNote('')
+            setEditing(editing === r.id ? null : r.id)
+          }}
+          className={`${keyClass} transition hover:border-gold hover:text-gold ${
+            editing === r.id ? 'animate-pulse border-gold bg-gold/15 text-gold' : bindings[r.id] ? 'border-gold/60 bg-surface text-gold' : 'border-line bg-surface'
+          }`}
+        >
+          {editing === r.id ? t('Press a key…') : `${r.many ? '# ' : ''}${hotkeyName(t, r.id, bindings)}`}
+        </button>
+      ) : (
+        <kbd className={`${keyClass} border-transparent text-parchment/60`}>{r.fixed}</kbd>
+      )}
+      <span className="text-sm text-parchment/80">{r.label}</span>
     </li>
   )
   return (
-    <Modal title={t('Hotkeys')} onClose={onClose}>
+    <Modal
+      title={t('Hotkeys')}
+      onClose={onClose}
+      footer={
+        <button
+          type="button"
+          disabled={!Object.keys(bindings).length}
+          onClick={() => {
+            resetHotkeys()
+            setNote('')
+          }}
+          className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 text-sm text-parchment/70 transition enabled:hover:border-parchment/40 disabled:opacity-40"
+        >
+          <RotateCcw className="h-4 w-4" aria-hidden />
+          {t('Restore the standard keys')}
+        </button>
+      }
+    >
+      <p className="border-b border-line px-4 py-2 text-xs text-parchment/60" aria-live="polite">
+        {note ||
+          t('Click a key to change it (Esc cancels). A key with one use over a card and another with no card under the mouse changes in both lists. Saved on this browser.')}
+      </p>
       <div className="grid gap-6 overflow-y-auto p-4 sm:grid-cols-2">
         <div>
           <h3 className="font-display mb-2 text-lg">{t('Global')}</h3>
@@ -957,7 +1033,7 @@ export function EndGameDialog({
         name="winner"
         checked={winner === value}
         onChange={() => setWinner(value)}
-        className="accent-[#e4572e]"
+        className="accent-gold"
       />
       <span className={value === null ? 'text-parchment/60' : 'font-semibold'}>{label}</span>
     </label>

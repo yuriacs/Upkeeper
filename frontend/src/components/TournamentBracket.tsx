@@ -113,7 +113,7 @@ export default function TournamentBracket({
           >
             {champion ? (
               <div className="flex w-full flex-col items-center gap-2 rounded-xl border border-gold/60 bg-gradient-to-b from-gold/20 to-gold/5 px-3 py-4">
-                <Trophy className="size-9 text-gold drop-shadow-[0_0_10px_rgb(236_185_63/0.6)]" />
+                <Trophy className="size-9 text-gold drop-shadow-[0_0_10px_rgb(var(--gold-rgb)/0.6)]" />
                 <Avatar entry={champion} size={44} ring />
                 <span className={`max-w-full truncate font-display text-xl text-gold ${champion.you ? 'underline decoration-gold/60' : ''}`}>
                   {champion.name}
