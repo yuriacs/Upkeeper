@@ -219,6 +219,10 @@ async def render(table: state.Table, seat_id: int) -> str:
             cards = p.get(z) or []
             if cards:
                 lines.append(f"{label} ({len(cards)}): " + "; ".join(card_line(c, texts, full=False) for c in cards))
+        for pile in p.get("piles") or ():
+            cards = pile.get("cards")
+            shown = "; ".join(card_line(c, texts, full=False) for c in cards) if cards else f"{pile['n']} cards"
+            lines.append(f'Pile "{pile["label"]}" ({"face up" if pile["open"] else "face down"}): {shown}')
     if view.get("stack"):
         lines += ["", "== STACK (top first) =="]
         for e in reversed(view["stack"]):

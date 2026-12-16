@@ -83,10 +83,15 @@ class UndoEveryActionTests(TestCase):
         seat["zones"]["hand"].append(bear)
         t.reveal_next(a)
         t.box_add(a, 0.5, 0.0, 0.3, 0.4, "Combat")
+        t.pile_new(a, "Meu", False, False, 3)
+        t.pile_new(self.beto.id, "De todos", False, True, 4)
+        t.pile_draw(a, self.beto.id, "p1", 1)  # uma carta do Beto na mão da Ana
+        mine = t.seat_of(a)["zones"]["hand"]
+        mine.insert(2, mine.pop())
         t.request_library(a, self.beto.id, "battlefield", None)
         t.answer_library(self.beto.id, a, True)
         t.request_library(self.beto.id, a, "play_up")
-        t.stamp_zones()  # como o consumer faz depois de cada ação
+        t.settle()  # como o consumer faz depois de cada ação
         t.track_achievements()  # como o consumer faz depois de cada ação
         t.online = {self.ana.id: 1}  # Beto desconectado: o desfazer vale na hora, sem esperar o "ok" dele
         return t
@@ -163,6 +168,12 @@ class UndoEveryActionTests(TestCase):
             "box_add": {"x": 0.1, "y": 0.1, "w": 0.3, "h": 0.3, "label": "Mana"},
             "box_set": {"box": "b1", "n": 3},
             "box_remove": {"box": "b1"},
+            "pile_new": {"label": "Novo", "top": 2, "open": True},
+            "pile_set": {"pile": "p1", "open": True, "shared": True, "label": "Outro", "x": 0.1},
+            "pile_put": {"owner": self.beto.id, "pile": "p1", "cards": [hand[0], bf[0]]},
+            "pile_draw": {"owner": self.beto.id, "pile": "p1", "n": 2},
+            "pile_shuffle": {"pile": "p1"},
+            "pile_remove": {"pile": "p1", "to": "hand"},
         }
 
     def connection(self, t):

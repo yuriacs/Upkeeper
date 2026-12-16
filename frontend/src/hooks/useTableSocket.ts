@@ -3,6 +3,7 @@ import { getAuthToken, wsUrl } from '../lib/api'
 import { applyLocal, isOptimistic } from '../lib/tableOptimistic'
 import { receiveInk, type InkPiece } from '../lib/tableInk'
 import { receiveReaction } from '../lib/tableReactions'
+import { receivePileCards } from '../lib/tablePiles'
 import { clearTyping, receiveTyping } from '../lib/tableTyping'
 import type { CardAct } from '../components/table/cardActs'
 import type { Trigger } from '../components/table/TriggerReminders'
@@ -178,6 +179,8 @@ export type TablePlayer = {
   revealed: TableCard[]
   /** Caixas no campo (frações do campo do dono), com um nome e um marcador próprio */
   boxes: FieldBox[]
+  /** Montes no campo */
+  piles?: FieldPile[]
   /** Só para o próprio jogador; para os outros vem null (só a quantidade em counts) */
   hand: TableCard[] | null
   facedown: TableCard[] | null
@@ -196,6 +199,8 @@ export type LogItem = {
   winner?: string | null
   /** Alvo com várias cartas de uma vez */
   refs?: string[]
+  /** Monte novo que é de todos */
+  shared?: boolean
   /** Carta que entrou no campo já virada para baixo (soltar com Alt) */
   down?: boolean
   /** Carta da ação (sacudir, alvo) e dono, quando a carta é de outro jogador */
@@ -295,6 +300,18 @@ export type LibraryRequest = {
 /** play_*: jogar a carta do topo, sem escolher (no campo do dono, para cima ou para baixo, ou no seu, para baixo) */
 export type LibraryDest = 'up' | 'down' | 'battlefield' | 'play_up' | 'play_down' | 'play_mine'
 export type FieldBox = { id: string; x: number; y: number; w: number; h: number; label: string; n: number }
+/** Monte no campo: aberto, `cards` traz as cartas (a de cima primeiro); fechado, só quantas são (`n`) */
+export type FieldPile = {
+  id: string
+  x: number
+  y: number
+  label: string
+  open: boolean
+  /** Qualquer jogador compra dele e põe cartas nele */
+  shared: boolean
+  n: number
+  cards: TableCard[] | null
+}
 /** Reação de um jogador (sticker do Upkeeper ou emoji), para a mesa toda ou em cima de uma carta */
 export type Reaction = { by: number; seat: number; sticker?: string; emoji?: string; card: string | null; at: number }
 export type HandSort = 'type' | 'color' | 'cost'
@@ -445,6 +462,13 @@ export type TableAction =
   | { type: 'box_add'; x: number; y: number; w: number; h: number; label: string }
   | { type: 'box_set'; box: string; x?: number; y?: number; w?: number; h?: number; label?: string; n?: number }
   | { type: 'box_remove'; box: string }
+  | { type: 'pile_new'; label: string; open: boolean; shared: boolean; top: number; cards?: string[]; x: number; y: number }
+  | { type: 'pile_set'; pile: string; x?: number; y?: number; label?: string; open?: boolean; shared?: boolean }
+  | { type: 'pile_put'; owner: number; pile: string; cards: string[]; position?: 'top' | 'bottom' }
+  | { type: 'pile_draw'; owner: number; pile: string; n?: number; card?: string }
+  | { type: 'pile_shuffle'; owner: number; pile: string }
+  | { type: 'pile_look'; pile: string }
+  | { type: 'pile_remove'; pile: string; to: 'library' | 'hand' | 'graveyard' | 'exile' }
   | { type: 'shake' | 'invert' | 'highlight' | 'lock' | 'face_down' | 'flip'; card: string }
   | { type: 'note'; card: string; text: string }
   | { type: 'draw_to'; n: number; to: DrawTarget; from?: 'top' | 'bottom' }
@@ -570,6 +594,7 @@ function normalizePlayer(p: TablePlayer): TablePlayer {
     command: p.command ?? [],
     revealed: p.revealed ?? [],
     boxes: p.boxes ?? [],
+    piles: p.piles ?? [],
     hand: p.hand ?? null,
     facedown: p.facedown ?? null,
   }
@@ -857,6 +882,8 @@ export function useTableSocket(code: string, watchFirst = false) {
           receiveTyping(msg) // "fulano está digitando" (lib/tableTyping.ts)
         } else if (msg.type === 'library_cards') {
           setLibraryPick({ owner: msg.owner, cards: msg.cards ?? [] })
+        } else if (msg.type === 'pile_cards') {
+          receivePileCards(msg) // cartas do seu monte fechado (lib/tablePiles.ts)
         } else if (msg.type === 'action_pick') {
           setActionPick({ card: msg.card, index: msg.index, cards: msg.cards ?? [] })
         } else if (msg.type === 'abandoned') {

@@ -113,6 +113,7 @@ UNDOABLE = {
     "random_hand", "attractions", "open_attraction", "planes", "planeswalk", "planar_roll", "schemes", "scheme",
     "abandon_scheme", "cast", "ability", "resolve", "unstack", "concede", "sort_hand", "reveal_next",
     "reveal_bottom", "take_library", "answer_library", "box_add", "box_set", "box_remove", "pay",
+    "pile_new", "pile_set", "pile_put", "pile_draw", "pile_shuffle", "pile_remove",
 }  # fmt: skip
 MAX_CLONES = 10  # cópias de uma vez ("clonar" com quantidade)
 # Caixas no campo (zona do comandante extra, área de combate...): retângulos do dono, com um nome e
@@ -120,6 +121,13 @@ MAX_CLONES = 10  # cópias de uma vez ("clonar" com quantidade)
 MAX_BOXES = 6
 BOX_LABEL_MAX = 24
 BOX_MIN = 0.08  # menor largura/altura de uma caixa (fração do campo)
+# Montes no campo: cada um é uma zona a mais do dono ("pile:p1"), com o nome, o lugar, se está aberto
+# (todos veem as cartas) e se é de todos (qualquer jogador compra dele e põe cartas nele)
+MAX_PILES = 6
+PILE_LABEL_MAX = 24
+PILE_TO = ("library", "hand", "graveyard", "exile")  # para onde vão as cartas do monte desfeito
+# Zonas em que a carta comprada do monte de outro jogador volta para o dono dela
+HOME_ZONES = ("graveyard", "exile", "library", "command")
 LIBRARY_TIMEOUT = 90  # segundos para o dono responder ao pedido de uma carta do grimório dele
 LIBRARY_TO = ("up", "down", "battlefield")
 # Pedir para jogar o topo (sem escolher carta): virada para cima no campo do dono, virada para baixo lá
@@ -195,6 +203,7 @@ _HIDDEN_DECK = {
     "command": [],
     "revealed": [],
     "boxes": [],
+    "piles": [],
     "attractions": 0,
     "attraction_total": 0,
 }
@@ -981,6 +990,7 @@ class Table:
             if nxt:
                 turn["number"] += 1
         self._release_control(user_id)
+        self._split_cards(seat)
         self._unstack(seat, drop=True)
         for item in seat["zones"]["battlefield"]:
             self._detach_from(item)
@@ -1014,6 +1024,7 @@ class Table:
         Comandantes já entram no campo, na zona deles (à esquerda); o resto é embaralhado no grimório.
         """
         seat = self._require(user_id)
+        self._split_cards(seat)
         self._unstack(seat, drop=True)  # as cartas dele na pilha são do deck que está saindo
         cards, zones, commanders = {}, empty_zones(), []
         for row in rows:
@@ -1123,6 +1134,7 @@ class Table:
         seat = self._require(user_id)
         if not seat["deck"]:
             raise ActionError("no_deck")
+        self._split_cards(seat)
         self._unstack(seat)
         for item in seat["zones"]["battlefield"]:
             self._detach_from(item)
@@ -1231,7 +1243,8 @@ class Table:
         else:
             zones[to].append(card_id)
         # O nome só vai para o log se a carta saiu ou entrou numa zona que todos veem
-        public = (frm in PUBLIC_ZONES and not hidden) or (to in PUBLIC_ZONES and not down)
+        shown = self._pile(seat, frm[5:])["open"] if frm.startswith("pile:") else frm in PUBLIC_ZONES
+        public = (shown and not hidden) or (to in PUBLIC_ZONES and not down)
         if not log:
             return self._card_name(seat, card_id) if public else None
         self._log(
@@ -1239,7 +1252,7 @@ class Table:
             "move",
             card=self._card_name(seat, card_id) if public else None,
             ref=card_id if public else None,
-            frm=frm,
+            frm="pile" if frm.startswith("pile:") else frm,
             to=to,
             position=position if to == "library" else None,
             owner=other,
@@ -1363,6 +1376,7 @@ class Table:
         seat = self._require(user_id)
         if not seat["deck"]:
             raise ActionError("no_deck")
+        self._split_cards(seat)
         self._unstack(seat)
         _reset_seat(seat)
         self._release_control(user_id)
@@ -1747,7 +1761,10 @@ class Table:
                     extra["tk"] = [card.get("name", ""), card.get("image", "")]  # ficha some ao sair do campo
                 field.append([item["id"], 1 if item.get("tapped") else 0,
                               round(item.get("x", 0), 3), round(item.get("y", 0), 3), extra])
+            piles = [{**p, "cards": list(s["zones"][f"pile:{p['id']}"])}
+                     for p in s.get("piles") or () if f"pile:{p['id']}" in s["zones"]]
             boards.append({
+                **({"pl": piles} if piles else {}),
                 "seat": s["seat"],
                 "user": s["user_id"],
                 "life": s["life"],
@@ -1854,6 +1871,11 @@ class Table:
                 if zone in b:
                     out[zone] = [cid for cid in b[zone] if cid in cards]
                     used.update(out[zone])
+            if "pl" in b:
+                # Monte fechado: só quantas cartas tinha (ninguém viu quais eram)
+                out["pl"] = [{**{k: v for k, v in p.items() if k != "cards"}, "n": len(p["cards"]),
+                              "cards": [c for c in p["cards"] if c in cards] if p["open"] else []} for p in b["pl"]]
+                used.update(c for p in out["pl"] for c in p["cards"])
             return out
 
         turns = []
@@ -1886,6 +1908,8 @@ class Table:
     def new_game(self, user_id: int) -> None:
         """Partida nova com os mesmos decks: todos recomeçam e o turno zera."""
         seat = self._require(user_id)
+        for s in self.data["seats"].values():
+            self._split_cards(s)
         for s in self.data["seats"].values():
             self._unstack(s)
             if s["deck"]:
@@ -3992,6 +4016,244 @@ class Table:
         if _is_num(y):
             box["y"] = round(min(1.0 - box["h"], max(0.0, float(y))), 4)
 
+    # ---- montes no campo -------------------------------------------------------------------
+
+    def _pile(self, seat: dict, pile_id) -> dict:
+        pile = next((p for p in seat.get("piles") or () if p["id"] == pile_id), None)
+        if pile is None or f"pile:{pile_id}" not in seat["zones"]:
+            raise ActionError("no_pile")
+        return pile
+
+    def _pile_for(self, user_id: int, owner_id, pile_id) -> tuple[dict, dict, dict]:
+        """(quem mexe, dono do monte, monte): o monte de outro jogador só se ele deixou para todos."""
+        seat = self._require(user_id)
+        owner = seat if owner_id is None else self.seat_of(owner_id) if type(owner_id) is int else None
+        if owner is None:
+            raise ActionError("no_pile")
+        pile = self._pile(owner, pile_id)
+        if owner is not seat and (not pile["shared"] or self.hides_deck(owner, user_id)):
+            raise ActionError("pile_private")
+        return seat, owner, pile
+
+    def pile_new(self, user_id: int, label, open_, shared, top=0, cards=None, x=None, y=None) -> None:
+        """
+        Monte novo no seu campo: vazio, com as `top` cartas do topo do seu grimório (elas saem de lá
+        sem ninguém ver quais são) ou com as cartas escolhidas (`cards`).
+        """
+        seat = self._require(user_id)
+        piles = seat.setdefault("piles", [])
+        if len(piles) >= MAX_PILES:
+            raise ActionError("too_many_piles")
+        if type(top) is not int or not 0 <= top <= len(seat["zones"]["library"]):
+            raise ActionError("bad_amount")
+        if cards:
+            self._pile_cards(seat, cards)  # carta que não pode entrar: o monte nem é criado
+        seat["next_pile"] = seat.get("next_pile", 0) + 1
+        pile = {"id": f"p{seat['next_pile']}", "x": 0.5, "y": 0.4, "label": "", "open": bool(open_), "shared": bool(shared)}
+        self._fit_pile(pile, x, y, label)
+        piles.append(pile)
+        zone = seat["zones"][f"pile:{pile['id']}"] = []
+        self._log(seat, "pile_new", text=pile["label"] or None, shared=pile["shared"])
+        if top:
+            library = seat["zones"]["library"]
+            zone.extend(library[:top])
+            del library[:top]
+            self._log(seat, "pile_put", n=top, frm="library", text=pile["label"] or None)
+        if cards:
+            self.pile_put(user_id, user_id, pile["id"], cards)
+
+    @staticmethod
+    def _fit_pile(pile: dict, x, y, label) -> None:
+        if label is not None:
+            if not isinstance(label, str):
+                raise ActionError("bad_label")
+            pile["label"] = " ".join(label.split())[:PILE_LABEL_MAX]
+        pile["x"], pile["y"] = _clamp01(x, pile["x"]), _clamp01(y, pile["y"])
+
+    def pile_set(self, user_id: int, pile_id, x=None, y=None, label=None, open_=None, shared=None) -> None:
+        """Muda o seu monte: lugar e nome (sem registro no log), aberto ou fechado, de todos ou só seu."""
+        seat = self._require(user_id)
+        pile = self._pile(seat, pile_id)
+        self._fit_pile(pile, x, y, label)
+        for key, value, yes, no in (("open", open_, "pile_open", "pile_close"), ("shared", shared, "pile_share", "pile_unshare")):
+            if isinstance(value, bool) and value != pile[key]:
+                pile[key] = value
+                self._log(seat, yes if value else no, text=pile["label"] or None)
+
+    def _pile_cards(self, seat: dict, cards) -> list[tuple[str, dict, str]]:
+        """As cartas que este jogador pode pôr num monte: (id, com quem está, zona)."""
+        found = []
+        for cid in self._batch(cards, MAX_RANDOM_BATCH):
+            holder = self._owner_of(cid)
+            if holder is None:
+                raise ActionError("not_your_card")
+            frm, idx = self._find(holder, cid)
+            item = holder["zones"][frm][idx]
+            if holder is not seat and not (frm == "battlefield" and item.get("controller") == seat["user_id"]):
+                raise ActionError("not_your_card")
+            card = holder["cards"][cid]
+            if card.get("token") or card.get("commander") or card.get("attraction"):
+                raise ActionError("bad_pile_card")
+            found.append((cid, holder, frm))
+        return found
+
+    def pile_put(self, user_id: int, owner_id, pile_id, cards, position: str = "top") -> None:
+        """
+        Põe cartas num monte (o seu, ou um que é de todos): as suas, de qualquer zona, e as de outros
+        que você controla no campo. Comandante, ficha e Atração não entram.
+        """
+        seat, owner, pile = self._pile_for(user_id, owner_id, pile_id)
+        found = self._pile_cards(seat, cards)  # confere tudo antes: ou entram todas, ou nenhuma
+        zone, names = owner["zones"][f"pile:{pile['id']}"], []
+        for cid, holder, frm in found:
+            _, idx = self._find(holder, cid)
+            left = holder["zones"][frm].pop(idx)
+            seen = frm in PUBLIC_ZONES
+            if frm == "battlefield":
+                seen = not left.get("face_down")
+                self._detach_from(left)
+            elif frm.startswith("pile:"):
+                seen = self._pile(holder, frm[5:])["open"]
+            if pile["open"] or seen:
+                names.append(holder["cards"][cid]["name"])
+            (holder.get("lent") or {}).pop(cid, None)
+            self._give(cid, holder, owner)
+            if position == "bottom":
+                zone.append(cid)
+            else:
+                zone.insert(0, cid)
+        self._log(seat, "pile_put", n=len(found), position=position, text=pile["label"] or None,
+                  owner=None if owner is seat else owner["name"],
+                  card=", ".join(names[:8]) + ("…" if len(names) > 8 else "") if len(names) == len(found) else None)
+
+    def pile_draw(self, user_id: int, owner_id, pile_id, n: int = 1, card_id=None) -> None:
+        """
+        Compra do topo do monte para a sua mão. Com `card_id`, uma carta escolhida: só de um monte
+        aberto, ou do seu. A carta de outro jogador passa a ficar com você (_give) e volta ao dono
+        quando vai para o cemitério, o exílio ou o grimório.
+        """
+        seat, owner, pile = self._pile_for(user_id, owner_id, pile_id)
+        zone = owner["zones"][f"pile:{pile['id']}"]
+        if card_id is not None:
+            if (not pile["open"] and owner is not seat) or card_id not in zone:
+                raise ActionError("card_missing")
+            taken = [card_id]
+        else:
+            if type(n) is not int or not 1 <= n <= 20:
+                raise ActionError("bad_amount")
+            taken = zone[:n]
+        if not taken:
+            raise ActionError("pile_empty")
+        names = [owner["cards"][c]["name"] for c in taken]
+        for cid in taken:
+            zone.remove(cid)
+            self._give(cid, owner, seat)
+            seat["zones"]["hand"].append(cid)
+        seat["last_draw"] = taken[-1]
+        self._log(seat, "pile_draw", n=len(taken), text=pile["label"] or None,
+                  owner=None if owner is seat else owner["name"], card=", ".join(names) if pile["open"] else None)
+
+    def pile_shuffle(self, user_id: int, owner_id, pile_id) -> None:
+        seat, owner, pile = self._pile_for(user_id, owner_id, pile_id)
+        _random.shuffle(owner["zones"][f"pile:{pile['id']}"])
+        self._log(seat, "pile_shuffle", text=pile["label"] or None, owner=None if owner is seat else owner["name"])
+
+    def pile_look(self, user_id: int, pile_id) -> list[dict]:
+        """O dono olha as cartas do monte fechado dele (todos ficam sabendo que ele olhou)."""
+        seat = self._require(user_id)
+        pile = self._pile(seat, pile_id)
+        self._log(seat, "pile_look", text=pile["label"] or None)
+        return [self._card_obj(seat, cid) for cid in seat["zones"][f"pile:{pile_id}"]]
+
+    def pile_remove(self, user_id: int, pile_id, to: str = "graveyard") -> None:
+        """Desfaz o seu monte; as cartas que sobraram vão para `to` (no grimório, embaralhado depois)."""
+        seat = self._require(user_id)
+        pile = self._pile(seat, pile_id)
+        if to not in PILE_TO:
+            raise ActionError("bad_zone")
+        left = seat["zones"].pop(f"pile:{pile_id}")
+        seat["piles"].remove(pile)
+        seat["zones"][to].extend(left)
+        if to == "library" and left:
+            _random.shuffle(seat["zones"]["library"])
+        self._log(seat, "pile_remove", n=len(left), to=to, text=pile["label"] or None)
+
+    @staticmethod
+    def _give(card_id: str, frm: dict, to: dict) -> None:
+        """
+        A carta (já fora das zonas de `frm`) passa a ficar com outro jogador: ela vira uma carta dele na
+        mesa, com o dono de verdade anotado em "home".
+        """
+        if frm is to:
+            return
+        card = to["cards"][card_id] = frm["cards"].pop(card_id)
+        card.setdefault("home", frm["user_id"])
+        if card["home"] == to["user_id"]:
+            del card["home"]
+
+    def _split_cards(self, seat: dict) -> None:
+        """
+        Antes de o jogador recolher, recomeçar, trocar de deck ou sair: as cartas de outros que estão
+        com ele vão para o exílio dos donos, e as dele que estão com outros voltam ao grimório dele.
+        """
+        uid = seat["user_id"]
+        for holder in self.data["seats"].values():
+            for cid, card in list(holder["cards"].items()):
+                home = card.get("home")
+                if home is None or (holder is not seat and home != uid):
+                    continue
+                owner = seat if holder is not seat else self.seat_of(home)
+                if owner is None:
+                    card.pop("home")
+                    continue
+                self.data["stack"] = [e for e in self.data.get("stack") or [] if e.get("card") != cid]
+                try:
+                    zone, idx = self._find(holder, cid)
+                except ActionError:
+                    pass  # estava na pilha de mágicas, fora das zonas
+                else:
+                    left = holder["zones"][zone].pop(idx)
+                    if zone == "battlefield":
+                        self._detach_from(left)
+                self._give(cid, holder, owner)
+                owner["zones"]["library" if owner is seat else "exile"].append(cid)
+
+    def settle(self) -> None:
+        """
+        Depois de cada ação: as cartas compradas de um monte de outro jogador que chegaram ao
+        cemitério, exílio ou grimório (ou voltaram do campo para a mão) vão para a mesma zona do dono;
+        somem os montes de quem recolheu ou recomeçou, as marcas de cartas que saíram da pilha, e fica
+        guardado o turno em que cada carta chegou onde está.
+        """
+        for seat in self.data["seats"].values():
+            where = seat.get("where") or {}
+            for cid in [c for c, card in seat["cards"].items() if card.get("home") is not None]:
+                owner = self.seat_of(seat["cards"][cid]["home"])
+                if owner is None:
+                    seat["cards"][cid].pop("home")
+                    continue
+                zone = next((z for z in HOME_ZONES if cid in seat["zones"][z]), None)
+                if zone is None and cid in seat["zones"]["hand"] and (where.get(cid) or [None])[0] == "battlefield":
+                    zone = "hand"
+                if zone is None:
+                    continue
+                items = seat["zones"][zone]
+                idx = items.index(cid)
+                last = idx == len(items) - 1
+                items.remove(cid)
+                self._give(cid, seat, owner)
+                home = owner["zones"][zone]
+                if zone == "library" and not last:  # topo continua topo; do meio (embaralhado), num lugar qualquer
+                    home.insert(0 if idx == 0 else _random.randint(0, len(home)), cid)
+                else:
+                    home.append(cid)
+            if "piles" in seat:
+                seat["piles"] = [p for p in seat["piles"] if f"pile:{p['id']}" in seat["zones"]]
+                if not seat["piles"]:
+                    del seat["piles"]
+        self.prune_marks()
+        self.stamp_zones()
+
     # ---- pagar o custo --------------------------------------------------------------------
 
     def _mana_sources(self, user_id: int) -> list[tuple[dict, str, bool]]:
@@ -4136,6 +4398,12 @@ class Table:
                         obj["lent"] = lent[obj["id"]]
             # Caixas do campo (zona de combate, de comando extra...): nome, marcador e onde ficam
             p["boxes"] = [dict(b) for b in seat.get("boxes") or ()]
+            # Montes: aberto, todos veem as cartas (a de cima primeiro); fechado, só quantas são
+            p["piles"] = [
+                {**pile, "n": len(zones[f"pile:{pile['id']}"]),
+                 "cards": [card(cid) for cid in zones[f"pile:{pile['id']}"]] if pile["open"] else None}
+                for pile in seat.get("piles") or () if f"pile:{pile['id']}" in zones
+            ]
             # Mini-grimório de Atrações: quantas ainda estão nele e quantas o jogador carregou
             p["attractions"] = len(seat.get("attractions") or ())
             p["attraction_total"] = sum(1 for c in cards.values() if c.get("attraction"))
@@ -5090,6 +5358,11 @@ def rebuild_from_replay(
             for cid in board.get(key) or []:
                 if card_for(cid) is not None:
                     zones[zone].append(cid)
+        for pile in board.get("pl") or []:  # montes abertos; dos fechados, as cartas voltam ao grimório
+            if pile.get("open"):
+                zones[f"pile:{pile['id']}"] = [cid for cid in pile.get("cards") or [] if card_for(cid) is not None]
+                seat.setdefault("piles", []).append({k: pile[k] for k in ("id", "x", "y", "label", "open", "shared")})
+                seat["next_pile"] = max(seat.get("next_pile", 0), int(str(pile["id"])[1:]))
         seat.update(cards=cards, zones=zones)
         # O que sobrou do deck: comandante que não apareceu em lugar nenhum volta à zona dele; o resto, ao grimório
         for rows in pool.values():

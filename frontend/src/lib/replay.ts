@@ -4,7 +4,7 @@
  * Aqui: os passos para rever ação a ação, cada passo como o estado de uma mesa (a página desenha
  * com a própria mesa) e a versão em texto, para baixar.
  */
-import type { FieldCard, LogItem, TableCard, TablePlayer, TableState } from '../hooks/useTableSocket'
+import type { FieldCard, FieldPile, LogItem, TableCard, TablePlayer, TableState } from '../hooks/useTableSocket'
 import { logText, type T } from '../components/table/logText'
 import { fmtClock } from './duration'
 
@@ -41,6 +41,8 @@ export type ReplayBoard = {
   ex?: string[]
   /** A mão (aberta ao rever); partidas antigas não têm */
   hd?: string[]
+  /** Montes no campo (dos fechados, só quantas cartas) */
+  pl?: (Omit<FieldPile, 'cards'> & { cards: string[] })[]
 }
 /** Evento do registro; `b`: os lugares que mudaram com esta ação (como ficaram depois dela) */
 export type ReplayEvent = LogItem & { b?: ReplayBoard[] }
@@ -207,6 +209,7 @@ export function replayTable(r: Replay, step: ReplayStep, lit: Set<string>): Tabl
       command: [],
       revealed: [],
       boxes: [],
+      piles: (b.pl ?? []).map((p) => ({ ...p, cards: p.open ? zone(p.cards) : null })),
       hand: b.hd ? zone(b.hd) : null,
       facedown: null,
     }

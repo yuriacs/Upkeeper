@@ -196,6 +196,7 @@ export const zoneLabel = (t: (s: string) => string, z: string) =>
     command: t('Command zone'),
     facedown: t('Facedown pile'),
     revealed: t('Revealed cards'),
+    pile: t('Pile'),
   })[z] ?? z
 
 /** Força/resistência que a carta mostra no campo (já com os marcadores +1/+1 e -1/-1), ou null. */

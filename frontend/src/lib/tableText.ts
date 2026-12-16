@@ -92,6 +92,12 @@ export function tableText(t: T, table: TableState): string {
     out.push(...(field.length ? grouped(field.map(fieldLine)).map((l) => `- ${l}`) : [`- ${t('empty')}`]))
     if (p.graveyard.length) out.push(`${t('Graveyard')}: ${names(p.graveyard)}`)
     if (p.exile.length) out.push(`${t('Exile')}: ${names(p.exile)}`)
+    for (const pile of p.piles ?? [])
+      out.push(
+        `${t('Pile')} “${pile.label}” (${pile.shared ? t('everyone can draw from it') : t('only {name} draws from it', { name: who(p.name) })}): ${
+          pile.cards?.length ? names(pile.cards) : pile.n ? t('{n} cards', { n: pile.n }) : t('empty')
+        }`,
+      )
     if (p.top) out.push(`${t('Top of library')}: ${displayName(p.top.name)}`)
     // Só vem preenchida a mão que você pode ver (a sua, ou a que estão mostrando a você)
     if (p.hand?.length) out.push(`${t('Hand')}: ${names(p.hand)}`)

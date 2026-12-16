@@ -46,6 +46,7 @@ import { CardView, DropZone, IconButton, LibraryMenu } from './TableKit'
 import { CARD_RATIO, useTable } from './tableUtils'
 import { type TableCard, type TablePlayer, type ZoneName } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
+import { MAX_PILES, setPileWindow } from '../../lib/tablePiles'
 import { ZoneTile } from './Board'
 import { FAN_SCALE, fanHeight, SEAT_TEXT, overlapFor } from './tableLook'
 import { HandFan } from './HandFan'
@@ -265,6 +266,12 @@ export function HandBar({
                     h: 0.42,
                     label: me?.boxes.length ? t('Box') : t('Combat'),
                   }),
+              },
+              {
+                icon: Layers,
+                label: t('Make a pile (face up or down, yours or shared)…'),
+                disabled: !hasDeck || (me?.piles?.length ?? 0) >= MAX_PILES,
+                onClick: () => setPileWindow({ mode: 'new', cards: [] }),
               },
               {
                 icon: FerrisWheel,

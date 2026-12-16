@@ -8,6 +8,7 @@ import {
   Ban,
   Hand,
   RotateCw,
+  Layers,
   X,
   Keyboard,
   Power,
@@ -88,6 +89,8 @@ import { Board, PreviewHost } from '../components/table/Board'
 import { HandBar, RevealedHands } from '../components/table/HandBar'
 import { PlayerPanel, TurnClock } from '../components/table/PlayerPanel'
 import { CloseBanner, ControlRequests, EndBanner, IdleWarning, StartWait, TurnPrompt, UndoBanner } from '../components/table/TableBanners'
+import { PileWindows } from '../components/table/FieldPiles'
+import { setPileWindow } from '../lib/tablePiles'
 import { RevealStrip } from '../components/table/RevealStrip'
 import { ReactionLayer } from '../components/table/Reactions'
 import { tableText } from '../lib/tableText'
@@ -231,6 +234,11 @@ const ERRORS: Record<string, string> = {
   no_library_request: 'That request is over.',
   too_many_boxes: 'Up to 6 boxes on your battlefield.',
   no_box: 'That box is gone.',
+  no_pile: 'That pile is gone.',
+  pile_private: 'Only its owner can use that pile.',
+  pile_empty: 'That pile is empty.',
+  bad_pile_card: 'Commanders, tokens and Attractions can’t go into a pile.',
+  too_many_piles: 'Up to 6 piles on your battlefield.',
   bad_label: 'Box names use up to 24 characters.',
 }
 
@@ -1643,6 +1651,7 @@ function TableRoom({ code }: { code: string }) {
           }}
         />
       )}
+      {table && <PileWindows players={table.players} you={table.you} />}
       {table && <RevealStrip players={table.players} you={table.you} />}
       {table && <ReactionLayer names={new Map(table.players.map((p) => [p.id, p.name]))} />}
       {askLibrary && table && me && (
@@ -1793,6 +1802,15 @@ function TableRoom({ code }: { code: string }) {
               />
             </>
           )}
+          <IconButton
+            size="sm"
+            icon={Layers}
+            label={t('Make a pile with them')}
+            onClick={() => {
+              setPileWindow({ mode: 'new', cards: [...selected] })
+              clearSelection()
+            }}
+          />
           <IconButton size="sm" icon={X} label={t('Clear selection')} hotkey="Esc" onClick={clearSelection} />
         </div>
       )}

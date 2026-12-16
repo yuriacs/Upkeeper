@@ -16,6 +16,7 @@ import { CardImg } from './CardImg'
 import { InkLayer } from './InkLayer'
 import { FieldBoxes } from './FieldBoxes'
 import { isDragging } from './drag'
+import { FieldPiles } from './FieldPiles'
 import { arrangeBox, boxAt, cardsIn } from './boxLayout'
 
 /** Campo de um jogador: as cartas ficam onde o dono soltou (posição em fração do campo). */
@@ -477,6 +478,7 @@ function BoardBase({
         {player && (
           <FieldBoxes boxes={boxes} field={field} size={sizes} mine={mine} facing={facing} you={you} send={send} />
         )}
+        {player && <FieldPiles player={player} size={sizes} facing={facing} selection={selection} />}
         {player?.deck && (
           <div
             ref={cmdBox}

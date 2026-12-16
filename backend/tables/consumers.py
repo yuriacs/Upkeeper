@@ -100,6 +100,13 @@ cliente → servidor
       como {"type": "library_cards", "owner", "cards"})   {"type": "take_library", "card"}
   {"type": "box_add", "x", "y", "w", "h", "label"}   {"type": "box_set", "box", "x"?, "y"?, "w"?, "h"?, "label"?, "n"?}
   {"type": "box_remove", "box"}  (caixas no seu campo, em frações do campo, com nome e marcador)
+  Montes no campo: {"type": "pile_new", "label", "open": false, "shared": false, "top": 0, "cards"?: [...], "x"?, "y"?}
+      ("top": quantas do topo do seu grimório já entram; "open": todos veem as cartas; "shared": todos compram)
+  {"type": "pile_set", "pile", "x"?, "y"?, "label"?, "open"?, "shared"?}
+  {"type": "pile_put", "owner": <id do dono> | null, "pile", "cards": [...], "position": "top"|"bottom"}
+  {"type": "pile_draw", "owner", "pile", "n": 1}  (para a sua mão; "card": uma escolhida, de um monte aberto)
+  {"type": "pile_shuffle", "owner", "pile"}   {"type": "pile_remove", "pile", "to": "library"|"hand"|"graveyard"|"exile"}
+  {"type": "pile_look", "pile"}  (o dono olha o próprio monte fechado: {"type": "pile_cards", "pile", "cards"} só para ele)
   {"type": "abandon"} (sai de vez: o lugar fica livre; a resposta é {"type": "abandoned"} e a conexão fecha)
   Qualquer ação pode levar "cid" (número crescente do cliente); o estado volta com "ack".
 servidor → cliente
@@ -392,8 +399,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                 # Two-Headed Giant: a vida e o veneno que mudaram num lugar valem para a dupla
                 self.table.sync_teams(lives, adopt=self.uid if kind in ("load_deck", "restart") else None)
             if not quiet:
-                self.table.prune_marks()  # marcadores e notas de quem saiu do cemitério/exílio
-                self.table.stamp_zones()  # em que turno cada carta chegou onde está
+                self.table.settle()  # cartas emprestadas voltam ao dono, marcas e turno de chegada
             # Conquistas antes da foto do desfazer: elas mexem no lugar (menor vida...) e, depois
             # da foto, o desfazer achava que outra ação tinha mexido nele ("undo_conflict")
             if not quiet and not (kind == "peek" and content.get("quiet")):
@@ -561,6 +567,23 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
                       None if n is None else _int(n, 0))
         elif kind == "box_remove":
             t.box_remove(uid, msg.get("box"))
+        elif kind == "pile_new":
+            t.pile_new(uid, msg.get("label"), msg.get("open") is True, msg.get("shared") is True,
+                       _int(msg.get("top"), 0), msg.get("cards"), msg.get("x"), msg.get("y"))
+        elif kind == "pile_set":
+            t.pile_set(uid, msg.get("pile"), msg.get("x"), msg.get("y"), msg.get("label"), msg.get("open"), msg.get("shared"))
+        elif kind == "pile_put":
+            t.pile_put(uid, msg.get("owner"), msg.get("pile"), msg.get("cards"),
+                       "bottom" if msg.get("position") == "bottom" else "top")
+        elif kind == "pile_draw":
+            t.pile_draw(uid, msg.get("owner"), msg.get("pile"), _int(msg.get("n"), 1), msg.get("card"))
+        elif kind == "pile_shuffle":
+            t.pile_shuffle(uid, msg.get("owner"), msg.get("pile"))
+        elif kind == "pile_look":
+            cards = t.pile_look(uid, msg.get("pile"))
+            await self.send_json({"type": "pile_cards", "pile": msg.get("pile"), "cards": cards})
+        elif kind == "pile_remove":
+            t.pile_remove(uid, msg.get("pile"), msg.get("to") or "graveyard")
         elif kind == "roll":
             t.roll(uid, _int(msg.get("sides"), 0))
         elif kind == "chat":

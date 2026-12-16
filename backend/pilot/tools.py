@@ -226,7 +226,7 @@ def _int(value, default=None):
 
 async def _commit(t: state.Table) -> None:
     """Depois de uma jogada da IA: o mesmo que a mesa faz depois da ação de um jogador (consumers.py)."""
-    t.prune_marks()
+    t.settle()
     t.replay_frame()
     t.mark_changed()
     t.gen += 1

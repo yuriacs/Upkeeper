@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'Piles on the battlefield: “Add to the battlefield → Make a pile” (or select cards and make a pile with them). Face up or face down, only yours or shared so everyone can draw from it. Drop cards on it, drag it around, shuffle it. A card drawn by another player goes back to its owner when it hits the graveyard, exile or library.',
+        pt: 'Montes no campo: “Adicionar ao campo → Fazer um monte” (ou selecione cartas e faça um monte com elas). Aberto ou fechado, só seu ou liberado para todos comprarem. Solte cartas em cima, arraste pelo campo, embaralhe. A carta que outro jogador comprar volta ao dono quando for para o cemitério, o exílio ou o grimório.',
+      },
+      {
+        tag: 'table',
         en: 'Choosing your deck at the table now shows how many games you played and won with each one. A new “Popular” tab lists the decks you play the most and the most played precons on the site.',
         pt: 'A escolha do deck na mesa agora mostra quantas partidas você jogou e venceu com cada um. A aba nova “Populares” traz os decks que você mais joga e os precons mais jogados no site.',
       },

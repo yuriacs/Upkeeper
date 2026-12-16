@@ -434,6 +434,36 @@ export function logText(t: T, e: LogItem): string {
               target: e.target ?? '',
             })
           : t('{who} took {card} from the library of {target} onto their battlefield', { who, card, target: e.target ?? '' })
+    case 'pile_new':
+      return e.shared
+        ? t('{who} made {pile}, and everyone can draw from it', { who, pile: pileName(t, e) })
+        : t('{who} made {pile}', { who, pile: pileName(t, e) })
+    case 'pile_put':
+      if (e.frm === 'library')
+        return t('{who} put the top {n} card(s) of the library in {pile}', { who, n: e.n ?? 0, pile: pileName(t, e) })
+      return e.card
+        ? t('{who} put {card} in {pile}', { who, card: named, pile: pileName(t, e) })
+        : t('{who} put {n} card(s) in {pile}', { who, n: e.n ?? 1, pile: pileName(t, e) })
+    case 'pile_draw':
+      return e.card
+        ? t('{who} drew {card} from {pile}', { who, card: named, pile: pileName(t, e) })
+        : t('{who} drew {n} card(s) from {pile}', { who, n: e.n ?? 1, pile: pileName(t, e) })
+    case 'pile_shuffle':
+      return t('{who} shuffled {pile}', { who, pile: pileName(t, e) })
+    case 'pile_look':
+      return t('{who} looked at the cards in {pile}', { who, pile: pileName(t, e) })
+    case 'pile_open':
+      return t('{who} turned {pile} face up', { who, pile: pileName(t, e) })
+    case 'pile_close':
+      return t('{who} turned {pile} face down', { who, pile: pileName(t, e) })
+    case 'pile_share':
+      return t('{who} let everyone draw from {pile}', { who, pile: pileName(t, e) })
+    case 'pile_unshare':
+      return t('{who} stopped sharing {pile}', { who, pile: pileName(t, e) })
+    case 'pile_remove':
+      return e.n
+        ? t('{who} undid {pile}: {n} card(s) to {to}', { who, pile: pileName(t, e), n: e.n, to: zoneLabel(t, String(e.to)) })
+        : t('{who} removed {pile}', { who, pile: pileName(t, e) })
     case 'box_add':
       return t('{who} added a box to their battlefield: {text}', { who, text: e.text ?? '' })
     case 'box_remove':
@@ -500,4 +530,10 @@ export function logText(t: T, e: LogItem): string {
     default:
       return who
   }
+}
+
+/** O monte no registro: o nome entre aspas (ou "um monte") e de quem é, quando é de outro jogador */
+function pileName(t: T, e: LogItem): string {
+  const name = e.text ? t('the pile “{name}”', { name: e.text }) : t('a pile')
+  return e.owner ? t('{pile} of {owner}', { pile: name, owner: e.owner }) : name
 }
