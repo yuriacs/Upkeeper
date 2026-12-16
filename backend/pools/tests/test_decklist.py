@@ -17,6 +17,19 @@ class ParseDecklistTests(SimpleTestCase):
         self.assertFalse(lines[1].is_commander)
         self.assertEqual(lines[0].set_code, "c16")
 
+    def test_copies_of_a_card_are_limited(self):
+        self.assertEqual(parse_decklist("Commander\n1 Kenrith\nDeck\n99 Forest")[1].quantity, 99)
+        for qty in ("0", "100", "30000", "9" * 5000):
+            with self.assertRaises(DecklistError) as ctx:
+                parse_decklist(f"Commander\n1 Kenrith\nDeck\n{qty} Forest")
+            self.assertEqual(len(ctx.exception.details), 1)
+
+    def test_total_is_limited_even_split_in_lines(self):
+        ok = "Commander\n1 Kenrith\nDeck\n" + "\n".join(["83 Forest"] * 3)
+        self.assertEqual(sum(p.quantity for p in parse_decklist(ok)), 250)
+        with self.assertRaises(DecklistError):
+            parse_decklist(ok + "\n1 Island")
+
     def test_plain_and_comments(self):
         lines = parse_decklist("// meu deck\nSol Ring\n2x Island\n\nSideboard\n1 Lightning Bolt")
         self.assertEqual([(l.quantity, l.name) for l in lines], [(1, "Sol Ring"), (2, "Island")])

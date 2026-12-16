@@ -49,6 +49,9 @@ def _outside_deck(cats: str) -> bool:
     return bool(names & IGNORED_SECTIONS)
 
 MAX_LINES = 300
+# Cada cópia vira uma carta na memória da mesa: sem limite, uma lista só derrubava o servidor
+MAX_COPIES = 99
+MAX_CARDS = 250  # folga para Commander (100) e para quem cola o sideboard junto
 
 
 @dataclass
@@ -78,6 +81,7 @@ def parse_decklist(text: str) -> list[ParsedLine]:
     block = 0
     parsed: list[ParsedLine] = []
     bad: list[str] = []
+    wrong: list[str] = []  # quantidade fora do limite
     for i, raw in enumerate(lines, 1):
         line = raw.strip()
         if not line:
@@ -108,9 +112,15 @@ def parse_decklist(text: str) -> list[ParsedLine]:
         if _outside_deck(cats):
             continue
         flags = (m.group("flags") or "").upper()
+        qty = m.group("qty") or "1"
+        # (o tamanho vem antes: o Python recusa converter um número com milhares de dígitos)
+        quantity = int(qty) if len(qty) <= 6 else 0
+        if not 1 <= quantity <= MAX_COPIES:
+            wrong.append(_("Line {n}: {text}").format(n=i, text=line[:100]))
+            continue
         parsed.append(ParsedLine(
             line_no=i,
-            quantity=int(m.group("qty") or 1),
+            quantity=quantity,
             name=m.group("name").strip(),
             set_code=m.group("set"),
             collector_number=m.group("num"),
@@ -119,10 +129,15 @@ def parse_decklist(text: str) -> list[ParsedLine]:
         ))
     if bad:
         raise DecklistError(_("Some lines could not be read."), bad[:20])
+    if wrong:
+        raise DecklistError(_("Each card can have from 1 to {max} copies.").format(max=MAX_COPIES), wrong[:20])
     if not parsed:
         raise DecklistError(_("The list is empty."))
     if not has_sections:
         parsed = _drop_trailing_sideboard(parsed)
+    total = sum(p.quantity for p in parsed)
+    if total > MAX_CARDS:
+        raise DecklistError(_("The deck has {n} cards; the limit is {max}.").format(n=total, max=MAX_CARDS))
     if not has_sections and not any(p.is_commander for p in parsed):
         _infer_commanders(parsed)
     return parsed

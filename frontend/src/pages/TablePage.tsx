@@ -175,6 +175,7 @@ const ERRORS: Record<string, string> = {
   table_full: 'No free seat for the AI.',
   library_empty: 'Your library is empty.',
   deck_not_found: 'Deck not found.',
+  deck_too_big: 'This deck has too many cards for a table.',
   sealed_only: 'In a pre-release game you play the deck you built with your kit.',
   no_deck: 'Choose a deck first.',
   not_your_card: 'You can only move your own cards.',

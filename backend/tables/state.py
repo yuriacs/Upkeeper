@@ -62,6 +62,7 @@ REPLAY_MAX_TURNS = 160
 MAX_TABLES = int(os.environ.get("TABLE_MAX", "40"))
 TABLES_PER_USER = int(os.environ.get("TABLES_PER_USER", "3"))
 MAX_TABS = 4
+MAX_DECK_CARDS = 500  # defesa a mais: a lista já é limitada ao salvar (pools/services/decklist.py)
 MAX_SPECTATORS = 20
 CODE_RE = re.compile(r"^[A-Z0-9]{4,12}$")
 
@@ -1096,6 +1097,8 @@ class Table:
         Comandantes já entram no campo, na zona deles (à esquerda); o resto é embaralhado no grimório.
         """
         seat = self._require(user_id)
+        if sum(row["quantity"] for row in rows) > MAX_DECK_CARDS:
+            raise ActionError("deck_too_big")  # cada cópia ocupa memória do servidor
         self._split_cards(seat)
         self._unstack(seat, drop=True)  # as cartas dele na pilha são do deck que está saindo
         cards, zones, commanders = {}, empty_zones(), []
@@ -5418,7 +5421,7 @@ def rebuild_from_replay(
         data["seats"][str(p["user"])] = seat
         pool: dict[str, list[dict]] = {}
         for row in decks.get(p["user"]) or []:
-            pool.setdefault(row["name"], []).extend([row] * row["quantity"])
+            pool.setdefault(row["name"], []).extend([row] * min(row["quantity"], MAX_DECK_CARDS))
         board = boards.get(p["seat"]) or {}
         cards, zones = {}, empty_zones()
 

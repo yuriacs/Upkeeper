@@ -17,7 +17,7 @@ from html import escape
 from pathlib import Path
 
 from django.conf import settings
-from django.core.cache import cache
+from django.core.cache import caches
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 
@@ -207,10 +207,10 @@ def og_image(request, pk: int):
     deck = _deck(pk)
     face = summary(deck)["face"]
     key = f"og:user-deck:{pk}:{deck.updated_at.timestamp():.0f}:{custom(deck, face, load=False)['v']}"
-    data = cache.get(key)
+    data = caches["images"].get(key)
     if data is None:
         data = render(deck)
-        cache.set(key, data, CACHE_SECONDS)
+        caches["images"].set(key, data, CACHE_SECONDS)
     response = HttpResponse(data, content_type="image/png")
     response["Cache-Control"] = "public, max-age=3600"
     return response

@@ -12,7 +12,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 
-from config.throttles import DrawThrottle
+from config.throttles import DrawThrottle, RandomDeckThrottle
 
 from .filters import DeckFilter
 from django.utils import timezone
@@ -151,7 +151,7 @@ def _int_param(params, name: str, low: int, high: int) -> int | None:
 
 @api_view(["GET"])
 @permission_classes([AllowAny])
-@throttle_classes([DrawThrottle])
+@throttle_classes([RandomDeckThrottle])
 def random_deck(request):
     """
     Um precon ao acaso para jogar na mesa virtual. Parâmetros (todos opcionais): bracket, price e

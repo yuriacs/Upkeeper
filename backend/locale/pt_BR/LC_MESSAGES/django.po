@@ -155,6 +155,14 @@ msgstr "Linha {n}: {text}"
 msgid "Some lines could not be read."
 msgstr "Algumas linhas não foram entendidas."
 
+#, python-brace-format
+msgid "Each card can have from 1 to {max} copies."
+msgstr "Cada carta pode ter de 1 a {max} cópias."
+
+#, python-brace-format
+msgid "The deck has {n} cards; the limit is {max}."
+msgstr "O deck tem {n} cartas; o máximo é {max}."
+
 msgid "The list is empty."
 msgstr "A lista está vazia."
 

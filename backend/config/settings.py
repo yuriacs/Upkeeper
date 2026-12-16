@@ -177,6 +177,7 @@ REST_FRAMEWORK = {
         "room_create": env("THROTTLE_ROOM_CREATE", default="30/hour"),
         "room_join": env("THROTTLE_ROOM_JOIN", default="60/hour"),
         "draw": env("THROTTLE_DRAW", default="120/hour"),
+        "random_deck": env("THROTTLE_RANDOM_DECK", default="30/min"),  # precon ao acaso para a mesa
         "account": env("THROTTLE_ACCOUNT", default="10/hour"),
         "avatar": env("THROTTLE_AVATAR", default="20/hour"),
         "report": env("THROTTLE_REPORT", default="20/day"),
@@ -232,6 +233,20 @@ INSTAGRAM_GRAPH_URL = env("INSTAGRAM_GRAPH_URL", default="https://graph.facebook
 if TESTING:
     # Nos testes, os limites não podem interferir (os de limite têm teste próprio)
     REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {k: "10000/min" for k in REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]}
+
+# Cache na memória do processo. Cada assunto tem o seu espaço: num só (300 itens no padrão do Django),
+# páginas e imagens empurravam para fora o bloqueio de senha errada e os limites de requisição.
+_LOCMEM = "django.core.cache.backends.locmem.LocMemCache"
+CACHES = {
+    "default": {"BACKEND": _LOCMEM, "LOCATION": "default", "OPTIONS": {"MAX_ENTRIES": 300}},
+    # Limites de requisição, senhas erradas e "no máximo uma vez a cada X": itens pequenos
+    "limits": {"BACKEND": _LOCMEM, "LOCATION": "limits", "OPTIONS": {"MAX_ENTRIES": 20_000}},
+    # Prévias de link em PNG: itens grandes (centenas de KB), então poucos
+    "images": {"BACKEND": _LOCMEM, "LOCATION": "images", "OPTIONS": {"MAX_ENTRIES": 40}},
+}
+if TESTING:
+    for _cache in CACHES.values():
+        _cache["LOCATION"] = "tests"  # o cache.clear() dos testes limpa todos
 
 # Senhas erradas seguidas na mesma conta (venham de qualquer IP) antes de bloquear o login dela
 # por LOGIN_LOCK_MINUTES: contra quem tenta adivinhar a senha de alguém (accounts/views.py)

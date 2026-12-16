@@ -339,6 +339,7 @@ export const table: Record<string, string> = {
   'Your library is empty.': 'Seu grimório está vazio.',
   'Reconnecting to the table… Try again in a moment.': 'Reconectando à mesa… Tente de novo em instantes.',
   'Deck not found.': 'Deck não encontrado.',
+  'This deck has too many cards for a table.': 'Este deck tem cartas demais para uma mesa.',
   'Choose a deck first.': 'Escolha um deck primeiro.',
   'You can only move your own cards.': 'Você só pode mexer nas suas cartas.',
   'Only the player who controls this card can do that. Ask for control in the card menu.':

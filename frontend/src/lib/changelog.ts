@@ -18,6 +18,16 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'fix',
+        en: '“Forgot your password?” works again: the page in the email link no longer opens the sign-in window on top of the new password fields.',
+        pt: '“Esqueceu a senha?” voltou a funcionar: a página do link do e-mail não abre mais a janela de entrar por cima dos campos da senha nova.',
+      },
+      {
+        tag: 'security',
+        en: 'A deck list now has a limit of 99 copies of each card and 250 cards in total.',
+        pt: 'A lista de um deck agora tem limite de 99 cópias de cada carta e 250 cartas no total.',
+      },
+      {
         tag: 'site',
         en: '“Play with this deck”: on the deck page and on every deck in My pool, one click opens a new table with that deck already loaded.',
         pt: '“Jogar com este deck”: na página do deck e em cada deck da Minha pool, um clique abre uma mesa nova já com ele carregado.',

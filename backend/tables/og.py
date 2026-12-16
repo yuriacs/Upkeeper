@@ -16,7 +16,7 @@ import re
 from html import escape
 
 from django.conf import settings
-from django.core.cache import cache
+from django.core.cache import caches
 from django.http import Http404, HttpResponse
 
 from pools.og import GOLD, INK, PARCHMENT, H, W, _cover, _fetch, _font, _wrap
@@ -176,10 +176,10 @@ def og_image(request, code: str):
         raise Http404
     data = info(table)
     key = f"og:table:{data['code']}:{_version(data)}"
-    png = cache.get(key)
+    png = caches["images"].get(key)
     if png is None:
         png = render(data)
-        cache.set(key, png, CACHE_SECONDS)
+        caches["images"].set(key, png, CACHE_SECONDS)
     response = HttpResponse(png, content_type="image/png")
     response["Cache-Control"] = "public, max-age=300"
     return response

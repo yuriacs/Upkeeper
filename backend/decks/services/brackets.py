@@ -138,7 +138,7 @@ def ensure_bracket(deck) -> None:
     """
     if deck.bracket is not None or not settings.BRACKETS_ENABLED:
         return
-    from django.core.cache import cache
+    from django.core.cache import caches
 
-    if cache.add(f"bracket-try:{deck._meta.label_lower}:{deck.pk}", 1, 1800):
+    if caches["limits"].add(f"bracket-try:{deck._meta.label_lower}:{deck.pk}", 1, 1800):
         refresh_bracket(deck)

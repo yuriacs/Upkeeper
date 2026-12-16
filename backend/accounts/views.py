@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.models import update_last_login
 from django.conf import settings
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -122,7 +122,8 @@ def login(request):
     username = match.username if match else login_value
     # Senhas erradas demais nesta conta (de qualquer IP): login dela bloqueado por um tempo
     key = _failures_key(username)
-    if cache.get(key, 0) >= settings.LOGIN_MAX_FAILURES:
+    limits = caches["limits"]
+    if limits.get(key, 0) >= settings.LOGIN_MAX_FAILURES:
         return Response(
             {"detail": _("Too many wrong passwords for this account. Try again in a few minutes.")},
             status=status.HTTP_429_TOO_MANY_REQUESTS,
@@ -133,11 +134,11 @@ def login(request):
         return Response({"detail": _("This account has been suspended.")}, status=status.HTTP_403_FORBIDDEN)
     if user is None:
         try:
-            cache.incr(key)
+            limits.incr(key)
         except ValueError:
-            cache.set(key, 1, settings.LOGIN_LOCK_MINUTES * 60)
+            limits.set(key, 1, settings.LOGIN_LOCK_MINUTES * 60)
         return Response({"detail": _("Wrong username or password.")}, status=status.HTTP_400_BAD_REQUEST)
-    cache.delete(key)
+    limits.delete(key)
     profile = profile_of(user)
     upgrade = data.get("upgrade")
     if upgrade and profile.auth_scheme == PrivateProfile.Scheme.LEGACY and data.get("password"):
@@ -505,7 +506,7 @@ def password_forgot(request):
         .filter(email_digest=privacy.email_digest(email), user__is_active=True)
         .first()
     )
-    if profile and cache.add(f"reset-sent:{profile.user_id}", 1, 120):
+    if profile and caches["limits"].add(f"reset-sent:{profile.user_id}", 1, 120):
         send_reset(profile.user, email)
     return Response({"sent": True})
 
@@ -549,7 +550,7 @@ def password_reset(request):
         profile = PrivateProfile.objects.select_for_update().get(user=user)
         save_vault(profile, data["vault"], salt=data["salt"], scheme=PrivateProfile.Scheme.DERIVED)
         Token.objects.filter(user=user).delete()
-    cache.delete(_failures_key(user.username))
+    caches["limits"].delete(_failures_key(user.username))
     return Response({"username": user.username})
 
 
@@ -724,7 +725,6 @@ def user_search(request):
     GET ?q=: até 8 contas cujo nome de usuário começa com q (mínimo 2 letras), para escolher o
     amigo do presente. Só nome e foto, que já são públicos no perfil.
     """
-    from django.core.cache import cache
     from django.db.models.functions import Length
 
     from .avatar import url_for
@@ -734,8 +734,9 @@ def user_search(request):
     if len(q) < 2:
         return Response({"results": []})
     key = f"user-search:{request.user.pk}"  # 60 buscas por minuto por conta (uma por letra digitada)
-    cache.add(key, 0, 60)
-    if cache.incr(key) > 60:
+    limits = caches["limits"]
+    limits.add(key, 0, 60)
+    if limits.incr(key) > 60:
         return Response({"detail": "too_many", "code": "too_many"}, status=status.HTTP_429_TOO_MANY_REQUESTS)
     users = list(
         User.objects.filter(username__istartswith=q, is_active=True)

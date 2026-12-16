@@ -299,6 +299,15 @@ class TableStateTests(TestCase):
         t.load_deck(1, {"kind": "precon", "ref": "x", "name": "X"}, rows)
         return t
 
+    def test_huge_deck_is_refused_and_the_old_one_stays(self):
+        t = self.table_with_deck()
+        before = len(t.data["seats"]["1"]["cards"])
+        rows = [{"name": "Forest", "image": "", "quantity": 30_000, "is_commander": False}]
+        with self.assertRaises(state.ActionError) as ctx:
+            t.load_deck(1, {"kind": "user", "ref": "1", "name": "Y"}, rows)
+        self.assertEqual(ctx.exception.code, "deck_too_big")
+        self.assertEqual(len(t.data["seats"]["1"]["cards"]), before)
+
     def test_idle_clock(self):
         t = state.Table(state.new_table("ROOM1"))
         start = t.data["changed_at"]

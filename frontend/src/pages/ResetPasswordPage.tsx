@@ -38,9 +38,10 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null)
   const [newCode, setNewCode] = useState<string | null>(null)
 
-  const done = () =>
+  const done = () => {
     navigate('/', { replace: true })
     openAuth('login', { notice: t('Password changed. Sign in with the new one.') })
+  }
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()

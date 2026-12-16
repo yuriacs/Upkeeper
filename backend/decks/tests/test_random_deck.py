@@ -42,6 +42,12 @@ class RandomDeckTests(TestCase):
             for _ in range(5):
                 self.assertNotEqual(self.get(tutors=1).json()["deck"]["slug"], "gw")
 
+    def test_requests_are_limited(self):
+        from config.throttles import RandomDeckThrottle
+
+        with mock.patch.object(RandomDeckThrottle, "THROTTLE_RATES", {"random_deck": "2/min"}):
+            self.assertEqual([self.get().status_code for _ in range(3)], [200, 200, 429])
+
     def test_bad_params_are_ignored(self):
         self.assertEqual(self.get(bracket="x", price="-3", tutors="999", colors="zz").status_code, 200)
 
