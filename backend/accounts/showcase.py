@@ -49,14 +49,9 @@ def build(user, rows, decks, earned: set[str]) -> dict:
     deck = next((d for d in decks if d.pk == chosen.deck_id), None)
     return {
         "commander": tiles.get(chosen.commander) or played,
-        "deck": public_deck(UserDeckSummarySerializer(deck).data) if deck else None,
+        "deck": UserDeckSummarySerializer(deck).data if deck else None,
         "achievements": [k for k in chosen.achievements if k in earned][:MAX_ACHIEVEMENTS],
     }
-
-
-def public_deck(data: dict) -> dict:
-    """Resumo do deck para os outros: sem a pasta e as etiquetas (organização do Meu pool, só do dono)."""
-    return {k: v for k, v in data.items() if k not in ("folder", "tags")}
 
 
 def _decks(user):

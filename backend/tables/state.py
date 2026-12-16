@@ -4634,6 +4634,11 @@ class Table:
             "started": self.started,
         }
 
+    def restricted(self) -> bool:
+        """Só amigos veem a mesa: aberta assim, ou de um torneio "só amigos"."""
+        tour = self.data.get("tournament") or {}
+        return bool(tour.get("friends_only")) or (self.options()["friends_only"] and self.data.get("host") is not None)
+
     def access(self, user_id: int, friends: set[int]) -> tuple[bool, bool]:
         """
         Mesa "só amigos", para quem ainda não está nela: (pode sentar, pode assistir). Sentar: só
@@ -4643,7 +4648,11 @@ class Table:
         """
         tour = self.data.get("tournament")
         if tour and self.seat_of(user_id) is None:
-            return user_id in tour["players"], True  # mesa de torneio: só senta quem está na partida
+            # Mesa de torneio: só senta quem está na partida. Torneio "só amigos": assiste amigo de
+            # quem organiza ou de quem está sentado
+            play = user_id in tour["players"]
+            known = {tour.get("organizer"), *(int(uid) for uid in self.data["seats"])}
+            return play, play or not tour.get("friends_only") or user_id == tour.get("organizer") or bool(known & friends)
         host = self.data.get("host")
         if self.seat_of(user_id) is not None or not self.options()["friends_only"] or host in (None, user_id):
             return True, True

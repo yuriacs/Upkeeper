@@ -21,6 +21,7 @@ from itertools import combinations
 from math import gcd
 
 from django.db import transaction
+from django.utils.crypto import salted_hmac
 from django.utils import timezone
 
 from . import sealed
@@ -137,13 +138,17 @@ def join(t: Tournament, user, friends: set[int], fetch=None) -> Entry:
     if t.format == Tournament.PRERELEASE:
         if entry_of(t, user.id):
             raise TournamentError("already_in")
-        # Os pacotes são sorteados antes da transação: a busca no Scryfall pode levar uns segundos
+        # Os pacotes são sorteados antes da transação: a busca no Scryfall pode levar uns segundos.
+        # O sorteio sai do torneio e da conta: sair e entrar de novo dá o mesmo kit, não outro
+        seed = salted_hmac("sealed-kit", f"{t.pk}:{user.pk}").hexdigest()
         try:
-            kit = sealed.new_kit(t.sealed, **({"fetch": fetch} if fetch else {}))
+            kit = sealed.new_kit(t.sealed, rng=random.Random(seed), **({"fetch": fetch} if fetch else {}))
         except sealed.SealedError as err:
             raise TournamentError(err.code) from err
     with transaction.atomic():
-        Tournament.objects.select_for_update().filter(pk=t.pk).first()
+        now = Tournament.objects.select_for_update().filter(pk=t.pk).first()
+        if now is None or now.status != Tournament.OPEN:
+            raise TournamentError("not_open")  # começou enquanto os pacotes eram sorteados
         if entry_of(t, user.id):
             raise TournamentError("already_in")
         if t.entries.count() >= MAX_ENTRIES:

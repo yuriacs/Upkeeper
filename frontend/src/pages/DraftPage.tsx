@@ -86,7 +86,7 @@ export default function DraftPage() {
   const { view, error, closed, send } = useDraftSocket(upper)
   useTitle(view ? `${view.cube.name} · ${t('Cube draft')}` : t('Cube draft'))
 
-  if (closed !== null && !view)
+  if (closed !== null && (!view || closed === 4429))
     return (
       <section className="mx-auto max-w-md space-y-3 text-center">
         <p className="text-red-300">{closed === 4404 ? t('Draft not found. It may have been deleted.') : t('Could not open the draft.')}</p>

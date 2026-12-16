@@ -81,6 +81,22 @@ class PrereleaseTests(TestCase):
         self.assertIn(promo["rarity"], ("rare", "mythic"))
         self.assertEqual(set(kit["basics"]), set(sealed.BASICS))
 
+    def test_leaving_and_joining_again_gives_the_same_kit(self):
+        def kit(user):
+            return SealedPool.objects.get(entry=services.join(self.t, user, set())).kit
+
+        first, other = kit(self.users[1]), kit(self.users[2])
+        self.assertNotEqual(first, other)
+        services.leave(self.t, services.entry_of(self.t, self.users[1].id))
+        self.t = Tournament.objects.get(pk=self.t.pk)
+        self.assertEqual(kit(self.users[1]), first)
+
+    def test_cannot_join_if_it_started_meanwhile(self):
+        Tournament.objects.filter(pk=self.t.pk).update(status=Tournament.RUNNING)  # self.t ainda diz "aberto"
+        with self.assertRaises(services.TournamentError) as err:
+            services.join(self.t, self.users[1], set())
+        self.assertEqual(err.exception.code, "not_open")
+
     def test_draft_booster_packs_before_play_boosters(self):
         pool = sealed.set_pool("tst", fake_fetch)
         pack = sealed.build_pack(pool, "draft", random.Random(3))

@@ -295,6 +295,9 @@ def tournament_setup(code: str) -> dict | None:
         "teams": [e.user_ids() for e in entries] if t.team_size == 2 else None,
         # Pré-release: cada um joga com o deck do próprio kit (tournaments/sealed.py)
         "sealed": t.format == Tournament.PRERELEASE,
+        # Torneio "só amigos": a mesa também só aparece para amigos (Table.access)
+        "friends_only": t.friends_only,
+        "organizer": t.organizer_id,
     }
     return setup
 

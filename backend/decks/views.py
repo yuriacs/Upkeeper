@@ -38,6 +38,7 @@ ARTS_SINCE = datetime.date(2020, 1, 1)
 
 
 @api_view(["GET"])
+@throttle_classes([])  # o host de deploy consulta sem parar
 def health(request):
     """Usado pelo frontend (e pelo host de deploy) para saber se a API está de pé."""
     # table_version: versão do protocolo da mesa virtual (ajuda a conferir se o deploy subiu).
@@ -264,7 +265,10 @@ def draw_result(request, code):
     if winner is not None and winner not in {e.position for e in obj.entries.all()}:
         return Response({"winner": [_("Invalid player.")]}, status=status.HTTP_400_BAD_REQUEST)
     obj.winner_position = winner
-    obj.result_at = timezone.now() if winner is not None else None
+    if winner is not None and obj.result_at is None:
+        # A data é a da primeira marcação e fica mesmo desfazendo: corrigir (ou remarcar) um sorteio
+        # antigo não leva a vitória para o mês atual. Sem vencedor, o sorteio não conta em nada
+        obj.result_at = timezone.now()
     obj.save(update_fields=["winner_position", "result_at"])
     stats.touch("draws", stats.refs_of("draws", [obj.pk]))
     return Response(DrawSerializer(obj, context={"request": request}).data)

@@ -1,12 +1,13 @@
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
 from accounts import discord_posts
 from accounts.friends import friend_ids
+from config.throttles import TournamentThrottle
 
 from . import services
 from .models import Entry, Match, SealedPool, Tournament
@@ -41,6 +42,7 @@ def _summary(t: Tournament, uid: int | None, joined: set[int]) -> dict:
 
 @api_view(["GET", "POST"])
 @permission_classes([AllowAny])
+@throttle_classes([TournamentThrottle])
 def tournaments(request):
     """
     GET: torneios com inscrição aberta e em andamento, e os últimos encerrados. Os "só amigos"
@@ -200,7 +202,17 @@ def tournament_detail(request, pk: int):
             return _error("not_organizer", status.HTTP_403_FORBIDDEN)
         t.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+    if not _can_see(request, t):
+        return _error("friends_only", status.HTTP_403_FORBIDDEN)
     return Response(_detail(t, request))
+
+
+def _can_see(request, t: Tournament) -> bool:
+    """Torneio "só amigos": quem organiza, os amigos dele, quem está inscrito e o admin (como na lista)."""
+    if not t.friends_only or _manages(request, t):
+        return True
+    uid = _uid(request)
+    return uid is not None and (services.entry_of(t, uid) is not None or t.organizer_id in friend_ids(uid))
 
 
 def _manages(request, t: Tournament) -> bool:
@@ -220,6 +232,7 @@ def _act(request, t: Tournament, action) -> Response:
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@throttle_classes([TournamentThrottle])
 def join(request, pk: int):
     t = get_object_or_404(Tournament, pk=pk)
     return _act(request, t, lambda: services.join(t, request.user, friend_ids(request.user.id)))
@@ -227,6 +240,7 @@ def join(request, pk: int):
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
+@throttle_classes([TournamentThrottle])
 def leave(request, pk: int):
     t = get_object_or_404(Tournament, pk=pk)
     entry = services.entry_of(t, request.user.id)

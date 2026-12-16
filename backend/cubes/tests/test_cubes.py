@@ -300,6 +300,16 @@ class SocketTests(TransactionTestCase):
             msg = await ws.receive_json_from()
         return msg
 
+    async def test_flood_is_dropped_and_then_disconnected(self):
+        (ana, _), _ = await sync_to_async(self.make)()
+        a = await self.open(ana)
+        await self.latest(a)
+        with mock.patch.multiple(draft_consumers, RATE=0.0, KICK_AFTER=5):
+            for _ in range(40):
+                await a.send_json_to({"type": "nada"})
+            self.assertEqual(await a.receive_json_from(), {"type": "error", "code": "too_fast"})
+            self.assertEqual(await a.receive_json_from(), {"type": "bye", "code": 4429})
+
     async def test_draft_over_socket(self):
         (ana, ana_id), (beto, beto_id) = await sync_to_async(self.make)()
         a = await self.open(ana)

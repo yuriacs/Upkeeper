@@ -204,7 +204,7 @@ def build_profile(user) -> dict:
         # Meses em que foi campeão da temporada (decks/services/seasons.py)
         "seasons": seasons.titles(user),
         "commanders": commanders,
-        "decks": [showcase.public_deck(d) for d in UserDeckSummarySerializer(decks[:24], many=True).data],
+        "decks": UserDeckSummarySerializer(decks[:24], many=True).data,
         "achievements": achievements,
         # Topo do perfil: o que a pessoa escolheu destacar (accounts/showcase.py)
         "showcase": showcase.build(user, rows, list(decks), {a["key"] for a in achievements if a["earned"]}),

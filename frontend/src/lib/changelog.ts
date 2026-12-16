@@ -18,6 +18,21 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'privacy',
+        en: 'Folders and tags of your decks are now visible only to you, and a friends-only tournament (and its tables) can only be opened by the organizer’s friends and the players.',
+        pt: 'As pastas e etiquetas dos seus decks agora só aparecem para você, e um torneio “só amigos” (e as mesas dele) só abre para os amigos de quem organiza e para quem joga.',
+      },
+      {
+        tag: 'privacy',
+        en: 'Replays: while a game without a winner can still be restored, you only see your own hand.',
+        pt: 'Rever partida: enquanto uma partida sem vencedor ainda pode ser restaurada, você só vê a sua própria mão.',
+      },
+      {
+        tag: 'fix',
+        en: 'Pre-release: leaving and signing up again now gives you the same kit. Deals: marking the winner again no longer changes the date of the result.',
+        pt: 'Pré-release: sair e se inscrever de novo agora dá o mesmo kit. Sorteios: marcar o vencedor de novo não muda mais a data do resultado.',
+      },
+      {
         tag: 'fix',
         en: '“Forgot your password?” works again: the page in the email link no longer opens the sign-in window on top of the new password fields.',
         pt: '“Esqueceu a senha?” voltou a funcionar: a página do link do e-mail não abre mais a janela de entrar por cima dos campos da senha nova.',

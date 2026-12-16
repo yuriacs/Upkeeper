@@ -293,6 +293,7 @@ Segurança em produção (variáveis no Render):
 
 - `ADMIN_PATH`: caminho do admin do Django (padrão `admin/`); use um que ninguém adivinhe.
 - `TRUSTED_PROXIES`: quantos proxies escrevem no `X-Forwarded-For` (para os limites por IP não aceitarem IP inventado). Logado como admin, abra `/api/admin/request-info/` e veja em que posição, contando do fim, aparece o seu IP.
+- `THROTTLE_GENERAL` / `THROTTLE_GENERAL_IP`: limite geral de requisições por conta e, sem login, por IP (padrão `300/min` e `600/min`; vazio desliga). Os limites de cada área estão em `backend/.env.example`.
 - `LOGIN_MAX_FAILURES` / `LOGIN_LOCK_MINUTES`: senhas erradas seguidas numa conta antes de bloquear o login dela (padrão 10 em 15 min).
 - `EMAIL_PEPPER` (**obrigatória**): chave da impressão digital dos e-mails. Gere com `python -c "import secrets; print(secrets.token_urlsafe(48))"` e **nunca troque** depois que houver contas. Sem ela o deploy falha de propósito (o Render mantém a versão anterior no ar).
 - Recuperação de senha por e-mail (Resend): `RESEND_API_KEY` (chave de API do Resend) e `DEFAULT_FROM_EMAIL` (ex.: `Upkeeper <nao-responda@upkeeper.online>`). Sem a chave, o link "Esqueceu a senha?" não aparece. Passo a passo abaixo.

@@ -324,6 +324,26 @@ class RestoreTests(TestCase):
 
         return state.Table(TableGame.objects.get(code=code).data)
 
+    def test_only_my_hand_is_open_while_it_can_be_restored(self):
+        pk = self.close()
+        token, _ = Token.objects.get_or_create(user=self.ana)
+        mine = self.client.get(f"/api/tables/replays/{pk}/", HTTP_AUTHORIZATION=f"Token {token.key}").json()
+        GameReplay.objects.filter(pk=pk).update(share="chave")
+        public = self.client.get("/api/tables/replays/shared/chave/").json()
+
+        def hands(replay, seat):
+            boards = [b for t in replay["turns"] for b in t["boards"] + [b for e in t["events"] for b in e.get("b", [])]]
+            return [b["hd"] for b in boards if b["seat"] == seat and b.get("hd")]
+
+        self.assertTrue(hands(mine, 1))
+        self.assertEqual((hands(mine, 2), hands(public, 1), hands(public, 2)), ([], [], []))
+        # Nem pelo dicionário de nomes: as cartas da mão do beto não aparecem em lugar nenhum
+        full = views._replay_data(GameReplay.objects.get(pk=pk))
+        secret = {full["cards"][cid]["name"] for h in hands(full, 2) for cid in h}
+        self.assertTrue(secret)
+        self.assertFalse(secret & {c["name"] for c in mine["cards"].values()})
+        self.assertFalse(secret & {c["name"] for c in public["cards"].values()})
+
     def test_snapshot_comes_back_exactly(self):
         before = json_copy(self.t.data["seats"])
         pk = self.close()

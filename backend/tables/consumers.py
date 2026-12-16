@@ -1030,7 +1030,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             if fresh:
                 tour["players"], tour["teams"] = fresh["tournament"]["players"], fresh["tournament"]["teams"]
         # Só amigos: sentar só amigo de quem abriu; assistir, amigo de qualquer jogador sentado
-        friends = await database_sync_to_async(friend_ids)(user.id) if table.options()["friends_only"] and not seated else set()
+        friends = await database_sync_to_async(friend_ids)(user.id) if table.restricted() and not seated else set()
         can_play, can_follow = table.access(user.id, friends)
         can_follow = can_follow or staff
         watchable = (table.options()["allow_watch"] and can_follow) or staff

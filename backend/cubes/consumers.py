@@ -21,6 +21,10 @@ from .models import CODE_LENGTH, Draft, DraftSeat
 log = logging.getLogger(__name__)
 SAVE_DELAY = 1.5
 AUTH_TIMEOUT = 15
+# Contra abuso, como na mesa (tables/consumers.py): ritmo de mensagens (RATE por segundo, acumulando
+# até BURST), quantas recusadas seguidas desconectam e o tamanho máximo de uma
+RATE, BURST, KICK_AFTER = 10.0, 30.0, 200
+MAX_MESSAGE = 64 * 1024
 _saving: dict[str, asyncio.Task] = {}
 _loading: dict[str, asyncio.Lock] = {}
 
@@ -72,6 +76,7 @@ async def get_draft(code: str) -> engine.DraftState | None:
 class DraftConsumer(AsyncJsonWebsocketConsumer):
     user = None
     state: engine.DraftState | None = None
+    tokens, refilled, refused = BURST, 0.0, 0
 
     async def connect(self):
         self.code = self.scope["url_route"]["kwargs"]["code"].upper()
@@ -99,6 +104,30 @@ class DraftConsumer(AsyncJsonWebsocketConsumer):
             else:
                 await self.broadcast()
 
+    async def receive(self, text_data=None, bytes_data=None, **kwargs):
+        if bytes_data is not None or text_data is None or len(text_data) > MAX_MESSAGE:
+            await self.bye(4413)
+            return
+        await super().receive(text_data=text_data, **kwargs)
+
+    async def _allow(self) -> bool:
+        """Balde de fichas: True se a mensagem cabe no ritmo. Avisa uma vez por sequência recusada."""
+        now = asyncio.get_running_loop().time()
+        self.tokens = min(BURST, self.tokens + (now - self.refilled) * RATE)
+        self.refilled = now
+        if self.tokens >= 1:
+            self.tokens -= 1
+            if self.tokens >= BURST / 2:
+                self.refused = 0
+            return True
+        self.refused += 1
+        if self.refused == 1:
+            await self.send_json({"type": "error", "code": "too_fast"})
+        elif self.refused >= KICK_AFTER:
+            log.warning("draft %s: %s desconectado (mensagens demais)", self.code, self.user.username)
+            await self.bye(4429)
+        return False
+
     async def receive_json(self, content, **kwargs):
         kind = content.get("type") if isinstance(content, dict) else None
         if self.user is None:
@@ -106,6 +135,8 @@ class DraftConsumer(AsyncJsonWebsocketConsumer):
                 await self.authenticate(content["token"])
             else:
                 await self.bye(4401)
+            return
+        if not await self._allow():
             return
         s, uid = self.state, self.user.id
         try:

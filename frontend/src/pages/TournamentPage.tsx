@@ -56,6 +56,21 @@ export default function TournamentPage() {
   })
 
   if (query.isPending) return <p className="text-center text-parchment/60">{t('Loading the tournament…')}</p>
+  if (query.error instanceof ApiError && query.error.status === 403)
+    return (
+      <section className="mx-auto max-w-md space-y-3 text-center">
+        <p className="text-parchment/70">{t('Only friends of the organizer can see this tournament.')}</p>
+        {user ? (
+          <Link to="/tournaments" className="text-gold underline">
+            {t('Tournaments')}
+          </Link>
+        ) : (
+          <button onClick={() => openAuth('login')} className="text-gold underline">
+            {t('Sign in')}
+          </button>
+        )}
+      </section>
+    )
   if (query.isError || !tr) return <LoadError error={query.error} onRetry={() => query.refetch()} retrying={query.isFetching} />
 
   const byId = new Map(tr.entries.map((e) => [e.id, e]))

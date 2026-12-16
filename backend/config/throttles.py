@@ -1,5 +1,7 @@
 """
-Limites de requisição para os pontos que custam caro ou podem ser abusados.
+Limites de requisição: um geral e folgado para todos os endpoints (GeneralThrottle, o padrão em
+settings.REST_FRAMEWORK) e os próprios dos pontos que custam caro ou podem ser abusados. As imagens
+e os sons são views do Django, fora do DRF, e não contam.
 
 Com login, o limite é por usuário; sem login, por IP. As taxas ficam em
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] (configuráveis por variável de ambiente).
@@ -34,13 +36,18 @@ def client_ip(request) -> str:
 class ScopeThrottle(SimpleRateThrottle):
     cache = caches["limits"]  # à parte das páginas guardadas (settings.CACHES)
     scope: str = ""
-    # Só conta estes métodos (None = todos). Leituras (GET) não gastam o limite de escrita.
+    # Só conta estes métodos (None = todos). Leituras (GET) não gastam o limite de escrita: valem o geral.
     methods: tuple[str, ...] | None = ("POST", "PUT", "PATCH", "DELETE")
+    general: "GeneralThrottle | None" = None
 
     def allow_request(self, request, view):
         if self.methods is not None and request.method not in self.methods:
-            return True
+            self.general = GeneralThrottle()
+            return self.general.allow_request(request, view)
         return super().allow_request(request, view)
+
+    def wait(self):
+        return self.general.wait() if self.general else super().wait()
 
     def get_cache_key(self, request, view):
         if request.user and request.user.is_authenticated:
@@ -48,6 +55,21 @@ class ScopeThrottle(SimpleRateThrottle):
         else:
             ident = client_ip(request)
         return self.cache_format % {"scope": self.scope, "ident": ident}
+
+
+class GeneralThrottle(ScopeThrottle):
+    """Todo endpoint sem limite próprio. Ninguém usando o site chega perto: segura robôs e laços."""
+
+    cache = caches["traffic"]
+    scope = "general"
+    methods = None
+
+    def allow_request(self, request, view):
+        if not (request.user and request.user.is_authenticated):
+            self.scope = "general_ip"
+            self.rate = self.get_rate()
+            self.num_requests, self.duration = self.parse_rate(self.rate)
+        return super().allow_request(request, view)
 
 
 class AuthThrottle(ScopeThrottle):
@@ -91,6 +113,19 @@ class DrawThrottle(ScopeThrottle):
 class RandomDeckThrottle(ScopeThrottle):
     scope = "random_deck"
     methods = None  # é um GET, mas pode consultar o Spellbook para cada deck sorteado
+
+
+class CubeThrottle(ScopeThrottle):
+    scope = "cube"
+    methods = ("POST", "PATCH")  # apagar não conta
+
+
+class TournamentThrottle(ScopeThrottle):
+    scope = "tournament"
+
+
+class WebhookThrottle(ScopeThrottle):
+    scope = "webhook"  # recusado, o Mercado Pago manda o aviso de novo depois
 
 
 class FriendThrottle(ScopeThrottle):

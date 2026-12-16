@@ -20,7 +20,7 @@ class UserDeckSummarySerializer(serializers.ModelSerializer):
         model = UserDeck
         fields = [
             "slug", "name", "edition", "release_date", "color_identity", "face_commander", "is_active",
-            "kind", "owner", "bracket", "power", "price_usd", "price_eur", "folder", "tags", "created_at",
+            "kind", "owner", "bracket", "power", "price_usd", "price_eur", "created_at",
         ]
 
     def get_slug(self, deck):
@@ -37,6 +37,13 @@ class UserDeckSummarySerializer(serializers.ModelSerializer):
 
     def get_kind(self, deck):
         return "user"
+
+
+class MyDeckSerializer(UserDeckSummarySerializer):
+    """Com a pasta e as etiquetas: a organização do Meu pool, só para o dono."""
+
+    class Meta(UserDeckSummarySerializer.Meta):
+        fields = UserDeckSummarySerializer.Meta.fields + ["folder", "tags"]
 
 
 class UserDeckDetailSerializer(UserDeckSummarySerializer):

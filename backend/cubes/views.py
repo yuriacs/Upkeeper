@@ -9,10 +9,11 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from config.throttles import CubeThrottle
 from pools.services.decklist import DecklistError
 
 from . import draft as engine
@@ -65,6 +66,7 @@ def _deck_error(exc: DecklistError):
 
 @api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
+@throttle_classes([CubeThrottle])
 def cubes(request):
     """Meus cubos (GET) ou um cubo novo (POST {"name", "kind", "text" | "cubecobra"})."""
     mine = Cube.objects.filter(owner=request.user)
@@ -89,6 +91,7 @@ def cubes(request):
 
 @api_view(["GET", "PATCH", "DELETE"])
 @permission_classes([IsAuthenticated])
+@throttle_classes([CubeThrottle])
 def cube(request, pk):
     """Um cubo meu, com as cartas (GET); renomear, trocar o formato ou a lista (PATCH); apagar."""
     cube = get_object_or_404(Cube, pk=pk, owner=request.user)

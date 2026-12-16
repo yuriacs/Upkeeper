@@ -1,6 +1,9 @@
+from datetime import timedelta
+
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import TestCase
+from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
 from decks.models import Deck, Draw, DrawEntry, Edition, RankingRow
@@ -50,6 +53,12 @@ class ResultTests(TestCase):
         self.assertEqual(res.status_code, 200, res.json())
         self.assertEqual(res.json()["winner_position"], 1)
         self.assertTrue(res.json()["result_at"])
+        # Corrigir, ou desfazer e marcar de novo: a data continua a da primeira vez
+        old = timezone.now() - timedelta(days=60)
+        Draw.objects.filter(code=data["code"]).update(result_at=old)
+        for winner in (0, None, 1):
+            self.post(url, {"winner": winner}, HTTP_X_DRAW_TOKEN=data["manage_token"])
+            self.assertEqual(Draw.objects.get(code=data["code"]).result_at, old)
         # Posição que não existe
         self.assertEqual(self.post(url, {"winner": 7}, HTTP_X_DRAW_TOKEN=data["manage_token"]).status_code, 400)
         # Desfazer

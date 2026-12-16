@@ -55,6 +55,7 @@ export const tournament: Record<string, string> = {
   'Give the tournament a name.': 'Dê um nome ao torneio.',
   'You already organize 3 tournaments that haven’t finished.': 'Você já organiza 3 torneios que ainda não terminaram.',
   'Sign-up for this tournament is closed.': 'As inscrições deste torneio estão fechadas.',
+  'Only friends of the organizer can see this tournament.': 'Só amigos de quem organiza podem ver este torneio.',
   'Only friends of the organizer can sign up.': 'Só amigos de quem organiza podem se inscrever.',
   'You are already signed up.': 'Você já está inscrito.',
   'The tournament is full.': 'O torneio está cheio.',

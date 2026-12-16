@@ -166,7 +166,12 @@ REST_FRAMEWORK = {
     # Sem autenticação por sessão: o frontend fica em outro domínio e não precisa de cookies/CSRF.
     "DEFAULT_AUTHENTICATION_CLASSES": ["accounts.auth.CachedTokenAuthentication"],  # token com cache curto (accounts/auth.py)
     # Limites por usuário logado (ou por IP, sem login). Ver config/throttles.py
+    "DEFAULT_THROTTLE_CLASSES": ["config.throttles.GeneralThrottle"],
     "DEFAULT_THROTTLE_RATES": {
+        # Limite geral, para todos os endpoints; vazio desliga. Por conta, ou por IP sem login (mais
+        # folgado: várias pessoas podem dividir o mesmo IP). Confira TRUSTED_PROXIES antes de apertar
+        "general": env("THROTTLE_GENERAL", default="300/min") or None,
+        "general_ip": env("THROTTLE_GENERAL_IP", default="600/min") or None,
         "auth": env("THROTTLE_AUTH", default="20/min"),
         "deck_import": env("THROTTLE_DECK_IMPORT", default="30/hour"),  # cada importação consulta o Scryfall
         "collection_import": env("THROTTLE_COLLECTION_IMPORT", default="300/hour"),  # lotes da coleção (400 linhas cada)
@@ -182,6 +187,9 @@ REST_FRAMEWORK = {
         "avatar": env("THROTTLE_AVATAR", default="20/hour"),
         "report": env("THROTTLE_REPORT", default="20/day"),
         "friends": env("THROTTLE_FRIENDS", default="60/hour"),
+        "cube": env("THROTTLE_CUBE", default="60/hour"),  # criar e editar cubo (consulta o CubeCobra e o Scryfall)
+        "tournament": env("THROTTLE_TOURNAMENT", default="60/hour"),  # criar torneio, entrar e sair
+        "webhook": env("THROTTLE_WEBHOOK", default="120/min"),  # avisos do Mercado Pago, por IP
     },
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"]
@@ -233,6 +241,7 @@ INSTAGRAM_GRAPH_URL = env("INSTAGRAM_GRAPH_URL", default="https://graph.facebook
 if TESTING:
     # Nos testes, os limites não podem interferir (os de limite têm teste próprio)
     REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {k: "10000/min" for k in REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]}
+    REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] |= {"general": None, "general_ip": None}
 
 # Cache na memória do processo. Cada assunto tem o seu espaço: num só (300 itens no padrão do Django),
 # páginas e imagens empurravam para fora o bloqueio de senha errada e os limites de requisição.
@@ -241,6 +250,8 @@ CACHES = {
     "default": {"BACKEND": _LOCMEM, "LOCATION": "default", "OPTIONS": {"MAX_ENTRIES": 300}},
     # Limites de requisição, senhas erradas e "no máximo uma vez a cada X": itens pequenos
     "limits": {"BACKEND": _LOCMEM, "LOCATION": "limits", "OPTIONS": {"MAX_ENTRIES": 20_000}},
+    # Limite geral: um item por visitante, à parte para não empurrar os de cima para fora
+    "traffic": {"BACKEND": _LOCMEM, "LOCATION": "traffic", "OPTIONS": {"MAX_ENTRIES": 5_000}},
     # Prévias de link em PNG: itens grandes (centenas de KB), então poucos
     "images": {"BACKEND": _LOCMEM, "LOCATION": "images", "OPTIONS": {"MAX_ENTRIES": 40}},
 }

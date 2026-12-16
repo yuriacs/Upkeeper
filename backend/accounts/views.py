@@ -18,6 +18,7 @@ from config.throttles import (
     ExportThrottle,
     FriendThrottle,
     ReportThrottle,
+    WebhookThrottle,
 )
 
 from decks.serializers import MyDrawSerializer
@@ -797,6 +798,7 @@ def me_pix_status(request, pk):
 @api_view(["POST"])
 @permission_classes([AllowAny])
 @authentication_classes([])
+@throttle_classes([WebhookThrottle])
 def mercadopago_webhook(request):
     """
     Aviso do Mercado Pago (pagamento criado ou atualizado). Só leva o id: o pagamento é conferido

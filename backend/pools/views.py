@@ -10,7 +10,7 @@ from config.throttles import CardArtThrottle, DeckEstimateThrottle, DeckImportTh
 from decks.models import Deck
 
 from .models import OwnedPrecon, UserDeck, UserDeckCard
-from .serializers import SlugListSerializer, UserDeckDetailSerializer, UserDeckSummarySerializer, UserDeckWriteSerializer
+from .serializers import MyDeckSerializer, SlugListSerializer, UserDeckDetailSerializer, UserDeckWriteSerializer
 from .services.decklist import DecklistError
 from decks.services.analysis import refresh_power
 from decks.services.brackets import ensure_bracket, refresh_bracket
@@ -97,7 +97,7 @@ def my_decks(request):
     if request.method == "POST":
         return _save(request)
     decks = UserDeck.objects.filter(owner=request.user).select_related("owner", "face_commander")
-    return Response(UserDeckSummarySerializer(decks, many=True).data)
+    return Response(MyDeckSerializer(decks, many=True).data)
 
 
 @api_view(["POST"])

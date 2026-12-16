@@ -56,7 +56,7 @@ def open_tables(request):
         """Mesa "só amigos": aparece para quem pode sentar ou assistir (amigo de alguém sentado)."""
         if table.practice:
             return table.seat_of(uid) is not None if uid else False  # treino: só para quem treina
-        if not table.options()["friends_only"] or table.data.get("host") is None:
+        if not table.restricted():
             return True
         if uid is None:
             return False
@@ -92,6 +92,26 @@ def _replay_data(row) -> dict:
     import zlib
 
     return json.loads(zlib.decompress(bytes(row.data)))
+
+
+def _hide_hands(data: dict, you: int | None) -> None:
+    """
+    Partida sem vencedor ainda pode ser restaurada e continuar: só a própria mão (lugar `you`) fica
+    aberta. As cartas que só apareciam na mão dos outros saem também do dicionário de nomes.
+    """
+    if data.get("winner") is not None:
+        return
+    hidden, shown = set(), set()
+    for turn in data["turns"]:
+        for board in [*turn["boards"], *(b for e in turn["events"] for b in e.get("b") or ())]:
+            if board["seat"] != you:
+                hidden.update(board.pop("hd", ()))
+            for zone in ("gy", "ex", "hd"):
+                shown.update(board.get(zone) or ())
+            shown.update(c.get("id") for c in board["field"])
+            shown.update(cid for pile in board.get("pl") or () for cid in pile["cards"])
+    for cid in hidden - shown:
+        (data.get("cards") or {}).pop(cid, None)
 
 
 @api_view(["GET"])
@@ -139,6 +159,7 @@ def replay_detail(request, pk: int):
         for board in turn["boards"]:
             board.pop("user", None)
     data.pop("code", None)
+    _hide_hands(data, you)
     return Response({
         "id": row.pk, "finished_at": row.finished_at.isoformat(), "you": you, **data,
         "restorable": data.get("winner") is None and bool(data["turns"]),
@@ -283,6 +304,7 @@ def shared_replay(request, key: str):
         return Response({"detail": "not_found"}, status=404)
     _count_view(request, row)
     data = _public_names(row, _replay_data(row))
+    _hide_hands(data, None)
     return Response({
         "id": row.pk, "finished_at": row.finished_at.isoformat(), "you": None, **data,
         "restorable": False, "table": None, "shared": True, "views": row.views,
