@@ -497,7 +497,7 @@ export default function PrivacyPage() {
   return (
     <article className="mx-auto max-w-2xl space-y-8">
       <header className="space-y-2">
-        <h1 className="font-display text-3xl text-parchment">{t('Privacy policy')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment">{t('Privacy policy')}</h1>
         <p className="text-sm text-parchment/50">
           {t('Updated on {date}.', { date: formatIsoDate(PRIVACY_UPDATED_AT, locale) })}
         </p>

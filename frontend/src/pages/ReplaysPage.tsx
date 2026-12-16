@@ -27,7 +27,7 @@ export default function ReplaysPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="space-y-1">
-        <h1 className="font-display text-3xl text-parchment">{t('Public replays')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment">{t('Public replays')}</h1>
         <p className="text-parchment/70">{t('Commander games played here that the players chose to show. Watch them play by play.')}</p>
       </div>
       <div role="tablist" className="flex w-fit gap-1 rounded-lg border border-line p-1">

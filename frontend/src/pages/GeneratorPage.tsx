@@ -214,7 +214,7 @@ export default function GeneratorPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-display flex items-center gap-2 text-3xl text-parchment">
+        <h1 className="font-epic font-semibold flex items-center gap-2 text-3xl text-parchment">
           <WandSparkles className="h-6 w-6 text-gold" aria-hidden />
           {t('Generate a deck')}
         </h1>

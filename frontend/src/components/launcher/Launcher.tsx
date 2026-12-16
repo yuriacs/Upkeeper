@@ -1,4 +1,4 @@
-import { ArrowRight, GraduationCap } from 'lucide-react'
+import { ArrowDown, ArrowRight, GraduationCap } from 'lucide-react'
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useGoToTable } from '@/hooks/useGoToTable'
@@ -28,7 +28,8 @@ export default function Launcher({
   playersOnline,
   onNewTable,
 }: {
-  openTables: number
+  /** undefined: a lista ainda não carregou (ou falhou) */
+  openTables?: number
   playersOnline: number
   onNewTable: () => void
 }) {
@@ -74,14 +75,14 @@ export default function Launcher({
   ]
 
   return (
-    <section className="relative isolate flex min-h-[min(100dvh,58rem)] flex-col overflow-hidden bg-ink">
+    <section className="relative isolate flex min-h-[min(84dvh,46rem)] flex-col overflow-hidden bg-ink">
       {/* Fundo: arte de um comandante à direita, como na capa do Sorteio */}
       <HeroArt />
       {/* Leve sombra atrás do título, para ele não brigar com a arte */}
       <div aria-hidden className="absolute inset-y-0 left-0 -z-10 w-1/2 bg-gradient-to-r from-ink/60 to-transparent" />
 
       {/* Ancorado nas bordas da tela (como a interface de um jogo), na mesma largura do cabeçalho */}
-      <div className="hero-exit mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-5 pt-32 pb-8 sm:px-8 lg:px-16">
+      <div className="hero-exit mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-5 pt-32 pb-8 sm:px-8 lg:px-16 lg:pt-[6.5rem]">
         {/* Título à esquerda e carrossel à direita, centralizados na altura da capa */}
         <div className="my-auto grid gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           {/* Título no formato de capa de jogo: linha pequena, linha grande, linha pequena */}
@@ -114,7 +115,7 @@ export default function Launcher({
               {t('Open a table, send the link and play Commander with official precons or your own decks. No install.')}
             </p>
             {/* Opções para abrir uma mesa: entrar com código e a placa */}
-            <form onSubmit={join} className="mt-8 flex items-center gap-3">
+            <form onSubmit={join} className="mt-6 flex items-center gap-3">
               <label htmlFor="launcher-code" className="text-[0.7rem] font-semibold tracking-[0.2em] text-parchment/70 uppercase">
                 {t('Join with code')}
               </label>
@@ -139,7 +140,7 @@ export default function Launcher({
               <button
                 type="button"
                 onClick={onNewTable}
-                className="play-plate is-left bleed-left-pad relative flex h-24 w-full items-center gap-5 overflow-hidden pr-24"
+                className="play-plate is-left bleed-left-pad relative flex h-20 w-full items-center gap-4 overflow-hidden pr-14 sm:gap-5 sm:pr-24"
               >
                 {/* Ícone: três cartas com o chapéu do Upkeeper; no hover, as de trás abrem para os lados */}
                 <span aria-hidden className="card-fan">
@@ -152,16 +153,16 @@ export default function Launcher({
                   ))}
                 </span>
                 <span className="flex flex-col items-start">
-                  <span className="font-epic text-metal text-[clamp(1.6rem,2.6vw,2.3rem)] leading-none font-bold tracking-wide whitespace-nowrap">
+                  <span className="font-epic text-metal text-[clamp(1.05rem,4.9vw,1.6rem)] leading-none sm:text-[clamp(1.6rem,2.6vw,2.3rem)] font-bold tracking-wide whitespace-nowrap">
                     {t('Start a game')}
                   </span>
-                  <span className="mt-2 flex items-center gap-2 text-[0.68rem] font-semibold tracking-[0.25em] text-gold/75 uppercase">
+                  <span className="mt-2 flex items-center gap-2 text-[0.68rem] font-semibold tracking-[0.06em] whitespace-nowrap text-gold/75 uppercase sm:tracking-[0.25em]">
                     <span aria-hidden className="h-1.5 w-1.5 rotate-45 bg-gold/70" />
                     {t('Commander · 2 to 4 players · free')}
                   </span>
                 </span>
                 {/* Seta que avança no hover */}
-                <ArrowRight aria-hidden className="plate-arrow ml-2 h-6 w-6 shrink-0 text-gold" />
+                <ArrowRight aria-hidden className="plate-arrow ml-2 hidden h-6 w-6 shrink-0 sm:block text-gold" />
               </button>
               <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-full">
                 {EMBERS.map((e, i) => (
@@ -205,15 +206,15 @@ export default function Launcher({
         </div>
 
         {/* Embaixo: a linha das mesas, à direita */}
-        <div className="pt-10">
-          <div className="flex justify-end border-t border-parchment/10 pt-4">
-            <p className="flex items-center gap-4 text-xs font-semibold tracking-[0.12em] text-parchment/70 uppercase">
-              <span>{openTables === 1 ? t('1 open table') : t('{n} open tables', { n: openTables })}</span>
+        <div className={`pt-5 ${openTables === undefined ? 'invisible' : ''}`}>
+          <div className="flex justify-end border-t border-parchment/10 pt-3">
+            <a href="#open-tables" className="flex items-center gap-4 text-sm font-semibold text-parchment/80 transition-colors hover:text-gold">
+              <span>{openTables === 1 ? t('1 open table') : t('{n} open tables', { n: openTables ?? 0 })}</span>
               <span className="flex items-center gap-1.5">
                 {t('Online')} {playersOnline}
-                <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgb(52_211_153/0.9)]" />
               </span>
-            </p>
+              <ArrowDown className="h-4 w-4" aria-hidden />
+            </a>
           </div>
         </div>
       </div>

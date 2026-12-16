@@ -17,13 +17,13 @@ export default function FindMatch() {
   const { openAuth } = useAuthDialog()
   const { status, join, leave } = useMatchQueue()
   const [pick, setPick] = useState<QueuePick>({ size: 4, bracket: null, style: null })
-  const select = 'rounded-md border border-line bg-ink px-2 py-1.5 text-sm'
+  const select = 'select-field'
   const waiting = (status?.waiting ?? []).reduce((n, w) => n + w.count, 0)
   return (
     <div className="flex flex-wrap items-end gap-3 rounded-xl border border-gold/40 bg-gold/[0.04] p-4">
       <div className="min-w-48 flex-1">
         <p className="font-display text-xl text-parchment">{t('Find a game')}</p>
-        <p className="text-xs text-parchment/55">
+        <p className="text-xs text-parchment/60">
           {t('Join the queue and the table opens by itself when enough players match.')}
           {waiting > 0 && <> {t('{n} waiting now.', { n: waiting })}</>}
         </p>

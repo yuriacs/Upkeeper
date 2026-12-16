@@ -46,7 +46,7 @@ export default function PlaygroupsPage() {
   return (
     <section className="mx-auto max-w-2xl space-y-8">
       <div className="space-y-2">
-        <h1 className="font-display text-3xl text-parchment sm:text-4xl">{t('Playgroups')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment sm:text-4xl">{t('Playgroups')}</h1>
         <p className="text-parchment/70">
           {t(
             'A fixed group of players with its own ranking, the history of the games among you and the decks each one plays. Every table game in which all the players are in the group counts.',
@@ -169,7 +169,7 @@ export function PlaygroupJoin() {
       ) : (
         <>
           <p className="text-sm text-parchment/60">{t('You were invited to the playgroup')}</p>
-          <h1 className="font-display text-3xl">{invite.data.name}</h1>
+          <h1 className="font-epic font-semibold text-3xl">{invite.data.name}</h1>
           <p className="text-sm text-parchment/60">{t('{n} members', { n: invite.data.members })}</p>
           {invite.data.joined ? (
             <Link to={`/playgroups/${invite.data.id}`} className="inline-block rounded-md btn-ember px-4 py-2 font-semibold text-ink">

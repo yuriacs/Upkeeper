@@ -80,6 +80,13 @@ export const deck: Record<string, string> = {
   'typical: {min}+': 'comum: {min}+',
   'typical: {min} to {max}': 'comum: {min} a {max}',
   'Analysis': 'Análise',
+  'Bracket and price': 'Bracket e preço',
+  'Opponents': 'Adversários',
+  'Deck sections': 'Partes do deck',
+  'Play with this deck': 'Jogar com este deck',
+  'Play with {name}': 'Jogar com {name}',
+  'No opponents recorded for this deck yet.': 'Nenhum adversário registrado para este deck ainda.',
+  'Some of your decks did not load.': 'Alguns dos seus decks não carregaram.',
   'avg mana value': 'mana média',
   "Estimated from the card list (card roles from Scryfall). It doesn't replace the pre-game talk: how sharp a deck is also depends on how it's piloted.":
     'Estimativa pela lista de cartas (funções das cartas pelo Scryfall). Não substitui a conversa antes do jogo: o quanto o deck é afiado também depende de como ele é pilotado.',

@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
   return (
     <section className="mx-auto max-w-sm space-y-6">
       <div className="space-y-2 text-center">
-        <h1 className="font-display text-3xl text-parchment">{t('Forgot your password?')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment">{t('Forgot your password?')}</h1>
         <p className="text-sm text-parchment/60">
           {t('Type the email of your account and we’ll send a link to choose a new password.')}
         </p>

@@ -181,7 +181,7 @@ export default function AccountPage() {
   return (
     <section className="mx-auto max-w-xl space-y-8">
       <div className="space-y-1">
-        <h1 className="font-display text-3xl text-parchment">{t('My account')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment">{t('My account')}</h1>
         <p className="text-parchment/70">
           <strong className="text-parchment">{user.username}</strong>
           {vault.data?.email && <> · {vault.data.email}</>}

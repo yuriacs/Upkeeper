@@ -48,7 +48,7 @@ export default function ChangelogPage() {
   return (
     <section className="mx-auto max-w-2xl space-y-8">
       <div className="space-y-3">
-        <h1 className="font-display text-3xl text-parchment sm:text-4xl">{t("What's new")}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment sm:text-4xl">{t("What's new")}</h1>
         <p className="text-parchment/70">
           {t('Everything that changed on {site}, day by day.', { site: SITE_NAME })}
         </p>

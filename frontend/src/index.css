@@ -213,6 +213,27 @@ body {
   }
 }
 
+/* Select nativo com a seta e as bordas do site (o menu que abre continua o do navegador ou do celular) */
+@utility select-field {
+  height: 2.25rem;
+  appearance: none;
+  border: 1px solid rgb(242 242 240 / 0.2);
+  border-radius: var(--radius-lg);
+  background: rgb(9 9 11 / 0.7)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f2f2f0' stroke-opacity='0.7' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 0.7rem center / 1rem;
+  padding-inline: 0.75rem 2.25rem;
+  color: var(--color-parchment);
+  font-size: 0.875rem;
+  transition: border-color 0.2s;
+  &:hover {
+    border-color: rgb(242 242 240 / 0.4);
+  }
+  & option {
+    background-color: var(--color-surface);
+  }
+}
+
 /*
  * Botão de destaque: fundo escuro, texto e borda dourados. Ao passar o mouse, a borda
  * acende como brasa.

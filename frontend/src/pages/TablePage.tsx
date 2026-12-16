@@ -80,6 +80,7 @@ import {
   TEAM_CHIP,
 } from '../components/table/tableUtils'
 import { useTableSocket, type TableCard, type TablePlayer, type TableState, type ZoneName } from '../hooks/useTableSocket'
+import { takeTableDeck } from '../lib/newTable'
 import { useTitle } from '../hooks/useTitle'
 import { useI18n, useT } from '../lib/i18n'
 import { lazyPart } from '../lib/lazyPage'
@@ -422,6 +423,13 @@ function TableRoom({ code }: { code: string }) {
   // Só assiste quem não tem lugar: quem já está sentado entra como jogador mesmo vindo do "Assistir"
   const watching = spectating && !me
   const turnNumber = table?.turn.number ?? 0
+  // Veio de "Jogar com este deck": assim que você tem lugar e ainda está sem deck, ele é carregado
+  const seatedNoDeck = status === 'open' && !!me && !me.deck
+  useEffect(() => {
+    if (!seatedNoDeck) return
+    const chosen = takeTableDeck(code)
+    if (chosen) send({ type: 'load_deck', kind: chosen.kind, ref: chosen.ref })
+  }, [seatedNoDeck, code, send])
   useDeckImagePreload(
     me?.deck?.kind === 'hidden' ? null : me?.deck,
     (table?.players ?? []).flatMap((p) => (p.id !== table?.you && p.deck && p.deck.kind !== 'hidden' ? [p.deck] : [])),

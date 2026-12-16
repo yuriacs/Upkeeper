@@ -9,7 +9,7 @@ import { Eye } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuthDialog } from '../components/auth/AuthDialog'
 import Launcher from '../components/launcher/Launcher'
-import PlayGuide, { PlayStats, SectionHeading } from '../components/launcher/PlayGuide'
+import PlayGuide, { SectionHeading } from '../components/launcher/PlayGuide'
 import NewTableDialog, { type TableSetup } from '../components/table/NewTableDialog'
 import FindMatch from '../components/table/FindMatch'
 import RecapBanner from '../components/recap/RecapBanner'
@@ -24,10 +24,8 @@ import { saveTableSetup } from '../hooks/useTableSocket'
 import type { MyTable } from '../lib/types'
 import { whileActive } from '../lib/idle'
 import { fmtPlayed } from '../lib/duration'
+import { randomTableCode } from '../lib/newTable'
 import { featuredRecapYear } from '../lib/recap'
-
-const randomCode = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n % 32]).join('')
 
 export default function TableLobby() {
   const t = useT()
@@ -42,7 +40,7 @@ export default function TableLobby() {
     if (params.has('nova')) setParams({}, { replace: true })
   }, [params, setParams])
   const openTable = (setup: TableSetup) => {
-    const fresh = randomCode()
+    const fresh = randomTableCode()
     saveTableSetup(fresh, { ...setup })
     navigate(`/table/${fresh}`)
   }
@@ -58,6 +56,10 @@ export default function TableLobby() {
   const tables = mine.data?.tables ?? []
   // Todas as mesas abertas (de qualquer pessoa), sem as que já aparecem como suas
   const open = useQuery({ queryKey: ['tables', 'open'], queryFn: api.openTables, refetchInterval: whileActive(15_000) })
+  // A atualização de 15 em 15 s zera o erro a cada nova tentativa: depois da primeira falha,
+  // o aviso fica até a lista carregar (em vez de piscar e voltar ao carregando)
+  const openFailed = !open.data && open.errorUpdateCount > 0
+  const mineFailed = !!user && !mine.data && mine.errorUpdateCount > 0
   const mineCodes = new Set(tables.map((m) => m.code))
   const all = open.data?.tables ?? []
   const others = all.filter((o) => !mineCodes.has(o.code))
@@ -67,47 +69,30 @@ export default function TableLobby() {
     ...tables.map((table) => ({ table, mine: true, fetchedAt: mine.dataUpdatedAt })),
     ...others.map((table) => ({ table, mine: false, fetchedAt: open.dataUpdatedAt })),
   ]
-  const freeSeats = all.reduce((n, tb) => n + Math.max(0, tb.max_seats - tb.players.length), 0)
   const idleMinutes = Math.round((open.data?.idle_close ?? mine.data?.idle_close ?? 600) / 60)
   const recapYear = featuredRecapYear() // dezembro e janeiro: o aviso da retrospectiva
   return (
     <div className="pb-16">
       <Launcher
-        openTables={rows.length}
+        openTables={open.data ? rows.length : undefined}
         playersOnline={playersOnline}
         onNewTable={startNew}
       />
 
-      <div className="mx-auto max-w-[1600px] space-y-24 px-5 sm:px-8 lg:px-16">
-        {recapYear && <RecapBanner year={recapYear} />}
-        <SupportBanner />
-        {/* Mesas: um só lugar na página, com o status em cima e a lista em tabela */}
+      <div className="mx-auto max-w-[1600px] space-y-24 px-5 pt-8 sm:px-8 lg:px-16">
+        {/* Mesas logo abaixo da capa: é o que quem volta ao site vem procurar */}
         <section aria-labelledby="open-tables" className="space-y-6">
           <SectionHeading
             id="open-tables"
-            eyebrow={t('Live now')}
             title={t('Open tables')}
             note={t('Tables close after {n} minutes without changes.', { n: idleMinutes })}
           />
-          <PlayStats
-            items={[
-              [t('Open tables'), open.isPending ? undefined : rows.length],
-              [t('Your tables'), user ? (mine.isPending ? undefined : tables.length) : 0],
-              [t('Free seats'), open.isPending ? undefined : freeSeats],
-              [t('Players online'), open.isPending ? undefined : playersOnline],
-            ]}
-          />
           <FindMatch />
-          {open.isPending || (user && mine.isPending) ? (
+          {(open.isPending && !openFailed) || (user && mine.isPending && !mineFailed) ? (
             <div className="h-40 animate-pulse rounded-xl border border-line bg-surface" />
-          ) : user && mine.isError ? (
-            <p className="rounded-lg border border-line bg-surface p-4 text-sm text-parchment/70">
-              {t('Could not load your tables.')}{' '}
-              <button onClick={() => mine.refetch()} className="text-gold underline">
-                {t('Try again')}
-              </button>
-            </p>
-          ) : rows.length === 0 ? (
+          ) : rows.length > 0 ? (
+            <TablesTable rows={rows} />
+          ) : openFailed || mineFailed ? null : (
             <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line p-10 text-center">
               <p className="text-sm text-parchment/60">{t('No open tables right now.')}</p>
               <button
@@ -117,10 +102,27 @@ export default function TableLobby() {
                 {t('Be the first: open a table')}
               </button>
             </div>
-          ) : (
-            <TablesTable rows={rows} />
+          )}
+          {/* Falha não é lista vazia: avisa, sem esconder as mesas que carregaram */}
+          {(openFailed || mineFailed) && (
+            <div role="alert" className="flex flex-col items-center gap-3 rounded-xl border border-line bg-surface p-8 text-center">
+              <p className="text-sm text-parchment/80">
+                {openFailed ? t('Could not load the open tables. We keep trying.') : t('Could not load your tables.')}
+              </p>
+              <button
+                onClick={() => {
+                  if (openFailed) open.refetch()
+                  if (mineFailed) mine.refetch()
+                }}
+                className="rounded-md border border-gold/60 px-4 py-1.5 text-sm font-semibold text-gold transition hover:bg-gold/10"
+              >
+                {t('Try again')}
+              </button>
+            </div>
           )}
         </section>
+        {recapYear && <RecapBanner year={recapYear} />}
+        <SupportBanner />
         <PlayGuide onNewTable={startNew} />
       </div>
       {newOpen && <NewTableDialog onStart={openTable} onClose={() => setNewOpen(false)} />}
@@ -139,7 +141,7 @@ function TablesTable({ rows }: { rows: TableRowData[] }) {
   return (
     <div className="overflow-hidden rounded-xl border border-parchment/10">
       <table className="w-full text-left text-sm">
-        <thead className="hidden bg-parchment/[0.04] text-[0.65rem] font-semibold tracking-[0.18em] text-parchment/50 uppercase md:table-header-group">
+        <thead className="hidden bg-parchment/[0.04] text-[0.65rem] font-semibold tracking-[0.18em] text-parchment/60 uppercase md:table-header-group">
           <tr>
             <th className="px-5 py-3">{t('Table')}</th>
             <th className="px-5 py-3">{t('Status')}</th>
@@ -202,7 +204,7 @@ function TableRow({ table, mine, fetchedAt }: TableRowData) {
             )}
             {table.max_seats === 5 && <span className={`${chip} border-rose-400/40 text-rose-300`}>{t('5 players')}</span>}
             {table.options?.teams && <span className={`${chip} border-sky-400/40 text-sky-300`}>Two-Headed Giant</span>}
-            {!watchable && <span className={`${chip} border-line text-parchment/50`}>{t('No spectators')}</span>}
+            {!watchable && <span className={`${chip} border-line text-parchment/60`}>{t('No spectators')}</span>}
             {ruleChips(t, opts?.rules, locale).map((r) => (
               <span key={r} className={`${chip} border-sky-400/40 text-sky-300`}>
                 {r}
@@ -215,7 +217,7 @@ function TableRow({ table, mine, fetchedAt }: TableRowData) {
         {table.finished ? t('Game over') : table.turn ? t('Turn {n}', { n: table.turn }) : t('Waiting to start')}
         {/* Partida em andamento: rodada (voltas na mesa) e há quanto tempo começou */}
         {!table.finished && !!table.turn && (!!table.round || !!table.game_started) && (
-          <span className="block text-parchment/50">
+          <span className="block text-parchment/60">
             {[
               table.round ? t('Round {n}', { n: table.round }) : '',
               table.game_started ? fmtPlayed(now / 1000 - table.game_started) : '',
@@ -224,7 +226,7 @@ function TableRow({ table, mine, fetchedAt }: TableRowData) {
               .join(' · ')}
           </span>
         )}
-        {!!table.spectators && <span className="block text-parchment/45">{t('{n} watching', { n: table.spectators })}</span>}
+        {!!table.spectators && <span className="block text-parchment/60">{t('{n} watching', { n: table.spectators })}</span>}
       </td>
       <td className="md:px-5 md:py-4">
         <div className="flex items-center gap-2 text-xs text-parchment/60">
@@ -246,21 +248,21 @@ function TableRow({ table, mine, fetchedAt }: TableRowData) {
                     : 'border-line text-parchment/60'
               }`}
             >
-              {/* Bolinha verde (pulsando) quando o jogador está na mesa agora */}
+              {/* Cheia e verde: o jogador está na mesa agora; só o contorno: saiu */}
               <span
                 className={`h-2 w-2 shrink-0 rounded-full ${
-                  p.online ? 'animate-pulse bg-emerald-400 shadow-[0_0_8px_rgb(52_211_153/0.9)]' : 'bg-parchment/25'
+                  p.online ? 'bg-emerald-400' : 'border border-parchment/50'
                 }`}
               />
               <span className="sr-only">{p.online ? t('Online') : t('Offline')}</span>
               <span className="font-semibold">{p.you ? t('You') : p.name}</span>
               {p.ai_of && <span className="text-sky-300">· {t('AI of {name}', { name: p.ai_of })}</span>}
-              {p.deck && <span className="max-w-32 truncate text-parchment/50">· {p.deck}</span>}
+              {p.deck && <span className="max-w-32 truncate text-parchment/60">· {p.deck}</span>}
             </li>
           ))}
         </ul>
       </td>
-      <td className={`text-xs md:px-5 md:py-4 ${minutes <= 2 ? 'text-gold' : 'text-parchment/55'}`}>
+      <td className={`text-xs md:px-5 md:py-4 ${minutes <= 2 ? 'text-gold' : 'text-parchment/60'}`}>
         {minutes <= 1 ? t('less than a minute') : t('{n} min', { n: minutes })}
       </td>
       <td className="md:px-5 md:py-4 md:text-right">
@@ -299,7 +301,7 @@ function TableRow({ table, mine, fetchedAt }: TableRowData) {
             {t('Watch')}
           </Link>
         ) : (
-          <span className="inline-block px-5 py-2 text-sm text-parchment/50">
+          <span className="inline-block px-5 py-2 text-sm text-parchment/60">
             {table.started ? t('In progress') : t('Full')}
           </span>
         )}

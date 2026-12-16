@@ -60,7 +60,7 @@ export default function CubesPage() {
   return (
     <section className="mx-auto max-w-3xl space-y-8">
       <div className="space-y-2">
-        <h1 className="font-display text-3xl text-parchment sm:text-4xl">{t('Cube draft')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment sm:text-4xl">{t('Cube draft')}</h1>
         <p className="text-parchment/70">
           {t(
             'Build a cube (or import one from CubeCobra), open packs with your friends and pick cards in turns, passing the packs around. Then build a deck with your picks and play it at the table.',
@@ -326,7 +326,7 @@ export function CubePage() {
         <Link to="/cubes" className="text-sm text-parchment/50 hover:text-gold">
           ← {t('Your cubes')}
         </Link>
-        <h1 className="font-display text-3xl sm:text-4xl">{cube.name}</h1>
+        <h1 className="font-epic font-semibold text-3xl sm:text-4xl">{cube.name}</h1>
         <p className="text-sm text-parchment/60">
           {commander ? 'Commander' : t('Classic')} · {t('{n} cards', { n: cube.size })}
           {commander && ` · ${t('{n} possible commanders', { n: cube.commanders })}`}

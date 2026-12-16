@@ -97,7 +97,7 @@ function SignedOut() {
     <div className="mx-auto max-w-lg space-y-6 py-6 text-center">
       <Trophy className="mx-auto size-12 text-gold/60" />
       <div className="space-y-2">
-        <h1 className="font-display text-3xl text-parchment">{t('My history')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment">{t('My history')}</h1>
         <p className="text-parchment/70">
           {t(
             'Your history is saved to your account: the decks you were dealt, who you played against, your wins and your best decks.',
@@ -189,7 +189,7 @@ function MyDraws() {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <div className="space-y-1">
-        <h1 className="font-display text-3xl text-parchment">{t('My history')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment">{t('My history')}</h1>
         <p className="text-parchment/70">
           {t('Your games at open tables and the decks you’ve been dealt: who you played against and how it ended.')}
         </p>

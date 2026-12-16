@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useState, type MouseEvent } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Tabs } from 'radix-ui'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { CardModal, HoverPreview } from '../components/CardPreview'
 import { EditionBadge } from '../components/DeckTile'
 import { BracketBadge, BracketPanel, PowerBadge } from '../components/Bracket'
@@ -12,6 +13,7 @@ import DeckPlaymat from '../components/DeckPlaymat'
 import Trophy from '../components/Trophy'
 import ExportMenu from '../components/ExportMenu'
 import { ColorIdentity, ManaCost } from '../components/Mana'
+import PlayDeckButton from '../components/table/PlayDeckButton'
 import OwnedToggle from '../components/OwnedToggle'
 import ReportImageButton from '../components/ReportImageButton'
 import { withArts } from '../lib/cardArts'
@@ -26,6 +28,8 @@ import type { Card, DeckCard } from '../lib/types'
 import { useTitle } from '../hooks/useTitle'
 
 type View = 'list' | 'images'
+/** Abas da página: a lista primeiro, que é o que a maioria vem ver; a aba aberta fica no endereço */
+type Tab = 'cards' | 'analysis' | 'value' | 'games'
 
 const canHover = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
@@ -62,6 +66,7 @@ export default function DeckPage({ kind = 'precon' }: { kind?: 'precon' | 'user'
   })
 
   const [view, setView] = useState<View>('list')
+  const [params, setParams] = useSearchParams()
   const [hover, setHover] = useState<{ card: Card; x: number; y: number } | null>(null)
   const [modal, setModal] = useState<Card | null>(null)
   const closeModal = useCallback(() => setModal(null), [])
@@ -91,6 +96,22 @@ export default function DeckPage({ kind = 'precon' }: { kind?: 'precon' | 'user'
     )
 
   const d = deck.data
+  const hasValue = !!Number(d.price?.usd) || !!Number(d.price?.eur)
+  const tabs: [Tab, string][] = [
+    ['cards', t('Decklist')],
+    ['analysis', t('Analysis')],
+    ...(d.bracket || hasValue
+      ? [['value', !hasValue ? 'Bracket' : d.bracket ? t('Bracket and price') : t('Price')] as [Tab, string]]
+      : []),
+    ...(d.record?.games ? [['games', t('Opponents')] as [Tab, string]] : []),
+  ]
+  const tab = tabs.find(([k]) => k === params.get('tab'))?.[0] ?? 'cards'
+  const setTab = (next: string) => setParams(next === 'cards' ? {} : { tab: next }, { replace: true, state: location.state })
+  const openByName = (name: string) => {
+    const all = [...d.commanders, ...d.sections.flatMap((s) => s.cards)]
+    const found = all.find((dc) => dc.card.name === name || dc.card.name.split(' // ')[0] === name)
+    if (found) setModal(found.card)
+  }
   const renderRow = ({ quantity, card }: DeckCard) => (
     <li key={card.scryfall_id}>
       <button
@@ -169,7 +190,7 @@ export default function DeckPage({ kind = 'precon' }: { kind?: 'precon' | 'user'
             ))}
           </div>
           <div className="flex flex-col gap-3">
-            <h1 className="font-display text-3xl text-parchment sm:text-4xl">{d.name}</h1>
+            <h1 className="font-epic font-semibold text-3xl text-parchment sm:text-4xl">{d.name}</h1>
             <p className="text-lg">{d.commanders.map((c) => displayName(c.card.name)).join(' & ')}</p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <ColorIdentity colors={d.color_identity} className="text-xl" />
@@ -187,16 +208,18 @@ export default function DeckPage({ kind = 'precon' }: { kind?: 'precon' | 'user'
               <PriceBadge usd={d.price?.usd ?? d.price_usd} className="!text-sm" />
             </div>
             {d.kind === 'precon' ? (
-              <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <PlayDeckButton deck={d} />
                 <OwnedToggle slug={d.slug} variant="full" />
               </div>
             ) : (
               user?.username === d.owner && (
                 <div className="space-y-3">
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <PlayDeckButton deck={d} />
                     <Link
                       to={`/my-pool/build/${d.slug}`}
-                      className="rounded-lg btn-ember px-3 py-1.5 text-sm font-semibold text-ink hover:brightness-110"
+                      className="rounded-lg border border-gold/60 px-3 py-1.5 text-sm font-semibold text-gold transition hover:bg-gold/10"
                     >
                       {t('Edit in the deckbuilder')}
                     </Link>
@@ -258,79 +281,82 @@ export default function DeckPage({ kind = 'precon' }: { kind?: 'precon' | 'user'
         </header>
       </div>
 
-      {d.analysis && (
-        <DeckAnalysis
-          analysis={d.analysis}
-          bracket={d.bracket}
-          onCard={(name) => {
-            const all = [...d.commanders, ...d.sections.flatMap((s) => s.cards)]
-            const found = all.find((dc) => dc.card.name === name || dc.card.name.split(' // ')[0] === name)
-            if (found) setModal(found.card)
-          }}
-        />
-      )}
+      <Tabs.Root value={tab} onValueChange={setTab} className="space-y-6">
+        <Tabs.List
+          aria-label={t('Deck sections')}
+          className="flex gap-1 overflow-x-auto border-b border-line [scrollbar-width:none]"
+        >
+          {tabs.map(([key, label]) => (
+            <Tabs.Trigger
+              key={key}
+              value={key}
+              className="-mb-px shrink-0 border-b-2 border-transparent px-3 py-3 text-sm font-semibold whitespace-nowrap text-parchment/70 transition-colors hover:text-parchment focus-visible:-outline-offset-2 data-[state=active]:border-gold data-[state=active]:text-gold sm:px-4 sm:text-base"
+            >
+              {label}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
 
-      <BracketPanel bracket={d.bracket} details={d.bracket_details} />
+        <Tabs.Content value="analysis" className="space-y-8">
+          {d.analysis && <DeckAnalysis analysis={d.analysis} bracket={d.bracket} onCard={openByName} />}
+          <DeckStats deck={d} />
+        </Tabs.Content>
 
-      {d.price && (
-        <PricePanel
-          price={d.price}
-          onCard={(name) => {
-            const all = [...d.commanders, ...d.sections.flatMap((s) => s.cards)]
-            const found = all.find((dc) => dc.card.name === name)
-            if (found) setModal(found.card)
-          }}
-        />
-      )}
+        <Tabs.Content value="value" className="space-y-6">
+          <BracketPanel bracket={d.bracket} details={d.bracket_details} />
+          {d.price && <PricePanel price={d.price} onCard={openByName} />}
+        </Tabs.Content>
 
-      <DeckStats deck={d} />
+        <Tabs.Content value="games">
+          <DeckMatchups kind={kind} slug={slug} />
+        </Tabs.Content>
 
-      {!!d.record?.games && <DeckMatchups kind={kind} slug={slug} />}
-
-      <div className="flex items-center justify-between border-b border-line pb-3">
-        <h2 className="font-display text-xl text-parchment">Decklist</h2>
-        <div className="flex items-center gap-2">
-          <ExportMenu deck={d} />
-          <div className="flex rounded-lg border border-line p-0.5 text-sm" role="tablist">
-            {(['list', 'images'] as const).map((v) => (
-              <button
-                key={v}
-                role="tab"
-                aria-selected={view === v}
-                onClick={() => setView(v)}
-                className={`rounded-md px-3 py-1 ${view === v ? 'bg-parchment/10 text-gold' : 'text-parchment/60 hover:text-parchment'}`}
-              >
-                {v === 'list' ? t('List') : t('Images')}
-              </button>
-            ))}
+        <Tabs.Content value="cards" className="space-y-6">
+          <div className="flex items-center justify-end">
+            <div className="flex items-center gap-2">
+              <ExportMenu deck={d} />
+              <div className="flex rounded-lg border border-line p-0.5 text-sm" role="tablist">
+                {(['list', 'images'] as const).map((v) => (
+                  <button
+                    key={v}
+                    role="tab"
+                    aria-selected={view === v}
+                    onClick={() => setView(v)}
+                    className={`rounded-md px-3 py-1 ${view === v ? 'bg-parchment/10 text-gold' : 'text-parchment/60 hover:text-parchment'}`}
+                  >
+                    {v === 'list' ? t('List') : t('Images')}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
 
-      {view === 'list' ? (
-        <div className="gap-8 sm:columns-2 lg:columns-3">
-          {d.sections.map((s) => (
-            <section key={s.key} className="mb-6 break-inside-avoid">
-              <h3 className="mb-1 flex justify-between px-2 text-sm font-semibold uppercase tracking-wide text-gold/80">
-                <span>{s.label}</span>
-                <span className="text-parchment/40">{s.count}</span>
-              </h3>
-              <ul>{s.cards.map(renderRow)}</ul>
-            </section>
-          ))}
-        </div>
-      ) : (
-        <div className="space-y-8">
-          {d.sections.map((s) => (
-            <section key={s.key}>
-              <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gold/80">
-                {s.label} <span className="text-parchment/40">({s.count})</span>
-              </h3>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">{s.cards.map(renderImage)}</div>
-            </section>
-          ))}
-        </div>
-      )}
+          {view === 'list' ? (
+            <div className="gap-8 sm:columns-2 lg:columns-3">
+              {d.sections.map((s) => (
+                <section key={s.key} className="mb-6 break-inside-avoid">
+                  <h3 className="mb-1 flex justify-between px-2 text-sm font-semibold uppercase tracking-wide text-gold/80">
+                    <span>{s.label}</span>
+                    <span className="text-parchment/40">{s.count}</span>
+                  </h3>
+                  <ul>{s.cards.map(renderRow)}</ul>
+                </section>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-8">
+              {d.sections.map((s) => (
+                <section key={s.key}>
+                  <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-gold/80">
+                    {s.label} <span className="text-parchment/40">({s.count})</span>
+                  </h3>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">{s.cards.map(renderImage)}</div>
+                </section>
+              ))}
+            </div>
+          )}
+        </Tabs.Content>
+      </Tabs.Root>
 
       <HoverPreview card={hover?.card ?? null} x={hover?.x ?? 0} y={hover?.y ?? 0} />
       <CardModal

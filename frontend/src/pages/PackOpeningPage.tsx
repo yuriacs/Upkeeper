@@ -179,7 +179,7 @@ function Setup({ sound, onStart }: { sound: ReactNode; onStart: (s: Session) => 
     <section className="mx-auto max-w-3xl space-y-8">
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-2">
-          <h1 className="flex items-center gap-2 font-display text-3xl text-parchment sm:text-4xl">
+          <h1 className="flex items-center gap-2 font-epic font-semibold text-3xl text-parchment sm:text-4xl">
             <Sparkles className="h-7 w-7 text-gold" aria-hidden />
             {t('Open boosters')}
           </h1>
@@ -949,7 +949,7 @@ function Summary({
     <section className="mx-auto max-w-5xl space-y-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="flex items-center gap-2 font-display text-3xl sm:text-4xl">
+          <h1 className="flex items-center gap-2 font-epic font-semibold text-3xl sm:text-4xl">
             <img src={session.set.icon} alt="" className="h-7 w-7 invert opacity-80" />
             {t('What you opened')}
           </h1>

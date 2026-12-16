@@ -1,8 +1,9 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import ThemePicker from './components/ThemePicker'
-import { Award, Boxes, ChevronDown, Dices, GraduationCap, Heart, History, Layers, Library, LogOut, Medal, Package, Shield, Sparkles, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
+import { Award, Boxes, ChevronDown, Dices, Gamepad2, GraduationCap, Heart, History, Layers, Library, LogOut, Medal, Package, Palette, PlayCircle, Shield, Sparkles, Swords, Trophy, UserRound, Users, UsersRound } from 'lucide-react'
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Logo from './components/Logo'
+import NavMenu, { type NavItem } from './components/NavMenu'
 import { AuthDialogProvider, useAuthDialog } from './components/auth/AuthDialog'
 import PageErrorBoundary from './components/PageErrorBoundary'
 import RequireAuth from './components/RequireAuth'
@@ -146,6 +147,10 @@ function AccountNav({ compact = false }: { compact?: boolean }) {
         <span className={compact ? '' : 'hidden xl:inline'}>{t('My history')}</span>
       </NavLink>
       <FriendsLink compact={compact} />
+      <NavLink to="/playgroups" className={linkClass}>
+        <UsersRound className="nav-icon" aria-hidden />
+        {t('Playgroups')}
+      </NavLink>
       {user.is_admin && (
         <NavLink to="/admin" className={linkClass} title={t('Admin')}>
           <Shield className="nav-icon" aria-hidden />
@@ -170,7 +175,7 @@ function AccountNav({ compact = false }: { compact?: boolean }) {
 
 /**
  * Computador: a conta num menu sob o nome (Meu histórico, Amigos, Painel, Minha conta, Sair; a
- * Minha pool fica nos links principais). Assim a faixa do topo cabe em qualquer largura, mesmo com todos os links de quem entrou.
+ * Minha pool e os modos de jogo ficam nos links principais). Assim a faixa do topo cabe em qualquer largura, mesmo com todos os links de quem entrou.
  */
 function UserMenu() {
   const { user, logout } = useAuth()
@@ -212,7 +217,7 @@ function UserMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className={`flex max-w-48 items-center gap-1.5 rounded-full border py-1 pr-2 pl-3 text-xs font-semibold transition ${
+        className={`flex max-w-28 items-center gap-1.5 rounded-full border py-1 pr-2 pl-3 xl:max-w-48 text-xs font-semibold transition ${
           open ? 'border-gold text-gold' : 'border-parchment/35 text-parchment hover:border-gold/70 hover:text-gold'
         }`}
       >
@@ -251,14 +256,6 @@ function UserMenu() {
           <NavLink to="/playgroups" role="menuitem" className={item}>
             <UsersRound className="h-4 w-4" aria-hidden />
             {t('Playgroups')}
-          </NavLink>
-          <NavLink to="/cubes" role="menuitem" className={item}>
-            <Boxes className="h-4 w-4" aria-hidden />
-            {t('Cube draft')}
-          </NavLink>
-          <NavLink to="/pack-opening" role="menuitem" className={item}>
-            <Package className="h-4 w-4" aria-hidden />
-            {t('Open boosters')}
           </NavLink>
           {user.is_admin && (
             <NavLink to="/admin" role="menuitem" className={item}>
@@ -344,7 +341,7 @@ function LanguageSwitch({ align = 'right' }: { align?: 'left' | 'right' }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Language: ${current[2]} · ${t('Site colors')}`}
+        aria-label={t('Language: {name}', { name: current[2] })}
         className={`grid h-9 w-9 place-items-center rounded-full border text-xs font-bold tracking-wide transition ${
           open ? 'border-gold text-gold' : 'border-parchment/35 text-parchment/85 hover:border-gold/70 hover:text-gold'
         }`}
@@ -354,8 +351,8 @@ function LanguageSwitch({ align = 'right' }: { align?: 'left' | 'right' }) {
       {open && (
         <div
           role="menu"
-          className={`absolute top-full z-40 mt-2 min-w-36 overflow-hidden rounded-lg border border-line bg-ink/95 py-1 shadow-xl shadow-black/60 backdrop-blur-md animate-[fade-in_0.15s_ease-out] ${
-            align === 'right' ? 'right-0' : 'left-0'
+          className={`absolute z-40 min-w-36 overflow-hidden rounded-lg border border-line bg-ink/95 py-1 shadow-xl shadow-black/60 backdrop-blur-md animate-[fade-in_0.15s_ease-out] ${
+            align === 'right' ? 'top-full right-0 mt-2' : 'bottom-full left-0 mb-2'
           }`}
         >
           {options.map(([code, short, name]) => (
@@ -377,10 +374,52 @@ function LanguageSwitch({ align = 'right' }: { align?: 'left' | 'right' }) {
               {lang === code && <span aria-hidden>✓</span>}
             </button>
           ))}
-          <div className="mt-1 w-40 border-t border-line px-3 pt-2 pb-2">
-            <p className="mb-2 text-xs text-parchment/50">{t('Site colors')}</p>
-            <ThemePicker />
-          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Cores do site: botão próprio no topo (antes ficava dentro do seletor de idioma) */
+function ThemeSwitch({ align = 'right' }: { align?: 'left' | 'right' }) {
+  const t = useT()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('pointerdown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-label={t('Site colors')}
+        title={t('Site colors')}
+        className={`grid h-9 w-9 place-items-center rounded-full border transition-colors ${
+          open ? 'border-gold text-gold' : 'border-parchment/35 text-parchment/85 hover:border-gold/70 hover:text-gold'
+        }`}
+      >
+        <Palette className="h-4 w-4" aria-hidden />
+      </button>
+      {open && (
+        <div
+          className={`absolute z-40 w-40 rounded-lg border border-line bg-ink p-3 shadow-xl shadow-black/60 ${
+            align === 'right' ? 'top-full right-0 mt-2' : 'bottom-full left-0 mb-2'
+          }`}
+        >
+          <p className="mb-2 text-xs text-parchment/60">{t('Site colors')}</p>
+          <ThemePicker />
         </div>
       )}
     </div>
@@ -408,23 +447,42 @@ function Header({ overlay = false }: { overlay?: boolean }) {
 
   // Relido a cada troca de página: quem termina o tutorial já volta sem o ponto
   const tutorialDone = readJSON<boolean>(TUTORIAL_DONE_KEY, false)
-  const links = (
+  const compete: NavItem[] = [
+    { to: '/tournaments', label: t('Tournaments'), note: t('Brackets, leagues and pre-releases'), icon: Medal },
+    { to: '/ranking', label: 'Ranking', note: t('The season, the best decks and the ratings'), icon: Trophy },
+  ]
+  // Quem já fez o tutorial encontra ele aqui; quem não fez tem a aba própria em destaque
+  const modes: NavItem[] = [
+    { to: '/cubes', label: t('Cube draft'), note: t('Draft a cube with your group'), icon: Boxes },
+    { to: '/pack-opening', label: t('Open boosters'), note: t('Open packs just for fun'), icon: Package },
+    { to: '/replays', label: t('Public replays'), note: t('Watch games other players shared'), icon: PlayCircle },
+    ...(tutorialDone ? [{ to: '/tutorial', label: t('Tutorial'), note: t('Review the basics'), icon: GraduationCap }] : []),
+  ]
+  /** No celular o menu já é uma lista: os grupos aparecem abertos */
+  const group = (label: string, icon: typeof Trophy, items: NavItem[], mobile: boolean) =>
+    mobile ? (
+      items.map((it) => (
+        <NavLink key={it.to} to={it.to} className={linkClass}>
+          <it.icon className="nav-icon" aria-hidden />
+          {it.label}
+        </NavLink>
+      ))
+    ) : (
+      <NavMenu label={label} icon={icon} items={items} />
+    )
+  const links = (mobile: boolean) => (
     <>
       <NavLink to="/" end className={linkClass}>
         <Swords className="nav-icon" aria-hidden />
         {t('Play')}
       </NavLink>
-      {/* Tutorial em evidência: aba própria, com um ponto dourado para quem ainda não fez */}
-      <NavLink to="/tutorial" className={linkClass}>
-        <GraduationCap className="nav-icon" aria-hidden />
-        {t('Learn')}
-        {!tutorialDone && (
-          <span aria-hidden className="relative -mt-3 -ml-0.5 flex h-2 w-2">
-            <span className="absolute inset-0 animate-ping rounded-full bg-gold/70" />
-            <span className="relative h-2 w-2 rounded-full bg-gold" />
-          </span>
-        )}
-      </NavLink>
+      {/* Tutorial em evidência enquanto não foi feito; depois passa para Modos */}
+      {!tutorialDone && (
+        <NavLink to="/tutorial" className={linkClass}>
+          <GraduationCap className="nav-icon" aria-hidden />
+          {t('Learn')}
+        </NavLink>
+      )}
       <NavLink to="/draw" className={linkClass}>
         <Dices className="nav-icon" aria-hidden />
         {t('Deal')}
@@ -433,14 +491,6 @@ function Header({ overlay = false }: { overlay?: boolean }) {
         <Library className="nav-icon" aria-hidden />
         {t('Catalog')}
       </NavLink>
-      <NavLink to="/tournaments" className={linkClass}>
-        <Medal className="nav-icon" aria-hidden />
-        {t('Tournaments')}
-      </NavLink>
-      <NavLink to="/ranking" className={linkClass}>
-        <Trophy className="nav-icon" aria-hidden />
-        Ranking
-      </NavLink>
       {/* Minha pool em evidência, junto dos links principais (com conta) */}
       {user && (
         <NavLink to="/my-pool" className={linkClass}>
@@ -448,6 +498,8 @@ function Header({ overlay = false }: { overlay?: boolean }) {
           {t('My pool')}
         </NavLink>
       )}
+      {group(t('Compete'), Trophy, compete, mobile)}
+      {group(t('Modes'), Gamepad2, modes, mobile)}
     </>
   )
 
@@ -481,9 +533,10 @@ function Header({ overlay = false }: { overlay?: boolean }) {
           {/* Entre 1024 e 1280 o logo encolhe um pouco para caber a faixa toda (ver .nav-link no index.css) */}
           <Logo className="h-11 sm:h-14 lg:h-10 xl:h-14" />
         </Link>
-        <div className="hidden items-center gap-1 lg:flex">{links}</div>
+        <div className="hidden items-center gap-1 lg:flex">{links(false)}</div>
         <div className="hidden items-center justify-end gap-3 text-sm lg:flex">
           <SupportButton />
+          <ThemeSwitch />
           <LanguageSwitch />
           <AccountNav />
         </div>
@@ -505,11 +558,14 @@ function Header({ overlay = false }: { overlay?: boolean }) {
       {open && (
         <div
           id="menu-celular"
-          className="flex flex-col items-start gap-4 border-t border-line bg-ink/95 px-4 py-4 text-base lg:hidden"
+          className="flex flex-col items-start gap-4 border-t border-line bg-ink/95 px-4 py-4 text-base max-h-[calc(100dvh-7.25rem)] overflow-y-auto lg:hidden"
         >
-          {links}
-          <LanguageSwitch align="left" />
+          {links(true)}
           <AccountNav compact />
+          <div className="flex items-center gap-3 pb-2">
+            <LanguageSwitch align="left" />
+            <ThemeSwitch align="left" />
+          </div>
         </div>
       )}
     </header>
@@ -549,7 +605,8 @@ function SupportButton({ icon = false }: { icon?: boolean }) {
       }`}
     >
       <Heart className="h-3.5 w-3.5" fill="currentColor" aria-hidden />
-      {label}
+      {/* Entre 1024 e 1280 px a faixa do topo é apertada: só o coração */}
+      <span className="sr-only xl:not-sr-only">{label}</span>
     </Link>
   )
 }

@@ -18,7 +18,7 @@ export default function CreditsPage() {
     <section className="mx-auto max-w-2xl space-y-8">
       <div className="space-y-3 text-center">
         <FounderBadge className="mx-auto h-12 w-12" />
-        <h1 className="font-display text-3xl text-parchment sm:text-4xl">{t('{site} founders', { site: SITE_NAME })}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment sm:text-4xl">{t('{site} founders', { site: SITE_NAME })}</h1>
         <p className="mx-auto max-w-xl text-balance text-parchment/75">
           {t('The people who believed in the site from the start and help keep it online. Thank you!')}
         </p>

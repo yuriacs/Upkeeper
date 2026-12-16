@@ -31,7 +31,9 @@ export default function TournamentsPage() {
   const section = (title: string, items: TournamentSummary[]) =>
     items.length > 0 && (
       <section className="space-y-3">
-        <h2 className="font-display text-2xl text-parchment">{title}</h2>
+        <h2 className="font-epic text-xl font-semibold text-parchment">
+          {title} <span className="font-sans text-base font-normal text-parchment/60">{items.length}</span>
+        </h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((tr) => (
             <li key={tr.id}>
@@ -44,21 +46,23 @@ export default function TournamentsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="space-y-3 text-center">
-        <h1 className="font-display text-3xl text-parchment sm:text-4xl">{t('Tournaments')}</h1>
-        <p className="mx-auto max-w-2xl text-parchment/70">
-          {t('Knockout brackets (1v1 or 2v2) or a league of 4-player pods. Sign up, and when the organizer starts, each match opens its own table with the right players.')}
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-2">
+          <h1 className="font-epic text-3xl font-semibold text-parchment">{t('Tournaments')}</h1>
+          <p className="max-w-2xl text-parchment/70">
+            {t('Knockout brackets (1v1 or 2v2) or a league of 4-player pods. Sign up, and when the organizer starts, each match opens its own table with the right players.')}
+          </p>
+        </div>
         <button
           onClick={create}
-          className="inline-block rounded-md btn-ember font-display text-xl tracking-wide px-5 py-2.5 text-ink hover:brightness-110"
+          className="rounded-lg btn-ember px-5 py-2.5 font-semibold text-ink hover:brightness-110"
         >
           {t('Create a tournament')}
         </button>
       </div>
       {list.isPending ? (
         <div className="h-40 animate-pulse rounded-xl border border-line bg-surface" />
-      ) : list.isError ? (
+      ) : list.isLoadingError ? (
         <LoadError error={list.error} onRetry={() => list.refetch()} retrying={list.isFetching} />
       ) : rows.length === 0 ? (
         <div className="mx-auto max-w-md space-y-3 rounded-lg border border-dashed border-line p-8 text-center">
@@ -96,7 +100,7 @@ function TournamentCard({ item }: { item: TournamentSummary }) {
         {item.sealed && ` · ${item.sealed.name}`}
         {item.kind === 'league' && item.rounds > 0 && ` · ${item.rounds === 1 ? t('1 round') : t('{n} rounds', { n: item.rounds })}`}
       </p>
-      <p className="flex flex-wrap gap-x-3 text-xs text-parchment/50">
+      <p className="flex flex-wrap gap-x-3 text-xs text-parchment/60">
         <span>{statusLabel(t, item.status, item.round)}</span>
         <span>{t('{n} signed up', { n: item.entries })}</span>
         {item.organizer && <span>{t('by {name}', { name: item.organizer })}</span>}
@@ -245,7 +249,7 @@ function NewTournamentDialog({ onClose }: { onClose: () => void }) {
           </fieldset>
           {save.isError && (
             <p role="alert" className="text-sm text-red-300">
-              {save.error instanceof ApiError ? tournamentError(t, save.error.message) : t('Something went wrong. Try again.')}
+              {save.error instanceof ApiError ? tournamentError(t, save.error.message) : t('Could not create the tournament. Check your connection and try again.')}
             </p>
           )}
         </div>
@@ -290,7 +294,7 @@ function SetPicker({ value, onChange, label }: { value: string; onChange: (code:
       {sets.isError ? (
         <p className="text-sm text-red-300">{t('Could not load the sets from Scryfall. Try again in a moment.')}</p>
       ) : !sets.data ? (
-        <p className="text-sm text-parchment/50">{t('Loading…')}</p>
+        <p className="text-sm text-parchment/60">{t('Loading…')}</p>
       ) : (
         <ul role="listbox" aria-label={t('Set')} className="max-h-48 divide-y divide-line overflow-y-auto rounded-md border border-line bg-surface">
           {list.map((s) => (
@@ -304,11 +308,11 @@ function SetPicker({ value, onChange, label }: { value: string; onChange: (code:
               >
                 <img src={s.icon} alt="" className="h-4 w-4 shrink-0 invert opacity-80" loading="lazy" />
                 <span className="min-w-0 flex-1 truncate">{s.name}</span>
-                <span className="shrink-0 text-xs text-parchment/45 uppercase">{s.code} · {s.released.slice(0, 4)}</span>
+                <span className="shrink-0 text-xs text-parchment/60 uppercase">{s.code} · {s.released.slice(0, 4)}</span>
               </button>
             </li>
           ))}
-          {list.length === 0 && <li className="px-3 py-2 text-sm text-parchment/50">{t('No set found.')}</li>}
+          {list.length === 0 && <li className="px-3 py-2 text-sm text-parchment/60">{t('No set found.')}</li>}
         </ul>
       )}
       <p className="text-sm text-parchment/60">

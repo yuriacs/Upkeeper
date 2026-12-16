@@ -73,7 +73,7 @@ export default function ResetPasswordPage() {
   if (!uid || !token || check.isError) {
     return (
       <section className="mx-auto max-w-sm space-y-4 text-center">
-        <h1 className="font-display text-3xl text-parchment">{t('Choose a new password')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment">{t('Choose a new password')}</h1>
         <p className="text-sm text-red-400">{t('This link is invalid or has expired. Ask for a new one.')}</p>
         <Link to="/forgot-password" className="text-gold underline">
           {t('Ask for a new link')}
@@ -88,7 +88,7 @@ export default function ResetPasswordPage() {
   return (
     <section className="mx-auto max-w-sm space-y-6">
       <div className="space-y-2 text-center">
-        <h1 className="font-display text-3xl text-parchment">{t('Choose a new password')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment">{t('Choose a new password')}</h1>
         <p className="text-sm text-parchment/60">
           {t('Account: {name}', { name: check.data.username })}
         </p>

@@ -19,7 +19,7 @@ export default function DeckRow({ deck, children }: { deck: DeckSummary; childre
         <Link to={deckPath(deck)} className="block truncate font-medium hover:text-gold">
           {deck.name}
         </Link>
-        <div className="flex items-center gap-2 text-xs text-parchment/50">
+        <div className="flex items-center gap-2 text-xs text-parchment/60">
           <ColorIdentity colors={deck.color_identity} />
           <BracketBadge bracket={deck.bracket} />
           <PowerBadge power={deck.power} />
@@ -54,7 +54,7 @@ export function WinRate({ rate, games, wins }: { rate: number; games: number; wi
     >
       <p className="text-sm tabular-nums">
         <span className="font-semibold text-gold">{pct}%</span>{' '}
-        <span className="text-xs text-parchment/45">
+        <span className="text-xs text-parchment/60">
           {wins}/{games}
         </span>
       </p>

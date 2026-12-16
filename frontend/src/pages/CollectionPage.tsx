@@ -63,7 +63,7 @@ export default function CollectionPage() {
         </Link>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1 className="font-display text-3xl text-parchment">{t('My collection')}</h1>
+            <h1 className="font-epic font-semibold text-3xl text-parchment">{t('My collection')}</h1>
             <p className="text-sm text-parchment/65">
               {t('The cards you really own. The deck generator can build only with them, and the deckbuilder shows which cards of a deck you already have.')}
             </p>

@@ -364,7 +364,7 @@ export default function SupportPage() {
     <section className="mx-auto max-w-2xl space-y-10">
       <div className="space-y-4 text-center">
         <LogoMark className="mx-auto h-14 w-14 text-gold" />
-        <h1 className="font-display text-3xl text-parchment sm:text-4xl">{t('Support {site}', { site: SITE_NAME })}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment sm:text-4xl">{t('Support {site}', { site: SITE_NAME })}</h1>
         <p className="mx-auto max-w-xl text-balance text-parchment/75">
           {t(
             'The site is and will stay 100% free, with no ads. If it livens up your Commander tables, any amount helps keep it online, and you get a few cosmetic perks as a thank-you.',

@@ -47,7 +47,7 @@ export function SectionHeading({
   )
 }
 
-/** Faixa de números (status das mesas), logo acima da lista */
+/** Faixa de números (retrospectiva do site) */
 export function PlayStats({ items }: { items: [string, number | undefined][] }) {
   return (
     <dl className="grid grid-cols-2 border-y border-parchment/10 lg:grid-cols-4">

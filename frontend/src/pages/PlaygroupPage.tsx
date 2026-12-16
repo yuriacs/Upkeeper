@@ -102,7 +102,7 @@ export default function PlaygroupPage() {
             </button>
           </form>
         ) : (
-          <h1 className="flex items-center gap-3 font-display text-3xl sm:text-4xl">
+          <h1 className="flex items-center gap-3 font-epic font-semibold text-3xl sm:text-4xl">
             <span className="min-w-0 truncate">{g.name}</span>
             {g.owner && (
               <button onClick={() => setRenaming(g.name)} className="text-parchment/40 hover:text-gold" aria-label={t('Rename the group')}>

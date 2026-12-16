@@ -226,7 +226,7 @@ function Builder({ id, kit }: { id: string; kit: SealedKit }) {
         </Link>
         <div className="flex items-center gap-2">
           {kit.set && <img src={kit.set.icon} alt="" className="h-6 w-6 invert opacity-80" />}
-          <h1 className="font-display text-2xl sm:text-3xl">{t('Build your pre-release deck')}</h1>
+          <h1 className="font-epic font-semibold text-2xl sm:text-3xl">{t('Build your pre-release deck')}</h1>
         </div>
         <span className="text-xs text-parchment/50">{kit.set?.name}</span>
       </div>

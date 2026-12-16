@@ -139,6 +139,7 @@ export const tableShared: Record<string, string> = {
   '{n} turns': '{n} turnos',
   // Tela das mesas (página inicial), janela de mesa nova e regras de mesa
   'Tables close after {n} minutes without changes.': 'As mesas fecham depois de {n} minutos sem alterações.',
+  'Could not load the open tables. We keep trying.': 'Não deu para carregar as mesas abertas. Continuamos tentando.',
   'Could not load your tables.': 'Não deu para carregar suas mesas.',
   'Waiting to start': 'Esperando começar',
   '{seated}/{max} players': '{seated}/{max} jogadores',

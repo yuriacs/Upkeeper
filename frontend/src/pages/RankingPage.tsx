@@ -18,9 +18,9 @@ function Board({ title, hint, children, empty }: { title: string; hint: string; 
     <section className="space-y-3 rounded-lg border border-line bg-surface/60 p-4">
       <div>
         <h2 className="font-display text-xl text-parchment">{title}</h2>
-        <p className="text-xs text-parchment/50">{hint}</p>
+        <p className="text-xs text-parchment/60">{hint}</p>
       </div>
-      {empty ? <p className="py-4 text-center text-sm text-parchment/40">{t('Not enough games yet.')}</p> : children}
+      {empty ? <p className="py-4 text-center text-sm text-parchment/60">{t('Not enough games yet.')}</p> : children}
     </section>
   )
 }
@@ -31,13 +31,13 @@ function DeckList({ rows, show }: { rows: DeckRanking[]; show: 'wins' | 'rate' }
     <ol className="space-y-3">
       {rows.map((r, i) => (
         <li key={`${r.deck.kind}-${r.deck.slug}`} className="flex items-center gap-3">
-          <span className="w-5 shrink-0 text-right text-sm tabular-nums text-parchment/40">{i + 1}</span>
+          <span className="w-5 shrink-0 text-right text-sm tabular-nums text-parchment/60">{i + 1}</span>
           <div className="min-w-0 flex-1">
             <DeckRow deck={r.deck}>
               {show === 'wins' ? (
                 <p className="w-24 shrink-0 text-right text-sm tabular-nums">
                   <span className="font-semibold text-gold">{r.wins}</span>{' '}
-                  <span className="text-xs text-parchment/45">
+                  <span className="text-xs text-parchment/60">
                     {r.wins === 1 ? t('win') : t('wins')}
                   </span>
                 </p>
@@ -74,11 +74,10 @@ export default function RankingPage() {
   const sizeChip = (n: Size) => (
     <button
       key={n ?? 'all'}
-      role="tab"
-      aria-selected={size === n}
+      aria-pressed={size === n}
       onClick={() => go(source, n)}
       className={`rounded-md px-3 py-1 text-xs font-semibold tracking-wide transition ${
-        size === n ? 'bg-parchment/15 text-parchment' : 'text-parchment/50 hover:text-parchment'
+        size === n ? 'bg-parchment/15 text-parchment' : 'text-parchment/60 hover:text-parchment'
       }`}
     >
       {n === null ? t('All games') : t('{n} players', { n: n === 4 ? '4+' : n })}
@@ -86,8 +85,7 @@ export default function RankingPage() {
   )
   const tab = (s: Source, label: string) => (
     <button
-      role="tab"
-      aria-selected={source === s}
+      aria-pressed={source === s}
       onClick={() => setSource(s)}
       className={`rounded-full border px-4 py-1.5 text-sm font-semibold transition ${
         source === s ? 'border-gold bg-gold/15 text-gold' : 'border-line text-parchment/60 hover:text-parchment'
@@ -97,29 +95,31 @@ export default function RankingPage() {
     </button>
   )
   const header = (
-    <div className="space-y-4 text-center">
-      <h1 className="font-display text-3xl text-parchment sm:text-4xl">{t('Ranking')}</h1>
-      {/* A temporada junta sorteios e mesas de todos os tamanhos: fica antes dos filtros */}
-      <SeasonBoard />
-      <div className="pt-2 pb-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-epic text-3xl font-semibold text-parchment">{t('Ranking')}</h1>
         <Link
           to="/ranking/how-it-works"
-          className="inline-flex items-center gap-2 rounded-full border border-gold/50 bg-gold/10 px-4 py-1.5 text-sm font-semibold text-gold hover:bg-gold/20"
+          className="inline-flex items-center gap-2 rounded-lg border border-gold/60 px-4 py-2 text-sm font-semibold text-gold transition-colors hover:bg-gold/10"
         >
           <CircleHelp className="h-4 w-4" aria-hidden />
           {t('How the ranking works')}
         </Link>
       </div>
-      <div role="tablist" aria-label={t('Ranking')} className="flex flex-wrap justify-center gap-2">
-        {tab('draws', t('Dealt decks'))}
-        {tab('tables', t('Table games'))}
-      </div>
-      <div
-        role="tablist"
-        aria-label={t('Players per game')}
-        className="mx-auto flex w-fit flex-wrap justify-center gap-1 rounded-lg border border-line bg-surface/60 p-1"
-      >
-        {SIZES.map(sizeChip)}
+      {/* A temporada junta sorteios e mesas de todos os tamanhos: fica antes dos filtros */}
+      <SeasonBoard />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div role="group" aria-label={t('Ranking')} className="flex flex-wrap gap-2">
+          {tab('draws', t('Dealt decks'))}
+          {tab('tables', t('Table games'))}
+        </div>
+        <div
+          role="group"
+          aria-label={t('Players per game')}
+          className="flex w-fit flex-wrap gap-1 rounded-lg border border-line bg-surface/60 p-1"
+        >
+          {SIZES.map(sizeChip)}
+        </div>
       </div>
     </div>
   )
@@ -128,17 +128,23 @@ export default function RankingPage() {
     return (
       <div className="space-y-8">
         {header}
-        <p className="text-center text-parchment/60">{t('Counting the wins…')}</p>
+        <p className="text-parchment/60">{t('Counting the wins…')}</p>
       </div>
     )
-  if (stats.isError) return <LoadError error={stats.error} onRetry={() => stats.refetch()} retrying={stats.isFetching} />
+  if (stats.isLoadingError)
+    return (
+      <div className="space-y-8">
+        {header}
+        <LoadError error={stats.error} onRetry={() => stats.refetch()} retrying={stats.isFetching} />
+      </div>
+    )
   const s = stats.data
   const min = t('At least {n} games.', { n: s.min_games })
 
   return (
     <div className="space-y-8">
       {header}
-      <p className="mx-auto max-w-xl text-center text-parchment/70">
+      <p className="max-w-2xl text-parchment/70">
         {source === 'tables'
           ? t('Games at tables opened without a deal. Whoever ends the game marks the winner. Games counted:')
           : t('After each game, someone at the table marks who won. Everything marked counts here:')}{' '}
@@ -169,7 +175,7 @@ export default function RankingPage() {
           )}
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Board title={t('Most wins')} hint={t('Precons and pool decks that won the most games.')} empty={!s.most_wins.length}>
             <DeckList rows={s.most_wins} show="wins" />
           </Board>
@@ -187,7 +193,7 @@ export default function RankingPage() {
             <ol className="space-y-3">
               {s.players.map((p, i) => (
                 <li key={p.username} className="flex items-center gap-3">
-                  <span className="w-5 shrink-0 text-right text-sm tabular-nums text-parchment/40">{i + 1}</span>
+                  <span className="w-5 shrink-0 text-right text-sm tabular-nums text-parchment/60">{i + 1}</span>
                   <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate font-medium">
                     {i === 0 && <Trophy className="size-4 shrink-0 text-gold" />}
                     <Link
@@ -212,7 +218,7 @@ export default function RankingPage() {
             <ol className="space-y-3">
               {(s.rated ?? []).map((p, i) => (
                 <li key={p.username} className="flex items-center gap-3">
-                  <span className="w-5 shrink-0 text-right text-sm tabular-nums text-parchment/40">{i + 1}</span>
+                  <span className="w-5 shrink-0 text-right text-sm tabular-nums text-parchment/60">{i + 1}</span>
                   <span className="flex min-w-0 flex-1 items-center gap-1.5 truncate font-medium">
                     <Link
                       to={`/u/${encodeURIComponent(p.username)}`}
@@ -225,7 +231,7 @@ export default function RankingPage() {
                   </span>
                   <p className="w-24 shrink-0 text-right text-sm tabular-nums">
                     <span className="font-semibold text-gold">{p.rating}</span>{' '}
-                    <span className="block text-xs text-parchment/45">{t('{n} games', { n: p.games })}</span>
+                    <span className="block text-xs text-parchment/60">{t('{n} games', { n: p.games })}</span>
                   </p>
                 </li>
               ))}

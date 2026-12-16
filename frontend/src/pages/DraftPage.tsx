@@ -104,7 +104,7 @@ export default function DraftPage() {
         <Link to="/cubes" className="text-sm text-parchment/50 hover:text-gold">
           ← {t('Cube draft')}
         </Link>
-        <h1 className="font-display text-3xl sm:text-4xl">{view.cube.name}</h1>
+        <h1 className="font-epic font-semibold text-3xl sm:text-4xl">{view.cube.name}</h1>
         <p className="text-sm text-parchment/60">
           {view.cube.kind === 'commander' ? 'Commander' : t('Classic')} ·{' '}
           {t('{packs} packs of {size} cards', { packs: view.options.packs, size: view.options.size })}

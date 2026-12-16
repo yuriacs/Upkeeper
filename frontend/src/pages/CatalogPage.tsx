@@ -84,9 +84,8 @@ export default function CatalogPage() {
   const total = decks.data?.pages[0]?.count
   const results = decks.data?.pages.flatMap((p) => p.results) ?? []
   
-  // Campo de filtro padronizado: rótulo pequeno em cima e o select com seta própria
-  const selectClass =
-    'h-9 w-full appearance-none rounded-lg border border-parchment/15 bg-ink/70 bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23ecb93f%27 stroke-width=%272%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E")] bg-[length:1rem] bg-[right_0.7rem_center] bg-no-repeat pr-9 pl-3 text-sm text-parchment transition hover:border-parchment/30 focus:border-gold focus:outline-none'
+  // Campo de filtro padronizado: rótulo pequeno em cima e o select com seta própria (.select-field)
+  const selectClass = 'select-field w-full'
   const field = (label: string, control: ReactNode) => (
     <label className="block min-w-0 space-y-1.5">
       <span className="text-[0.65rem] font-semibold tracking-[0.18em] text-parchment/50 uppercase">{label}</span>
@@ -109,8 +108,7 @@ export default function CatalogPage() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[0.7rem] font-semibold tracking-[0.3em] text-gold uppercase">{t('Catalog')}</p>
-          <h1 className="font-epic mt-1 text-3xl font-semibold text-parchment">
+          <h1 className="font-epic text-3xl font-semibold text-parchment">
             {onlyMine ? t('My decks') : t('Precon catalog')}
           </h1>
         </div>
@@ -263,7 +261,7 @@ export default function CatalogPage() {
                 <button
                   onClick={() => {
                     setSearch('')
-                    setParams(onlyMine ? { meus: '1' } : {}, { replace: true })
+                    setParams(onlyMine ? { mine: '1' } : {}, { replace: true })
                   }}
                   className="ml-1 text-xs text-parchment/55 underline-offset-4 hover:text-gold hover:underline"
                 >
@@ -277,7 +275,7 @@ export default function CatalogPage() {
           {decks.isPending && (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
               {Array.from({ length: 6 }, (_, i) => (
-                <DeckTileSkeleton key={i} />
+                <DeckTileSkeleton key={i} wide />
               ))}
             </div>
           )}
@@ -294,7 +292,7 @@ export default function CatalogPage() {
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
             {results.map((deck, i) => (
-              <DeckTile key={deck.slug} deck={deck} index={i} />
+              <DeckTile key={deck.slug} deck={deck} index={i} wide />
             ))}
           </div>
 

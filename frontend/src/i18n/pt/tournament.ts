@@ -2,6 +2,7 @@
 export const tournament: Record<string, string> = {
   // Lista e criação (TournamentsPage)
   'Tournaments': 'Torneios',
+  'Could not create the tournament. Check your connection and try again.': 'Não deu para criar o torneio. Confira a conexão e tente de novo.',
   'Knockout brackets (1v1 or 2v2) or a league of 4-player pods. Sign up, and when the organizer starts, each match opens its own table with the right players.':
     'Chaves eliminatórias (1v1 ou 2x2) ou uma liga em pods de 4 jogadores. Inscreva-se e, quando o organizador começar, cada partida abre a própria mesa com os jogadores certos.',
   'Create a tournament': 'Criar um torneio',

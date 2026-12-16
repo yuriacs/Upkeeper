@@ -108,12 +108,15 @@ export default function DeckTile({
   label,
   showOwned = true,
   index = 0,
+  wide = false,
 }: {
   deck: DeckSummary
   label?: string
   showOwned?: boolean
   /** Posição na grade: escalona a entrada ao rolar */
   index?: number
+  /** Cartão deitado a partir de 640 px: as artes do Scryfall são horizontais e em pé perdem os lados */
+  wide?: boolean
 }) {
   const t = useT()
   const art = deck.face_commander?.image_art_crop
@@ -124,7 +127,7 @@ export default function DeckTile({
     <Link
       to={deckPath(deck)}
       style={{ '--i': index % 4 } as CSSProperties}
-      className="reveal group relative block aspect-[3/4] overflow-hidden rounded-lg bg-surface shadow-lg shadow-black/50 ring-1 ring-white/5 transition duration-300 hover:-translate-y-1 hover:ring-transparent focus-visible:outline-2 focus-visible:outline-gold"
+      className={`reveal group relative block overflow-hidden rounded-lg bg-surface shadow-lg shadow-black/50 ring-1 ring-white/5 transition duration-300 hover:-translate-y-1 hover:ring-transparent focus-visible:outline-2 focus-visible:outline-gold ${wide ? 'aspect-[3/4] sm:aspect-[4/3]' : 'aspect-[3/4]'}`}
     >
       {art ? (
         <img
@@ -152,13 +155,13 @@ export default function DeckTile({
 
       <div className="absolute inset-x-3 bottom-3 space-y-1">
         {label && <p className="truncate font-display text-base tracking-wide text-gold">{label}</p>}
-        <h3 className="font-display text-xl text-parchment drop-shadow sm:text-2xl-[0_1px_6px_rgba(0,0,0,0.8)]">
+        <h3 className="font-display text-xl text-parchment drop-shadow sm:text-2xl">
           {deck.name}
         </h3>
         {deck.face_commander && (
           <p className="truncate text-sm text-parchment/75">{displayName(deck.face_commander.name)}</p>
         )}
-        <div className="flex items-center gap-2 pt-1 text-xs text-parchment/70">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs sm:flex-nowrap text-parchment/70">
           <ColorIdentity colors={deck.color_identity} className="shrink-0 text-sm" />
           <BracketBadge bracket={deck.bracket} />
           <PowerBadge power={deck.power} />

@@ -61,7 +61,7 @@ export default function FriendsPage() {
   return (
     <section className="mx-auto max-w-2xl space-y-8">
       <div className="space-y-2">
-        <h1 className="font-display text-3xl text-parchment sm:text-4xl">{t('Friends')}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment sm:text-4xl">{t('Friends')}</h1>
         <p className="text-parchment/70">
           {t('Friends can join your "friends only" tables, and you can join theirs.')}
         </p>

@@ -18,6 +18,31 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'site',
+        en: '“Play with this deck”: on the deck page and on every deck in My pool, one click opens a new table with that deck already loaded.',
+        pt: '“Jogar com este deck”: na página do deck e em cada deck da Minha pool, um clique abre uma mesa nova já com ele carregado.',
+      },
+      {
+        tag: 'site',
+        en: 'The deck page now has tabs: the list comes first, and the analysis, the bracket and price, and the opponents are one click away.',
+        pt: 'A página do deck agora tem abas: a lista vem primeiro, e a análise, o bracket e preço e os adversários ficam a um clique.',
+      },
+      {
+        tag: 'site',
+        en: 'New top menu: Compete (tournaments and ranking) and Modes (cube draft, boosters, public replays), and the site colors have their own button.',
+        pt: 'Menu do topo novo: Competir (torneios e ranking) e Modos (draft de cubo, boosters, replays públicos), e as cores do site ganharam um botão próprio.',
+      },
+      {
+        tag: 'site',
+        en: 'The open tables are now right below the home page cover, and the season in the Ranking has a podium.',
+        pt: 'As mesas abertas agora ficam logo abaixo da capa da página inicial, e a temporada do Ranking tem um pódio.',
+      },
+      {
+        tag: 'fix',
+        en: 'When the open tables or your decks fail to load, the site now says so instead of showing an empty list. “Clear filters” in the catalog no longer takes you out of “My decks”.',
+        pt: 'Quando as mesas abertas ou os seus decks não carregam, o site agora avisa em vez de mostrar uma lista vazia. “Limpar filtros” no catálogo não tira mais você de “Meus decks”.',
+      },
+      {
         tag: 'table',
         en: 'Arranging the battlefield (A key) now follows the grid you chose in the table settings, with a layout for each one: small spreads the cards and fans the copies, medium puts them side by side with the copies half covered, large leaves one card per square. With the grid off, the rows stay as before.',
         pt: 'Organizar o campo (tecla A) agora segue a grade que você escolheu nas configurações da mesa, com um arranjo para cada uma: a pequena separa as cartas e junta as cópias em leque, a média põe lado a lado com as cópias meio cobertas e a grande deixa uma carta por quadrado. Com a grade desligada, as fileiras continuam como antes.',

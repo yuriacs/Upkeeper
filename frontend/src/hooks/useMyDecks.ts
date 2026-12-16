@@ -38,6 +38,8 @@ export function useMyDecks() {
     /** Pasta e etiquetas de cada precon (só com login) */
     organize: (user ? remote.data?.organize : undefined) ?? {},
     synced: !!user,
+    /** A consulta da conta, para quem precisa saber se ainda carrega ou falhou */
+    query: remote,
     has: (slug: string) => slugs.includes(slug),
     toggle: (slug: string) => {
       const owned = !slugs.includes(slug)

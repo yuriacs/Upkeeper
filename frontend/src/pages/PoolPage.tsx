@@ -5,6 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import DeckTile from '../components/DeckTile'
 import DeckTileSkeleton from '../components/DeckTileSkeleton'
+import LoadError from '../components/LoadError'
+import PlayDeckButton from '../components/table/PlayDeckButton'
 import { useMyDecks } from '../hooks/useMyDecks'
 import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
@@ -108,9 +110,12 @@ export default function PoolPage() {
           return a.deck.name.localeCompare(b.deck.name, locale)
       }
     })
-  const loading = myDecks.isPending || (myPrecons.slugs.length > 0 && precons.isPending)
+  // Falha ao carregar não é pool vazia: avisa e deixa tentar de novo
+  const failed = [myDecks, myPrecons.query, precons].filter((q) => q.isLoadingError)
+  const loading = myDecks.isPending || myPrecons.query.isLoading || (myPrecons.slugs.length > 0 && precons.isPending)
   const filtering = f.q || f.kind !== 'all' || f.colors || f.bracket !== null || folder !== null || activeTags.length > 0
   const totals = collection.data?.totals
+  const deckCount = myPrecons.slugs.length + (myDecks.data?.length ?? 0)
 
   const chip = (on: boolean) =>
     `inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition ${
@@ -120,10 +125,15 @@ export default function PoolPage() {
   return (
     <section className="space-y-6">
       <div className="space-y-2">
-        <h1 className="font-display text-3xl text-parchment">{t('My pool')}</h1>
+        <h1 className="font-epic text-3xl font-semibold text-parchment">{t('My pool')}</h1>
         <p className="text-parchment/70">
-          {t(items.length === 1 ? '{n} deck from' : '{n} decks from', { n: myPrecons.slugs.length + (myDecks.data?.length ?? 0) })}{' '}
-          <strong className="text-parchment">{user?.username}</strong>.{' '}
+          {/* Sem a lista carregada não há total: "0 decks" seria mentira */}
+          {!loading && failed.length === 0 && (
+            <>
+              {t(deckCount === 1 ? '{n} deck from' : '{n} decks from', { n: deckCount })}{' '}
+              <strong className="text-parchment">{user?.username}</strong>.{' '}
+            </>
+          )}
           {t('In deck pool deals, your decks go to the other players — and you get someone else’s deck.')}
         </p>
       </div>
@@ -167,11 +177,12 @@ export default function PoolPage() {
       <div className="space-y-3 rounded-xl border border-line bg-surface/40 p-3">
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-ink px-3 py-1.5 focus-within:border-gold sm:max-w-xs">
-            <Search className="h-4 w-4 shrink-0 text-parchment/45" aria-hidden />
+            <Search className="h-4 w-4 shrink-0 text-parchment/60" aria-hidden />
             <input
               value={f.q}
               onChange={(e) => set({ q: e.target.value })}
               placeholder={t('Deck, commander or tag')}
+              aria-label={t('Deck, commander or tag')}
               className="min-w-0 flex-1 bg-transparent text-sm outline-none"
             />
           </label>
@@ -211,7 +222,7 @@ export default function PoolPage() {
             value={f.bracket ?? ''}
             onChange={(e) => set({ bracket: e.target.value ? Number(e.target.value) : null })}
             aria-label={t('Bracket')}
-            className="rounded-lg border border-line bg-ink px-2 py-1.5 text-sm"
+            className="select-field"
           >
             <option value="">{t('Any bracket')}</option>
             {[1, 2, 3, 4, 5].map((b) => (
@@ -220,7 +231,7 @@ export default function PoolPage() {
               </option>
             ))}
           </select>
-          <select value={f.sort} onChange={(e) => set({ sort: e.target.value })} aria-label={t('Sort')} className="ml-auto rounded-lg border border-line bg-ink px-2 py-1.5 text-sm">
+          <select value={f.sort} onChange={(e) => set({ sort: e.target.value })} aria-label={t('Sort')} className="select-field sm:ml-auto">
             <option value="name">{t('Name')}</option>
             <option value="recent">{t('Recently added')}</option>
             <option value="bracket">{t('Bracket')}</option>
@@ -238,13 +249,13 @@ export default function PoolPage() {
               <button key={name} onClick={() => set({ folder: folder === name ? null : name })} className={chip(folder === name)}>
                 <Folder className="h-3.5 w-3.5" aria-hidden />
                 {name}
-                <span className="text-parchment/45">{n}</span>
+                <span className="text-parchment/60">{n}</span>
               </button>
             ))}
             {folders.length > 0 && unfiled > 0 && (
               <button onClick={() => set({ folder: folder === NO_FOLDER ? null : NO_FOLDER })} className={chip(folder === NO_FOLDER)}>
                 {t('No folder')}
-                <span className="text-parchment/45">{unfiled}</span>
+                <span className="text-parchment/60">{unfiled}</span>
               </button>
             )}
             {allTags.length > 0 && <span className="mx-1 h-4 w-px bg-line" aria-hidden />}
@@ -256,13 +267,13 @@ export default function PoolPage() {
               >
                 <Tag className="h-3 w-3" aria-hidden />
                 {tag}
-                <span className="text-parchment/45">{n}</span>
+                <span className="text-parchment/60">{n}</span>
               </button>
             ))}
           </div>
         )}
         {filtering && (
-          <p className="flex items-center gap-2 text-xs text-parchment/55">
+          <p className="flex items-center gap-2 text-xs text-parchment/60">
             {t('{n} of {total} decks', { n: shown.length, total: items.length })}
             <button onClick={() => set({ ...DEFAULT_FILTERS })} className="text-gold/80 underline hover:text-gold">
               {t('Clear filters')}
@@ -271,31 +282,48 @@ export default function PoolPage() {
         )}
       </div>
 
-      {loading ? (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          <DeckTileSkeleton />
+      {!loading && failed.length > 0 && (
+        <div className="rounded-xl border border-line bg-surface px-4">
+          {items.length > 0 && <p className="pt-4 text-center text-sm text-parchment/80">{t('Some of your decks did not load.')}</p>}
+          <LoadError
+            error={failed[0].error as Error}
+            onRetry={() => failed.forEach((q) => q.refetch())}
+            retrying={failed.some((q) => q.isFetching)}
+          />
         </div>
-      ) : items.length === 0 ? (
+      )}
+
+      {loading ? (
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, i) => (
+            <DeckTileSkeleton key={i} wide />
+          ))}
+        </div>
+      ) : failed.length > 0 && items.length === 0 ? null : items.length === 0 ? (
         <p className="rounded-lg border border-dashed border-line p-6 text-center text-sm text-parchment/60">
           {t('Paste the list of one of your decks (from Moxfield, Archidekt or plain text) or mark the precons you own in the catalog to fill your pool.')}
         </p>
       ) : shown.length === 0 ? (
-        <p className="py-8 text-center text-sm text-parchment/55">{t('No deck matches these filters.')}</p>
+        <p className="py-8 text-center text-sm text-parchment/60">{t('No deck matches these filters.')}</p>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
           {shown.map((it, i) => (
             <div key={`${it.kind}:${it.deck.slug}`} className="relative">
-              <DeckTile deck={it.deck} index={i} />
-              <button
-                onClick={() => setOrganizing(it)}
-                title={t('Folder and tags')}
-                aria-label={t('Folder and tags')}
-                className="absolute top-2 left-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-ink/85 text-parchment/80 ring-1 ring-white/10 transition hover:text-gold"
-              >
-                <Tags className="h-4 w-4" aria-hidden />
-              </button>
+              <DeckTile deck={it.deck} index={i} wide />
+              {/* Sempre à vista, e não só com o mouse em cima: no celular não há hover */}
+              <div className="absolute top-2 left-2 z-10 flex gap-1.5">
+                <PlayDeckButton deck={it.deck} compact />
+                <button
+                  onClick={() => setOrganizing(it)}
+                  title={t('Folder and tags')}
+                  aria-label={t('Folder and tags')}
+                  className="grid h-9 w-9 place-items-center rounded-full bg-ink/85 text-parchment/80 ring-1 ring-white/10 transition hover:text-gold"
+                >
+                  <Tags className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
               {(it.org.folder || it.org.tags.length > 0) && (
-                <div className="pointer-events-none absolute inset-x-2 top-11 z-10 flex flex-wrap gap-1">
+                <div className="pointer-events-none absolute inset-x-2 top-12 z-10 flex flex-wrap gap-1">
                   {it.org.folder && (
                     <span className="inline-flex items-center gap-1 rounded bg-ink/85 px-1.5 py-0.5 text-[0.65rem] text-gold">
                       <Folder className="h-3 w-3" aria-hidden />
@@ -315,7 +343,7 @@ export default function PoolPage() {
       )}
 
       {myPrecons.slugs.length === 0 && items.length > 0 && (
-        <p className="text-sm text-parchment/55">
+        <p className="text-sm text-parchment/60">
           {t('Use the marker in the corner of each deck in the catalog to say which precons you own.')}{' '}
           <Link to="/catalog" className="text-gold/80 hover:underline">
             {t('Mark more in the catalog')} →
@@ -344,6 +372,11 @@ function OrganizeDialog({ item, folders, tags, onClose }: { item: Item; folders:
   const [draft, setDraft] = useState('')
   const input = useRef<HTMLInputElement>(null)
   useEffect(() => input.current?.focus(), [])
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [onClose])
   const addTag = (raw: string) => {
     const tag = raw.trim().slice(0, 24)
     if (tag && !list.some((x) => x.toLocaleLowerCase() === tag.toLocaleLowerCase()) && list.length < 8) setList([...list, tag])
@@ -376,10 +409,10 @@ function OrganizeDialog({ item, folders, tags, onClose }: { item: Item; folders:
       >
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-parchment/55">{t('Folder and tags')}</p>
+            <p className="text-xs text-parchment/60">{t('Folder and tags')}</p>
             <p className="truncate font-semibold">{item.deck.name}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label={t('Close')} className="text-parchment/50 hover:text-gold">
+          <button type="button" onClick={onClose} aria-label={t('Close')} className="text-parchment/60 hover:text-gold">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -430,6 +463,7 @@ function OrganizeDialog({ item, folders, tags, onClose }: { item: Item; folders:
               }}
               maxLength={24}
               placeholder={list.length < 8 ? t('Add a tag and press Enter') : ''}
+              aria-label={t('Add a tag and press Enter')}
               disabled={list.length >= 8}
               className="min-w-24 flex-1 bg-transparent text-sm outline-none"
             />

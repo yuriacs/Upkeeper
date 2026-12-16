@@ -584,7 +584,7 @@ export default function DeckEditorPage() {
     <section className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
         <div className="space-y-1">
-          <h1 className="font-display text-3xl text-parchment">{id ? t('Edit deck') : t('Import deck')}</h1>
+          <h1 className="font-epic font-semibold text-3xl text-parchment">{id ? t('Edit deck') : t('Import deck')}</h1>
           <p className="text-sm text-parchment/60">
             {t('Bring a deck from Moxfield, Archidekt, MTGGoldfish, MTG Arena, MTGO or Cockatrice: paste the list, use the link or send the file.')}
           </p>

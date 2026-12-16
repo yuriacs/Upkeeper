@@ -144,7 +144,7 @@ export default function DrawPage() {
   return (
     <section className="space-y-8">
       <div className="space-y-2 text-center">
-        <h1 className="font-display text-3xl text-parchment sm:text-4xl">
+        <h1 className="font-epic font-semibold text-3xl text-parchment sm:text-4xl">
           {allRevealed ? t('The table is set') : t('Shuffling…')}
         </h1>
         <p className="text-sm text-parchment/50">

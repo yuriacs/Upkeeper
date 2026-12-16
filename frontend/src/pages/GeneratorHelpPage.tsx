@@ -475,7 +475,7 @@ export default function GeneratorHelpPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden />
           {c.back}
         </Link>
-        <h1 className="font-display text-4xl text-parchment sm:text-5xl">{c.title}</h1>
+        <h1 className="font-epic font-semibold text-4xl text-parchment sm:text-5xl">{c.title}</h1>
         <p className="max-w-3xl text-lg text-parchment/70">{c.lead}</p>
       </header>
 

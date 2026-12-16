@@ -91,6 +91,10 @@ export const content: Record<string, string> = {
   'No results yet. Open a table, play, and at the end use “End game” to mark the winner.': 'Nenhum resultado ainda. Abra uma mesa, jogue e, no fim, use “Encerrar partida” para marcar quem ganhou.',
   // Ranking: temporada, rating e confrontos
   'Season of {month}': 'Temporada de {month}',
+  'Last day': 'Último dia',
+  '{n} day left': 'Falta {n} dia',
+  '{n} days left': 'Faltam {n} dias',
+  '{pct}% of {games}': '{pct}% de {games}',
   'Wins this month, adding deals and tables. At the end of the month, whoever won the most (at least {n} wins) becomes the champion, shown on their profile.':
     'Vitórias do mês, somando sorteios e mesas. No fim do mês, quem mais ganhou (com pelo menos {n} vitórias) vira o campeão, que aparece no perfil.',
   'Champion of {month}:': 'Campeão de {month}:',

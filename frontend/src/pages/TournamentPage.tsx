@@ -77,7 +77,7 @@ export default function TournamentPage() {
         <Link to="/tournaments" className="text-sm text-parchment/50 hover:text-gold">
           ← {t('Tournaments')}
         </Link>
-        <h1 className="font-display text-3xl text-parchment sm:text-4xl">{tr.name}</h1>
+        <h1 className="font-epic font-semibold text-3xl text-parchment sm:text-4xl">{tr.name}</h1>
         <p className="flex flex-wrap justify-center gap-2">
           {chips.map((c) => (
             <span key={c} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-parchment/70">
