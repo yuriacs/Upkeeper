@@ -226,6 +226,8 @@ export type LogItem = {
   n?: number
   deck?: string
   position?: 'top' | 'bottom' | null
+  /** Várias cartas para o grimório em ordem aleatória (move_many) */
+  random?: boolean
   /** Sorteio de quem começa: o d20 de cada um (com os desempates), na ordem final; e se os lugares mudaram */
   rolls?: { name: string; seat: number; n: number[] }[]
   seats?: boolean
@@ -444,7 +446,8 @@ export type TableAction =
   | { type: 'tap_many'; cards: string[]; tapped: boolean }
   /** A mesma ação em várias cartas selecionadas (um desfazer só) */
   | { type: 'each'; cards: string[]; action: EachAction }
-  | { type: 'move_many'; cards: string[]; to: ZoneName; position?: 'top' | 'bottom' }
+  /** random: no grimório, em ordem aleatória (sorteada no servidor; até 300 cartas de uma vez) */
+  | { type: 'move_many'; cards: string[]; to: ZoneName; position?: 'top' | 'bottom'; random?: boolean }
   | { type: 'place_many'; places: { card: string; x: number; y: number }[] }
   | { type: 'reveal_top'; n: number }
   | { type: 'reorder_top'; order: string[] }

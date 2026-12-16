@@ -48,7 +48,7 @@ import { isMuted, setMuted } from '../lib/tableSounds'
 import { getTableSettings, updateTableSettings, useTableSettings } from '../lib/tableSettings'
 import { prefetchOracle } from '../lib/oracleText'
 import { setHoverPreview } from '../lib/hoverPreview'
-import { Tombstone } from '../lib/icons'
+import { RandomBottom, RandomTop, Tombstone } from '../lib/icons'
 import { actionText, wonText } from '../components/table/logText'
 import {
   actLabel,
@@ -597,12 +597,12 @@ function TableRoom({ code }: { code: string }) {
     const field = (table?.players ?? []).flatMap((p) => p.battlefield).filter((c) => selected.has(c.id))
     return field.length > 0 && field.every((c) => c.tapped)
   }
-  const sendSelection = (action: 'tap' | ZoneName, position?: 'top' | 'bottom') => {
+  const sendSelection = (action: 'tap' | ZoneName, position?: 'top' | 'bottom', random?: boolean) => {
     const cards = [...selected]
     if (!cards.length) return
     if (action === 'tap') send({ type: 'tap_many', cards, tapped: !selectionTapped() })
     else {
-      send({ type: 'move_many', cards, to: action, position })
+      send({ type: 'move_many', cards, to: action, position, random: random && cards.length > 1 })
       clearSelection()
     }
   }
@@ -611,7 +611,7 @@ function TableRoom({ code }: { code: string }) {
     send,
     me,
     selection: () => [...selectedRef.current],
-    onSelection: (action, position) => sendSelection(action, position),
+    onSelection: (action, position, random) => sendSelection(action, position, random),
     clearSelection,
     selectAll,
     openNote: (card) => setMenu({ card, zone: 'battlefield', x: pointer.x, y: pointer.y, sub: 'note' }),
@@ -1723,6 +1723,23 @@ function TableRoom({ code }: { code: string }) {
             hotkey="Y"
             onClick={() => sendSelection('library', 'bottom')}
           />
+          {selected.size > 1 && (
+            <>
+              <IconButton
+                size="sm"
+                icon={RandomTop}
+                label={t('Top of library (random order)')}
+                onClick={() => sendSelection('library', 'top', true)}
+              />
+              <IconButton
+                size="sm"
+                icon={RandomBottom}
+                label={t('Bottom of library (random order)')}
+                hotkey="⇧Y"
+                onClick={() => sendSelection('library', 'bottom', true)}
+              />
+            </>
+          )}
           <IconButton size="sm" icon={X} label={t('Clear selection')} hotkey="Esc" onClick={clearSelection} />
         </div>
       )}

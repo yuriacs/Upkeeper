@@ -2,7 +2,7 @@ import { memo, useEffect, useRef, useState } from 'react'
 import { Eye, Lock } from 'lucide-react'
 import { ChatText, LogText } from './CardLink'
 import { useCardLookup } from './cardLookup'
-import { logText } from './logText'
+import { isNotice, logText } from './logText'
 import { type LogItem, type TablePlayer, type Whisper } from '../../hooks/useTableSocket'
 import { useAuth } from '../../lib/auth'
 import { useT } from '../../lib/i18n'
@@ -173,7 +173,7 @@ export const TableLog = memo(function TableLog({
               <span className="sr-only"> ({t('whisper')})</span>: <ChatText text={w.text} lookup={lookup} />
             </li>
           ) : (
-          <li key={e.id ?? log.length - i} className={isChat(e) ? 'text-parchment' : ''}>
+          <li key={e.id ?? log.length - i} className={isChat(e) ? 'text-parchment' : isNotice(e) ? 'text-sky-300' : ''}>
             <span className={`mr-1 inline-block h-1.5 w-1.5 rounded-full ${SEAT_DOT[e.seat - 1] ?? 'bg-parchment/35'}`} />
             {e.kind === 'spectator_chat' ? (
               <>

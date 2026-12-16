@@ -15,6 +15,21 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-12-16',
+    changes: [
+      {
+        tag: 'table',
+        en: 'Send several cards to the library in a random order: select them on the battlefield, in the graveyard or in exile and choose “Top of library (random order)” or “Bottom of library (random order)”. Shift+Y sends the cards selected on the battlefield straight to the bottom. Nobody sees the order, not even you.',
+        pt: 'Mande várias cartas para o grimório em ordem aleatória: selecione no campo, no cemitério ou no exílio e escolha “Topo do grimório (ordem aleatória)” ou “Fundo do grimório (ordem aleatória)”. Shift+Y manda as selecionadas do campo direto para o fundo. Ninguém vê a ordem, nem você.',
+      },
+      {
+        tag: 'table',
+        en: 'Table notices stand out in blue in the log: new turns, who goes first, who joined or stepped away, votes and the end of the game.',
+        pt: 'Os avisos da mesa aparecem em azul no registro: novo turno, quem começa, quem entrou ou se ausentou, votações e o fim da partida.',
+      },
+    ],
+  },
+  {
     date: '2026-12-14',
     changes: [
       {

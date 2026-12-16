@@ -19,7 +19,7 @@ type Handlers = {
   startPick: (mode: PickMode, card: TableCard) => void
   /** Cartas selecionadas e o que fazer com elas */
   selection: () => string[]
-  onSelection: (action: 'tap' | ZoneName, position?: 'top' | 'bottom') => void
+  onSelection: (action: 'tap' | ZoneName, position?: 'top' | 'bottom', random?: boolean) => void
   clearSelection: () => void
   /** Seleciona todas as cartas do seu campo */
   selectAll: () => void
@@ -170,6 +170,7 @@ export function useTableHotkeys(handlers: Handlers) {
         if (e.code === 'Escape') h.clearSelection()
         else if (e.code === 'Space') h.onSelection('tap')
         else if (move && !e.shiftKey) h.onSelection(move.to, move.position)
+        else if (e.code === 'KeyY') h.onSelection('library', 'bottom', true) // Shift+Y: fundo, em ordem aleatória
         else if (e.code === 'KeyH') each({ type: e.shiftKey ? 'highlight' : 'shake' })
         else if (e.code === 'KeyI') each({ type: 'invert' })
         else if (e.code === 'KeyJ') each({ type: 'face_down' })

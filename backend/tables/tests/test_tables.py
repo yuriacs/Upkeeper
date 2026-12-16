@@ -1202,6 +1202,45 @@ class SelectionAndAttachTests(TestCase):
         with self.assertRaises(state.ActionError):
             t.move_many(1, [], "exile")
 
+    def test_move_many_to_library_in_random_order(self):
+        t = state.Table(state.new_table("RANDO"))
+        for uid in (1, 2):
+            t.join(uid, f"p{uid}")
+            rows = [{"name": f"P{uid}C{i}", "image": "", "quantity": 1, "is_commander": False} for i in range(90)]
+            t.load_deck(uid, {"kind": "precon", "ref": "x", "name": "X"}, rows)
+            for _ in range(8):
+                t.draw_to(uid, 10, "graveyard")
+        mine = t.seat_of(1)["zones"]
+        grave, rest = list(mine["graveyard"]), list(mine["library"])
+        with self.assertRaises(state.ActionError):
+            t.move_many(1, grave, "library", "bottom")  # sem sorteio o limite continua 60
+        t.move_many(1, grave, "library", "bottom", shuffled=True)
+        self.assertEqual(mine["library"][: len(rest)], rest)  # o resto do grimório não mexe
+        bottom = mine["library"][len(rest) :]
+        self.assertCountEqual(bottom, grave)
+        self.assertNotEqual(bottom, grave)
+        self.assertNotEqual(bottom, grave[::-1])
+        last = t.data["log"][-1]
+        self.assertEqual((last["n"], last["position"], last["random"]), (80, "bottom", True))
+        # Os nomes saem na ordem da seleção: o registro não entrega a ordem sorteada
+        names = [t.seat_of(1)["cards"][c]["name"] for c in grave[:8]]
+        self.assertEqual(last["text"], ", ".join(names) + "…")
+
+    def test_random_order_goes_to_each_owner_and_only_in_the_library(self):
+        t = state.Table(state.new_table("RAND2"))
+        field = {}
+        for uid in (1, 2):
+            t.join(uid, f"p{uid}")
+            rows = [{"name": f"P{uid}C{i}", "image": "", "quantity": 1, "is_commander": False} for i in range(10)]
+            t.load_deck(uid, {"kind": "precon", "ref": "x", "name": "X"}, rows)
+            t.draw_to(uid, 3, "battlefield")
+            field[uid] = [c["id"] for c in t.seat_of(uid)["zones"]["battlefield"]]
+        t.move_many(1, field[1] + field[2][:2], "library", "top", shuffled=True)
+        self.assertCountEqual(t.seat_of(1)["zones"]["library"][:3], field[1])
+        self.assertCountEqual(t.seat_of(2)["zones"]["library"][:2], field[2][:2])
+        t.move_many(2, field[2][2:], "graveyard", shuffled=True)
+        self.assertNotIn("random", t.data["log"][-1])
+
 
 class SymbolsAndScryTests(TestCase):
     def setUp(self):

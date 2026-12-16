@@ -319,6 +319,10 @@ export const table: Record<string, string> = {
   'Move to': 'Mover para',
   'Top of library': 'Topo do grimório',
   'Bottom of library': 'Fundo do grimório',
+  'Top of library (random order)': 'Topo do grimório (ordem aleatória)',
+  'Bottom of library (random order)': 'Fundo do grimório (ordem aleatória)',
+  'Put the selected cards on the bottom of the library in a random order':
+    'Pôr as cartas selecionadas no fundo do grimório em ordem aleatória',
   // Erros
   'The server is still running an older version of the table. Wait for the backend deploy to finish and reload.':
     'O servidor ainda está com a versão antiga da mesa. Espere o deploy do backend terminar e recarregue a página.',

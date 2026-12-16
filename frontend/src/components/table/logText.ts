@@ -10,6 +10,15 @@ import { helperByName, helperLabel } from './helpers'
 import { ptText, typeName } from './cardActs'
 import { symbolLabel, zoneLabel } from './tableUtils'
 
+/** Avisos da mesa (turno, quem entrou ou saiu, votações, fim da partida): no registro ficam em azul */
+const NOTICES = new Set([
+  'joined', 'abandoned', 'restored', 'concede', 'team', 'afk', 'back',
+  'roll_start', 'turn', 'game_over', 'new_game',
+  'end_request', 'end_cancel', 'end_rejected', 'end_confirmed',
+  'close_request', 'close_cancel', 'close_rejected', 'close_confirmed',
+])
+export const isNotice = (e: LogItem) => NOTICES.has(e.kind)
+
 export type T = (s: string, v?: Record<string, string | number>) => string
 
 /** A ação como frase sem o nome de quem fez ("moveu Island da mão para o cemitério"), para o desfazer. */
@@ -367,8 +376,12 @@ export function logText(t: T, e: LogItem): string {
           to:
             e.to === 'library'
               ? e.position === 'bottom'
-                ? t('Bottom of library')
-                : t('Top of library')
+                ? e.random
+                  ? t('Bottom of library (random order)')
+                  : t('Bottom of library')
+                : e.random
+                  ? t('Top of library (random order)')
+                  : t('Top of library')
               : zoneLabel(t, String(e.to)),
         }) + (e.text ? ` (${e.text})` : '')
       )

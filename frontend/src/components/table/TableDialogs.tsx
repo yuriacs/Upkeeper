@@ -879,6 +879,7 @@ export function HotkeyHelp({ onClose }: { onClose: () => void }) {
     ['R', t('Return to hand')],
     ['T', t('Put on top of library')],
     ['Y', t('Put on bottom of library')],
+    ['Shift + Y', t('Put the selected cards on the bottom of the library in a random order')],
     ['K', t('Copy (token)')],
     ['U', t('Add a +1/+1 counter')],
     ['Shift + U', t('Remove a +1/+1 counter')],

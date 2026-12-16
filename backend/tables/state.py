@@ -153,6 +153,7 @@ def _token_image(image) -> bool:
 # Cores da mana em aberto: as cinco, incolor e "A" (qualquer cor: fontes em que o jogador escolhe)
 MANA_COLORS = ("W", "U", "B", "R", "G", "C", "A")
 MAX_BATCH = 60  # cartas por ação em grupo (várias selecionadas)
+MAX_RANDOM_BATCH = 300  # para o grimório em ordem aleatória vai tudo junto (em partes, cada parte seria sorteada à parte)
 # Destinos de "comprar para" (do topo ou do fundo do grimório); "battlefield_down" = no campo virada
 DRAW_TO = {"hand", "graveyard", "exile", "facedown", "battlefield", "battlefield_down"}
 # Símbolos que dá para pôr numa carta do campo (o desenho de cada um fica no cliente)
@@ -1236,8 +1237,8 @@ class Table:
 
     # ---- várias cartas de uma vez (seleção) ---------------------------------------------
 
-    def _batch(self, cards) -> list[str]:
-        if not isinstance(cards, list) or not 1 <= len(cards) <= MAX_BATCH:
+    def _batch(self, cards, limit: int = MAX_BATCH) -> list[str]:
+        if not isinstance(cards, list) or not 1 <= len(cards) <= limit:
             raise ActionError("bad_selection")
         return list(dict.fromkeys(str(c) for c in cards))
 
@@ -1252,10 +1253,14 @@ class Table:
         items = [item for _, item in found]
         self._log(seat, "tap_many" if tapped else "untap_many", n=len(items))
 
-    def move_many(self, user_id: int, cards, to: str, position: str = "top") -> None:
-        """Manda as cartas selecionadas para uma zona (cada uma vai para a zona do dono)."""
+    def move_many(self, user_id: int, cards, to: str, position: str = "top", shuffled: bool = False) -> None:
+        """
+        Manda as cartas selecionadas para uma zona (cada uma vai para a zona do dono). `shuffled`: no
+        grimório, entram em ordem aleatória (ninguém fica sabendo a ordem, nem quem mandou).
+        """
         seat = self._require(user_id)
-        ids = self._batch(cards)
+        shuffled = bool(shuffled) and to == "library"
+        ids = self._batch(cards, MAX_RANDOM_BATCH if shuffled else MAX_BATCH)
         if to not in ZONES or to == "battlefield":
             raise ActionError("bad_zone")
         for cid in ids:  # confere tudo antes de mexer: ou move todas, ou nenhuma
@@ -1265,14 +1270,17 @@ class Table:
             frm, _ = self._find(owner, cid)
             if frm != "battlefield" and owner is not seat:
                 raise ActionError("not_your_card")
-        names = [self.move(user_id, cid, to, position=position, log=False) for cid in ids]
-        shown = [n for n in names if n]
+        # O registro mostra os nomes na ordem da seleção, nunca na ordem sorteada
+        order = _random.sample(ids, len(ids)) if shuffled else ids
+        moved = {cid: self.move(user_id, cid, to, position=position, log=False) for cid in order}
+        shown = [moved[cid] for cid in ids if moved[cid]]
         self._log(
             seat,
             "move_many",
             n=len(ids),
             to=to,
             position=position if to == "library" else None,
+            **({"random": True} if shuffled else {}),
             text=", ".join(shown[:8]) + ("…" if len(shown) > 8 else "") if shown else None,
         )
 

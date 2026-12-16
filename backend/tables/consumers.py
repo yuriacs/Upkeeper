@@ -34,6 +34,7 @@ cliente → servidor
   {"type": "new_game"}
   {"type": "shake", "card"}  (qualquer carta do campo, sua ou de outro jogador: treme para todos)
   Várias cartas: {"type": "tap_many", "cards": [...], "tapped": true}   {"type": "move_many", "cards", "to", "position"}
+  ("random": true: no grimório, em ordem aleatória)
   {"type": "place_many", "places": [{"card", "x", "y"}, ...]}
   Grimório: {"type": "draw_to", "n", "to": "graveyard"|"exile"|"facedown"|"hand"|"battlefield"|"battlefield_down",
   "from": "top"|"bottom"}   {"type": "reveal_top", "n"}   {"type": "top_revealed"}   {"type": "reveal_last_draw"}
@@ -627,7 +628,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             t.tap_many(uid, msg.get("cards"), bool(msg.get("tapped")))
         elif kind == "move_many":
             position = "bottom" if msg.get("position") == "bottom" else "top"
-            t.move_many(uid, msg.get("cards"), msg.get("to"), position)
+            t.move_many(uid, msg.get("cards"), msg.get("to"), position, shuffled=msg.get("random") is True)
         elif kind == "place_many":
             t.place_many(uid, msg.get("places"))
         elif kind == "reorder_top":

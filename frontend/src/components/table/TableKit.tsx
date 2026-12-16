@@ -47,7 +47,7 @@ import type {
   ZoneName,
 } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
-import { Tombstone } from '../../lib/icons'
+import { RandomBottom, RandomTop, Tombstone } from '../../lib/icons'
 import { cardImage } from '../../lib/cardImage'
 import { isUploadedImage, reportImage } from '../../lib/moderation'
 import { forgetCounter, rememberCounter, useSavedCounters } from '../../lib/savedCounters'
@@ -78,6 +78,15 @@ import { CardImg } from './CardImg'
 import { ReactionPicker } from './ReactionPicker'
 import { quoteCard } from '../../lib/tableTyping'
 import { hasSinceBadge, toggleSinceBadge, useSinceBadge } from '../../lib/sinceBadges'
+
+/** Submenu que passaria do fim da tela: sobe o que falta para caber (sem passar do topo) */
+function keepOnScreen(el: HTMLElement | null) {
+  if (!el) return
+  const { top, bottom } = el.getBoundingClientRect()
+  const over = Math.min(bottom - (window.innerHeight - 8), top - 8)
+  if (over > 0) el.style.top = `${-over}px`
+}
+
 
 /*
  * Peças da mesa virtual: carta, verso, prévia ampliada, menu da carta e visualizador de zona.
@@ -958,8 +967,8 @@ export function CardMenu({
   const group = field && selection.length > 1 && selection.includes(id) ? selection : null
   const act = (action: EachAction) =>
     send(group ? { type: 'each', cards: group, action } : ({ ...action, card: id } as TableAction))
-  const move = (to: ZoneName, position?: 'top' | 'bottom') =>
-    send(group ? { type: 'move_many', cards: group, to, position } : { type: 'move', card: id, to, position })
+  const move = (to: ZoneName, position?: 'top' | 'bottom', random?: boolean) =>
+    send(group ? { type: 'move_many', cards: group, to, position, random } : { type: 'move', card: id, to, position })
 
   // Mantém o menu (e os submenus) dentro da tela
   const width = 308 // cabe a fileira de 9 ícones do campo
@@ -994,6 +1003,12 @@ export function CardMenu({
     [zoneLabel(t, 'exile'), Ban, () => move('exile')],
     [t('Top of library'), ArrowUpFromLine, () => move('library', 'top')],
     [t('Bottom of library'), ArrowDownFromLine, () => move('library', 'bottom')],
+    ...(group
+      ? ([
+          [t('Top of library (random order)'), RandomTop, () => move('library', 'top', true)],
+          [t('Bottom of library (random order)'), RandomBottom, () => move('library', 'bottom', true)],
+        ] as [string, LucideIcon, () => void][])
+      : []),
     [zoneLabel(t, 'facedown'), Layers, () => move('facedown')],
   ]
 
@@ -1078,6 +1093,7 @@ export function CardMenu({
   const subPanel = (key: Exclude<Sub, null | 'note'>, children: ReactNode) =>
     sub === key && (
       <div
+        ref={keepOnScreen}
         role="menu"
         className={`absolute top-0 z-10 min-w-48 rounded-lg border border-line bg-surface py-1 shadow-2xl shadow-black/70 ${
           flyLeft ? 'right-full mr-1' : 'left-full ml-1'
@@ -1569,8 +1585,10 @@ export function ZoneViewer({
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]))
   const allShown = cards.length > 0 && cards.every((c) => selected.includes(c.id))
   // Manda todas de uma vez (o servidor aceita até 60 por ação: mais que isso vai em partes)
-  const moveSelected = (to: ZoneName, position?: 'top' | 'bottom') => {
-    for (let i = 0; i < selected.length; i += 60)
+  const moveSelected = (to: ZoneName, position?: 'top' | 'bottom', random?: boolean) => {
+    // Ordem aleatória vai inteira: em partes, cada parte seria sorteada separada da outra
+    if (random) send({ type: 'move_many', cards: selected, to, position, random })
+    else for (let i = 0; i < selected.length; i += 60)
       send({ type: 'move_many', cards: selected.slice(i, i + 60), to, position })
     setPicked([])
     setSelecting(false)
@@ -1582,6 +1600,12 @@ export function ZoneViewer({
       ['hand', zoneLabel(t, 'hand'), Hand, () => moveSelected('hand')],
       ['top', t('Top of library'), ArrowUpFromLine, () => moveSelected('library', 'top')],
       ['bottom', t('Bottom of library'), ArrowDownFromLine, () => moveSelected('library', 'bottom')],
+      ...(selected.length > 1
+        ? [
+            ['top-random', t('Top of library (random order)'), RandomTop, () => moveSelected('library', 'top', true)],
+            ['bottom-random', t('Bottom of library (random order)'), RandomBottom, () => moveSelected('library', 'bottom', true)],
+          ]
+        : []),
     ] as [string, string, LucideIcon, () => void][]
   )
     .filter(([key]) => key !== zone)
