@@ -20,6 +20,14 @@ export const STICKERS = [
   'sad',
   'angry',
   'sleepy',
+  'laughing',
+  'love',
+  'nervous',
+  'panicked',
+  'deadpan',
+  'suspicious',
+  'scheming',
+  'shy',
 ] as const
 /** Os mesmos emojis que o servidor aceita (REACT_EMOJI) */
 export const REACT_EMOJI = ['👍', '👏', '😂', '😮', '😱', '😭', '😡', '🤔', '🔥', '💀', '❤️', '🎉', '👀', '🙏', '🤝', '⚔️']
@@ -43,6 +51,14 @@ export const stickerLabel = (t: (s: string) => string, name: string) =>
     sad: t('Sad'),
     angry: t('Angry'),
     sleepy: t('Sleepy'),
+    laughing: t('Laughing'),
+    love: t('In love'),
+    nervous: t('Nervous'),
+    panicked: t('Panicking'),
+    deadpan: t('Whatever…'),
+    suspicious: t('Suspicious'),
+    scheming: t('Scheming'),
+    shy: t('Shy'),
   })[name] ?? name
 
 export type ShownReaction = Reaction & { key: number }

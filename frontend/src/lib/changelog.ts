@@ -18,6 +18,16 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'table',
+        en: 'Eight new Upkeeper stickers for reactions: laughing, in love, nervous, panicking, whatever, suspicious, scheming and shy.',
+        pt: 'Oito stickers novos do Upkeeper nas reações: rindo, apaixonado, nervoso, em pânico, tanto faz, desconfiado, tramando e com vergonha.',
+      },
+      {
+        tag: 'fix',
+        en: 'With the hand in a fan, the library, facedown, exile and graveyard show the whole card again.',
+        pt: 'Com a mão em leque, o grimório, as viradas, o exílio e o cemitério voltam a mostrar a carta inteira.',
+      },
+      {
         tag: 'account',
         en: 'Profile showcase: the top of your profile now features a commander with its art, your favorite deck and up to three achievements. Choose them with “Edit showcase” on your profile; without a choice, your most played commander shows up.',
         pt: 'Vitrine no perfil: o topo do seu perfil agora destaca um comandante com a arte dele, o seu deck favorito e até três conquistas. Escolha em “Editar vitrine” no seu perfil; sem escolha, aparece o seu comandante mais jogado.',

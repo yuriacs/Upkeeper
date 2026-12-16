@@ -17,24 +17,23 @@ export function HandFan({
   children: (card: TableCard) => ReactNode
 }) {
   const box = useRef<HTMLDivElement>(null)
-  const [room, setRoom] = useState(0)
+  const [{ room, strip }, setSize] = useState({ room: 0, strip: fanHeight(width) })
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(([e]) => setRoom(e.contentRect.width))
+    const ro = new ResizeObserver(([e]) => setSize({ room: e.contentRect.width, strip: e.contentRect.height }))
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
   const n = items.length
   const h = width * CARD_RATIO
-  const strip = fanHeight(width)
   const mid = (n - 1) / 2
   // Pontas inclinadas ocupam um pouco mais que a largura da carta
   const step = n > 1 ? Math.max(8, Math.min(width * 0.74, (room - width * 1.35) / (n - 1))) : 0
   const maxAngle = Math.min(13, 1.9 * (n - 1))
   const maxDrop = Math.min(h * 0.2, 4 * (n - 1))
   return (
-    <div ref={box} className="relative h-full min-w-0 flex-1">
+    <div ref={box} className="relative min-w-0 flex-1 self-stretch">
       {room > 0 &&
         items.map((c, i) => {
           const t = mid ? (i - mid) / mid : 0 // -1 na ponta esquerda, 0 no meio, 1 na direita

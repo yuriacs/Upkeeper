@@ -112,7 +112,7 @@ export function HandBar({
   useEffect(() => keepBackView(handIds ? handIds.split(',') : []), [handIds])
   // Muitas cartas na mão: elas se sobrepõem para caber
   const { handScale, compactHand, handFan: fan, handCosts, showSince } = useTableSettings()
-  const compact = compactHand || fan // no leque as zonas também ficam compactas
+  const compact = compactHand || fan // nos dois a mão mostra só uma parte das cartas
   const handW = Math.round(HAND_CARD * handScale * (fan ? FAN_SCALE : 1))
   const overlap = overlapFor(hand.length, handW)
   // Mão compacta (como no untap.in): aparece só o topo das cartas; a carta sob o mouse sobe inteira
@@ -120,7 +120,7 @@ export function HandBar({
   const cardH = Math.round(handW * CARD_RATIO)
   const peekH = Math.max(48, Math.round(cardH * 0.42))
   const handBox = compact
-    ? { style: { height: fan ? fanHeight(handW) : peekH }, className: 'items-start overflow-visible [clip-path:inset(-100vh_0_0_0)]' }
+    ? { style: fan ? { minHeight: fanHeight(handW) } : { height: peekH }, className: 'items-start overflow-visible [clip-path:inset(-100vh_0_0_0)]' }
     : { style: { minHeight: cardH + 10 }, className: 'items-center overflow-x-auto' }
   const lift = compact
     ? { style: { '--lift': `${-(cardH - peekH + 6)}px` } as CSSProperties, className: 'hover:z-40', card: 'group-hover/hand:translate-y-(--lift)' }
@@ -473,7 +473,7 @@ export function HandBar({
                   mine={mine}
                   onOpen={onOpenZone}
                   onLibrary={(x, y) => setLibMenu({ x, y })}
-                  compact={compact}
+                  compact={compact && !fan} // no leque há altura para as zonas inteiras
                 />
               ))
             ) : (

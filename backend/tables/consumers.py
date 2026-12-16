@@ -146,6 +146,7 @@ REACT_RATE, REACT_BURST = 0.6, 4.0  # reações: umas poucas seguidas, depois um
 # Reações: os stickers do Upkeeper (frontend/public/img/stickers) e os emojis da lista
 STICKERS = {
     "happy", "celebrate", "trophy", "smug", "thinking", "wait", "surprised", "oops", "you", "sad", "angry", "sleepy",
+    "laughing", "love", "nervous", "panicked", "deadpan", "suspicious", "scheming", "shy",
 }  # fmt: skip
 REACT_EMOJI = {"👍", "👏", "😂", "😮", "😱", "😭", "😡", "🤔", "🔥", "💀", "❤️", "🎉", "👀", "🙏", "🤝", "⚔️"}
 # Ação em várias cartas de uma vez ("each"): as que valem para cada carta e o máximo de cartas
