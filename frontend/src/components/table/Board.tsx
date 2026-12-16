@@ -1,6 +1,7 @@
 import { Fragment, memo, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
 import { Ban, Eye, SquareDashedMousePointer, Swords } from 'lucide-react'
 import { BOARD_CARD, useTableSettings } from '../../lib/tableSettings'
+import { setArrangeGrid } from '../../lib/arrangeGrid'
 import { setHoverPreview, useHoverPreview } from '../../lib/hoverPreview'
 import { Tombstone } from '../../lib/icons'
 import { cardImage, smallImage } from '../../lib/cardImage'
@@ -158,6 +159,18 @@ function BoardBase({
   const cmdBox = useRef<HTMLDivElement>(null)
   const cmdSlots = Math.max(1, player?.commanders ?? field.filter((c) => c.commander && c.owner === player?.id).length)
   const cmdBoxW = cmdSlots * w + (cmdSlots - 1) * CMD_PAD + CMD_PAD * 2
+  // A tecla A organiza pela grade: deixa as medidas dela à mão de quem manda a ação
+  const gridCols = cell && area ? Math.max(0, area.w - w) / cell : 0
+  const gridRows = cell && area ? Math.max(0, area.h - h) / cell : 0
+  const cmdLeft = cell ? (4 + cmdBoxW) / cell : 0
+  const cmdTop = cell ? (4 + h + CMD_PAD * 2 + CMD_LABEL + CMD_STAT) / cell : 0
+  useEffect(() => {
+    if (!mine) return
+    setArrangeGrid(
+      gridSnap && gridCols ? { size: gridSnap, cols: gridCols, rows: gridRows, left: cmdLeft, top: cmdTop } : null,
+    )
+    return () => setArrangeGrid(null)
+  }, [mine, gridSnap, gridCols, gridRows, cmdLeft, cmdTop])
   const inBox = (e: { clientX: number; clientY: number }) => {
     const r = cmdBox.current?.getBoundingClientRect()
     return !!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
@@ -207,7 +220,7 @@ function BoardBase({
       left: `clamp(0px, calc((100% - ${w}px) * ${host.x} + ${dx}px), calc(100% - ${w}px))`,
       // Força/resistência fica logo abaixo da carta: na beira de baixo do campo a carta sobe
       // um pouco para ela não ser cortada pela divisória
-      top: `clamp(0px, calc((100% - ${h + statRoom}px) * ${facing ? host.y : 1 - host.y} + ${dy}px), calc(100% - ${h + statRoom}px))`,
+      top: `clamp(0px, calc((100% - ${h}px) * ${facing ? host.y : 1 - host.y} + ${dy}px), calc(100% - ${h + statRoom}px))`,
     }
   }
   const card = (c: FieldCard, host: FieldCard, k: number) => {

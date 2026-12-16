@@ -46,6 +46,7 @@ import { CardView, DropZone, IconButton, LibraryMenu } from './TableKit'
 import { CARD_RATIO, useTable } from './tableUtils'
 import { type TableCard, type TablePlayer, type ZoneName } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
+import { arrangeAction } from '../../lib/arrangeGrid'
 import { MAX_PILES, setPileWindow } from '../../lib/tablePiles'
 import { ZoneTile } from './Board'
 import { FAN_SCALE, fanHeight, SEAT_TEXT, overlapFor } from './tableLook'
@@ -250,7 +251,7 @@ export function HandBar({
                 label: t('Arrange your battlefield in rows'),
                 hotkey: 'A',
                 disabled: !hasDeck || !me?.battlefield.length,
-                onClick: () => send({ type: 'arrange' }),
+                onClick: () => send(arrangeAction()),
               },
               {
                 icon: SquareDashed,

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { getTableSettings, updateTableSettings } from '../lib/tableSettings'
+import { arrangeAction } from '../lib/arrangeGrid'
 import { resolveHotkey } from '../lib/hotkeys'
 import { toggleSinceBadge } from '../lib/sinceBadges'
 import { peekKey, toggleBackView } from '../components/table/backView'
@@ -263,7 +264,7 @@ export function useTableHotkeys(handlers: Handlers) {
       else if (e.code === 'KeyX' && hasDeck) {
         send({ type: 'untap_all' })
         if (e.shiftKey) send({ type: 'draw', n: 1 })
-      } else if (e.code === 'KeyA' && hasDeck) send({ type: 'arrange' })
+      } else if (e.code === 'KeyA' && hasDeck) send(arrangeAction())
       else if (e.code === 'KeyC' && e.shiftKey) send({ type: 'roll', sides: 2 })
       else if (e.code === 'KeyC' && hasDeck) send({ type: 'draw', n: n ?? 1 })
       else if (e.code === 'KeyV' && hasDeck) send({ type: 'shuffle' })

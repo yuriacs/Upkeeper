@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'table',
+        en: 'Arranging the battlefield (A key) now follows the grid you chose in the table settings, with a layout for each one: small spreads the cards and fans the copies, medium puts them side by side with the copies half covered, large leaves one card per square. With the grid off, the rows stay as before.',
+        pt: 'Organizar o campo (tecla A) agora segue a grade que você escolheu nas configurações da mesa, com um arranjo para cada uma: a pequena separa as cartas e junta as cópias em leque, a média põe lado a lado com as cópias meio cobertas e a grande deixa uma carta por quadrado. Com a grade desligada, as fileiras continuam como antes.',
+      },
+      {
+        tag: 'table',
         en: 'See the other players’ cursors on the battlefields, live, with the card they are dragging (a card from the hand appears face down). Shift+V hides or shows theirs and Shift+B stops showing yours (also in the table settings).',
         pt: 'Veja ao vivo o cursor dos outros jogadores nos campos, com a carta que estão arrastando (carta da mão aparece virada para baixo). Shift+V esconde ou mostra o dos outros e Shift+B deixa de mostrar o seu (também nas configurações da mesa).',
       },

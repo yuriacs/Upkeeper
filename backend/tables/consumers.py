@@ -13,7 +13,7 @@ cliente → servidor
   {"type": "move", "card": "c12", "to": "battlefield", "x": 0.4, "y": 0.6, "position": "top"|"bottom"}
       ("down": true: entra no campo já virada para baixo)
   {"type": "tap", "card": "c12"}       {"type": "untap_all"}     {"type": "shuffle"}
-  {"type": "arrange"}  (organiza o seu campo em fileiras)
+  {"type": "arrange", "grid"?: {"size", "cols", "rows", "left", "top"}}  (organiza o seu campo em fileiras)
   {"type": "mulligan"}                  {"type": "restart"}       {"type": "life", "delta": -1}
   {"type": "stat", "card", "which": "p"|"t", "delta": 1}   {"type": "toggle_stats", "card"}
   {"type": "counter", "card", "kind": "+1/+1", "delta": 1}   {"type": "tax", "card", "delta": 1}
@@ -535,7 +535,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         elif kind == "untap_all":
             t.untap_all(uid)
         elif kind == "arrange":
-            t.arrange(uid)
+            t.arrange(uid, grid=msg.get("grid"))
         elif kind == "shuffle":
             t.shuffle(uid)
         elif kind == "mulligan":

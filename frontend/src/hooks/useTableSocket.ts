@@ -1,3 +1,4 @@
+import type { ArrangeGrid } from '../lib/arrangeGrid'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getAuthToken, wsUrl } from '../lib/api'
 import { applyLocal, isOptimistic } from '../lib/tableOptimistic'
@@ -430,7 +431,8 @@ export type TableAction =
   | { type: 'draw'; n?: number }
   | { type: 'move'; card: string; to: ZoneName; x?: number; y?: number; position?: 'top' | 'bottom'; slot?: boolean; down?: boolean }
   | { type: 'tap'; card: string }
-  | { type: 'untap_all' | 'shuffle' | 'mulligan' | 'restart' | 'arrange' }
+  | { type: 'untap_all' | 'shuffle' | 'mulligan' | 'restart' }
+  | { type: 'arrange'; grid?: ArrangeGrid }
   | { type: 'life'; delta: number }
   | { type: 'counter'; card: string; kind: string; delta: number }
   | { type: 'tax'; card: string; delta: number }

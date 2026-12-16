@@ -14,6 +14,7 @@ cartas e que ninguém vê o que não deve (mão, grimório e pilha virada dos ou
 import functools
 import hashlib
 import json
+import math
 import os
 import re
 import secrets
@@ -145,6 +146,15 @@ CMD_X, ROW_X1, TOP_X0, MAX_CMD_SLOTS = 0.0, 0.98, 0.24, 4
 # LOCK_GAP_Y dela na altura (a carta ocupa ~0,35 do campo na altura) e as cartas da fileira ficam a
 # pelo menos FREE_STEP_X dela na largura. Sem espaço, as cartas se apertam até ARRANGE_MIN_STEP.
 LOCK_GAP_Y, ARRANGE_MIN_STEP = 0.35, 0.012
+# "Organizar" com a grade do jogador ligada (1 pequena, 2 média, 3 grande: 1/4, 1/2 e 1 carta por
+# quadrado): quadrados da largura da carta e os passos tentados, em quadrados, do mais folgado ao mais
+# apertado: (entre cartas diferentes, entre cópias da mesma carta)
+GRID_CARD = {1: 4, 2: 2, 3: 1}
+GRID_STEPS = {
+    1: ((5, 1), (4, 1), (3, 1), (2, 1), (1, 1)),
+    2: ((2, 1), (1, 1), (0.5, 0.5)),
+    3: ((1, 1), (1, 0.5), (0.5, 0.5), (0.25, 0.25)),
+}
 BASIC_LANDS = {"Plains", "Island", "Swamp", "Mountain", "Forest", "Wastes"}
 MANA_LIMIT = 999
 # Fichas criadas pelo nome (sem texto de regras guardado) que viram para gerar mana
@@ -270,6 +280,68 @@ def _row_spots(n: int, x0: float, blocked: list[float]) -> list[float]:
         if len(out) == n:
             break
     return out
+
+
+def _arrange_grid(raw) -> dict | None:
+    """Medidas da grade de quem organiza o campo (vêm da tela dele); None se não servem."""
+    if not isinstance(raw, dict) or raw.get("size") not in (1, 2, 3):
+        return None
+    grid = {"size": int(raw["size"])}
+    for key in ("cols", "rows", "left", "top"):
+        v = raw.get(key)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 400:
+            return None
+        grid[key] = float(v)
+    return grid if grid["cols"] >= 1 and grid["rows"] > 0 else None
+
+
+def _grid_rows(grid: dict) -> tuple[float, float, float]:
+    """
+    Alturas (0 a 1) das três fileiras nas linhas da grade. A de baixo é a última linha, ou a borda do
+    campo quando a carta não cabe inteira nela (como ao soltar a carta). Campo baixo demais para três
+    linhas: em cima, no meio e embaixo.
+    """
+    last = round(grid["rows"])
+    if last < 2:
+        return 0.0, 0.5, 1.0
+    return 0.0, (last // 2) / grid["rows"], min(1.0, last / grid["rows"])
+
+
+def _grid_spots(keys: list, grid: dict, x0: float, blocked: list[float]) -> list[float] | None:
+    """
+    Posições (x, 0 a 1) das cartas de uma fileira nos quadrados da grade, centralizadas, a partir do
+    quadrado x0 e desviando das travadas (`blocked`, em x). `keys`: cartas seguidas com a mesma chave
+    são cópias e ficam mais juntas. None: não cabe nem no passo mais apertado.
+    """
+    if not keys:
+        return []
+    cols, card = grid["cols"], GRID_CARD[grid["size"]]
+    last = int(cols + 1e-6)
+    pins = [x * cols for x in blocked]
+
+    def pack(start: float, gap: float, copy: float) -> list[float] | None:
+        out: list[float] = []
+        x, unit = start, min(1, copy)
+        for i, key in enumerate(keys):
+            if i:
+                x += copy if key == keys[i - 1] else gap
+            while any(abs(x - p) < card - 1e-6 for p in pins):
+                x += unit
+            if x > last:
+                return None
+            out.append(x)
+        return out
+
+    first = math.ceil(x0 - 1e-6)
+    for gap, copy in GRID_STEPS[grid["size"]]:
+        tight = pack(first, gap, copy)
+        if tight is None:
+            continue
+        for shift in range(int(last - tight[-1]) // 2, -1, -1):
+            spots = pack(first + shift, gap, copy)
+            if spots:
+                return [x / cols for x in spots]
+    return None
 
 
 class TableFull(Exception):
@@ -2998,11 +3070,13 @@ class Table:
         free = next((spot for spot in spots if not crowd(spot)), None)
         return free or min(spots, key=crowd)
 
-    def arrange(self, user_id: int, log: bool = True) -> None:
+    def arrange(self, user_id: int, log: bool = True, grid=None) -> None:
         """
         Organiza o seu campo: criaturas na fileira de cima (depois da zona do comandante), outras
         permanentes no meio e terrenos embaixo (perto de você), cada fileira centralizada, iguais
         lado a lado. Comandantes na zona do comandante, cartas travadas e presas ficam onde estão.
+        `grid`: a grade que o jogador usa (_arrange_grid); as cartas vão para os quadrados dela, com o
+        espaçamento próprio de cada tamanho (GRID_STEPS).
         `log=False`: sem linha no registro (a IA do treino organiza o campo dela a cada jogada).
         """
         seat = self._require(user_id)
@@ -3024,11 +3098,31 @@ class Table:
             for item in self._board_items(user_id)
             if item.get("locked") and item.get("slot") is None
         ]
-        for kind, y, x0 in (("creature", 0.0, TOP_X0), ("other", 0.5, FREE_X0), ("land", 1.0, FREE_X0)):
+        grid = _arrange_grid(grid)
+        ys = _grid_rows(grid) if grid else (0.0, 0.5, 1.0)
+        hosts = {item.get("attached_to") for item in self._all_field()}
+        for kind, y, x0 in zip(("creature", "other", "land"), ys, (TOP_X0, FREE_X0, FREE_X0)):
             row = sorted(groups[kind], key=lambda pair: (pair[0].casefold(), pair[1]["id"]))
             blocked = [lx for lx, ly in locked if abs(ly - y) < LOCK_GAP_Y]
-            for x, (_, item) in zip(_row_spots(len(row), x0, blocked), row):
-                item["x"], item["y"] = round(x, 4), y
+            spots = None
+            if grid:
+                # Virada para baixo, com marcadores ou com algo preso: não conta como cópia (ficaria coberta)
+                keys = [
+                    item["id"]
+                    if item.get("face_down") or item.get("counters") or item["id"] in hosts
+                    else (name, bool(item["tapped"]))
+                    for name, item in row
+                ]
+                beside = kind != "land" and y * grid["rows"] < grid["top"]  # ao lado do quadro do comandante
+                spots = _grid_spots(keys, grid, grid["left"] if beside else 0, blocked)
+            for x, (_, item) in zip(spots or _row_spots(len(row), x0, blocked), row):
+                item["x"], item["y"] = round(x, 4), round(y, 4)
+        if grid:
+            # A tela desenha na ordem da lista: com as cópias em leque, a da direita fica por cima
+            order = {item["id"]: (item["y"], item["x"]) for row in groups.values() for _, item in row}
+            for s in self.data["seats"].values():
+                if any(i["id"] in order for i in s["zones"]["battlefield"]):
+                    s["zones"]["battlefield"].sort(key=lambda i: order.get(i["id"], (-1, 0)))
         if log:
             self._log(seat, "arrange")
 

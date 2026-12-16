@@ -1570,6 +1570,49 @@ class FieldLayoutTests(TestCase):
         self.t.arrange(1)
         self.assertEqual(before, [(c["x"], c["y"]) for c in self.field(2)])
 
+    def test_arrange_follows_the_grid(self):
+        self.t.draw_to(1, 15, "battlefield")
+        cards = self.t.seat_of(1)["cards"]
+        pin = next(c for c in self.field() if c.get("slot") is None)
+        pin.update(locked=True, x=0.5, y=0.0)
+        seen = []
+        # campo de 1270 × 340 com carta de 104 px
+        for size, cell in ((1, 26), (2, 52), (3, 104)):
+            grid = {"size": size, "cols": 1166 / cell, "rows": 194 / cell, "left": 120 / cell, "top": 190 / cell}
+            self.t.arrange(1, grid=grid)
+            rows = {}
+            for c in self.field():
+                if c is pin or c.get("slot") is not None:
+                    continue
+                col = c["x"] * grid["cols"]
+                self.assertAlmostEqual(col, round(col), places=1, msg=f"{size} {col}")
+                line = c["y"] * grid["rows"]
+                self.assertTrue(c["y"] == 1.0 or abs(line - round(line)) < 0.01)
+                if c["y"] == 0.0:
+                    self.assertGreaterEqual(abs(col - 0.5 * grid["cols"]), state.GRID_CARD[size] - 0.01)
+                rows.setdefault(cards[c["id"]]["kind"], set()).add(c["y"])
+            self.assertTrue(all(len(v) == 1 for v in rows.values()))
+            seen.append([(c["x"], c["y"]) for c in self.field()])
+            free = [(c["y"], c["x"]) for c in self.field() if c is not pin and c.get("slot") is None]
+            self.assertEqual(free, sorted(free))  # a da direita é desenhada por cima
+        self.assertEqual(len({tuple(s) for s in seen}), 3)  # cada grade, um arranjo
+        # medidas sem sentido: as fileiras de sempre
+        self.t.arrange(1)
+        plain = [(c["x"], c["y"]) for c in self.field()]
+        for bad in ("x", {"size": 9}, {"size": 1, "cols": "a"}, {"size": 2, "cols": float("nan"), "rows": 1, "left": 0, "top": 0}):
+            self.t.arrange(1, grid=bad)
+            self.assertEqual(plain, [(c["x"], c["y"]) for c in self.field()])
+
+    def test_grid_spots_copies_and_crowded_row(self):
+        grid = {"size": 1, "cols": 40.0, "rows": 7.0, "left": 5.0, "top": 7.0}
+        cells = lambda keys: [round(x * 40, 3) for x in state._grid_spots(keys, grid, 5, [])]  # noqa: E731
+        a = cells(["Forest", "Forest", "Island"])
+        self.assertEqual([a[1] - a[0], a[2] - a[1]], [1, 5])
+        full = cells(list(range(20)))  # vinte cartas diferentes: aperta, ainda nos quadrados
+        self.assertTrue(all(x == int(x) and 5 <= x <= 40 for x in full))
+        self.assertIsNone(state._grid_spots(list(range(60)), grid, 5, []))
+        self.assertEqual(state._grid_spots([], grid, 5, []), [])  # fileira vazia
+
     def test_arrange_goes_around_locked_cards(self):
         self.t.draw_to(1, 15, "battlefield")
         cards = self.t.seat_of(1)["cards"]
