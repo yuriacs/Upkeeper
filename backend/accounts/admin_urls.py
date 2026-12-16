@@ -21,6 +21,7 @@ urlpatterns = [
     # Mesas abertas e partidas encerradas (tables/admin_views.py)
     path("tables/", table_admin.live_tables, name="admin-tables"),
     path("tables/<str:code>/", table_admin.end_table, name="admin-table-end"),
+    path("live-cost/", table_admin.live_cost, name="admin-live-cost"),
     path("games/", table_admin.finished_games, name="admin-games"),
     path("games/<str:source>/<int:pk>/", table_admin.edit_game, name="admin-game"),
     # Soundboard da mesa: enviar, renomear, reordenar e apagar sons

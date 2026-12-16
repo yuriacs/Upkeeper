@@ -87,6 +87,11 @@ cliente → servidor
       memória, em "whispers" da visão de cada um)
   {"type": "typing", "to": <user_id> | null}  (está digitando no chat, ou cochichando com alguém: vai para
       quem está conectado como {"type": "typing", "by", "seat", "to"}, e o cochicho só para os dois)
+  {"type": "cursors", "on": true|false}  (quer receber o cursor dos outros; desligado no servidor, a
+      resposta é {"type": "cursors", "on": false})
+  {"type": "cur", "b": <user_id do campo>, "x": 0..1000, "y": 0..1000, "c": "<carta arrastada>"|"?"}
+      (o mouse está neste ponto do campo; sem "b", saiu do campo; "?": carta que os outros não podem ver.
+      Os outros recebem {"type": "cur", "p": [[user_id, campo, x, y, carta?], [user_id], ...]}: tables/cursors.py)
   {"type": "clone", "card", "n": 1..10}  (várias cópias de uma vez)
   {"type": "sort_hand", "by": "type"|"color"|"cost"}   {"type": "pay", "card"}  (paga o custo: mana em
       aberto e vira as fontes certas)
@@ -136,6 +141,7 @@ import logging
 from channels.consumer import get_handler_name
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from django.conf import settings
 from rest_framework.authtoken.models import Token
 
 from accounts.friends import friend_ids
@@ -143,7 +149,7 @@ from achievements import services as achievements
 
 from accounts import discord_tables
 
-from . import closer, delta, sounds, state, store, watchdog
+from . import closer, cursors, delta, livecost, sounds, state, store, watchdog
 
 log = logging.getLogger(__name__)
 
@@ -154,6 +160,7 @@ AUTH_TIMEOUT = 10  # segundos para mandar o token depois de conectar
 MAX_MESSAGE = 64 * 1024
 RATE, BURST = 15.0, 45.0
 INK_RATE, INK_BURST = 25.0, 50.0
+CURSOR_RATE, CURSOR_BURST = 8.0, 15.0  # o cliente manda no máximo 5 por segundo
 REACT_RATE, REACT_BURST = 0.6, 4.0  # reações: umas poucas seguidas, depois uma a cada ~2 s
 # Reações: os stickers do Upkeeper (frontend/public/img/stickers) e os emojis da lista
 STICKERS = {
@@ -242,6 +249,10 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
     ink_refilled = 0.0
     react_tokens = REACT_BURST  # reações: balde à parte, mais apertado
     react_refilled = 0.0
+    cursor_tokens = CURSOR_BURST
+    cursor_refilled = 0.0
+    cursor_task: asyncio.Task | None = None  # entrega do cursor dos outros em andamento
+    arrived, size = 0.0, 0  # a mensagem que está sendo tratada: quando chegou e o tamanho (tables/livecost.py)
     typing_at = -10.0  # último "digitando" mandado
     throttled = 0
     throttle_since = 0.0
@@ -280,6 +291,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             return
         self.auth_timer = asyncio.get_running_loop().call_later(AUTH_TIMEOUT, self._auth_expired)
         watchdog.ensure_watchdog()
+        livecost.ensure()
 
     def _auth_expired(self):
         if self.user is None:
@@ -288,6 +300,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
     async def disconnect(self, code):
         if timer := getattr(self, "auth_timer", None):
             timer.cancel()
+        cursors.listen(self.code, self, False)
         if self.spectator:
             watched = self.table.unwatch(self.user.id)
             await self.channel_layer.group_discard(self.group, self.channel_name)
@@ -310,7 +323,27 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         if bytes_data is not None or text_data is None or len(text_data) > MAX_MESSAGE:
             await self.bye(4413)
             return
+        self.arrived, self.size = livecost.clock(), len(text_data)
         await super().receive(text_data=text_data, **kwargs)
+
+    async def send(self, text_data=None, bytes_data=None, close=False):
+        livecost.add("game", "out", len(text_data or ""))
+        await super().send(text_data=text_data, bytes_data=bytes_data, close=close)
+
+    async def send_json(self, content, close=False):
+        await self.send(text_data=await self.encode_json(content), close=close)  # (o do Channels não passa por send)
+
+    async def send_cursor(self, text: str) -> None:
+        await super().send(text_data=text)  # contado à parte (tables/cursors.py)
+
+    def cursor(self, msg: dict) -> None:
+        """O mouse de quem joga se mexeu (tables/cursors.py). Passou do ritmo: o movimento se perde."""
+        now = asyncio.get_running_loop().time()
+        self.cursor_tokens = min(CURSOR_BURST, self.cursor_tokens + (now - self.cursor_refilled) * CURSOR_RATE)
+        self.cursor_refilled = now
+        if self.cursor_tokens >= 1 and self.joined and not self.spectator and settings.LIVE_CURSORS:
+            self.cursor_tokens -= 1
+            cursors.moved(self.code, self.table, self.uid, msg)
 
     def _allow(self) -> bool:
         """Balde de fichas: True se a ação cabe no ritmo permitido."""
@@ -324,6 +357,7 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
 
     async def receive_json(self, content, **kwargs):
         kind = content.get("type") if isinstance(content, dict) else None
+        livecost.add("cursor" if kind == "cur" else "game", "in", self.size)
         if self.user is None:
             if kind == "auth" and isinstance(content.get("token"), str):
                 self.wants_delta = content.get("delta") is True
@@ -335,6 +369,16 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
             return
         if self.table.data.get("closed") or self.table.finishing:
             return  # a mesa acabou de fechar (ou está gravando o resultado para fechar)
+        if kind == "cur":
+            self.cursor(content)
+            livecost.totals["cursor_cpu"] += livecost.clock() - self.arrived
+            return
+        if kind == "cursors":
+            on = content.get("on") is True and settings.LIVE_CURSORS
+            cursors.listen(self.code, self, on)
+            if content.get("on") is True and not on:
+                await self.send_json({"type": "cursors", "on": False})
+            return
         if kind == "ink":
             await self.ink(content)
             return

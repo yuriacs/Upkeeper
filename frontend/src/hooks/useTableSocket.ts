@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { getAuthToken, wsUrl } from '../lib/api'
 import { applyLocal, isOptimistic } from '../lib/tableOptimistic'
 import { receiveInk, type InkPiece } from '../lib/tableInk'
+import { clearCursors, receiveCursors, type CursorMove } from '../lib/tableCursors'
 import { receiveReaction } from '../lib/tableReactions'
 import { receivePileCards } from '../lib/tablePiles'
 import { clearTyping, receiveTyping } from '../lib/tableTyping'
@@ -758,6 +759,7 @@ export function useTableSocket(code: string, watchFirst = false) {
   const [status, setStatus] = useState<TableStatus>('connecting')
   const [error, setError] = useState<{ code: string; at: number } | null>(null)
   const [outdated, setOutdated] = useState(false)
+  const [cursorsOff, setCursorsOff] = useState(false)
   // Resposta de "olhar o topo" / "buscar no grimório": só chega para quem pediu
   const [peek, setPeek] = useState<Peek | null>(null)
   const [actionPick, setActionPick] = useState<ActionPick | null>(null)
@@ -876,6 +878,10 @@ export function useTableSocket(code: string, watchFirst = false) {
           if (final) finish(sock, final)
         } else if (msg.type === 'ink') {
           receiveInk(msg) // caneta de outro jogador: não passa pela mesa (lib/tableInk.ts)
+        } else if (msg.type === 'cur') {
+          receiveCursors(msg, server.current?.you ?? 0) // mouse dos outros (lib/tableCursors.ts)
+        } else if (msg.type === 'cursors') {
+          setCursorsOff(true) // desligado no servidor
         } else if (msg.type === 'react') {
           receiveReaction(msg) // reação: sticker ou emoji, também fora da mesa (lib/tableReactions.ts)
         } else if (msg.type === 'typing') {
@@ -962,6 +968,7 @@ export function useTableSocket(code: string, watchFirst = false) {
       document.removeEventListener('visibilitychange', visibility)
       expectReply.current = () => {}
       ws.current?.close()
+      clearCursors()
       clearTyping() // saiu da mesa: nenhum "digitando" fica para trás
     }
   }, [code, render, spectating])
@@ -991,6 +998,14 @@ export function useTableSocket(code: string, watchFirst = false) {
     if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify({ type: 'ink', ...piece }))
   }, [])
 
+  /** Meu mouse no campo, e se quero ver o dos outros: vão direto, sem número de ação */
+  const sendCursor = useCallback((move: CursorMove) => {
+    if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify({ type: 'cur', ...move }))
+  }, [])
+  const listenCursors = useCallback((on: boolean) => {
+    if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(JSON.stringify({ type: 'cursors', on }))
+    if (!on) clearCursors()
+  }, [])
   const closePeek = useCallback(() => setPeek(null), [])
   const closeActionPick = useCallback(() => setActionPick(null), [])
   const closeLibraryPick = useCallback(() => setLibraryPick(null), [])
@@ -1016,6 +1031,9 @@ export function useTableSocket(code: string, watchFirst = false) {
     status,
     error,
     send,
+    sendCursor,
+    listenCursors,
+    cursorsOff,
     sendInk,
     outdated,
     peek,

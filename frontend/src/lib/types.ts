@@ -925,6 +925,25 @@ export type GeneratorUsageDay = {
   ai_cost: number | null
 }
 
+/** Custo do cursor ao vivo da mesa, somado num período (backend: tables/livecost.py) */
+export type LiveCostTotals = Record<
+  | 'cursor_in' | 'cursor_in_bytes' | 'cursor_out' | 'cursor_out_bytes' | 'cursor_cpu' | 'cursor_seconds'
+  | 'game_in' | 'game_in_bytes' | 'game_out' | 'game_out_bytes' | 'process_cpu' | 'process_seconds',
+  number
+>
+export type LiveCost = {
+  enabled: boolean
+  days: number
+  total: LiveCostTotals
+  /** Parte da CPU do processo e dos bytes da mesa que são dos cursores (0 a 1) */
+  share_cpu: number | null
+  share_bytes: number | null
+  /** Por hora de mesa com cursor se mexendo */
+  hour_cpu: number | null
+  hour_bytes: number | null
+  by_day: (LiveCostTotals & { date: string })[]
+}
+
 export type GeneratorUsage = {
   days: number
   ai: { enabled: boolean; model: string; prices_set: boolean }

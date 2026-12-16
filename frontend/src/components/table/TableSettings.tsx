@@ -238,6 +238,16 @@ export default function TableSettingsDialog({
                 checked={s.showReactions}
                 onChange={(v) => updateTableSettings({ showReactions: v })}
               />
+              <Toggle
+                label={t('See the other players’ cursors and the card they are dragging')}
+                checked={s.showCursors}
+                onChange={(v) => updateTableSettings({ showCursors: v })}
+              />
+              <Toggle
+                label={t('Show my cursor to the others (a card from your hand appears face down)')}
+                checked={s.shareCursor}
+                onChange={(v) => updateTableSettings({ shareCursor: v })}
+              />
               <Toggle label={t('Sounds')} checked={!muted} onChange={(v) => onMuted(!v)} />
               <Toggle
                 label={t('When it’s my turn and the table is in another tab: blink the tab title, play a sound and show a notification')}

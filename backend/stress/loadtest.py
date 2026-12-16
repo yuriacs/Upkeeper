@@ -109,6 +109,8 @@ class Bot:
                 await ws.send(json.dumps({"type": "auth", "token": self.user["token"], "delta": True}))
                 reader = asyncio.ensure_future(self.read())
                 await self.wait_state()
+                if self.args.cursors:
+                    mouse = asyncio.ensure_future(self.move_mouse())
                 me = self.me()
                 if me and not me.get("deck"):
                     await self.send({"type": "load_deck", "kind": "precon", "ref": self.deck})
@@ -118,10 +120,28 @@ class Bot:
                     await asyncio.sleep(random.expovariate(1 / self.args.think))
                     await self.act()
                 reader.cancel()
+                if self.args.cursors:
+                    mouse.cancel()
         except Exception as e:  # conexão caiu, servidor recusou...
             STATS.disconnects += 1
             if self.args.verbose:
                 print(f"[{self.code}/{self.user['name']}] {type(e).__name__}: {e}")
+
+    async def move_mouse(self):
+        """Cursor ao vivo como o cliente manda: 5 por segundo enquanto o mouse anda, parado no resto."""
+        await self.ws.send(json.dumps({"type": "cursors", "on": True}))
+        boards = [self.user["id"]]
+        while not self.stop:
+            if self.state:
+                boards = [p["id"] for p in self.state["players"]]
+            board, x, y = random.choice(boards), random.random(), random.random()
+            card = {"c": "?"} if random.random() < 0.3 else {}
+            for _ in range(10):  # 2 s mexendo
+                x, y = min(1, max(0, x + random.uniform(-0.05, 0.05))), min(1, max(0, y + random.uniform(-0.05, 0.05)))
+                await self.ws.send(json.dumps({"type": "cur", "b": board, "x": round(x * 1000), "y": round(y * 1000), **card}))
+                await asyncio.sleep(0.2)
+            share = self.args.cursor_share
+            await asyncio.sleep(random.expovariate(1 / max(0.01, 2 * (1 - share) / share)))
 
     async def wait_state(self):
         for _ in range(600):
@@ -214,6 +234,11 @@ def proc_stats(pid):
     """CPU (segundos usados) e memória (MB) do processo, lidos do /proc."""
     if not pid:
         return None
+    if not os.path.exists("/proc"):  # Windows e Mac: precisa do psutil (não está no requirements)
+        import psutil
+
+        p = psutil.Process(pid)
+        return sum(p.cpu_times()[:2]), p.memory_info().rss / 2**20
     try:
         with open(f"/proc/{pid}/stat") as f:
             parts = f.read().split(")")[-1].split()
@@ -310,6 +335,8 @@ if __name__ == "__main__":
     ap.add_argument("--warmup", type=float, default=10, help="segundos antes de medir cada etapa")
     ap.add_argument("--ramp", type=float, default=0.5, help="segundos entre abrir uma mesa e a próxima")
     ap.add_argument("--think", type=float, default=4, help="segundos, em média, entre ações de cada jogador")
+    ap.add_argument("--cursors", action="store_true", help="cada jogador também mexe o mouse (cursor ao vivo)")
+    ap.add_argument("--cursor-share", type=float, default=0.4, help="parte do tempo com o mouse se mexendo (0 a 1)")
     ap.add_argument("--pid", type=int, help="PID do servidor (local) para medir CPU e memória")
     ap.add_argument("--stop-p95", type=float, default=3000, help="para quando o p95 passar disso (ms); 0 = nunca")
     ap.add_argument("--out", help="grava os resultados em JSON")

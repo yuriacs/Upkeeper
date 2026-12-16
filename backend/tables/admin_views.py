@@ -26,7 +26,7 @@ from rest_framework.response import Response
 from decks.models import Draw
 from decks.services import stats
 
-from . import state, store
+from . import livecost, state, store
 from .models import TableResult
 
 User = get_user_model()
@@ -51,6 +51,13 @@ def run_on_loop(coro, timeout: float = 60):
 
 def _admin_name(user) -> str:
     return f"Admin ({user.username})"
+
+
+@api_view(["GET"])
+@permission_classes([IsAdminUser])
+def live_cost(request):
+    """Quanto o cursor ao vivo custa para o servidor, por dia (tables/livecost.py)."""
+    return Response(livecost.report())
 
 
 # ---- mesas abertas ------------------------------------------------------------------------------

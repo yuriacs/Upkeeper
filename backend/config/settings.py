@@ -321,6 +321,8 @@ CORS_ALLOWED_ORIGINS = env("CORS_ALLOWED_ORIGINS")
 # Mesa virtual (WebSocket): mesmo processo, então a camada de canais fica na memória
 ASGI_APPLICATION = "config.asgi.application"
 CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
+# Cursor dos jogadores ao vivo na mesa (tables/cursors.py): LIVE_CURSORS=False no Render desliga
+LIVE_CURSORS = env.bool("LIVE_CURSORS", default=True)
 WEBSOCKET_ALLOWED_ORIGINS = list(CORS_ALLOWED_ORIGINS)
 # Threads que atendem o HTTP (views do Django) dentro do processo do uvicorn
 HTTP_THREADS = env.int("HTTP_THREADS", default=8)

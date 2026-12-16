@@ -255,3 +255,31 @@ class SoundClip(models.Model):
 
     def __str__(self):
         return f"{self.emoji} {self.name}".strip()
+
+
+class LiveCostDay(models.Model):
+    """
+    Custo do cursor ao vivo num dia (UTC), ao lado do resto da mesa e do processo (tables/livecost.py).
+    Só totais: nada de contas nem de mesas.
+    """
+
+    day = models.DateField(unique=True)
+    cursor_in = models.BigIntegerField(default=0)
+    cursor_in_bytes = models.BigIntegerField(default=0)
+    cursor_out = models.BigIntegerField(default=0)
+    cursor_out_bytes = models.BigIntegerField(default=0)
+    cursor_cpu = models.FloatField("CPU dos cursores (s)", default=0)
+    cursor_seconds = models.FloatField("tempo de mesa com cursor se mexendo (s)", default=0)
+    game_in = models.BigIntegerField(default=0)
+    game_in_bytes = models.BigIntegerField(default=0)
+    game_out = models.BigIntegerField(default=0)
+    game_out_bytes = models.BigIntegerField(default=0)
+    process_cpu = models.FloatField("CPU do processo (s)", default=0)
+    process_seconds = models.FloatField("tempo do processo no ar (s)", default=0)
+
+    class Meta:
+        verbose_name = "custo ao vivo do dia"
+        verbose_name_plural = "custo ao vivo por dia"
+
+    def __str__(self):
+        return f"{self.day}: {self.cursor_cpu:.1f} s de CPU"

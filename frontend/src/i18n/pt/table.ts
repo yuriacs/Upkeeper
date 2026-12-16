@@ -119,6 +119,10 @@ export const table: Record<string, string> = {
   '{n} selected': '{n} selecionada(s)',
   'Untap selected': 'Desvirar as selecionadas',
   'Tap selected': 'Virar as selecionadas',
+  // Cursor ao vivo
+  'See the other players’ cursors and the card they are dragging': 'Ver o cursor dos outros jogadores e a carta que estão arrastando',
+  'Show my cursor to the others (a card from your hand appears face down)':
+    'Mostrar o meu cursor aos outros (carta da sua mão aparece virada para baixo)',
   'Clear selection': 'Limpar seleção',
   'Select all your cards': 'Selecionar todas as suas cartas',
   'Select all your cards (the total power/toughness shows on the battlefield)':

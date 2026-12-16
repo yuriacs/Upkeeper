@@ -237,6 +237,27 @@ export const account: Record<string, string> = {
   'New accounts per day · {n} days': 'Novas contas por dia · {n} dias',
   'Deals per day · {n} days': 'Sorteios por dia · {n} dias',
   // Painel do admin: uso do gerador de decks
+  // Custo do cursor ao vivo (painel do admin)
+  'Live cursors: server cost · {n} days': 'Cursor ao vivo: custo no servidor · {n} dias',
+  'Live cursors are off on this server (LIVE_CURSORS).': 'O cursor ao vivo está desligado neste servidor (LIVE_CURSORS).',
+  'of the server’s CPU': 'da CPU usada pelo servidor',
+  '{cursor} s of {total} s': '{cursor} s de {total} s',
+  'of the table traffic': 'do tráfego das mesas',
+  '{cursor} of {total}': '{cursor} de {total}',
+  'CPU per table hour': 'de CPU por hora de mesa',
+  '{n}% of one core while the cursors move': '{n}% de um núcleo enquanto os cursores se mexem',
+  'traffic per table hour': 'de tráfego por hora de mesa',
+  '{n} messages received, {m} sent': '{n} mensagens recebidas, {m} enviadas',
+  'No cursor moved at a table yet. The numbers show up after the first game with two people.':
+    'Nenhum cursor se mexeu numa mesa ainda. Os números aparecem depois da primeira partida com duas pessoas.',
+  'Day': 'Dia',
+  'Cursor time': 'Tempo com cursor',
+  'Cursor CPU': 'CPU do cursor',
+  'Server CPU': 'CPU do servidor',
+  'Cursor traffic': 'Tráfego do cursor',
+  'Table traffic': 'Tráfego das mesas',
+  'A table hour counts only the time with some cursor moving. The CPU does not include receiving each network message, so the real cost is a bit higher. To turn it off, set LIVE_CURSORS=False on the server.':
+    'A hora de mesa conta só o tempo com algum cursor se mexendo. A CPU não inclui receber cada mensagem da rede, então o custo de verdade é um pouco maior. Para desligar, ponha LIVE_CURSORS=False no servidor.',
   'Deck generator · {n} days': 'Gerador de decks · {n} dias',
   'decks generated': 'decks gerados',
   '{failed} failed · {cancelled} cancelled · {saved} saved to a pool': '{failed} com erro · {cancelled} cancelados · {saved} salvos numa pool',

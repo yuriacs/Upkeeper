@@ -18,6 +18,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'table',
+        en: 'See the other players’ cursors on the battlefields, live, with the card they are dragging (a card from the hand appears face down). In the table settings you can hide theirs or stop showing yours.',
+        pt: 'Veja ao vivo o cursor dos outros jogadores nos campos, com a carta que estão arrastando (carta da mão aparece virada para baixo). Nas configurações da mesa dá para esconder o dos outros ou deixar de mostrar o seu.',
+      },
+      {
         tag: 'site',
         en: 'Public replays: a page with the games players chose to show, the most watched first. To add yours, open the game in your history, share the link and check “Show in the public replays”. Names follow the same rule as the link.',
         pt: 'Replays públicos: uma página com as partidas que os jogadores escolheram mostrar, as mais vistas primeiro. Para pôr a sua, abra a partida no histórico, compartilhe o link e marque “Mostrar nos replays públicos”. Os nomes seguem a mesma regra do link.',

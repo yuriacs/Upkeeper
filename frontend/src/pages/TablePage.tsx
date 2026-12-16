@@ -98,6 +98,7 @@ import { LibraryPickDialog, LibraryRequestBanners, LibraryRequestDialog } from '
 import { TableLog } from '../components/table/TableLog'
 import { NO_PLAYERS, VIEW_KEY, VIEW_MODES, opponentGrid, type ViewMode } from '../components/table/tableLook'
 import RulingsDialog from '../components/RulingsDialog'
+import { setCursorTable, trackCursor } from '../lib/tableCursors'
 import { setInkSender, togglePen, usePen } from '../lib/tableInk'
 
 /*
@@ -266,6 +267,9 @@ function TableRoom({ code }: { code: string }) {
     error,
     send,
     sendInk,
+    sendCursor,
+    listenCursors,
+    cursorsOff,
     outdated,
     peek,
     closePeek,
@@ -442,6 +446,16 @@ function TableRoom({ code }: { code: string }) {
   }, [inkWho, sendInk])
   // Ao receber o turno: oferece desvirar tudo + comprar (ou faz sozinho, se marcado)
   const settings = useTableSettings()
+  // Cursor ao vivo: pede o dos outros e manda o seu, só com alguém do outro lado para ver
+  const { showCursors, shareCursor } = settings
+  useEffect(() => {
+    if (status === 'open') listenCursors(showCursors)
+  }, [status, showCursors, listenCursors])
+  useEffect(() => setCursorTable(table?.players ?? []), [table?.players])
+  const seen =
+    !!me && !!table && (table.spectators.length > 0 || table.players.some((p) => p.id !== me.id && p.online && !p.ai_of))
+  const tracking = status === 'open' && shareCursor && !cursorsOff && seen
+  useEffect(() => (tracking ? trackCursor(sendCursor) : undefined), [tracking, sendCursor])
   const chatLeft = settings.chatSide === 'left'
   // Avisos fixos no canto de baixo à esquerda abrem espaço para o chat (classe lida em HandBar e LibraryRequests)
   useEffect(() => {

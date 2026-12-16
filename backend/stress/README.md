@@ -37,6 +37,21 @@ passar o turno fora da vez…), perdidas (sem resposta em 30 s), quedas (conexõ
 KB/s recebidos e, com `--pid`, CPU (% de 1 núcleo) e memória do servidor. Para sozinho quando o
 p95 passa de 3 s (`--stop-p95`).
 
+## Cursor ao vivo (16/12/2026)
+
+`--cursors` faz cada jogador também mexer o mouse (`--cursor-share`: parte do tempo, 0,4 por padrão). Rodar
+com e sem mostra o custo dele; fora do Linux, o `--pid` precisa do `psutil`. Num PC com Windows, sem limite
+de CPU, uma ação a cada 10 s, % de 1 núcleo:
+
+| mesas | sem cursor | cursor a 10/s | cursor a 5/s (o que ficou) |
+| --- | --- | --- | --- |
+| 5 | 2,7% | 7,1% | 5,0% |
+| 10 | 4,2% | 13,9% | 16,0% (medição com ruído) |
+| 20 | 12,1% | 29,5% | 21,7% |
+
+A 5 por segundo, cada mesa gasta ~0,5% de um núcleo a mais, perto do que o próprio jogo gasta. O painel do
+admin mostra o mesmo em produção (`tables/livecost.py`), uns 20% abaixo do total de verdade.
+
 ## Resultados (14/10/2026, 0,1 CPU, 512 MB, banco a 20 ms)
 
 Ritmo agitado (cada jogador age a cada 4 s em média):

@@ -40,6 +40,9 @@ let cleanup: (() => void) | null = null
 /** Tem uma carta sendo arrastada (a prévia ao passar o mouse fica quieta) */
 export const isDragging = () => active !== null
 
+/** A carta que está sendo arrastada agora (lib/tableCursors.ts mostra aos outros) */
+export const draggedCard = (): DragCard | null => active?.card ?? null
+
 /** Alvo sob o ponto: o mais de dentro que aceita a carta (como o evento que sobe) */
 function targetAt(x: number, y: number, card: DragCard): HTMLElement | null {
   for (const el of document.elementsFromPoint(x, y)) {

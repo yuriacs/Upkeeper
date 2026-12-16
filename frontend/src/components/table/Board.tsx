@@ -14,6 +14,8 @@ import { Avatar, LifeNumber, ManaBox, PerkImageReport } from './PlayerPanel'
 import { CMD_LABEL, CMD_PAD, CMD_STAT, REF_BOARD, SEAT_TINT, SMALL_MIN, clamp01 } from './tableLook'
 import { CardImg } from './CardImg'
 import { InkLayer } from './InkLayer'
+import { CursorLayer } from './CursorLayer'
+import { boardAttrs } from '../../lib/tableCursors'
 import { FieldBoxes } from './FieldBoxes'
 import { isDragging } from './drag'
 import { FieldPiles } from './FieldPiles'
@@ -460,6 +462,7 @@ function BoardBase({
       {/* Cartas numa camada que deixa livres a faixa do nome/vida em cima e a coluna das pilhas */}
       <div
         ref={layer}
+        {...(player ? boardAttrs(player.id, facing) : {})}
         className={`absolute bottom-0 left-0 ${large ? 'top-11' : 'top-8'}`}
         style={{ right: piles ? pileW + 16 : 0 }}
       >
@@ -513,6 +516,8 @@ function BoardBase({
         })}
         {/* Caneta: traços de qualquer jogador neste campo (e, com a caneta na mão, onde desenhar) */}
         {player && <InkLayer board={player.id} facing={facing} />}
+        {/* O mouse dos outros jogadores, com a carta que estão arrastando */}
+        {player && <CursorLayer board={player.id} facing={facing} cardW={w} />}
       </div>
       {mine && player && !player.deck && (
         <div className="absolute inset-0 grid place-items-center">

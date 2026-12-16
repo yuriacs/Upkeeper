@@ -5,6 +5,7 @@ import { AuthGate } from '../components/RequireAuth'
 import { FounderBadge } from '../components/SupporterBadge'
 import DayBars from '../components/DayBars'
 import LoadError from '../components/LoadError'
+import AdminLiveCost from '../components/admin/AdminLiveCost'
 import AdminSounds from '../components/admin/AdminSounds'
 import { useDebounce } from '../hooks/useDebounce'
 import { useTitle } from '../hooks/useTitle'
@@ -940,6 +941,7 @@ function Dashboard() {
       </div>
 
       <DatabaseUsage db={o.database} />
+      <AdminLiveCost />
 
       <Reports />
 

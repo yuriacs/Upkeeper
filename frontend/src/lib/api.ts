@@ -33,6 +33,7 @@ import type {
   DeckAnalysis,
   DescribeResult,
   GeneratorUsage,
+  LiveCost,
   PlayGuide,
   PoolCard,
   SocialCreator,
@@ -243,6 +244,7 @@ export const api = {
     return request<Draw>(`/api/draw/${encodeURIComponent(code)}/result/`, init)
   },
   // Painel de administração (só contas com acesso)
+  liveCost: () => request<LiveCost>('/api/admin/live-cost/'),
   adminOverview: () => request<AdminOverview>('/api/admin/overview/'),
   adminSupporterPoll: () => request<{ poll: SupporterPollView | null }>('/api/admin/supporter-poll/'),
   saveSupporterPoll: (question: string, options: string[]) =>

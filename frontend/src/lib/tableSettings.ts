@@ -61,6 +61,10 @@ export type TableSettings = {
   showSince: boolean
   /** Stickers e emojis que os jogadores mandam (desligado: não aparecem na sua tela) */
   showReactions: boolean
+  /** Ver o mouse dos outros jogadores no campo, com a carta que estão arrastando */
+  showCursors: boolean
+  /** Deixar os outros verem o seu */
+  shareCursor: boolean
 }
 
 export const DEFAULT_SETTINGS: TableSettings = {
@@ -91,6 +95,8 @@ export const DEFAULT_SETTINGS: TableSettings = {
   handCosts: true,
   showSince: false,
   showReactions: true,
+  showCursors: true,
+  shareCursor: true,
 }
 
 export const BOARD_CARD = { large: 104, small: 60 } as const
