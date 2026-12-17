@@ -37,7 +37,10 @@ class ScryfallDown(APIException):
     def __init__(self):
         super().__init__(
             {
-                "detail": _("Scryfall, where the card data comes from, is not answering right now. Try again in a few minutes."),
+                "detail": _(
+                    "Couldn't save right now: Scryfall, the service the cards come from, is down. It's not your list or "
+                    "your connection, and nothing you typed was lost. Try again in a few minutes."
+                ),
                 "code": "scryfall_down",
             }
         )

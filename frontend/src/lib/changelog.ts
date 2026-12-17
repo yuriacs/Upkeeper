@@ -18,6 +18,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-17',
     changes: [
       {
+        tag: 'table',
+        en: 'When card images do not load, the card now shows its name so you can keep playing, the table tells you if the problem is Scryfall or your connection, and the images come back on their own.',
+        pt: 'Quando as imagens das cartas não carregam, a carta agora mostra o nome para dar para continuar jogando, a mesa avisa se o problema é no Scryfall ou na sua internet, e as imagens voltam sozinhas.',
+      },
+      {
         tag: 'fix',
         en: 'When Scryfall is down, saving a deck or a cube now tells you so right away, instead of loading for half a minute and failing with no explanation. Your list stays on the screen.',
         pt: 'Quando o Scryfall está fora do ar, salvar um deck ou um cubo agora avisa na hora, em vez de ficar meio minuto carregando e falhar sem explicação. Sua lista continua na tela.',

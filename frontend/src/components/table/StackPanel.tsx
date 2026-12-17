@@ -4,6 +4,7 @@ import type { StackItem, TablePlayer } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
 import { Tombstone } from '../../lib/icons'
 import { openRulings } from '../../lib/rulings'
+import { CardImg } from './CardImg'
 import { SEAT_TEXT } from './tableLook'
 import { useTable } from './tableUtils'
 
@@ -44,7 +45,7 @@ export function StackPanel({ stack, players, canAct }: { stack: StackItem[]; pla
             onMouseLeave={() => setZoom(null)}
           >
             {e.image ? (
-              <img
+              <CardImg
                 src={e.image}
                 alt={e.name}
                 className={`w-12 shrink-0 self-start rounded-[5%] ${e.ability ? 'opacity-60' : ''}`}
@@ -109,9 +110,10 @@ export function StackPanel({ stack, players, canAct }: { stack: StackItem[]; pla
         ))}
       </ol>
       {zoom && (
-        <img
-          src={zoom.image}
+        <CardImg
+          src={zoom.image!}
           alt=""
+          name={zoom.name}
           aria-hidden
           className="pointer-events-none absolute top-0 right-full mr-2 w-60 rounded-[4.5%] shadow-2xl shadow-black"
         />

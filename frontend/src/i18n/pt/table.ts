@@ -1442,4 +1442,7 @@ export const table: Record<string, string> = {
   'Show the turn each card arrived (on every card)': 'Mostrar o turno em que cada carta chegou (em todas)',
   'Show or hide the costs and the Pay button in your hand': 'Mostrar ou esconder os custos e o botão Pagar na mão',
   'Show or hide the turn badge on every card (over a card: only on that card)': 'Mostrar ou esconder o selo do turno em todas as cartas (sobre uma carta: só nela)',
+  'You seem to be offline. The card images come back when your connection does.': 'Parece que você está sem internet. As imagens das cartas voltam junto com a sua conexão.',
+  'Card images are not loading. They come from Scryfall, which may be down. The table still works normally: keep playing, the images come back on their own.':
+    'As imagens das cartas não estão carregando. Elas vêm do Scryfall, que pode estar fora do ar. A mesa continua funcionando normalmente: siga jogando, que as imagens voltam sozinhas.',
 }

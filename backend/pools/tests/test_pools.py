@@ -142,7 +142,7 @@ class ImportDeckTests(TestCase):
                 self.assertEqual(res.status_code, 503)
                 self.assertEqual(res.json()["code"], "scryfall_down")
                 self.assertIn("Scryfall", res.json()["detail"])
-        self.assertIn("não está respondendo", self._save_with(busy, "pt-BR").json()["detail"])
+        self.assertIn("está fora do ar", self._save_with(busy, "pt-BR").json()["detail"])
         self.assertFalse(UserDeck.objects.filter(owner=self.user).exists())
 
     def test_scryfall_down_in_the_name_search_is_not_a_missing_card(self):

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Hand, Loader2, Power, Undo2, Trophy } from 'lucide-react'
+import { Hand, ImageOff, Loader2, Power, Undo2, Trophy, X } from 'lucide-react'
 import { smallImage } from '../../lib/cardImage'
+import { CardImg } from './CardImg'
 import { actionText, logText } from './logText'
 import { CardBack } from './TableKit'
 import {
@@ -10,6 +11,7 @@ import {
   type ControlRequest,
 } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
+import { dismissImageOutage, useImageOutage } from '../../lib/imageHealth'
 
 const IDLE_WARN = 120
 
@@ -27,6 +29,29 @@ export function StartWait({ lock, left }: { lock: { seated: number; needed: numb
             needed: lock.needed,
           })}
     </p>
+  )
+}
+
+/** Várias imagens de carta falhando: de quem é o problema, e que a partida continua. Some quando elas voltam. */
+export function ImageOutage({ connected }: { connected: boolean }) {
+  const t = useT()
+  const outage = useImageOutage()
+  // Mesa reconectando: o aviso dela já está na tela, e não dá para dizer que ela funciona
+  if (!outage || (outage === 'scryfall' && !connected)) return null
+  return (
+    <div role="status" className="flex items-center justify-center gap-2 border-b border-gold/40 bg-gold/10 px-4 py-1.5 text-xs text-gold">
+      <ImageOff className="h-4 w-4 shrink-0" aria-hidden />
+      <span>
+        {outage === 'offline'
+          ? t('You seem to be offline. The card images come back when your connection does.')
+          : t(
+              'Card images are not loading. They come from Scryfall, which may be down. The table still works normally: keep playing, the images come back on their own.',
+            )}
+      </span>
+      <button onClick={dismissImageOutage} title={t('Close')} aria-label={t('Close')} className="shrink-0 rounded p-0.5 hover:text-parchment">
+        <X className="h-3.5 w-3.5" aria-hidden />
+      </button>
+    </div>
   )
 }
 
@@ -323,7 +348,7 @@ export function ControlRequests({
             className="flex gap-3 rounded-xl border border-gold/60 bg-ink/95 p-3 shadow-2xl shadow-black"
           >
             {r.image ? (
-              <img src={smallImage(r.image)} alt="" className="w-14 shrink-0 self-start rounded-[6%]" />
+              <CardImg src={smallImage(r.image)} alt="" name={r.name} className="w-14 shrink-0 self-start rounded-[6%]" />
             ) : (
               <CardBack width={56} />
             )}

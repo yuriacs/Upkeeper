@@ -3,6 +3,7 @@ import type { LogItem } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
 import { logSound, playSound } from '../../lib/tableSounds'
 import { Coins, Dices, Globe2, ImageDown, Megaphone, ThumbsUp } from 'lucide-react'
+import { CardImg } from './CardImg'
 import { PlaneImage } from './ExtraDecks'
 import type { GameSummary } from '../../hooks/useTableSocket'
 import { ToolbarMenu } from './ToolbarMenu'
@@ -68,7 +69,7 @@ export function RevealOverlay({ entry, onDone }: { entry: LogItem; onDone: () =>
           <div className="flex max-w-[90vw] flex-wrap justify-center gap-3">
             {entry.cards.map((c, i) => (
               <figure key={i} className="relative">
-                <img
+                <CardImg
                   src={c.image}
                   alt={c.name}
                   className={`${entry.cards!.length > 5 ? 'w-36' : 'w-48'} rounded-[4.5%] shadow-2xl shadow-black`}
@@ -86,7 +87,7 @@ export function RevealOverlay({ entry, onDone }: { entry: LogItem; onDone: () =>
           entry.image && <PlaneImage card={{ name: entry.card ?? '', image: entry.image }} className="w-[min(90vw,34rem)] shadow-2xl shadow-black" />
         ) : (
           entry.image && (
-            <img src={entry.image} alt={entry.card ?? ''} className="w-72 rounded-[4.5%] shadow-2xl shadow-black" />
+            <CardImg src={entry.image} alt={entry.card ?? ''} className="w-72 rounded-[4.5%] shadow-2xl shadow-black" />
           )
         )}
       </div>
@@ -186,7 +187,7 @@ export function RandomPickOverlay({ entry, onDone }: { entry: LogItem; onDone: (
               )
             })}
             {entry.image ? (
-              <img
+              <CardImg
                 src={entry.image}
                 alt={entry.card ?? ''}
                 className="flip-in w-72 rounded-[4.5%] shadow-[0_0_0_3px_#e8c76a,0_0_40px_rgba(232,199,106,0.55)]"

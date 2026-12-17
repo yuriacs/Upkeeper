@@ -166,8 +166,8 @@ msgstr "O deck tem {n} cartas; o máximo é {max}."
 msgid "The list is empty."
 msgstr "A lista está vazia."
 
-msgid "Scryfall, where the card data comes from, is not answering right now. Try again in a few minutes."
-msgstr "O Scryfall, de onde vêm os dados das cartas, não está respondendo agora. Tente de novo em alguns minutos."
+msgid "Couldn't save right now: Scryfall, the service the cards come from, is down. It's not your list or your connection, and nothing you typed was lost. Try again in a few minutes."
+msgstr "Não deu para salvar agora: o Scryfall, o serviço de onde vêm as cartas, está fora do ar. Não é problema na sua lista nem na sua internet, e nada do que você digitou se perdeu. Tente de novo em alguns minutos."
 
 msgid "Some cards were not found on Scryfall."
 msgstr "Algumas cartas não foram encontradas no Scryfall."

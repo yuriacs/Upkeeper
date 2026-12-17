@@ -89,7 +89,7 @@ import { readJSON, writeJSON } from '../lib/storage'
 import { Board, PreviewHost } from '../components/table/Board'
 import { HandBar, RevealedHands } from '../components/table/HandBar'
 import { PlayerPanel, TurnClock } from '../components/table/PlayerPanel'
-import { CloseBanner, ControlRequests, EndBanner, IdleWarning, StartWait, TurnPrompt, UndoBanner } from '../components/table/TableBanners'
+import { CloseBanner, ControlRequests, EndBanner, IdleWarning, ImageOutage, StartWait, TurnPrompt, UndoBanner } from '../components/table/TableBanners'
 import { PileWindows } from '../components/table/FieldPiles'
 import { setPileWindow } from '../lib/tablePiles'
 import { RevealStrip } from '../components/table/RevealStrip'
@@ -1213,6 +1213,7 @@ function TableRoom({ code }: { code: string }) {
           {closesAt && status === 'open' && (
             <IdleWarning closesAt={closesAt} onKeep={() => send({ type: 'keep_alive' })} />
           )}
+          <ImageOutage connected={status === 'open'} />
           <div className={`grid min-h-0 flex-1 ${chatLeft ? 'lg:grid-cols-[17rem_minmax(0,1fr)]' : 'lg:grid-cols-[minmax(0,1fr)_17rem]'}`}>
             <section className="relative flex min-h-0 flex-col">
               {/* Pilha: no canto de cima à direita do campo (longe da zona do comandante, à esquerda) */}

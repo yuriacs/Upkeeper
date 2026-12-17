@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Globe2, Shuffle, Skull, Trash2, X } from 'lucide-react'
 import type { ExtraCard, TablePlayer, TableState } from '../../hooks/useTableSocket'
 import { useT } from '../../lib/i18n'
+import { CardImg } from './CardImg'
 import { useTable } from './tableUtils'
 
 /*
@@ -58,7 +59,8 @@ function randomPick(mode: ExtraMode, prints: Print[]): Set<string> {
 export function PlaneImage({ card, className = '' }: { card: ExtraCard | { name: string; image: string }; className?: string }) {
   return (
     <span className={`relative block aspect-[88/63] overflow-hidden rounded-[4%] ${className}`}>
-      <img
+      <CardImg
+        sideways
         src={card.image}
         alt={card.name}
         className="absolute top-1/2 left-1/2 h-[139.7%] max-w-none -translate-x-1/2 -translate-y-1/2 rotate-90"
@@ -276,7 +278,7 @@ export function ExtraDecksPanel({ players, me, planechase: pc }: { players: Tabl
             {p.ongoing!.map((c, i) => (
               <span key={i} className="relative w-16">
                 <button onClick={() => setZoom({ card: c, plane: false })} title={c.name} className="block w-full">
-                  <img src={c.image} alt={c.name} className="w-full rounded-[5%]" />
+                  <CardImg src={c.image} alt={c.name} className="w-full rounded-[5%]" />
                 </button>
                 {me?.id === p.id && (
                   <button
@@ -298,7 +300,7 @@ export function ExtraDecksPanel({ players, me, planechase: pc }: { players: Tabl
           {zoom.plane ? (
             <PlaneImage card={zoom.card} className="w-[min(92vw,40rem)] shadow-2xl shadow-black" />
           ) : (
-            <img src={zoom.card.image} alt={zoom.card.name} className="w-[min(80vw,22rem)] rounded-[4.5%] shadow-2xl shadow-black" />
+            <CardImg src={zoom.card.image} alt={zoom.card.name} className="w-[min(80vw,22rem)] rounded-[4.5%] shadow-2xl shadow-black" />
           )}
         </div>
       )}

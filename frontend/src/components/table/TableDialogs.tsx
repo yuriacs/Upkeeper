@@ -154,7 +154,7 @@ export function SearchPickDialog({
           })}
         </div>
         <div className="hidden w-64 shrink-0 p-4 lg:block" aria-hidden>
-          {hover && <CardImg src={hover.image} alt="" className="w-full rounded-[4%] shadow-2xl shadow-black" />}
+          {hover && <CardImg src={hover.image} alt="" name={hover.name} className="w-full rounded-[4%] shadow-2xl shadow-black" />}
         </div>
       </div>
     </Modal>
@@ -234,7 +234,7 @@ export function GraveyardPickDialog({
           ))}
         </div>
         <div className="hidden w-64 shrink-0 p-4 lg:block" aria-hidden>
-          {hover && <CardImg src={hover.image} alt="" className="w-full rounded-[4%] shadow-2xl shadow-black" />}
+          {hover && <CardImg src={hover.image} alt="" name={hover.name} className="w-full rounded-[4%] shadow-2xl shadow-black" />}
         </div>
       </div>
     </Modal>
@@ -438,7 +438,7 @@ export function LibraryViewer({
       <TypeChips f={types} className="px-4 pt-3" />
       {/* Some quando a carta sai do grimório (atalho de teclado) */}
       {hover?.image && byId.has(hover.id) && (
-        <img
+        <CardImg
           src={(hoverBack && hover.back) || hover.image}
           alt={hover.name}
           className="pointer-events-none fixed top-24 right-6 z-[60] hidden w-64 rounded-[4.5%] shadow-2xl shadow-black lg:block"
@@ -782,9 +782,10 @@ function PickTile({
         className="flex w-full flex-col items-center gap-1 rounded-md text-center text-[0.7rem] text-parchment/70 transition enabled:hover:text-gold disabled:opacity-50"
       >
         {image ? (
-          <img
+          <CardImg
             src={image}
             alt={label ? '' : title}
+            name={title}
             loading="lazy"
             className="w-full rounded-[6%] hover:ring-2 hover:ring-gold"
           />
