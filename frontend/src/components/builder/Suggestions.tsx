@@ -1,13 +1,13 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ExternalLink, Lightbulb, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { roleOf, type BuilderCard, type BuilderDeck } from '../../lib/deckbuilder'
+import { fetchLines, hasRole, roleOf, type BuilderCard, type BuilderDeck, type Role } from '../../lib/deckbuilder'
 import { bySynergy, fetchSuggestions, resolveCards, type EdhrecCard } from '../../lib/edhrec'
 import { useFavorites } from '../../lib/favorites'
 import { useI18n } from '../../lib/i18n'
 import FavoriteButton from './FavoriteButton'
 import { money } from '../../lib/money'
-import { roleLabel, type T } from './labels'
+import { roleLabel, roleOptions, type T } from './labels'
 import { cardRoles } from '../../lib/cardRoles'
 
 const PAGE = 24
@@ -34,7 +34,8 @@ const front = (name: string) => name.split(' // ')[0].toLowerCase()
 /**
  * Sugestões de cartas para o comandante escolhido, pelos dados do EDHREC: as de maior sinergia,
  * as mais jogadas e as listas por tipo. Some o que já está no deck; cada carta mostra a sinergia,
- * em quantos decks aparece, o preço da edição mais barata e a função (ramp, compra...).
+ * em quantos decks aparece, o preço da edição mais barata e a função (ramp, compra...), que também
+ * filtra a lista.
  */
 export function Suggestions({
   deck,
@@ -69,7 +70,29 @@ export function Suggestions({
   const lists = page.data?.lists ?? []
   const pool: EdhrecCard[] =
     tab === 'synergy' ? bySynergy(lists) : (lists.find((l) => l.tag === tab)?.cards ?? [])
-  const free = pool.filter((c) => !taken.has(front(c.name)))
+  const [role, setRole] = useState<Role | ''>('')
+  // Função de todas as cartas sugeridas, não só das que já apareceram: buscada na primeira vez que
+  // alguém filtra (o EDHREC não diz a função; o nome vira oracle id no Scryfall, 75 por consulta)
+  const slug = page.data?.slug
+  const index = useQuery({
+    queryKey: ['edhrec-roles', slug],
+    queryFn: async ({ signal }) => {
+      const names = [...new Set(bySynergy(lists).map((c) => front(c.name)))]
+      const { found } = await fetchLines(names.map((name) => ({ qty: 1, name, set: '', number: '', category: '' })), signal)
+      const tags = await cardRoles(found.map(({ card }) => ({ oracle_id: card.oracleId, name: card.name })))
+      return { cards: new Map(found.map(({ line, card }) => [line.name, card])), tags }
+    },
+    enabled: !!role && !!slug,
+    staleTime: Infinity,
+    retry: 1,
+  })
+  const fits = (name: string) => {
+    if (!role) return true
+    const c = index.data?.cards.get(front(name))
+    return !!c && hasRole(c, role, index.data!.tags)
+  }
+  const inList = pool.filter((c) => !taken.has(front(c.name)))
+  const free = inList.filter((c) => fits(c.name))
   const visible = free.slice(0, shown)
   const names = visible.map((c) => c.name)
 
@@ -140,15 +163,42 @@ export function Suggestions({
           </button>
         ))}
       </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          value={role}
+          onChange={(e) => {
+            setRole(e.target.value as Role | '')
+            setShown(PAGE)
+          }}
+          aria-label={t('Function')}
+          className={`rounded-lg border bg-ink px-2 py-1 text-sm ${role ? 'border-gold text-gold' : 'border-line'}`}
+        >
+          <option value="">{t('All functions')}</option>
+          {roleOptions(t).map(([r, label]) => (
+            <option key={r} value={r}>
+              {label}
+            </option>
+          ))}
+        </select>
+        {role && index.data && <span className="text-xs text-parchment/40">{t('{n} cards', { n: free.length })}</span>}
+      </div>
       <p className="text-xs text-parchment/45">
         {t('Synergy: how much more the card shows up with this commander than in other decks of the same colors. Cards already in your deck are hidden.')}
       </p>
 
-      {free.length === 0 && <p className="text-sm text-parchment/50">{t('You already have every card in this list.')}</p>}
+      {role && index.isPending && <p className="text-sm text-parchment/50">{t('Loading…')}</p>}
+      {role && index.isError && <p className="text-sm text-red-300">{t('Could not reach Scryfall. Try again in a moment.')}</p>}
+      {inList.length === 0 ? (
+        <p className="text-sm text-parchment/50">{t('You already have every card in this list.')}</p>
+      ) : (
+        free.length === 0 &&
+        index.data && <p className="text-sm text-parchment/50">{t('No card in this list has this function. Try another list.')}</p>
+      )}
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
         {visible.map((s) => {
           const c = resolved.get(s.name)
-          const role = c ? roleOf({ card: c, qty: 1 }, roles.data ?? {}) : null
+          // Filtrando, o selo mostra a função escolhida (a carta pode ter outras)
+          const badge = role || (c ? roleOf({ card: c, qty: 1 }, roles.data ?? {}) : null)
           return (
             <li
               key={s.name}
@@ -189,9 +239,9 @@ export function Suggestions({
                   </span>
                 )}
               </span>
-              {role && role !== 'other' && role !== 'land' && (
+              {badge && badge !== 'other' && badge !== 'land' && (
                 <span className="pointer-events-none absolute bottom-1 left-1 rounded-full bg-ink/90 px-1.5 text-[0.65rem] text-sky-200 ring-1 ring-line">
-                  {roleLabel(t, role)}
+                  {roleLabel(t, badge)}
                 </span>
               )}
               {c && (

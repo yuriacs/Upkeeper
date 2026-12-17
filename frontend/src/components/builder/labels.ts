@@ -1,4 +1,4 @@
-import { DECK_SIZE, type Group, type Problem, type Role } from '../../lib/deckbuilder'
+import { DECK_SIZE, FILTER_ROLES, type Group, type Problem, type Role } from '../../lib/deckbuilder'
 
 export type T = (s: string, v?: Record<string, string | number>) => string
 
@@ -24,6 +24,10 @@ export const roleLabel = (t: T, r: Role) =>
     land: t('Lands'),
     other: t('Other'),
   })[r]
+
+/** Opções do filtro por função, em ordem alfabética no idioma do site */
+export const roleOptions = (t: T) =>
+  FILTER_ROLES.map((r) => [r, roleLabel(t, r)] as const).sort((a, b) => a[1].localeCompare(b[1]))
 
 export const typeGroupLabel = (t: T, g: Group) =>
   ({

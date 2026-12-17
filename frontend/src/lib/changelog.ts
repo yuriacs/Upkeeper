@@ -18,6 +18,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-17',
     changes: [
       {
+        tag: 'site',
+        en: 'Deckbuilder: filter cards by what they do (card draw, ramp, protection, lifegain and more), in the search and in the suggestions for your commander.',
+        pt: 'Deckbuilder: filtre as cartas pelo que elas fazem (compra de cartas, ramp, proteção, ganho de vida e outras), na busca e nas sugestões para o seu comandante.',
+      },
+      {
         tag: 'table',
         en: 'When card images do not load, the card now shows its name so you can keep playing, the table tells you if the problem is Scryfall or your connection, and the images come back on their own.',
         pt: 'Quando as imagens das cartas não carregam, a carta agora mostra o nome para dar para continuar jogando, a mesa avisa se o problema é no Scryfall ou na sua internet, e as imagens voltam sozinhas.',

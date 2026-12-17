@@ -338,6 +338,7 @@ export const deck: Record<string, string> = {
   // components/builder/Favorites (filtro por função)
   'Function': 'Função',
   'All functions': 'Todas as funções',
+  'No card in this list has this function. Try another list.': 'Nenhuma carta desta lista tem essa função. Tente outra lista.',
   // components/builder/CardArtDialog e DeckView (artes personalizadas das cartas)
   'That file is not an image we can use (JPG, PNG, WebP or GIF).': 'Esse arquivo não é uma imagem que dá para usar (JPG, PNG, WebP ou GIF).',
   'Image too large (up to 6 MB).': 'Imagem grande demais (até 6 MB).',

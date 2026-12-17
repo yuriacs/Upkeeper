@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Crown, Lightbulb, Search, Star } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../../lib/api'
-import { canCommand, fetchByOracle, ROLES, type BuilderCard, type Role, type RoleMap } from '../../lib/deckbuilder'
+import { canCommand, fetchByOracle, hasRole, ROLES, type BuilderCard, type Role, type RoleMap } from '../../lib/deckbuilder'
 import { useFavorites } from '../../lib/favorites'
 import { useI18n } from '../../lib/i18n'
 import { money } from '../../lib/money'
@@ -75,22 +75,13 @@ export function Favorites({
     staleTime: Infinity,
     placeholderData: keepPreviousData,
   })
-  /** A carta tem essa função (não só a principal: uma carta pode ser ramp e compra ao mesmo tempo) */
-  const hasRole = (c: BuilderCard, r: Role) => {
-    const land = /\bLand\b/.test(c.typeLine.split(' // ')[0])
-    const tags = new Set(roles.data?.[c.oracleId] ?? [])
-    if (tags.has('fast_mana')) tags.add('ramp')
-    if (r === 'land') return land
-    if (r === 'other') return !land && !ROLES.some((x) => tags.has(x))
-    return tags.has(r)
-  }
-  const roleCount = (r: Role) => resolved.filter((c) => hasRole(c, r)).length
+  const roleCount = (r: Role) => resolved.filter((c) => hasRole(c, r, roles.data ?? {})).length
 
   const order = new Map(favorites.ids.map((id, i) => [id, i]))
   const q = text.trim().toLowerCase()
   const cards = resolved
     .filter((c) => !q || c.name.toLowerCase().includes(q))
-    .filter((c) => !role || hasRole(c, role))
+    .filter((c) => !role || hasRole(c, role, roles.data ?? {}))
     .filter((c) => !type || c.typeLine.toLowerCase().includes(type))
     // Com comandante escolhido: só o que cabe nas cores dele
     .filter((c) => !inColors || !identity.length || c.identity.every((x) => identity.includes(x)))

@@ -101,6 +101,8 @@ export type SearchFilters = {
   text: string
   field: SearchField
   type: string
+  /** Função da carta (ramp, compra, proteção...); "" ou ausente = qualquer */
+  role?: Role | ''
   /** "" = qualquer; "0".."6"; "7" = 7 ou mais */
   cmc: string
   /** Só cartas dentro da identidade de cor do comandante */
@@ -129,6 +131,7 @@ export function buildQuery(f: SearchFilters, identity: string[]): string {
   const parts = [textQuery(f.text, f.field), byName ? '' : 'legal:commander', 'game:paper']
   if (f.commander) parts.push('is:commander')
   if (f.type) parts.push(`t:${f.type}`)
+  if (f.role) parts.push(ROLE_QUERY[f.role])
   if (f.cmc) parts.push(f.cmc === '7' ? 'mv>=7' : `mv=${f.cmc}`)
   if (f.colors.length) parts.push(colorQuery(f.colors, f.commander))
   // Só vale com o comandante escolhido (sem ele, não há cores para limitar)
@@ -626,6 +629,21 @@ export const ROLE_TEXT: Record<Role, string> = {
   graveyard_hate: 'Graveyard Hate', discard: 'Discard', lifegain: 'Lifegain', land: 'Land', other: 'Other',
 }
 
+/**
+ * A função na busca do Scryfall: as mesmas tags que o servidor usa para dar a função de cada carta
+ * (backend decks/services/analysis.py, TAG_QUERIES). "other" não dá para buscar.
+ */
+const ROLE_QUERY: Record<Role, string> = {
+  ramp: 'otag:ramp', draw: 'otag:draw', tutor: 'otag:tutor -otag:tutor-land', removal: 'otag:removal',
+  board_wipe: 'otag:board-wipe', counterspell: 'otag:counterspell', protection: 'otag:protection',
+  recursion: 'otag:recursion', tokens: 'otag:repeatable-token-generator', sac_outlet: 'otag:sacrifice-outlet',
+  drain: 'otag:drain-life', anthem: 'otag:anthem', blink: 'otag:blink', self_mill: 'otag:self-mill',
+  graveyard_hate: 'otag:graveyard-hate', discard: 'otag:discard', lifegain: 'otag:lifegain', land: 't:land', other: '',
+}
+
+/** Funções que dá para escolher no filtro da busca e das sugestões (terreno já é um tipo) */
+export const FILTER_ROLES = ROLES.filter((r) => r !== 'land' && r !== 'other')
+
 /** Categoria do texto ("Ramp", "board wipe", "Lands") para a chave; o que não reconhece fica de fora */
 export function categoryKey(text: string): Role | undefined {
   const t = text.trim().toLowerCase().replace(/s$/, '').replace(/[\s-]+/g, '_')
@@ -654,6 +672,16 @@ export function roleOf(e: DeckEntry, roles: RoleMap): Role {
   const tags = new Set(roles[e.card.oracleId] ?? [])
   if (tags.has('fast_mana')) tags.add('ramp')
   return ROLE_PRIORITY.find((r) => tags.has(r)) ?? 'other'
+}
+
+/** A carta tem essa função (não só a principal: uma carta pode ser ramp e compra ao mesmo tempo) */
+export function hasRole(c: Pick<BuilderCard, 'oracleId' | 'typeLine'>, r: Role, roles: RoleMap): boolean {
+  const land = /\bLand\b/.test(c.typeLine.split(' // ')[0])
+  const tags = new Set(roles[c.oracleId] ?? [])
+  if (tags.has('fast_mana')) tags.add('ramp')
+  if (r === 'land') return land
+  if (r === 'other') return !land && !ROLES.some((x) => tags.has(x))
+  return tags.has(r)
 }
 
 // ---- cores: símbolos de mana pedidos × fontes de cada cor ---------------------------------------

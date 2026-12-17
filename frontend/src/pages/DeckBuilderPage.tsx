@@ -6,7 +6,7 @@ import { ColorIdentity } from '../components/Mana'
 import { CardText } from '../components/CardText'
 import { ColorBalance, DeckView, Playtest, type GroupBy, type SortBy, type ViewAs } from '../components/builder/DeckView'
 import { withArt } from '../lib/cardArts'
-import { CARD_TYPES, cardTypeLabel, problemText } from '../components/builder/labels'
+import { CARD_TYPES, cardTypeLabel, problemText, roleOptions } from '../components/builder/labels'
 import { SelectionBar, useSelection } from '../components/builder/Selection'
 import { Curve } from '../components/builder/Curve'
 import { Suggestions } from '../components/builder/Suggestions'
@@ -864,6 +864,7 @@ function SearchPanel({
     text: '',
     field: 'name',
     type: '',
+    role: '',
     cmc: '',
     inIdentity: true,
     commander: identity.length === 0,
@@ -969,6 +970,19 @@ function SearchPanel({
           {TYPES.map((k) => (
             <option key={k} value={k}>
               {typeLabel(t, k)}
+            </option>
+          ))}
+        </select>
+        <select
+          value={filters.role}
+          onChange={(e) => set({ role: e.target.value as Role | '' })}
+          aria-label={t('Function')}
+          className={`rounded-lg border bg-ink px-2 py-1 text-sm ${filters.role ? 'border-gold text-gold' : 'border-line'}`}
+        >
+          <option value="">{t('All functions')}</option>
+          {roleOptions(t).map(([r, label]) => (
+            <option key={r} value={r}>
+              {label}
             </option>
           ))}
         </select>
