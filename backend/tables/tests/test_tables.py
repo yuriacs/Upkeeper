@@ -2167,6 +2167,24 @@ class DeckRulesSocketTests(TransactionTestCase):
         self.assertEqual(loaded["players"][0]["deck"]["ref"], slug)
         await ws2.disconnect()
 
+    async def test_missing_bracket_is_computed_away_from_the_database_thread(self):
+        slug = await sync_to_async(make_deck)()
+        ana = await sync_to_async(make_user)("ana")
+
+        async def fill(kind, ref):
+            await sync_to_async(Deck.objects.filter(slug=ref).update)(bracket=2)
+
+        ws = WebsocketCommunicator(app, "/ws/tables/REGRAS3/")
+        await ws.connect()
+        await ws.send_json_to({"type": "auth", "token": ana, "setup": {"max_bracket": 2}})
+        await self.latest(ws)
+        with self.settings(BRACKETS_ENABLED=True), mock.patch.object(store, "fill_bracket", side_effect=fill) as calls:
+            await ws.send_json_to({"type": "load_deck", "kind": "precon", "ref": slug})
+            self.assertEqual((await self.latest(ws))["players"][0]["deck"]["ref"], slug)
+        calls.assert_called_once_with("precon", slug)
+        self.assertFalse(store.fill_bracket._thread_sensitive)
+        await ws.disconnect()
+
 
 class TableOptionsSocketTests(TransactionTestCase):
     def setUp(self):

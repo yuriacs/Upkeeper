@@ -9,7 +9,7 @@ User = get_user_model()
 TERGRID = "Tergrid, God of Fright // Tergrid's Lantern"
 
 
-def spellbook(commanders, main):
+def spellbook(commanders, main, timeout=None):
     names = commanders + [n for n, _ in main]
     # Como o Spellbook de verdade: só reconhece carta de duas faces pelo nome inteiro
     return {"cards": [{"card": {"name": n}, "gameChanger": n in (TERGRID, "Rhystic Study")} for n in names], "combos": []}

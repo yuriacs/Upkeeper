@@ -76,6 +76,18 @@ class ResultTests(TestCase):
         self.assertTrue(detail["can_set_result"])
         self.assertFalse(self.client.get(f"/api/draw/{draw.code}/").json()["can_set_result"])
 
+    def test_ranking_is_rebuilt_one_at_a_time_on_postgres(self):
+        from unittest import mock
+
+        from django.db import connection
+
+        with mock.patch.object(connection, "vendor", "postgresql"), mock.patch.object(connection, "cursor") as cursor:
+            with stats._locked("draws"):
+                pass
+        cursor.return_value.__enter__.return_value.execute.assert_any_call(
+            "SELECT pg_advisory_xact_lock(%s)", [stats.RANKING_LOCK + stats._SOURCE_IDS["draws"]]
+        )
+
     def test_global_stats(self):
         for _ in range(3):
             self.game(0)  # ana com D0 ganha 3x de beto com D1

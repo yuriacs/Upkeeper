@@ -5,6 +5,7 @@ import json
 import time
 from datetime import timedelta
 
+from asgiref.sync import sync_to_async
 from channels.db import database_sync_to_async
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
@@ -28,8 +29,7 @@ def _alive(row: TableGame) -> dict | None:
     return data if time.time() - data["changed_at"] < IDLE_CLOSE else None
 
 
-@database_sync_to_async
-def load_table(code: str) -> dict | None:
+def load_table_sync(code: str) -> dict | None:
     row = TableGame.objects.filter(code=code).first()
     if row is None:
         return None
@@ -42,6 +42,9 @@ def load_table(code: str) -> dict | None:
     if turns:  # turnos já gravados à parte (state.Table não grava de novo)
         data["replay"], data["replay_stored"] = turns, True
     return data
+
+
+load_table = database_sync_to_async(load_table_sync)
 
 
 def _fill_mana(data: dict) -> None:
@@ -309,27 +312,44 @@ def save_tournament_result(match_id: int, winner: int | None, placings: list[int
     return report_from_table(match_id, winner, placings)
 
 
+def _deck(kind: str, ref: str):
+    if kind == "precon":
+        return Deck.objects.filter(slug=ref).first()
+    if kind == "user" and str(ref).isdigit():
+        return UserDeck.objects.filter(pk=int(ref)).first()
+    return None
+
+
+def _fill_bracket(kind: str, ref: str) -> None:
+    from django.db import connection
+
+    from decks.services.brackets import ensure_bracket
+
+    try:
+        deck = _deck(kind, ref)
+        if deck is not None:
+            ensure_bracket(deck)
+    finally:
+        connection.close()  # a conexão é desta thread, que não é a do banco das mesas
+
+
+# Calcula o bracket que falta (Spellbook) numa thread à parte: na do banco, que é uma só para todas
+# as mesas, a espera pela resposta parava o site inteiro
+fill_bracket = sync_to_async(_fill_bracket, thread_sensitive=False)
+
+
 @database_sync_to_async
-def deck_profile(kind: str, ref: str, need_bracket: bool = True) -> dict | None:
+def deck_profile(kind: str, ref: str) -> dict | None:
     """
-    Bracket, tutores e valor (US$) do deck, para conferir as regras da mesa. Bracket que falta tenta
-    calcular agora (Spellbook), só se a mesa limita o bracket; valor que falta sai dos preços das
-    cartas que já estão no banco.
+    Bracket (None: ainda não calculado, ver fill_bracket), tutores e valor (US$) do deck, para conferir
+    as regras da mesa. Valor que falta sai dos preços das cartas que já estão no banco.
     """
     from decks.services.analysis import deck_tutors
-    from decks.services.brackets import ensure_bracket
     from decks.services.prices import update_deck_price
 
-    if kind == "precon":
-        deck = Deck.objects.filter(slug=ref).first()
-    elif kind == "user" and str(ref).isdigit():
-        deck = UserDeck.objects.filter(pk=int(ref)).first()
-    else:
-        deck = None
+    deck = _deck(kind, ref)
     if deck is None:
         return None
-    if need_bracket:
-        ensure_bracket(deck)
     if deck.price_usd is None:
         update_deck_price(deck, refresh=False)
     return {"bracket": deck.bracket, "tutors": deck_tutors(deck), "price": float(deck.price_usd) if deck.price_usd is not None else None}

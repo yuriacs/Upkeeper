@@ -66,6 +66,27 @@ class PriceTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.json()["price"]["usd"], "61.50")
 
+    @override_settings(PRICES_REFRESH_ENABLED=True)
+    def test_failed_refresh_is_tried_again_in_an_hour(self):
+        with mock.patch("decks.services.prices.fetch_json", side_effect=OSError("fora do ar")) as fetch:
+            self.client.get("/api/decks/caro/")
+            self.client.get("/api/decks/caro/")
+            self.assertEqual(fetch.call_count, 1)
+            later = timezone.now() + prices.PRICE_RETRY
+            with mock.patch("decks.services.prices.timezone.now", return_value=later):
+                self.client.get("/api/decks/caro/")
+            self.assertEqual(fetch.call_count, 2)
+
+    @override_settings(PRICES_REFRESH_ENABLED=True)
+    def test_one_refresh_at_a_time(self):
+        def slow(*args, **kwargs):  # outra pessoa abre o deck enquanto a busca corre
+            self.assertFalse(prices.ensure_price(Deck.objects.get(pk=self.deck.pk)))
+            return {"data": []}
+
+        with mock.patch("decks.services.prices.fetch_json", side_effect=slow) as fetch:
+            self.assertTrue(prices.ensure_price(self.deck))
+        self.assertEqual(fetch.call_count, 1)
+
     def test_sync_prices_command(self):
         answer = {"data": [{"id": str(self.promo.scryfall_id), "prices": {"usd": "5.00"}}]}
         with mock.patch("decks.services.prices.fetch_json", return_value=answer):
@@ -123,6 +144,11 @@ class StoredValueTests(TestCase):
 
 
 class RateLimitTests(TestCase):
+    def setUp(self):
+        patcher = mock.patch.dict(prices._search, {"last": 0.0, "gap": prices.SEARCH_GAP})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_429_waits_and_retries(self):
         import urllib.error
         from email.message import Message
@@ -140,6 +166,21 @@ class RateLimitTests(TestCase):
         self.assertIn(mock.call(3.0), sleep.call_args_list)  # esperou o que o Scryfall pediu
         c.refresh_from_db()
         self.assertEqual(c.price_usd, Decimal("1.25"))
+
+
+    def test_page_does_not_wait_for_a_429_nor_past_the_deadline(self):
+        import time
+        import urllib.error
+
+        busy = urllib.error.HTTPError("u", 429, "Too Many Requests", None, None)
+        with mock.patch("decks.services.prices.fetch_json", side_effect=busy) as fetch, \
+                mock.patch("decks.services.prices.time.sleep") as sleep:
+            with self.assertRaises(urllib.error.HTTPError):
+                prices._cheapest(["x"], "usd-low", 8, time.monotonic() + 60)
+            with self.assertRaises(TimeoutError):
+                prices._cheapest(["x"], "usd-low", 8, time.monotonic() - 1)
+        self.assertEqual(fetch.call_count, 1)
+        self.assertTrue(all(c.args[0] < 2 for c in sleep.call_args_list))  # só a vez na fila
 
 
 class SyncLimitTests(TestCase):

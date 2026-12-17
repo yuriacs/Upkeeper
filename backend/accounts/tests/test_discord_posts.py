@@ -165,6 +165,15 @@ class DiscordPostsTests(TestCase):
         self.assertEqual(body["components"][0]["components"][0]["url"], "https://www.upkeeper.online/table/LFG1")
         self.assertEqual(self.lfg().json()["code"], "too_soon")
 
+    def test_lfg_for_a_table_only_in_the_database(self):
+        from tables.models import TableGame
+
+        t = self.table()
+        TableGame.objects.create(code="LFG1", data=t.data)
+        state.TABLES.pop("LFG1")  # o servidor reiniciou e ninguém voltou à mesa ainda
+        self.assertEqual(self.lfg().json(), {"posted": True})
+        self.assertEqual(len(self.fake.in_channel("procurando-mesa")), 1)
+
     def test_lfg_refuses_strangers_and_friends_only(self):
         self.table(friends_only=True)
         self.assertEqual(self.lfg(self.bia).json()["code"], "not_seated")

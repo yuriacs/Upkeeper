@@ -13,6 +13,8 @@ As somas ficam prontas em RankingRow, refeitas a cada resultado só para quem jo
 página do ranking não soma todas as partidas de novo quando o cache vence.
 """
 
+from contextlib import contextmanager
+
 from django.core.cache import cache
 from django.db.models import Count, F, Q
 
@@ -177,6 +179,26 @@ def _refresh(source: str, refs: dict[int, set[int]] | None) -> None:
         RankingRow.objects.bulk_create(found, batch_size=1000)
 
 
+# Trava do banco para o ranking (um número qualquer, só nosso), somada ao ranking de cada fonte
+RANKING_LOCK = 7_340_100
+
+
+@contextmanager
+def _locked(source: str):
+    """
+    Uma conta por vez em cada ranking: o rating é apagado e refeito inteiro, e duas partidas acabando
+    juntas (ou o rebuild_ranking do deploy, que é outro processo) se atropelavam. No Postgres, quem
+    chega depois espera e lê já com o resultado da outra; a trava cai no fim da transação.
+    """
+    from django.db import connection, transaction
+
+    with transaction.atomic():
+        if connection.vendor == "postgresql":
+            with connection.cursor() as cur:
+                cur.execute("SELECT pg_advisory_xact_lock(%s)", [RANKING_LOCK + _SOURCE_IDS[source]])
+        yield
+
+
 def touch(source: str, *refs: dict[int, set[int]]) -> None:
     """Uma partida mudou: refaz as linhas de quem jogou (refs_of, antes e depois) e limpa o cache."""
     merged: dict[int, set[int]] = {}
@@ -185,8 +207,9 @@ def touch(source: str, *refs: dict[int, set[int]]) -> None:
             merged.setdefault(kind, set()).update(ids)
     from . import ratings, seasons
 
-    _refresh(source, merged)
-    ratings.rebuild(source)
+    with _locked(source):
+        _refresh(source, merged)
+        ratings.rebuild(source)
     seasons.invalidate()
     invalidate()
 
@@ -196,8 +219,9 @@ def rebuild() -> None:
     from . import ratings, seasons
 
     for source in SOURCES:
-        _refresh(source, None)
-        ratings.rebuild(source)
+        with _locked(source):
+            _refresh(source, None)
+            ratings.rebuild(source)
     seasons.close_past()
     seasons.invalidate()
     invalidate()

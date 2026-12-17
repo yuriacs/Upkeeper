@@ -975,7 +975,10 @@ class TableConsumer(AsyncJsonWebsocketConsumer):
         # Mesa com regras (bracket, tutores, valor): o deck que não serve não entra
         rules = self.table.options()["rules"]
         if any(v is not None for v in rules.values()):
-            profile = await store.deck_profile(kind, ref, need_bracket=rules["bracket"] is not None)
+            profile = await store.deck_profile(kind, ref)
+            if profile and profile["bracket"] is None and rules["bracket"] is not None and settings.BRACKETS_ENABLED:
+                await store.fill_bracket(kind, ref)
+                profile = await store.deck_profile(kind, ref)
             if profile is None:
                 raise state.ActionError("deck_not_found")
             problems = state.rule_problems(rules, profile)

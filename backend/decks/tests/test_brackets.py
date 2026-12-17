@@ -108,6 +108,20 @@ class RefreshAndDrawTests(TestCase):
         with self.assertRaises(DrawError):
             create_draw(["A", "B", "C", "D"], {"max_bracket": 2}, random.Random(1))
 
+    def test_page_waits_less_for_the_spellbook(self):
+        from django.core.cache import cache
+
+        from decks.services import brackets
+
+        cache.clear()
+        Deck.objects.update(bracket=None)
+        with override_settings(BRACKETS_ENABLED=True), \
+                mock.patch("decks.services.brackets.spellbook_estimate", side_effect=TimeoutError) as estimate:
+            deck = Deck.objects.get(pk=self.decks[0].pk)
+            brackets.ensure_bracket(deck)
+            brackets.ensure_bracket(deck)  # já tentou há pouco
+        self.assertEqual([c.kwargs for c in estimate.call_args_list], [{"timeout": brackets.PAGE_TIMEOUT}])
+
     def test_command_computes_missing_and_tolerates_outage(self):
         fake = lambda *_, **__: {"cards": [], "combos": []}  # noqa: E731
         with override_settings(BRACKETS_ENABLED=True), \

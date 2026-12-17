@@ -34,7 +34,7 @@ def table_lfg(request, code: str):
         return _error("not_configured", status.HTTP_404_NOT_FOUND)
     table = state.TABLES.get(code)
     if table is None:
-        data = store.load_table(code) if state.valid_code(code) else None
+        data = store.load_table_sync(code) if state.valid_code(code) else None
         if data is None:
             return _error("not_found", status.HTTP_404_NOT_FOUND)
         table = state.Table(data)

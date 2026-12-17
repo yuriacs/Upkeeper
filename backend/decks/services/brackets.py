@@ -27,6 +27,8 @@ from .http import fetch_json
 log = logging.getLogger(__name__)
 
 MAX_GAME_CHANGERS_B3 = 3
+# Segundos esperando o Spellbook quando há alguém esperando a página (ou a mesa)
+PAGE_TIMEOUT = 10
 EXTRA_TURN_CARDS_B4 = 3  # com 3+ cartas de turno extra dá para encadear turnos
 
 
@@ -48,7 +50,7 @@ def cached_estimate(commanders: list[str], main: list[tuple[str, int]]) -> dict:
     key = "spellbook:" + hashlib.sha256(raw.encode()).hexdigest()
     result = cache.get(key)
     if result is None:
-        result = spellbook_estimate(commanders, main)
+        result = spellbook_estimate(commanders, main, timeout=PAGE_TIMEOUT)
         cache.set(key, result, 6 * 3600)
     return result
 
@@ -141,4 +143,4 @@ def ensure_bracket(deck) -> None:
     from django.core.cache import caches
 
     if caches["limits"].add(f"bracket-try:{deck._meta.label_lower}:{deck.pk}", 1, 1800):
-        refresh_bracket(deck)
+        refresh_bracket(deck, timeout=PAGE_TIMEOUT)

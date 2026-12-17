@@ -18,6 +18,11 @@ export const CHANGELOG: ChangeDay[] = [
     date: '2026-12-16',
     changes: [
       {
+        tag: 'fix',
+        en: 'Calling players on Discord no longer fails right after the server restarts, and a deck page waits less when Scryfall or Commander Spellbook is slow.',
+        pt: 'Chamar jogadores no Discord não falha mais logo depois de o servidor reiniciar, e a página de um deck espera menos quando o Scryfall ou o Commander Spellbook está lento.',
+      },
+      {
         tag: 'privacy',
         en: 'Folders and tags of your decks are now visible only to you, and a friends-only tournament (and its tables) can only be opened by the organizer’s friends and the players.',
         pt: 'As pastas e etiquetas dos seus decks agora só aparecem para você, e um torneio “só amigos” (e as mesas dele) só abre para os amigos de quem organiza e para quem joga.',

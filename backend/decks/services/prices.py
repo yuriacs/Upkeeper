@@ -10,6 +10,7 @@ cartas velhas daquele deck (até 10 buscas no Scryfall num deck de 100 cartas).
 """
 
 import logging
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -26,6 +27,9 @@ from .scryfall import BATCH_SIZE, PRICE_FIELDS, SCRYFALL_API, _price, apply_pric
 
 log = logging.getLogger(__name__)
 PRICE_TTL = timedelta(days=7)
+# Segundos buscando preços com alguém esperando a página; o que faltar fica para PRICE_RETRY depois
+PAGE_PATIENCE = 12
+PRICE_RETRY = timedelta(hours=1)
 TOP = 5  # cartas mais caras mostradas na página do deck
 
 
@@ -37,13 +41,19 @@ def stale_cards(qs, max_age: timedelta = PRICE_TTL):
 # resto da API): entre uma busca e outra espera pelo menos isso; depois de um 429, o dobro
 SEARCH_GAP = 0.55
 _search = {"last": 0.0, "gap": SEARCH_GAP}
+_search_lock = threading.Lock()
 
 
-def _wait_search_turn() -> None:
-    wait = _search["last"] + _search["gap"] - time.monotonic()
-    if wait > 0:
-        time.sleep(wait)
-    _search["last"] = time.monotonic()
+def _wait_search_turn(deadline: float | None = None) -> None:
+    """Espera a vez na fila das buscas. Vez depois de `deadline`: TimeoutError na hora, sem entrar na fila."""
+    with _search_lock:  # reserva a vez: dois pedidos ao mesmo tempo não buscam juntos
+        now = time.monotonic()
+        turn = max(now, _search["last"] + _search["gap"])
+        if deadline is not None and turn > deadline:
+            raise TimeoutError("preços: passou do tempo da página")
+        _search["last"] = turn
+    if turn > now:
+        time.sleep(turn - now)
 
 
 def _retry_after(err: urllib.error.HTTPError, tries: int) -> float:
@@ -58,22 +68,23 @@ def _retry_after(err: urllib.error.HTTPError, tries: int) -> float:
 CHEAPEST_BATCH = 20  # mais que isso a busca fica longa demais (o Scryfall responde 400)
 
 
-def _cheapest(oracle_ids: list[str], prefer: str, timeout: int) -> dict[str, dict]:
+def _cheapest(oracle_ids: list[str], prefer: str, timeout: int, deadline: float | None = None) -> dict[str, dict]:
     """
     Edição mais barata de cada carta (por oracle id), em dólar ("usd-low") ou euro ("eur-low"):
     a busca do Scryfall com prefer: devolve uma edição por carta, a de menor preço. Sem as edições
-    em phyrexiano (texto ilegível), que às vezes são as mais baratas.
+    em phyrexiano (texto ilegível), que às vezes são as mais baratas. `deadline` (time.monotonic):
+    depois disso desiste (TimeoutError), e não espera o Scryfall se ele pedir calma (429).
     """
     q = "(" + " or ".join(f"oracleid:{o}" for o in oracle_ids) + f") prefer:{prefer} -lang:ph"
     url = f"{SCRYFALL_API}/cards/search?{urllib.parse.urlencode({'q': q, 'unique': 'cards'})}"
     out = {}
     tries = 0
     while url:
-        _wait_search_turn()
+        _wait_search_turn(deadline)
         try:
             page = fetch_json(url, timeout=timeout)
         except urllib.error.HTTPError as err:
-            if err.code == 429 and tries < 4:  # o Scryfall pediu calma: espera o que ele pedir e vai mais devagar
+            if err.code == 429 and tries < 4 and deadline is None:  # o Scryfall pediu calma: espera o que ele pedir e vai mais devagar
                 tries += 1
                 _search["gap"] = max(_search["gap"], 2 * SEARCH_GAP)
                 time.sleep(_retry_after(err, tries))
@@ -92,12 +103,13 @@ def _cheapest(oracle_ids: list[str], prefer: str, timeout: int) -> dict[str, dic
     return out
 
 
-def refresh_card_prices(cards, *, timeout: int = 60, delay: float = 0.1, keep_going: bool = False) -> int:
+def refresh_card_prices(cards, *, timeout: int = 60, delay: float = 0.1, keep_going: bool = False,
+                        deadline: float | None = None) -> int:
     """
     Preço atual das cartas no Scryfall pela edição mais barata de cada uma (todas as edições da
     mesma carta no banco recebem o mesmo preço). Carta sem oracle id ou que a busca não achou:
     preço da própria edição, como antes. Devolve quantas mudaram. `keep_going` (sincronização do
-    deploy): um lote que falha fica para a próxima vez, sem parar os outros.
+    deploy): um lote que falha fica para a próxima vez, sem parar os outros. `deadline`: ver _cheapest.
     """
     cards = list(cards)
     by_oracle: dict[str, list] = {}
@@ -110,8 +122,8 @@ def refresh_card_prices(cards, *, timeout: int = 60, delay: float = 0.1, keep_go
     for start in range(0, len(oids), CHEAPEST_BATCH):
         batch = oids[start : start + CHEAPEST_BATCH]
         try:
-            usd = _cheapest(batch, "usd-low", timeout)
-            eur = _cheapest(batch, "eur-low", timeout)
+            usd = _cheapest(batch, "usd-low", timeout, deadline)
+            eur = _cheapest(batch, "eur-low", timeout, deadline)
         except Exception as err:  # noqa: BLE001
             if not keep_going:
                 raise
@@ -198,9 +210,11 @@ def update_deck_price(deck, *, refresh: bool = True, timeout: int = 8, only: set
     """
     Recalcula e guarda o valor do deck (precon ou montado). Com `refresh`, antes atualiza no
     Scryfall as cartas dele com preço velho (com `only`, só entre essas cartas: as que acabaram de
-    entrar no deck); se o Scryfall falhar, usa os preços que já tem.
+    entrar no deck); se o Scryfall falhar ou demorar, usa os preços que já tem e tenta de novo depois
+    de PRICE_RETRY.
     """
     deck_cards = list(deck.deck_cards.select_related("card"))
+    at = timezone.now()
     if refresh and settings.PRICES_REFRESH_ENABLED:
         old = [
             dc.card for dc in deck_cards
@@ -209,11 +223,12 @@ def update_deck_price(deck, *, refresh: bool = True, timeout: int = 8, only: set
         ]
         if old:
             try:
-                refresh_card_prices(old, timeout=timeout)
+                refresh_card_prices(old, timeout=timeout, deadline=time.monotonic() + PAGE_PATIENCE)
             except Exception as err:  # noqa: BLE001 — sem o Scryfall o deck mostra o último valor conhecido
                 log.warning("preços do deck %s: Scryfall falhou (%s)", deck.pk, err)
+                at += PRICE_RETRY - PRICE_TTL  # vence daqui a uma hora, não daqui a uma semana
     price = deck_price(deck_cards)
-    deck.price_usd, deck.price_eur, deck.price_at = price["usd"], price["eur"], timezone.now()
+    deck.price_usd, deck.price_eur, deck.price_at = price["usd"], price["eur"], at
     type(deck).objects.filter(pk=deck.pk).update(price_usd=deck.price_usd, price_eur=deck.price_eur, price_at=deck.price_at)
 
 
@@ -225,5 +240,14 @@ def ensure_price(deck) -> bool:
     """Valor velho (ou nunca calculado): atualiza agora. True se mudou (recarregue as cartas do deck)."""
     if not price_is_stale(deck):
         return False
-    update_deck_price(deck)
+    from django.core.cache import caches
+
+    # Uma busca por deck de cada vez: quem abre junto vê o último valor, sem ocupar outra thread
+    key = f"price-refresh:{deck._meta.label_lower}:{deck.pk}"
+    if not caches["limits"].add(key, 1, 60):
+        return False
+    try:
+        update_deck_price(deck)
+    finally:
+        caches["limits"].delete(key)
     return True
