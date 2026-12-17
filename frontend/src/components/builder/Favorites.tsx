@@ -11,6 +11,9 @@ import { CARD_TYPES, cardTypeLabel, roleLabel } from './labels'
 
 type Sort = 'recent' | 'name' | 'cmc'
 
+/** Cartas já buscadas nesta visita: voltar para a aba não busca tudo de novo */
+const fetched = new Map<string, BuilderCard>()
+
 /**
  * Cartas favoritas do deckbuilder: as que o usuário marcou com a estrela (na busca, nas sugestões ou
  * no deck), com filtro por nome, tipo e cores do comandante, como na busca. As cartas vêm do
@@ -40,13 +43,14 @@ export function Favorites({
   const [sort, setSort] = useState<Sort>('recent')
 
   // Cartas já buscadas (por oracle id; null = o Scryfall não achou)
-  const [known, setKnown] = useState(() => new Map<string, BuilderCard | null>())
+  const [known, setKnown] = useState(() => new Map<string, BuilderCard | null>(fetched))
   const missing = favorites.ids.filter((id) => !known.has(id))
   const loading = useQuery({
     queryKey: ['favorite-cards', 'resolve', missing],
     queryFn: async ({ signal }) => {
       const found = await fetchByOracle(missing, signal)
       if (signal.aborted) return 0
+      for (const c of found) fetched.set(c.oracleId, c)
       setKnown((prev) => {
         const next = new Map(prev)
         for (const id of missing) next.set(id, found.find((c) => c.oracleId === id) ?? null)
@@ -56,6 +60,8 @@ export function Favorites({
     },
     enabled: missing.length > 0,
     staleTime: Infinity,
+    // Saiu da aba: esquece o pedido, para o que não foi achado ser buscado de novo na volta
+    gcTime: 0,
   })
 
   // Funções das favoritas (ramp, compra, remoção...), pelas tags do Scryfall no servidor (300 por vez)

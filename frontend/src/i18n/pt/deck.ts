@@ -338,6 +338,10 @@ export const deck: Record<string, string> = {
   // components/builder/Favorites (filtro por função)
   'Function': 'Função',
   'All functions': 'Todas as funções',
+  'Usual amounts': 'Costuma ter',
+  'See suggestions: {role}': 'Ver sugestões: {role}',
+  'A reference, not a rule: how many cards of each function decks of this bracket usually have, not counting lands. Counterspells count as removal.':
+    'Uma referência, não uma regra: quantas cartas de cada função os decks deste bracket costumam ter, sem contar terrenos. Contramágicas contam como remoção.',
   'No card in this list has this function. Try another list.': 'Nenhuma carta desta lista tem essa função. Tente outra lista.',
   // components/builder/CardArtDialog e DeckView (artes personalizadas das cartas)
   'That file is not an image we can use (JPG, PNG, WebP or GIF).': 'Esse arquivo não é uma imagem que dá para usar (JPG, PNG, WebP ou GIF).',

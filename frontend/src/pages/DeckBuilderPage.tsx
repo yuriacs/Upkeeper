@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CircleHelp, Copy, ListChecks, Printer, Crown, Hand, ImagePlus, Images, Layers, LayoutGrid, Lightbulb, List, Plus, Repeat2, Search, Sparkles, Star, X } from 'lucide-react'
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ColorIdentity } from '../components/Mana'
 import { CardText } from '../components/CardText'
@@ -9,7 +9,7 @@ import { withArt } from '../lib/cardArts'
 import { CARD_TYPES, cardTypeLabel, problemText, roleOptions } from '../components/builder/labels'
 import { SelectionBar, useSelection } from '../components/builder/Selection'
 import { Curve } from '../components/builder/Curve'
-import { Suggestions } from '../components/builder/Suggestions'
+import { Suggestions, type SuggestView } from '../components/builder/Suggestions'
 import { Favorites } from '../components/builder/Favorites'
 import FavoriteButton from '../components/builder/FavoriteButton'
 import CardArtDialog from '../components/builder/CardArtDialog'
@@ -203,10 +203,23 @@ function Builder({
   const roles = useQuery({
     queryKey: ['card-roles', oracleCards.map((c) => c.oracle_id).join(',')],
     queryFn: () => cardRoles(oracleCards),
-    enabled: oracleCards.length > 0 && prefs.groupBy === 'role',
+    enabled: oracleCards.length > 0,
     placeholderData: keepPreviousData,
     staleTime: Infinity,
   })
+
+  // Aba de sugestões: a lista e a função escolhidas continuam ao trocar de aba
+  const [suggestView, setSuggestView] = useState<SuggestView>(SUGGEST_START)
+  const leftPanel = useRef<HTMLDivElement>(null)
+  const suggestRole = (role: Role) => {
+    setSuggestView({ ...SUGGEST_START, role })
+    setLeftTab('suggest')
+    const el = leftPanel.current
+    if (!el) return
+    el.scrollTop = 0
+    // Em tela estreita as sugestões ficam acima do deck; na larga, ao lado
+    if (!window.matchMedia('(min-width: 64rem)').matches) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  }
 
   // Última ação em várias cartas: dá para desfazer até a próxima mudança no deck
   const [undo, setUndo] = useState<{ deck: BuilderDeck; text: string } | null>(null)
@@ -399,7 +412,7 @@ function Builder({
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,30rem)_minmax(0,1fr)]">
-        <div className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+        <div ref={leftPanel} className="scroll-mt-24 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
           {/* Buscar no Scryfall ou ver sugestões para o comandante (EDHREC) */}
           <div role="tablist" className="mb-3 flex gap-1 rounded-lg border border-line p-1">
             {(
@@ -434,7 +447,9 @@ function Builder({
               onHover={setBuilderHover}
             />
           </div>
-          {leftTab === 'suggest' && <Suggestions deck={deck} onAdd={add} onMaybe={addMaybe} onHover={setBuilderHover} />}
+          {leftTab === 'suggest' && (
+            <Suggestions deck={deck} view={suggestView} onView={setSuggestView} onAdd={add} onMaybe={addMaybe} onHover={setBuilderHover} />
+          )}
           {leftTab === 'favorites' && (
             <Favorites identity={identity} inDeck={inDeck} onAdd={add} onMaybe={addMaybe} onCommander={setCommander} onHover={setBuilderHover} />
           )}
@@ -562,7 +577,7 @@ function Builder({
               ))}
             </ul>
           )}
-          <LiveEstimate deck={deck} />
+          <LiveEstimate deck={deck} roles={roles.data ?? (oracleCards.length ? undefined : {})} onRole={suggestRole} />
           {error && (
             <div className="space-y-1 rounded-lg border border-red-400/30 bg-red-400/5 p-3 text-sm text-red-300">
               <p>{error.message}</p>
@@ -838,6 +853,9 @@ function QuickAdd({ onAdd }: { onAdd: (c: BuilderCard) => void }) {
     </form>
   )
 }
+
+/** Como a aba de sugestões começa: a lista que junta todas as outras, sem filtro */
+const SUGGEST_START: SuggestView = { tab: 'synergy', role: '' }
 
 /** Busca de cartas no Scryfall: texto, tipo, custo, dentro das cores do comandante, ou comandantes */
 function SearchPanel({

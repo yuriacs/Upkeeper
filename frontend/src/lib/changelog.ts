@@ -19,6 +19,11 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
+        en: 'Deckbuilder: see how many cards of ramp, card draw, removal and board wipes your deck has and how many decks usually have. Click one to see suggestions for it.',
+        pt: 'Deckbuilder: veja quantas cartas de ramp, compra, remoção e board wipe o seu deck tem e quantas os decks costumam ter. Clique em uma delas para ver sugestões.',
+      },
+      {
+        tag: 'site',
         en: 'Deckbuilder: filter cards by what they do (card draw, ramp, protection, lifegain and more), in the search and in the suggestions for your commander.',
         pt: 'Deckbuilder: filtre as cartas pelo que elas fazem (compra de cartas, ramp, proteção, ganho de vida e outras), na busca e nas sugestões para o seu comandante.',
       },

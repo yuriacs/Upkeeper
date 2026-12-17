@@ -30,6 +30,7 @@ import {
   type EdhrecData,
   type EdhrecTheme,
 } from './edhrec'
+import { ROLE_ORDER, ROLE_TARGETS, targetRoles, type RoleKey } from './roleTargets'
 import { readJSON, writeJSON } from './storage'
 import type { BracketDetails, PlayGuide } from './types'
 
@@ -325,16 +326,6 @@ export class GenError extends Error {
   }
 }
 
-export type RoleKey = Exclude<QuotaKey, 'land'>
-/** Mínimo de cartas de cada função por bracket (contando só as que não são terreno) */
-export const ROLE_TARGETS: Record<number, Record<RoleKey, number>> = {
-  1: { ramp: 9, draw: 8, removal: 6, board_wipe: 2 },
-  2: { ramp: 10, draw: 9, removal: 7, board_wipe: 2 },
-  3: { ramp: 10, draw: 10, removal: 8, board_wipe: 2 },
-  4: { ramp: 12, draw: 11, removal: 9, board_wipe: 3 },
-  5: { ramp: 14, draw: 12, removal: 10, board_wipe: 2 },
-}
-export const ROLE_ORDER: RoleKey[] = ['ramp', 'draw', 'removal', 'board_wipe']
 const ROLE_NOTES: Record<RoleKey, string> = {
   ramp: 'Ramp is in: {cards}',
   draw: 'Card draw is in: {cards}',
@@ -645,17 +636,7 @@ export async function generate(answers: Answers, { signal, onProgress, meter = n
   if (left.length) notes.push({ text: 'Left out (not found, not legal or outside the colors): {cards}', vars: { cards: left.join(', ') } })
 
   const tagsOf = (c: BuilderCard) => new Set(roles[c.oracleId] ?? [])
-  const rolesOf = (c: BuilderCard): Set<RoleKey> => {
-    const out = new Set<RoleKey>()
-    if (isLand(c)) return out
-    const tags = tagsOf(c)
-    if (tags.has('ramp') || tags.has('fast_mana')) out.add('ramp')
-    if (tags.has('draw')) out.add('draw')
-    // Como na análise do deck: board wipe conta à parte, não como remoção
-    if (tags.has('board_wipe')) out.add('board_wipe')
-    else if (tags.has('removal') || tags.has('counterspell')) out.add('removal')
-    return out
-  }
+  const rolesOf = (c: BuilderCard): Set<RoleKey> => (isLand(c) ? new Set() : targetRoles(tagsOf(c)))
 
   // Teto por carta: com orçamento, uma carta só não come o dinheiro do deck; com as suas cartas, as que
   // completam as vagas são baratas (o resto você já tem)

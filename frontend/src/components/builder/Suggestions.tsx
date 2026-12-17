@@ -31,6 +31,12 @@ const listLabel = (t: T, tag: string, header: string) =>
 
 const front = (name: string) => name.split(' // ')[0].toLowerCase()
 
+/** Cartas já buscadas nesta visita: voltar para a aba não busca tudo de novo */
+const fetched = new Map<string, BuilderCard>()
+
+/** O que a aba mostra: a lista do EDHREC e a função ("" = todas) */
+export type SuggestView = { tab: string; role: Role | '' }
+
 /**
  * Sugestões de cartas para o comandante escolhido, pelos dados do EDHREC: as de maior sinergia,
  * as mais jogadas e as listas por tipo. Some o que já está no deck; cada carta mostra a sinergia,
@@ -39,11 +45,15 @@ const front = (name: string) => name.split(' // ')[0].toLowerCase()
  */
 export function Suggestions({
   deck,
+  view,
+  onView,
   onAdd,
   onMaybe,
   onHover,
 }: {
   deck: BuilderDeck
+  view: SuggestView
+  onView: (v: SuggestView) => void
   onAdd: (c: BuilderCard) => void
   onMaybe: (c: BuilderCard) => void
   onHover: (c: BuilderCard | null) => void
@@ -58,8 +68,11 @@ export function Suggestions({
     staleTime: 3_600_000,
     retry: 1,
   })
-  const [tab, setTab] = useState('synergy')
-  const [shown, setShown] = useState(PAGE)
+  const { tab, role } = view
+  // "Carregar mais" vale só para a lista e a função em que foi clicado
+  const viewKey = `${tab}|${role}`
+  const [more, setMore] = useState({ key: viewKey, n: PAGE })
+  const shown = more.key === viewKey ? more.n : PAGE
 
   // O que já está no deck (ou é comandante) não aparece
   const taken = useMemo(
@@ -70,7 +83,6 @@ export function Suggestions({
   const lists = page.data?.lists ?? []
   const pool: EdhrecCard[] =
     tab === 'synergy' ? bySynergy(lists) : (lists.find((l) => l.tag === tab)?.cards ?? [])
-  const [role, setRole] = useState<Role | ''>('')
   // Função de todas as cartas sugeridas, não só das que já apareceram: buscada na primeira vez que
   // alguém filtra (o EDHREC não diz a função; o nome vira oracle id no Scryfall, 75 por consulta)
   const slug = page.data?.slug
@@ -97,13 +109,14 @@ export function Suggestions({
   const names = visible.map((c) => c.name)
 
   // Cartas já buscadas no Scryfall (null = não achou): só as que faltam são buscadas
-  const [known, setKnown] = useState(() => new Map<string, BuilderCard | null>())
+  const [known, setKnown] = useState(() => new Map<string, BuilderCard | null>(fetched))
   const missing = names.filter((n) => !known.has(n))
   const cards = useQuery({
     queryKey: ['edhrec-cards', missing],
     queryFn: async ({ signal }) => {
       const found = await resolveCards(missing, signal)
       if (signal.aborted) return 0 // a lista mudou no meio: busca de novo depois
+      for (const [n, c] of found) fetched.set(n, c)
       setKnown((prev) => {
         const next = new Map(prev)
         for (const n of missing) next.set(n, found.get(n) ?? null)
@@ -113,6 +126,8 @@ export function Suggestions({
     },
     enabled: missing.length > 0,
     staleTime: Infinity,
+    // Saiu da aba: esquece o pedido, para o que não foi achado ser buscado de novo na volta
+    gcTime: 0,
   })
   const resolved = new Map([...known].filter((e): e is [string, BuilderCard] => !!e[1]))
   const oracleCards = names
@@ -141,10 +156,6 @@ export function Suggestions({
     ['synergy', t('High synergy')],
     ...lists.map((l) => [l.tag, listLabel(t, l.tag, l.header)] as [string, string]),
   ]
-  const pick = (key: string) => {
-    setTab(key)
-    setShown(PAGE)
-  }
   const pct = (n: number) => `${Math.round(n * 100)}%`
 
   return (
@@ -153,7 +164,7 @@ export function Suggestions({
         {tabs.map(([key, label]) => (
           <button
             key={key}
-            onClick={() => pick(key)}
+            onClick={() => onView({ tab: key, role })}
             aria-pressed={tab === key}
             className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
               tab === key ? 'border-gold bg-gold/15 text-gold' : 'border-line text-parchment/60 hover:text-parchment'
@@ -166,10 +177,7 @@ export function Suggestions({
       <div className="flex flex-wrap items-center gap-2">
         <select
           value={role}
-          onChange={(e) => {
-            setRole(e.target.value as Role | '')
-            setShown(PAGE)
-          }}
+          onChange={(e) => onView({ tab, role: e.target.value as Role | '' })}
           aria-label={t('Function')}
           className={`rounded-lg border bg-ink px-2 py-1 text-sm ${role ? 'border-gold text-gold' : 'border-line'}`}
         >
@@ -277,7 +285,7 @@ export function Suggestions({
       </ul>
       {free.length > shown && (
         <button
-          onClick={() => setShown((n) => n + PAGE)}
+          onClick={() => setMore({ key: viewKey, n: shown + PAGE })}
           className="w-full rounded-lg border border-line py-2 text-sm text-parchment/70 hover:border-parchment/40"
         >
           {t('Load more')}

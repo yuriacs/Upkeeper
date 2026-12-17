@@ -28,11 +28,10 @@ import {
   GAME_CHANGERS,
   LOW_BUDGET,
   OWNED_FILL_CAP,
-  ROLE_ORDER,
-  ROLE_TARGETS,
   SCORE_WEIGHTS,
   UPGRADE_UNTIL,
 } from '../lib/generator'
+import { ROLE_ORDER, ROLE_TARGETS } from '../lib/roleTargets'
 import { useI18n } from '../lib/i18n'
 import { money } from '../lib/money'
 

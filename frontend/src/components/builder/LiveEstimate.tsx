@@ -1,24 +1,37 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ChevronDown, LoaderCircle } from 'lucide-react'
+import { Check, ChevronDown, LoaderCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useDebounce } from '../../hooks/useDebounce'
 import { fmtPower } from '../../lib/analysis'
 import { api } from '../../lib/api'
 import { BRACKET_NAMES } from '../../lib/brackets'
 import { setBuilderHover } from '../../lib/builderHover'
-import type { BuilderCard, BuilderDeck } from '../../lib/deckbuilder'
+import type { BuilderCard, BuilderDeck, RoleMap } from '../../lib/deckbuilder'
 import { useI18n } from '../../lib/i18n'
+import { ROLE_ORDER, ROLE_TARGETS, roleCounts, type RoleKey } from '../../lib/roleTargets'
 import { BracketBadge, BracketPanel } from '../Bracket'
 import DeckAnalysis from '../DeckAnalysis'
+import { roleLabel } from './labels'
 
 const isLand = (c: BuilderCard) => /\bLand\b/.test(c.typeLine.split(' // ')[0])
 
 /**
  * Bracket e nível de poder enquanto o deck é montado: um pouco depois de cada mudança, a lista vai
  * para o servidor (que pergunta ao Commander Spellbook, como no deck salvo). Mostra um resumo e,
- * aberto, a mesma análise da página do deck.
+ * aberto, a mesma análise da página do deck. Embaixo, quantas cartas de cada função o deck tem e
+ * quantas costuma ter: clicar em uma mostra as sugestões dela.
  */
-export function LiveEstimate({ deck }: { deck: BuilderDeck }) {
+export function LiveEstimate({
+  deck,
+  roles,
+  onRole,
+}: {
+  deck: BuilderDeck
+  /** Funções das cartas do deck (undefined: ainda carregando ou fora do ar) */
+  roles?: RoleMap
+  /** Sem ela (tela de importar lista, que não tem sugestões), a linha de funções não aparece */
+  onRole?: (role: RoleKey) => void
+}) {
   const { t, locale } = useI18n()
   const [open, setOpen] = useState(false)
   const cards = useMemo(
@@ -81,6 +94,7 @@ export function LiveEstimate({ deck }: { deck: BuilderDeck }) {
           <ChevronDown className={`h-4 w-4 transition ${open ? 'rotate-180' : ''}`} aria-hidden />
         </span>
       </button>
+      {roles && onRole && deck.commanders.length > 0 && <RoleRow deck={deck} roles={roles} bracket={data?.bracket ?? 2} onRole={onRole} />}
       {open && data && (
         <div className="space-y-4 border-t border-line p-3">
           <DeckAnalysis
@@ -95,5 +109,52 @@ export function LiveEstimate({ deck }: { deck: BuilderDeck }) {
         </div>
       )}
     </section>
+  )
+}
+
+/** "Ramp 6/10 · Compra de cartas 4/9...": uma referência, não uma regra (muito deck bom foge dela) */
+function RoleRow({
+  deck,
+  roles,
+  bracket,
+  onRole,
+}: {
+  deck: BuilderDeck
+  roles: RoleMap
+  bracket: number
+  onRole: (role: RoleKey) => void
+}) {
+  const { t } = useI18n()
+  const counts = roleCounts(deck, roles)
+  const targets = ROLE_TARGETS[bracket] ?? ROLE_TARGETS[2]
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 border-t border-line px-3 py-2">
+      <span
+        className="mr-1 text-xs text-parchment/50"
+        title={t('A reference, not a rule: how many cards of each function decks of this bracket usually have, not counting lands. Counterspells count as removal.')}
+      >
+        {t('Usual amounts')}
+      </span>
+      {ROLE_ORDER.map((r) => {
+        const done = counts[r] >= targets[r]
+        return (
+          <button
+            key={r}
+            type="button"
+            onClick={() => onRole(r)}
+            title={t('See suggestions: {role}', { role: roleLabel(t, r) })}
+            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition hover:border-gold hover:text-gold ${
+              done ? 'border-line text-parchment/50' : 'border-parchment/30 text-parchment/85'
+            }`}
+          >
+            {roleLabel(t, r)}
+            <span className="font-semibold tabular-nums">
+              {counts[r]}/{targets[r]}
+            </span>
+            {done && <Check className="h-3 w-3 text-emerald-300" aria-hidden />}
+          </button>
+        )
+      })}
+    </div>
   )
 }
