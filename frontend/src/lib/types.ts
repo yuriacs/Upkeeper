@@ -953,7 +953,8 @@ export type LiveCost = {
 
 export type GeneratorUsage = {
   days: number
-  ai: { enabled: boolean; model: string; prices_set: boolean }
+  /** `off_reason`: por que a IA está desligada agora (sem a chave ou pela variável GENERATOR_AI_ENABLED) */
+  ai: { enabled: boolean; off_reason?: 'no_key' | 'switch' | null; model: string; prices_set: boolean }
   totals: Omit<GeneratorUsageDay, 'date'> & { ai_calls: number }
   per_generation: { seconds: number; scryfall: number; edhrec: number; server: number }
   per_ai_call: { tokens_in: number; tokens_out: number; seconds: number; cost: number | null }

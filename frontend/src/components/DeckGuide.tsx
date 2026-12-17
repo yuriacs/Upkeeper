@@ -11,16 +11,18 @@ const MIN_SPELLS = 20
 
 /**
  * Guia de jogo de um deck montado: o dono pede, a IA escreve e o texto fica guardado no deck, visível
- * para quem abre a página. Sem guia (ou com a IA desligada), só o dono vê alguma coisa aqui.
+ * para quem abre a página. Sem guia, só o dono vê o bloco; se a IA estiver desligada ou a consulta
+ * falhar, ele diz o motivo em vez de sumir.
  */
 export default function DeckGuide({ deck, owner, onCard }: { deck: DeckDetail; owner: boolean; onCard: (name: string) => void }) {
   const { t } = useI18n()
   const queryClient = useQueryClient()
-  const info = useQuery({ queryKey: ['generator-info'], queryFn: api.generatorInfo, staleTime: 60_000, enabled: owner })
+  const info = useQuery({ queryKey: ['generator-info'], queryFn: api.generatorInfo, staleTime: 60_000, retry: 1, enabled: owner })
   const show = (guide: DeckDetail['guide']) =>
     queryClient.setQueryData<DeckDetail>(['deck', 'user', deck.slug], (d) => d && { ...d, guide })
   const write = useMutation({
     mutationFn: () => api.writeDeckGuide(deck.slug),
+    retry: false, // cada tentativa é um pedido pago à IA (o servidor já tenta de novo quando vale a pena)
     onSuccess: (r) => {
       show(r.guide)
       queryClient.setQueryData(['generator-info'], { ai: true, ai_left: r.ai_left })
@@ -31,7 +33,7 @@ export default function DeckGuide({ deck, owner, onCard }: { deck: DeckDetail; o
 
   const guide = deck.guide
   const ai = owner && !!info.data?.ai
-  if (!guide && !ai) return null
+  if (!guide && (!owner || info.isPending)) return null
 
   const left = info.data?.ai_left ?? 0
   const spells = deck.sections.filter((s) => s.key !== 'land').reduce((n, s) => n + s.cards.length, 0)
@@ -79,6 +81,15 @@ export default function DeckGuide({ deck, owner, onCard }: { deck: DeckDetail; o
               {t('Remove guide')}
             </button>
           )}
+          {info.isError && (
+            <p className="text-sm text-amber-200">
+              {t('Could not check if the AI is available.')}{' '}
+              <button type="button" onClick={() => info.refetch()} className="underline underline-offset-4 hover:text-gold">
+                {t('Try again')}
+              </button>
+            </p>
+          )}
+          {info.data && !ai && <p className="text-sm text-amber-200">{t('The AI is off on the site right now.')}</p>}
           {ai && (
             <p className="w-full text-xs text-parchment/40">
               {ready

@@ -275,6 +275,12 @@ class GeneratorUsageTests(TestCase):
         self.assertEqual(data["totals"]["ai_cost"], 1.6)  # 2 milhões × 0,30 + 0,4 milhão × 2,50
         self.assertEqual(data["per_ai_call"]["cost"], 0.8)
 
+    def test_says_why_the_ai_is_off(self):
+        for key, on, reason in (("", True, "no_key"), ("chave", False, "switch"), ("chave", True, None)):
+            with override_settings(GEMINI_API_KEY=key, GENERATOR_AI_ENABLED=on):
+                ai = self.client.get("/api/generator/usage/", **self.admin).json()["ai"]
+            self.assertEqual((ai["off_reason"], ai["enabled"]), (reason, reason is None))
+
     def test_without_prices_there_is_no_cost(self):
         data = self.client.get("/api/generator/usage/", **self.admin).json()
         self.assertIsNone(data["totals"]["ai_cost"])

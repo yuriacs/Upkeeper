@@ -277,8 +277,9 @@ export const account: Record<string, string> = {
   'Estimated AI cost: {total} in {n} days, {each} per request.': 'Custo estimado da IA: {total} em {n} dias, {each} por pedido.',
   'To see the cost in dollars, set GEMINI_PRICE_INPUT and GEMINI_PRICE_OUTPUT on the server (US$ per million tokens of the model).':
     'Para ver o custo em dólares, defina GEMINI_PRICE_INPUT e GEMINI_PRICE_OUTPUT no servidor (US$ por milhão de tokens do modelo).',
-  'The generator’s AI is off (no GEMINI_API_KEY on the server), so generating decks costs no AI.':
-    'A IA do gerador está desligada (sem GEMINI_API_KEY no servidor), então gerar decks não gasta IA.',
+  'The AI is off now: GENERATOR_AI_ENABLED is false on the server.':
+    'A IA está desligada agora: GENERATOR_AI_ENABLED está como false no servidor.',
+  'The AI is off now: there is no GEMINI_API_KEY on the server.': 'A IA está desligada agora: falta a GEMINI_API_KEY no servidor.',
   'Only daily totals are kept, without accounts. Scryfall and EDHREC are called from the player’s browser and cost the site nothing.':
     'Só as somas do dia ficam guardadas, sem as contas. O Scryfall e o EDHREC são consultados pelo navegador de quem joga e não custam nada ao site.',
   '{n} deal': '{n} sorteio',

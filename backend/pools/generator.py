@@ -48,6 +48,13 @@ def ai_enabled() -> bool:
     return settings.GENERATOR_AI_ENABLED and bool(settings.GEMINI_API_KEY)
 
 
+def ai_off_reason() -> str | None:
+    """Por que a IA está desligada (para o painel do admin); None se está ligada."""
+    if not settings.GEMINI_API_KEY:
+        return "no_key"
+    return None if settings.GENERATOR_AI_ENABLED else "switch"
+
+
 def _ai_left(request) -> int:
     """Pedidos à IA que a conta ainda pode fazer hoje (o mesmo histórico que o limite usa)."""
     throttle = GeneratorAIThrottle()
@@ -481,7 +488,7 @@ def generator_usage(request):
         days.append({"date": day.isoformat(), **values, "ai_cost": _ai_cost(values["tokens_in"], values["tokens_out"])})
     return Response({
         "days": USAGE_DAYS,
-        "ai": {"enabled": ai_enabled(), "model": settings.GEMINI_MODEL, "prices_set": cost is not None},
+        "ai": {"enabled": ai_enabled(), "off_reason": ai_off_reason(), "model": settings.GEMINI_MODEL, "prices_set": cost is not None},
         "totals": {**totals, "ai_calls": ai_calls, "ai_cost": cost},
         "per_generation": {
             "seconds": _per(totals["ms"] / 1000, done),

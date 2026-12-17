@@ -795,7 +795,14 @@ function GeneratorUsage() {
       </div>
       <DayBars data={u.by_day.map((d) => ({ date: d.date, count: d.done }))} unit={['{n} deck', '{n} decks']} />
       <div className="space-y-1 text-sm text-parchment/70">
-        {showAi ? (
+        {!u.ai.enabled && (
+          <p className="text-amber-200">
+            {u.ai.off_reason === 'switch'
+              ? t('The AI is off now: GENERATOR_AI_ENABLED is false on the server.')
+              : t('The AI is off now: there is no GEMINI_API_KEY on the server.')}
+          </p>
+        )}
+        {showAi && (
           <>
             <p>
               {t('AI ({model}) · sentences read: {describe} · play guides: {guide} · failures: {failed}', {
@@ -824,8 +831,6 @@ function GeneratorUsage() {
                 : t('To see the cost in dollars, set GEMINI_PRICE_INPUT and GEMINI_PRICE_OUTPUT on the server (US$ per million tokens of the model).')}
             </p>
           </>
-        ) : (
-          <p>{t('The generator’s AI is off (no GEMINI_API_KEY on the server), so generating decks costs no AI.')}</p>
         )}
         <p className="text-xs text-parchment/45">
           {t('Only daily totals are kept, without accounts. Scryfall and EDHREC are called from the player’s browser and cost the site nothing.')}

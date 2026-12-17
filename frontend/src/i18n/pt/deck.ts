@@ -42,6 +42,7 @@ export const deck: Record<string, string> = {
     'Escrito pela IA a partir da lista: na dúvida, confira o texto da carta.',
   'Cards that work together': 'Cartas que combinam',
   'It stays on this page, for anyone who opens the deck.': 'Ele fica nesta página, para quem abrir o deck.',
+  'Could not check if the AI is available.': 'Não deu para saber se a IA está disponível.',
   'Write it again': 'Escrever de novo',
   'The deck has changed since this guide was written.': 'O deck mudou desde que este guia foi escrito.',
   'Remove guide': 'Remover guia',

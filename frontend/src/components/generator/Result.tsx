@@ -78,6 +78,7 @@ export function Result({
     navigate('/my-pool/build')
   }
   const guide = useMutation({
+    retry: false, // cada tentativa é um pedido pago à IA (o servidor já tenta de novo quando vale a pena)
     mutationFn: () =>
       api.generatorGuide({
         commanders: deck.commanders.map((c) => c.name),
