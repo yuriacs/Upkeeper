@@ -1,12 +1,17 @@
+import json
 import random
+import urllib.error
 import uuid
 from io import StringIO
 from pathlib import Path
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.core.management import call_command
 from django.test import TestCase
+
+from rest_framework.authtoken.models import Token
 
 from accounts.tests.browser import register
 from decks.models import Card, Deck, Edition
@@ -120,6 +125,31 @@ class ImportDeckTests(TestCase):
             save_user_deck(self.user, "X", "Commander\n1 Szarekh, the Silent King\nDeck\n1 Carta Inventada",
                            fetch=fake_fetch)
         self.assertIn("Carta Inventada", ctx.exception.details[0])
+
+    def _save_with(self, error, lang="en"):
+        self.client.force_login(self.user)
+        token = Token.objects.get_or_create(user=self.user)[0]
+        text = "Commander\n1 Szarekh, the Silent King\nDeck\n1 Carta Que Falta"
+        with mock.patch("decks.services.scryfall.fetch_json", side_effect=error):
+            return self.client.post("/api/me/decks/", {"name": "X", "decklist": text}, content_type="application/json",
+                                    headers={"Authorization": f"Token {token.key}", "Accept-Language": lang})
+
+    def test_scryfall_down_is_explained(self):
+        busy = urllib.error.HTTPError("u", 503, "Service Unavailable", None, None)
+        for error in (busy, urllib.error.URLError("sem rede"), TimeoutError(), json.JSONDecodeError("html", "", 0)):
+            with self.subTest(error=error):
+                res = self._save_with(error)
+                self.assertEqual(res.status_code, 503)
+                self.assertEqual(res.json()["code"], "scryfall_down")
+                self.assertIn("Scryfall", res.json()["detail"])
+        self.assertIn("não está respondendo", self._save_with(busy, "pt-BR").json()["detail"])
+        self.assertFalse(UserDeck.objects.filter(owner=self.user).exists())
+
+    def test_scryfall_down_in_the_name_search_is_not_a_missing_card(self):
+        busy = urllib.error.HTTPError("u", 503, "Service Unavailable", None, None)
+        self.assertEqual(self._save_with([{"data": []}, busy]).status_code, 503)
+        missing = urllib.error.HTTPError("u", 404, "Not Found", None, None)
+        self.assertEqual(self._save_with([{"data": []}, missing]).status_code, 400)
 
 
 class PoolDrawTests(TestCase):

@@ -1,15 +1,19 @@
 """Transforma uma lista colada em um UserDeck, resolvendo as cartas no banco ou no Scryfall."""
 
+import logging
+
 from django.db import transaction
 from django.db.models import Q
 from django.db.models.functions import Lower
 
 from decks.models import Card, normalize_colors
-from decks.services.scryfall import fetch_cards
+from decks.services.scryfall import ScryfallDown, fetch_cards, is_outage
 
 from ..models import UserDeck, UserDeckCard
 from .decklist import DecklistError, ParsedLine, parse_decklist
 from django.utils.translation import gettext as _
+
+log = logging.getLogger(__name__)
 
 
 def _clean_name(value: str) -> str:
@@ -61,6 +65,17 @@ def _find_local(lines: list[ParsedLine]) -> dict[int, Card]:
     return found
 
 
+def _ask_scryfall(fetch, requests: list[dict]) -> dict[int, Card]:
+    """Busca as cartas; com o Scryfall fora do ar, levanta ScryfallDown (que já vira a resposta da API)."""
+    try:
+        return fetch(requests)
+    except Exception as exc:
+        if not is_outage(exc):
+            raise
+        log.warning("Scryfall não respondeu (%s cartas pedidas): %s", len(requests), exc)
+        raise ScryfallDown() from exc
+
+
 def resolve_cards(lines: list[ParsedLine], *, fetch=fetch_cards) -> list[tuple[ParsedLine, Card]]:
     resolved: dict[int, Card] = _find_local(lines)
     pending: list[int] = [idx for idx in range(len(lines)) if idx not in resolved]
@@ -73,11 +88,11 @@ def resolve_cards(lines: list[ParsedLine], *, fetch=fetch_cards) -> list[tuple[P
                 requests.append({"set": line.set_code.lower(), "collector_number": line.collector_number})
             else:
                 requests.append({"name": line.name})
-        found = fetch(requests)
+        found = _ask_scryfall(fetch, requests)
         # Se o set/número não bateu, tenta de novo só pelo nome
         retry = [i for i in range(len(pending)) if i not in found and "set" in requests[i]]
         if retry:
-            by_name = fetch([{"name": lines[pending[i]].name} for i in retry])
+            by_name = _ask_scryfall(fetch, [{"name": lines[pending[i]].name} for i in retry])
             for j, i in enumerate(retry):
                 if j in by_name:
                     found[i] = by_name[j]

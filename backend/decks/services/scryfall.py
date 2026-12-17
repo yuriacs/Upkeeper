@@ -6,18 +6,49 @@ Regras da API (https://scryfall.com/docs/api): User-Agent e Accept obrigatórios
 cartas por chamada.
 """
 
+import http.client
+import json
 import time
 import urllib.error
 import urllib.parse
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from rest_framework.exceptions import APIException
 
 from ..models import Card, Edition
 from .http import fetch_json
 
 SCRYFALL_API = "https://api.scryfall.com"
 BATCH_SIZE = 75
+# Espera de cada busca de cartas: quem salva um deck ou cubo está com a página aberta
+FETCH_TIMEOUT = 20
+
+
+class ScryfallDown(APIException):
+    """
+    O Scryfall não respondeu (fora do ar, ocupado ou sem rede) e o pedido depende dele. Numa view do
+    DRF vira um 503 com "code": o site mostra a mensagem na hora, sem repetir o pedido sozinho.
+    """
+
+    status_code = 503
+
+    def __init__(self):
+        super().__init__(
+            {
+                "detail": _("Scryfall, where the card data comes from, is not answering right now. Try again in a few minutes."),
+                "code": "scryfall_down",
+            }
+        )
+
+
+def is_outage(err: Exception) -> bool:
+    """O erro é do serviço (ou da rede), e não do pedido? Vale para os erros de `fetch_json`."""
+    if isinstance(err, urllib.error.HTTPError):
+        return err.code == 429 or err.code >= 500
+    # JSONDecodeError: página de erro no lugar do JSON
+    return isinstance(err, (OSError, http.client.HTTPException, json.JSONDecodeError))
 
 
 def sync_editions(codes: set[str] | None = None) -> int:
@@ -169,7 +200,7 @@ def fetch_cards(requests: list[dict], *, delay: float = 0.1) -> dict[int, Card]:
     found: dict[int, Card] = {}
     for start in range(0, len(requests), BATCH_SIZE):
         batch = list(enumerate(requests[start : start + BATCH_SIZE], start))
-        res = fetch_json(f"{SCRYFALL_API}/cards/collection", data={"identifiers": [r for _, r in batch]})
+        res = fetch_json(f"{SCRYFALL_API}/cards/collection", data={"identifiers": [r for _i, r in batch]}, timeout=FETCH_TIMEOUT)
         results = res.get("data", [])
         for i, req in batch:
             for data in results:
@@ -190,9 +221,12 @@ def fetch_cards(requests: list[dict], *, delay: float = 0.1) -> dict[int, Card]:
     for i in missing[:15]:
         try:
             data = fetch_json(
-                f"{SCRYFALL_API}/cards/named?fuzzy={urllib.parse.quote(requests[i]['name'])}"
+                f"{SCRYFALL_API}/cards/named?fuzzy={urllib.parse.quote(requests[i]['name'])}",
+                timeout=FETCH_TIMEOUT,
             )
-        except urllib.error.HTTPError:
+        except urllib.error.HTTPError as err:
+            if err.code >= 500:
+                raise  # fora do ar: não é "carta não encontrada"
             data = None
         if data and data.get("object") == "card":
             found[i] = card_from_scryfall(data)

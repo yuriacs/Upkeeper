@@ -123,17 +123,23 @@ export class ApiError extends Error {
   status: number
   details: string[]
   fields: Record<string, string[]>
-  constructor(status: number, message: string, details: string[] = [], fields: Record<string, string[]> = {}) {
+  /** Motivo do erro, quando o servidor diz (ex.: "scryfall_down") */
+  code: string
+  constructor(status: number, message: string, details: string[] = [], fields: Record<string, string[]> = {}, code = '') {
     super(message)
     this.status = status
     this.details = details
     this.fields = fields
+    this.code = code
   }
 }
 
-/** Erro de rede ou servidor reiniciando/fora do ar: vale tentar de novo. */
+/**
+ * Erro de rede ou servidor reiniciando/fora do ar: vale tentar de novo. Com o Scryfall fora do ar, não:
+ * a queda dura minutos, e quem salvou o deck esperaria meio minuto para ver o mesmo aviso.
+ */
 export function isTransient(err: unknown): boolean {
-  return err instanceof ApiError && (err.status === 0 || err.status === 429 || err.status >= 500)
+  return err instanceof ApiError && err.code !== 'scryfall_down' && (err.status === 0 || err.status === 429 || err.status >= 500)
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -162,9 +168,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
         : translate(getLang(), 'Error {status}', { status: res.status })
     let details: string[] = []
     let fields: Record<string, string[]> = {}
+    let code = ''
     try {
       const body = await res.json()
       if (body?.detail) message = body.detail
+      if (typeof body?.code === 'string') code = body.code
       if (Array.isArray(body?.errors)) details = body.errors
       if (body && !body.detail && typeof body === 'object') {
         // Erros de validação do DRF: {"campo": ["mensagem"]}
@@ -175,7 +183,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       /* resposta sem JSON */
     }
-    throw new ApiError(res.status, message, details, fields)
+    throw new ApiError(res.status, message, details, fields, code)
   }
   if (res.status === 204) return undefined as T
   return res.json() as Promise<T>

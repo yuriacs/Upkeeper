@@ -15,6 +15,16 @@ export type ChangeDay = { date: string; changes: Change[] }
 
 export const CHANGELOG: ChangeDay[] = [
   {
+    date: '2026-12-17',
+    changes: [
+      {
+        tag: 'fix',
+        en: 'When Scryfall is down, saving a deck or a cube now tells you so right away, instead of loading for half a minute and failing with no explanation. Your list stays on the screen.',
+        pt: 'Quando o Scryfall está fora do ar, salvar um deck ou um cubo agora avisa na hora, em vez de ficar meio minuto carregando e falhar sem explicação. Sua lista continua na tela.',
+      },
+    ],
+  },
+  {
     date: '2026-12-16',
     changes: [
       {

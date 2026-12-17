@@ -166,6 +166,9 @@ msgstr "O deck tem {n} cartas; o máximo é {max}."
 msgid "The list is empty."
 msgstr "A lista está vazia."
 
+msgid "Scryfall, where the card data comes from, is not answering right now. Try again in a few minutes."
+msgstr "O Scryfall, de onde vêm os dados das cartas, não está respondendo agora. Tente de novo em alguns minutos."
+
 msgid "Some cards were not found on Scryfall."
 msgstr "Algumas cartas não foram encontradas no Scryfall."
 

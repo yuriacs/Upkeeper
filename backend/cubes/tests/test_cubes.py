@@ -1,3 +1,4 @@
+import urllib.error
 import uuid
 from unittest import mock
 
@@ -37,6 +38,20 @@ def make_pool(n, commanders=0):
 
 def snap(n, commanders=0):
     return [services.snapshot(c) for c in make_pool(n, commanders)]
+
+
+class ScryfallDownTests(TestCase):
+    def test_saving_a_cube_explains_the_outage(self):
+        user = User.objects.create_user("ana", "ana@example.com", "senha-forte-123")
+        token = Token.objects.get_or_create(user=user)[0]
+        text = "\n".join(f"Missing {i}" for i in range(50))
+        busy = urllib.error.HTTPError("u", 503, "Service Unavailable", None, None)
+        with mock.patch("decks.services.scryfall.fetch_json", side_effect=busy):
+            res = self.client.post("/api/cubes/", {"name": "X", "kind": "classic", "text": text},
+                                   content_type="application/json", headers={"Authorization": f"Token {token.key}"})
+        self.assertEqual(res.status_code, 503)
+        self.assertEqual(res.json()["code"], "scryfall_down")
+        self.assertFalse(Cube.objects.exists())
 
 
 class ParseTests(TestCase):
