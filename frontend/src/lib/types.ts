@@ -146,6 +146,8 @@ export type DeckSection = { key: string; label: string; count: number; cards: De
 export type DeckDetail = DeckSummary & {
   source_url: string
   card_count: number
+  /** Decks montados: guia de jogo escrito pela IA (null: o dono não pediu) */
+  guide?: SavedGuide | null
   commanders: DeckCard[]
   sections: DeckSection[]
   decklist_text?: string
@@ -897,8 +899,13 @@ export type PlayGuide = {
   win_cards: string[]
   watch_out: string
   mulligan: string
+  /** Só no guia dos decks montados */
+  synergies?: string
   ai_left?: number
 }
+
+/** Guia guardado num deck montado; `outdated`: as cartas mudaram desde que ele foi escrito */
+export type SavedGuide = PlayGuide & { lang: string; written_at: string; outdated: boolean }
 
 /** Carta que o jogador tem (precon marcado ou deck montado), com a função dela */
 export type PoolCard = Card & { roles: string[] }

@@ -62,6 +62,27 @@ class UserDeckCard(models.Model):
         ]
 
 
+class DeckGuide(models.Model):
+    """
+    Guia de jogo de um deck montado, escrito pela IA a pedido do dono (pools/generator.py). Fica
+    guardado para não pagar a IA de novo a cada visita; aparece para quem abre a página do deck.
+    """
+
+    deck = models.OneToOneField(UserDeck, on_delete=models.CASCADE, related_name="ai_guide")
+    text = models.JSONField("guia")
+    lang = models.CharField("idioma", max_length=2)
+    # As cartas do deck quando o guia foi escrito: se mudarem, a página avisa que ele está desatualizado
+    cards_hash = models.CharField("cartas", max_length=64)
+    written_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "guia de jogo (IA)"
+        verbose_name_plural = "guias de jogo (IA)"
+
+    def __str__(self):
+        return str(self.deck)
+
+
 class FavoriteCard(models.Model):
     """
     Carta favorita do usuário no deckbuilder (as que ele mais usa). Guarda só o oracle id (a carta,

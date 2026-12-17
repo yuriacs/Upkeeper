@@ -21,7 +21,7 @@ from .services.import_deck import save_user_deck
 
 
 def _detail_qs():
-    return UserDeck.objects.select_related("owner", "face_commander").prefetch_related(
+    return UserDeck.objects.select_related("owner", "face_commander", "ai_guide").prefetch_related(
         Prefetch("deck_cards", queryset=UserDeckCard.objects.select_related("card"))
     )
 

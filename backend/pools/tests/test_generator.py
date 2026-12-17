@@ -3,13 +3,14 @@ from decimal import Decimal
 from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.core.cache import cache
+from django.core.cache import cache, caches
 from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
 
 from decks.models import Card, Deck, DeckCard, Edition, OracleTag
-from pools.models import GeneratorDay, OwnedPrecon, UserDeck, UserDeckCard
+from pools import generator
+from pools.models import DeckGuide, GeneratorDay, OwnedPrecon, UserDeck, UserDeckCard
 from social import clients
 
 User = get_user_model()
@@ -99,6 +100,77 @@ class GeneratorAITests(TestCase):
         self.assertEqual(self.post("/api/generator/guide/", {"commanders": [], "cards": [{"name": "A"}]}).status_code, 400)
         many = [{"name": f"Carta {i}"} for i in range(200)]
         self.assertEqual(self.post("/api/generator/guide/", {"commanders": ["X"], "cards": many}).status_code, 400)
+
+
+@override_settings(GEMINI_API_KEY="chave")
+class DeckGuideTests(TestCase):
+    """O guia que o dono pede na página de um deck montado."""
+
+    RAW = {
+        "summary": "Ganha com elfos.", "early": "a", "middle": "b", "late": "c", "synergies": "s", "watch_out": "d",
+        "mulligan": "e", "win_cards": ["elfo 3", "Carta Inventada", "Elfo 3"],
+    }
+
+    def setUp(self):
+        cache.clear()
+        caches["limits"].clear()
+        self.ana = User.objects.create_user("ana", "", "x")
+        self.auth = {"HTTP_AUTHORIZATION": f"Token {Token.objects.create(user=self.ana).key}"}
+        self.deck = UserDeck.objects.create(owner=self.ana, name="Segredo da Ana", bracket=2, power=3.0)
+        lord = card("Ezuri", "G", type_line="Legendary Creature — Elf", category="creature")
+        UserDeckCard.objects.create(deck=self.deck, card=lord, is_commander=True)
+        for i in range(20):
+            elf = card(f"Elfo {i}", "G", oracle_text="Trample (It tramples.) Draw a card.", category="creature")
+            UserDeckCard.objects.create(deck=self.deck, card=elf)
+        self.url = f"/api/me/decks/{self.deck.pk}/guide/"
+
+    def write(self, **extra):
+        with mock.patch.object(clients, "editor_json", return_value=self.RAW) as editor:
+            return self.client.post(self.url, **{**self.auth, **extra}), editor
+
+    def test_guide_is_saved_and_shown_to_everyone(self):
+        updated = self.deck.updated_at
+        res, editor = self.write(HTTP_ACCEPT_LANGUAGE="pt-BR")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["guide"]["win_cards"], ["Elfo 3"])
+        system, prompt = editor.call_args.args[:2]
+        self.assertIn("Portuguese", system)
+        self.assertIn("Trample Draw a card.", prompt)  # o texto da carta, sem o lembrete
+        for private in ("Segredo", "ana"):
+            self.assertNotIn(private, prompt)
+        self.assertEqual(GeneratorDay.objects.get().ai_guide, 1)
+        self.deck.refresh_from_db()
+        self.assertEqual(self.deck.updated_at, updated)
+        with mock.patch("pools.views.ensure_bracket"), mock.patch("pools.views.ensure_price", return_value=False):
+            public = self.client.get(f"/api/user-decks/{self.deck.pk}/").json()["guide"]
+        self.assertEqual((public["summary"], public["lang"], public["outdated"]), ("Ganha com elfos.", "pt", False))
+
+    def test_changing_the_cards_marks_the_guide_as_outdated(self):
+        self.write()
+        guide = DeckGuide.objects.get()
+        rows = list(self.deck.deck_cards.select_related("card"))
+        self.assertFalse(generator.guide_payload(guide, rows)["outdated"])
+        self.assertTrue(generator.guide_payload(guide, rows[1:])["outdated"])
+
+    def test_only_the_owner_writes_and_deletes(self):
+        bia = {"HTTP_AUTHORIZATION": f"Token {Token.objects.create(user=User.objects.create_user('bia', '', 'x')).key}"}
+        self.write()
+        self.assertEqual(self.write(**bia)[0].status_code, 404)
+        self.assertEqual(self.client.delete(self.url, **bia).status_code, 404)
+        self.assertEqual(self.client.delete(self.url, **self.auth).status_code, 204)
+        self.assertFalse(DeckGuide.objects.exists())
+
+    def test_unfinished_deck_and_failures_do_not_touch_the_saved_guide(self):
+        self.write()
+        with mock.patch.object(clients, "editor_json", side_effect=clients.ServiceError("fora", 503)):
+            self.assertEqual(self.client.post(self.url, **self.auth).status_code, 502)
+        with mock.patch.object(clients, "editor_json", return_value={}):
+            self.assertEqual(self.client.post(self.url, **self.auth).status_code, 502)
+        self.deck.deck_cards.filter(card__name="Elfo 1").delete()
+        res, editor = self.write()
+        self.assertEqual((res.status_code, res.json()["code"]), (400, "unfinished"))
+        editor.assert_not_called()
+        self.assertEqual(DeckGuide.objects.get().text["summary"], "Ganha com elfos.")
 
 
 class CardPoolTests(TestCase):

@@ -341,6 +341,8 @@ SNAPSHOT = {
     "pools.OwnedPrecon": {"folder", "tags"},
     # Fichas personalizadas: nome e força/resistência aparecem para a mesa (nada pessoal)
     "pools.CardArt": {"kind", "name", "power", "toughness"},
+    # Guia de jogo escrito pela IA só com as cartas do deck (sem nome do deck nem conta): aparece na página dele
+    "pools.DeckGuide": {"text", "lang", "cards_hash"},
     # Posts do Upkeeper nas redes: texto público escrito pelo admin; nome de usuário só de quem autorizou
     "social.SocialPost": {
         "error", "external_id", "kind", "lang", "media_type", "media_url", "media_urls", "network", "slides", "status",

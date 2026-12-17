@@ -19,6 +19,16 @@ export const CHANGELOG: ChangeDay[] = [
     changes: [
       {
         tag: 'site',
+        en: 'Decks you built can have a play guide written by AI: the opening turns, the game plan, the cards that work together and what to watch out for. Ask for it on the deck page, under “Bracket and price”. It stays there for anyone who opens the deck.',
+        pt: 'Os decks que você montou podem ter um guia de jogo escrito por IA: os primeiros turnos, o plano de jogo, as cartas que combinam e com o que tomar cuidado. Peça na página do deck, em “Bracket e preço”. Ele fica lá para quem abrir o deck.',
+      },
+      {
+        tag: 'privacy',
+        en: 'Privacy policy updated: the play guide is written by Gemini from the card list only, and is saved with the deck until you remove it.',
+        pt: 'Política de privacidade atualizada: o guia de jogo é escrito pelo Gemini só a partir da lista de cartas e fica guardado no deck até você removê-lo.',
+      },
+      {
+        tag: 'site',
         en: 'Deckbuilder: see how many cards of ramp, card draw, removal and board wipes your deck has and how many decks usually have. Click one to see suggestions for it.',
         pt: 'Deckbuilder: veja quantas cartas de ramp, compra, remoção e board wipe o seu deck tem e quantas os decks costumam ter. Clique em uma delas para ver sugestões.',
       },

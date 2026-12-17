@@ -23,6 +23,32 @@ export const deck: Record<string, string> = {
   'List': 'Lista',
   'Images': 'Imagens',
 
+  // Guia de jogo escrito pela IA (página do deck e gerador)
+  'A short guide: the opening turns, the game plan and what to watch out for.':
+    'Um guia curto: os primeiros turnos, o plano de jogo e com o que tomar cuidado.',
+  'Write the play guide': 'Escrever o guia de jogo',
+  'Writing…': 'Escrevendo…',
+  'Uses the AI ({n} uses left today). Only the card list goes.': 'Usa a IA ({n} pedidos restantes hoje). Só a lista de cartas vai.',
+  'You used all of today’s AI requests. Try again tomorrow.': 'Você usou todos os pedidos à IA de hoje. Tente de novo amanhã.',
+  'The AI is off on the site right now.': 'A IA está desligada no site agora.',
+  'The AI did not answer. Try again in a moment.': 'A IA não respondeu. Tente de novo daqui a pouco.',
+  'Play guide': 'Guia de jogo',
+  'How it wins': 'Como ganha',
+  'Early game': 'Começo do jogo',
+  'Middle game': 'Meio do jogo',
+  'Late game': 'Fim do jogo',
+  'Watch out for': 'Cuidado com',
+  'Written by AI from the card list: check the card text when in doubt.':
+    'Escrito pela IA a partir da lista: na dúvida, confira o texto da carta.',
+  'Cards that work together': 'Cartas que combinam',
+  'It stays on this page, for anyone who opens the deck.': 'Ele fica nesta página, para quem abrir o deck.',
+  'Write it again': 'Escrever de novo',
+  'The deck has changed since this guide was written.': 'O deck mudou desde que este guia foi escrito.',
+  'Remove guide': 'Remover guia',
+  'Remove the play guide from this deck?': 'Remover o guia de jogo deste deck?',
+  'To write the guide, the deck needs a commander and at least {n} different nonland cards.':
+    'Para escrever o guia, o deck precisa de um comandante e de pelo menos {n} cartas diferentes que não sejam terreno.',
+
   // CatalogPage
   'Catalog': 'Catálogo',
   'Precon catalog': 'Catálogo de precons',

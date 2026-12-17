@@ -3,7 +3,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { BookOpen, Hammer, LoaderCircle, Pencil, Save, TriangleAlert } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { api, ApiError } from '../../lib/api'
+import { aiError } from '../../lib/aiError'
+import { api } from '../../lib/api'
 import { BRACKET_NAMES } from '../../lib/brackets'
 import { setBuilderHover } from '../../lib/builderHover'
 import {
@@ -24,6 +25,7 @@ import { useI18n } from '../../lib/i18n'
 import { money } from '../../lib/money'
 import { BracketBadge } from '../Bracket'
 import { ColorIdentity, ManaCost } from '../Mana'
+import PlayGuideText from '../PlayGuideText'
 import { roleLabel, typeGroupLabel } from '../builder/labels'
 import { NoteText } from './ui'
 
@@ -34,17 +36,6 @@ const quotaLabel = (t: T, k: QuotaKey) =>
 
 const box = 'space-y-3 rounded-xl border border-line bg-surface/60 p-4'
 const heading = 'text-xs font-semibold tracking-[0.15em] text-parchment/60 uppercase'
-
-/** Mensagem dos erros da IA (o servidor manda um código; o texto é daqui) */
-function aiError(t: T, err: unknown): string {
-  if (err instanceof ApiError) {
-    if (err.status === 429) return t('You used all of today’s AI requests. Try again tomorrow.')
-    if (err.status === 503) return t('The AI is off on the site right now.')
-    if (err.status === 502) return t('The AI did not answer. Try again in a moment.')
-    return err.message
-  }
-  return t('The AI did not answer. Try again in a moment.')
-}
 
 export function Result({
   result,
@@ -443,33 +434,13 @@ function DeckList({ result }: { result: GenResult }) {
 
 function PlayGuideView({ result }: { result: GenResult }) {
   const { t } = useI18n()
-  const g = result.guide!
-  const part = (title: string, text: string) =>
-    text ? (
-      <div className="space-y-1">
-        <p className="text-xs font-semibold tracking-wide text-gold uppercase">{title}</p>
-        <p className="text-sm leading-relaxed text-parchment/80">{text}</p>
-      </div>
-    ) : null
   return (
     <div className="space-y-3 rounded-lg border border-line bg-ink/40 p-4">
       <p className="flex items-center gap-1.5 font-semibold text-parchment">
         <BookOpen className="h-4 w-4 text-gold" aria-hidden />
         {t('Play guide')}
       </p>
-      {g.win_cards.length > 0 && (
-        <p className="text-sm text-parchment/70">
-          <span className="text-xs font-semibold tracking-wide text-gold uppercase">{t('How it wins')}:</span> {g.win_cards.join(' · ')}
-        </p>
-      )}
-      <div className="grid gap-3 md:grid-cols-3">
-        {part(t('Early game'), g.early)}
-        {part(t('Middle game'), g.middle)}
-        {part(t('Late game'), g.late)}
-      </div>
-      {part(t('Watch out for'), g.watch_out)}
-      {part(t('Mulligan'), g.mulligan)}
-      <p className="text-xs text-parchment/40">{t('Written by AI from the card list: check the card text when in doubt.')}</p>
+      <PlayGuideText guide={result.guide!} />
     </div>
   )
 }

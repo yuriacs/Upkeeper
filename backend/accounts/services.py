@@ -137,8 +137,9 @@ def export_account(user) -> dict:
             for finished_at, data in PlayerGameStats.objects.filter(user=user).order_by("finished_at").values_list("finished_at", "data")
         ],
         "decks": [
-            {"name": d.name, "decklist": d.decklist_text, "created_at": d.created_at.isoformat()}
-            for d in UserDeck.objects.filter(owner=user)
+            {"name": d.name, "decklist": d.decklist_text, "created_at": d.created_at.isoformat(),
+             "ai_guide": d.ai_guide.text if hasattr(d, "ai_guide") else None}
+            for d in UserDeck.objects.filter(owner=user).select_related("ai_guide")
         ],
         "draws_received": [
             {

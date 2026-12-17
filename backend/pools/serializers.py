@@ -55,8 +55,16 @@ class UserDeckDetailSerializer(UserDeckSummarySerializer):
     class Meta(UserDeckSummarySerializer.Meta):
         fields = UserDeckSummarySerializer.Meta.fields + [
             "source_url", "card_count", "commanders", "sections", "decklist_text", "updated_at", "bracket_details",
-            "analysis", "price", "arts", "art_sets", "back_arts",
+            "analysis", "price", "arts", "art_sets", "back_arts", "guide",
         ]
+
+    # Guia de jogo escrito pela IA a pedido do dono (None se ele não pediu)
+    guide = serializers.SerializerMethodField()
+
+    def get_guide(self, deck):
+        from .generator import guide_payload
+
+        return guide_payload(getattr(deck, "ai_guide", None), self._deck_cards(deck))
 
     analysis = serializers.SerializerMethodField()
     # Artes personalizadas: {oracle_id: url}

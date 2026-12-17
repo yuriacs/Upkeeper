@@ -94,6 +94,10 @@ class GeneratorAIThrottle(ScopeThrottle):
     scope = "generator_ai"  # gerador de decks: cada pedido à IA (Gemini) custa dinheiro
 
 
+class DeckGuideThrottle(GeneratorAIThrottle):
+    methods = ("POST",)  # guia de jogo de um deck montado: o mesmo limite do gerador (apagar não conta)
+
+
 class GeneratorStatsThrottle(ScopeThrottle):
     scope = "generator_stats"  # gerador de decks: o navegador avisa o fim de cada geração
 

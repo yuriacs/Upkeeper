@@ -7,6 +7,7 @@ import { EditionBadge } from '../components/DeckTile'
 import { BracketBadge, BracketPanel, PowerBadge } from '../components/Bracket'
 import { PriceBadge, PricePanel } from '../components/Price'
 import DeckAnalysis from '../components/DeckAnalysis'
+import DeckGuide from '../components/DeckGuide'
 import DeckStats from '../components/DeckStats'
 import DeckMatchups from '../components/DeckMatchups'
 import DeckPlaymat from '../components/DeckPlaymat'
@@ -100,7 +101,7 @@ export default function DeckPage({ kind = 'precon' }: { kind?: 'precon' | 'user'
   const tabs: [Tab, string][] = [
     ['cards', t('Decklist')],
     ['analysis', t('Analysis')],
-    ...(d.bracket || hasValue
+    ...(d.bracket || hasValue || d.guide
       ? [['value', !hasValue ? 'Bracket' : d.bracket ? t('Bracket and price') : t('Price')] as [Tab, string]]
       : []),
     ...(d.record?.games ? [['games', t('Opponents')] as [Tab, string]] : []),
@@ -304,6 +305,7 @@ export default function DeckPage({ kind = 'precon' }: { kind?: 'precon' | 'user'
 
         <Tabs.Content value="value" className="space-y-6">
           <BracketPanel bracket={d.bracket} details={d.bracket_details} />
+          {kind === 'user' && <DeckGuide deck={d} owner={!!user && user.username === d.owner} onCard={openByName} />}
           {d.price && <PricePanel price={d.price} onCard={openByName} />}
         </Tabs.Content>
 

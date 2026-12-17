@@ -181,8 +181,9 @@ function BodyPt() {
             deck” ou “Escrever o guia de jogo”, nosso servidor envia só a frase que você digitou, ou a lista de cartas
             do deck, ao Gemini, a IA do Google, para ler o pedido ou escrever o guia, sem nome, e-mail ou qualquer
             outro dado seu (sem a IA, a frase é lida no seu navegador, e só as palavras que podem ser o nome do
-            comandante vão para a busca do Scryfall). Não coloque dados pessoais na frase. O texto não fica guardado no
-            nosso banco, e o histórico de decks gerados fica só no seu navegador.
+            comandante vão para a busca do Scryfall). Não coloque dados pessoais na frase. A frase não fica guardada no
+            nosso banco, e o histórico de decks gerados fica só no seu navegador. O guia que você pede na página de um
+            deck montado fica guardado nele e aparece para quem abrir o deck; você pode removê-lo quando quiser.
           </li>
           <li>
             No <strong>draft de cubo</strong>, ao importar um cubo do CubeCobra (cubecobra.com), nosso servidor manda
@@ -404,8 +405,9 @@ function BodyEn() {
             your deck” or “Write the play guide”, our server sends only the sentence you typed, or the deck's card list,
             to Gemini, Google's AI, to read the request or write the guide, without your name, email or any other data
             of yours (without the AI, the sentence is read in your browser, and only the words that may be the
-            commander's name go to the Scryfall search). Don't put personal data in the sentence. The text isn't stored
-            in our database, and the history of generated decks stays only in your browser.
+            commander's name go to the Scryfall search). Don't put personal data in the sentence. The sentence isn't stored
+            in our database, and the history of generated decks stays only in your browser. The guide you ask for on the
+            page of a deck you built is saved with the deck and shown to anyone who opens it; you can remove it anytime.
           </li>
           <li>
             In the <strong>cube draft</strong>, when you import a cube from CubeCobra (cubecobra.com), our server sends

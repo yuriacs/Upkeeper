@@ -35,6 +35,7 @@ import type {
   GeneratorUsage,
   LiveCost,
   PlayGuide,
+  SavedGuide,
   PoolCard,
   SocialCreator,
   SocialFeed,
@@ -638,6 +639,10 @@ export const api = {
   /** Gerador de decks: guia de jogo do deck pronto (IA) */
   generatorGuide: (body: { commanders: string[]; themes: string[]; bracket: number; cards: { name: string; role: string }[] }) =>
     request<PlayGuide>('/api/generator/guide/', json('POST', body)),
+  /** Guia de jogo de um deck montado (IA): escrever (fica guardado no deck) e remover */
+  writeDeckGuide: (id: string) =>
+    request<{ guide: SavedGuide; ai_left: number }>(`/api/me/decks/${encodeURIComponent(id)}/guide/`, json('POST')),
+  deleteDeckGuide: (id: string) => request<void>(`/api/me/decks/${encodeURIComponent(id)}/guide/`, json('DELETE')),
   /** Gerador de decks: como foi uma geração (só entra nas somas do dia, sem a conta) */
   generatorStats: (body: { event: 'done' | 'failed' | 'cancelled' | 'saved'; ms?: number; scryfall?: number; edhrec?: number; server?: number }) =>
     request<void>('/api/generator/stats/', json('POST', body)),
