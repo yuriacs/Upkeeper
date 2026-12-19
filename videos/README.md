@@ -15,6 +15,7 @@ npm run video -- meu-video           # gera out/meu-video.mp4 (e a legenda em ou
 npm run video -- todos               # gera todos os roteiros
 npm run conferir -- meu-video        # quadros de cada cena e o que a voz disse, em out/conferir
 npm run agenda                       # calendário de postagem
+npm run postar                       # envia os aprovados ao YouTube, programados (veja ../youtube/ENVIO.md)
 ```
 
 ## Formatos
@@ -30,7 +31,7 @@ npm run agenda                       # calendário de postagem
 | `site` | O Upkeeper em uso, com gravações de tela | `momentos` (veja abaixo) |
 
 - O slug é o fim do endereço do deck no site: `/deck/vampiric-bloodlust-c17`.
-- Todos aceitam `titulo` (abertura), `final` (última tela) e `legenda` (texto do post). `deck` e `comandante` também
+- Todos aceitam `titulo` (abertura), `final` (última tela), `legenda` (texto do post) e `titulo_youtube`. `deck` e `comandante` também
   aceitam `titulo_cartas`.
 - Cada frase de `plano` e `motivos` é `{ "titulo": "...", "texto": "...", "carta": "Nome em inglês" }`. Sem `carta`, mostra o
   comandante. De 2 a 4 frases fica bom; `texto` de até duas linhas.
@@ -45,12 +46,15 @@ dois vídeos seguidos do mesmo formato, ou o mesmo duelo, adivinhe, quarteto ou 
 
 ```
 npm run agenda                                          # o que sai e quando, e os dias sem vídeo
-npm run agenda -- aprovar meu-video
-npm run agenda -- publicar meu-video https://...        # o link e a data (AAAA-MM-DD) são opcionais
+npm run agenda -- aprovar meu-video outro-video         # um ou mais
+npm run agenda -- publicar meu-video https://...        # o link e a data (AAAA-MM-DD) são opcionais; data futura = já programado na rede
 npm run agenda -- marcar meu-video 2027-01-15           # muda o dia
 npm run agenda -- numeros meu-video 1200 80 14          # visualizações, curtidas e comentários
 npm run agenda -- tirar meu-video
 ```
+
+O que falta publicar fica em `postar/`, uma pasta por dia (`2026-12-21 segunda`), com o vídeo e a legenda. Elas se refazem
+sozinhas a cada mudança; mudou só a legenda do roteiro, `npm run pastas`.
 
 Os dias de postagem, os formatos de cada um e os prazos ficam em `regras`. Para testar sem conferir nem guardar no
 calendário: `npm run video -- meu-video --sem-agenda`.
@@ -75,6 +79,9 @@ O vídeo inteiro é narrado de uma vez e cortado nas pausas; cada cena dura o te
 ```
 GEMINI_API_KEY=...
 ```
+
+O próprio Gemini ouve o resultado e diz onde cada cena começa, para o corte cair na pausa certa (uma gravação sua não é
+enviada).
 
 O que já foi narrado fica guardado: só gasta a cota de novo quando o texto, a voz ou o estilo mudam. Campos opcionais:
 
@@ -108,6 +115,17 @@ música abaixa durante a fala.
 
 As que vêm no `npm run instalar` são de domínio público (CC0), do OpenGameArt. A página de cada uma está em `musicas.json`:
 guarde como prova da licença, caso uma rede marque a música por engano.
+
+## Stickers
+
+O mago aparece de 3 a 4 vezes por vídeo: na abertura, no final e em mais uma ou duas cenas. As poses ficam em
+`public/stickers` e se revezam: entra a que está há mais tempo sem aparecer, sem repetir no mesmo vídeo. Gerar de novo
+mantém as do vídeo.
+
+Para combinar a pose com a fala, escolha no roteiro: `"stickers": { "abertura": "panicked", "ponto2": "oops", "final": "" }`.
+`""` deixa a cena sem sticker, e um nome errado mostra a lista. Lugares: os mesmos nomes de `falas`, mais `ponto1`,
+`ponto2`... para as frases de `plano` e `motivos`. Não cabe na grade de cartas, na comparação do duelo, na jogada nem na
+votação de 4 decks.
 
 ## Jogadas
 

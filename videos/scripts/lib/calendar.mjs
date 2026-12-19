@@ -2,9 +2,10 @@
  * Calendário de postagem (calendario.json): o que já foi gerado e publicado, para não repetir
  * conteúdo, e em que dia entra cada vídeo. Situação: gerado → aprovado → publicado.
  */
-import { readFile, rename, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, readdir, rename, rm, rmdir, stat, writeFile } from 'node:fs/promises'
 
 const FILE = 'calendario.json'
+const FOLDER = 'postar'
 const WEEK = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado']
 const DAY = 86_400_000
 
@@ -60,9 +61,12 @@ function conflicts({ regras, videos }, video, date) {
     if (theme && days < regras.dias_mesmo_tema) out.push(`${theme} já é o tema de ${when}: precisa de ${regras.dias_mesmo_tema} dias entre os dois`)
     if (days < regras.dias_mesmo_gancho && alike(v.gancho, video.gancho) >= 0.6) out.push(`a abertura é quase igual à de ${when}`)
   }
+  // Dois do mesmo formato só são "seguidos" se não sobra dia de postagem livre entre eles
   const before = others.filter((v) => v.data < date).sort((a, b) => b.data.localeCompare(a.data))[0]
   const after = others.filter((v) => v.data > date).sort((a, b) => a.data.localeCompare(b.data))[0]
-  for (const v of [before, after]) if (v?.formato === video.formato) out.push(`seriam dois "${video.formato}" seguidos, com "${v.nome}"`)
+  const free = (from, to) => [...slots({ regras }, addDays(from, 1), apart(from, to) - 1)].length > 0
+  if (before?.formato === video.formato && !free(before.data, date)) out.push(`seriam dois "${video.formato}" seguidos, com "${before.nome}"`)
+  if (after?.formato === video.formato && !free(date, after.data)) out.push(`seriam dois "${video.formato}" seguidos, com "${after.nome}"`)
   return [...new Set(out)]
 }
 
@@ -110,6 +114,37 @@ export async function record(video) {
   return date
 }
 
+const info = (file) => stat(file).catch(() => null)
+
+/**
+ * Pastas para postar: postar/<data dia>/ com o vídeo e a legenda de cada um que falta publicar. O que
+ * mudou de dia, foi publicado ou saiu do calendário sai das pastas (o original continua em out/).
+ */
+export async function folders() {
+  const { videos } = await readCalendar()
+  const wanted = new Map()
+  for (const v of videos) {
+    if (v.situacao === 'publicado' || !(await info(`out/${v.nome}.mp4`))) continue
+    const folder = `${v.data} ${weekday(v.data)}`
+    wanted.set(`${folder}/${v.nome}.mp4`, `out/${v.nome}.mp4`)
+    if (await info(`out/${v.nome}.txt`)) wanted.set(`${folder}/${v.nome}.txt`, `out/${v.nome}.txt`)
+  }
+  await mkdir(FOLDER, { recursive: true })
+  const days = (await readdir(FOLDER)).filter((d) => /^\d{4}-\d{2}-\d{2} [a-z]+$/.test(d))
+  for (const day of days) {
+    for (const file of await readdir(`${FOLDER}/${day}`)) if (/\.(mp4|txt)$/.test(file) && !wanted.has(`${day}/${file}`)) await rm(`${FOLDER}/${day}/${file}`)
+    // Só some se ficou vazia: algo que você guardou ali continua
+    await rmdir(`${FOLDER}/${day}`).catch(() => {})
+  }
+  for (const [to, from] of wanted) {
+    const [a, b] = [await info(from), await info(`${FOLDER}/${to}`)]
+    if (b && b.size === a.size && b.mtimeMs >= a.mtimeMs) continue
+    await mkdir(`${FOLDER}/${to.split('/')[0]}`, { recursive: true })
+    await copyFile(from, `${FOLDER}/${to}`)
+  }
+  return new Set([...wanted.keys()].map((k) => k.split('/')[0])).size
+}
+
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s ?? '') && !Number.isNaN(time(s)) && addDays(s, 0) === s
 const average = (list) => Math.round(list.reduce((a, b) => a + b, 0) / list.length).toLocaleString('pt-BR')
 
@@ -121,9 +156,9 @@ const actions = {
   },
   publicar: (v, [link, date = today()]) => {
     if (link && !/^https:\/\//.test(link)) throw new Error('O link precisa começar com https://')
-    if (!isDate(date) || date > today()) throw new Error('A data da publicação precisa ser hoje ou antes (AAAA-MM-DD)')
+    if (!isDate(date)) throw new Error('Use a data no formato AAAA-MM-DD')
     Object.assign(v, { situacao: 'publicado', data: date }, link && { link })
-    return `Publicado: ${v.nome}, em ${show(v.data)}`
+    return `${v.data > today() ? 'Programado na rede' : 'Publicado'}: ${v.nome}, em ${show(v.data)}`
   },
   marcar: (v, [date], calendar) => {
     if (!isDate(date)) throw new Error('Use a data no formato AAAA-MM-DD')
@@ -148,19 +183,31 @@ const actions = {
   },
 }
 
+/** Guarda o que já foi enviado a uma rede, com o link e o dia em que sai lá */
+export async function posted(name, link, date) {
+  const calendar = await readCalendar()
+  actions.publicar(calendar.videos.find((v) => v.nome === name), [link, date])
+  await save(calendar)
+  await folders()
+}
+
 /** npm run agenda: sem nada, mostra o calendário; com uma ação, muda um vídeo */
 export async function agenda([action, name, ...args]) {
   const calendar = await readCalendar()
   if (action) {
     if (!Object.hasOwn(actions, action)) throw new Error(`Ações: ${Object.keys(actions).join(', ')} (ou nada, para ver o calendário)`)
-    const video = calendar.videos.find((v) => v.nome === name)
-    if (!video) throw new Error(`"${name ?? ''}" não está no calendário (tem: ${calendar.videos.map((v) => v.nome).join(', ') || 'nenhum'})`)
-    const message = actions[action](video, args, calendar)
+    const find = (n) => calendar.videos.find((v) => v.nome === n)
+    // Aprovar aceita vários nomes de uma vez
+    const names = action === 'aprovar' ? [name, ...args] : [name]
+    const missing = names.find((n) => !find(n))
+    if (names.some((n) => !find(n))) throw new Error(`"${missing ?? ''}" não está no calendário (tem: ${calendar.videos.map((v) => v.nome).join(', ') || 'nenhum'})`)
+    const message = names.map((n) => actions[action](find(n), args, calendar)).join('\n')
     await save(calendar)
+    await folders()
     return message
   }
   const now = today()
-  const line = (v) => `  ${show(v.data)}  ${v.nome}  [${v.formato}, ${v.situacao}]${v.data < now && v.situacao !== 'publicado' ? '  ATRASADO' : ''}${v.numeros ? `  ${v.numeros.vistas.toLocaleString('pt-BR')} visualizações` : ''}${v.link ? `  ${v.link}` : ''}`
+  const line = (v) => `  ${show(v.data)}  ${v.nome}  [${v.formato}, ${v.situacao === 'publicado' && v.data > now ? 'programado na rede' : v.situacao}]${v.data < now && v.situacao !== 'publicado' ? '  ATRASADO' : ''}${v.numeros ? `  ${v.numeros.vistas.toLocaleString('pt-BR')} visualizações` : ''}${v.link ? `  ${v.link}` : ''}`
   const done = calendar.videos.filter((v) => v.situacao === 'publicado')
   const next = calendar.videos.filter((v) => v.situacao !== 'publicado')
   const free = [...slots(calendar, addDays(now, 1), calendar.regras.dias_de_folga)].filter((s) => !calendar.videos.some((v) => v.data === s.date))
@@ -169,7 +216,7 @@ export async function agenda([action, name, ...args]) {
     `Hoje: ${show(now)}`,
     '\nA publicar:', ...(next.length ? next.map(line) : ['  nada']),
     `\nDias sem vídeo nos próximos ${calendar.regras.dias_de_folga} dias:`, ...(free.length ? free.map((s) => `  ${show(s.date)}  (${s.formats.join(' ou ')})`) : ['  nenhum']),
-    '\nPublicados (últimos 20):', ...(done.length ? done.slice(-20).map(line) : ['  nenhum']),
+    '\nPublicados e programados (últimos 20):', ...(done.length ? done.slice(-20).map(line) : ['  nenhum']),
     ...(formats.size ? ['\nMédia de visualizações por formato:', ...[...formats].map(([f, l]) => `  ${f}: ${average(l.map((v) => v.numeros.vistas))} (${l.length} vídeo${l.length > 1 ? 's' : ''})`)] : []),
     ...(calendar.ideias.length ? ['\nIdeias guardadas:', ...calendar.ideias.map((i) => `  ${i}`)] : []),
   ].join('\n')

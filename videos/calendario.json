@@ -1,15 +1,66 @@
 {
   "regras": {
+    "hora": "19:00",
     "semana": {
       "segunda": [
         "duelo",
-        "escolha"
+        "escolha",
+        "adivinhe",
+        "comandante",
+        "site",
+        "deck",
+        "jogada"
+      ],
+      "terca": [
+        "duelo",
+        "escolha",
+        "adivinhe",
+        "comandante",
+        "site",
+        "deck",
+        "jogada"
       ],
       "quarta": [
+        "duelo",
+        "escolha",
         "adivinhe",
-        "comandante"
+        "comandante",
+        "site",
+        "deck",
+        "jogada"
+      ],
+      "quinta": [
+        "duelo",
+        "escolha",
+        "adivinhe",
+        "comandante",
+        "site",
+        "deck",
+        "jogada"
       ],
       "sexta": [
+        "duelo",
+        "escolha",
+        "adivinhe",
+        "comandante",
+        "site",
+        "deck",
+        "jogada"
+      ],
+      "sabado": [
+        "duelo",
+        "escolha",
+        "adivinhe",
+        "comandante",
+        "site",
+        "deck",
+        "jogada"
+      ],
+      "domingo": [
+        "duelo",
+        "escolha",
+        "adivinhe",
+        "comandante",
         "site",
         "deck",
         "jogada"
@@ -34,8 +85,8 @@
   "videos": [
     {
       "nome": "qual-precon",
-      "data": "2026-12-21",
-      "situacao": "aprovado",
+      "data": "2026-12-19",
+      "situacao": "publicado",
       "formato": "escolha",
       "temas": [],
       "unico": "escolha: breed-lethality-c16 + draconic-domination-c17 + limit-break-final-fantasy-vii-fic + vampiric-bloodlust-c17",
@@ -43,8 +94,8 @@
     },
     {
       "nome": "adivinhe-krenko",
-      "data": "2026-12-23",
-      "situacao": "aprovado",
+      "data": "2026-12-19",
+      "situacao": "publicado",
       "formato": "adivinhe",
       "temas": [
         "Krenko, Mob Boss"
@@ -54,17 +105,37 @@
     },
     {
       "nome": "upkeeper-amigos-longe",
-      "data": "2026-12-25",
-      "situacao": "aprovado",
+      "data": "2026-12-19",
+      "situacao": "publicado",
       "formato": "site",
       "temas": [],
       "unico": "site: criar-mesa + escolher-deck + partida + mesa-viva",
       "gancho": "Seus amigos moram longe, e aquela mesa de Commander nunca acontece? Isso acaba hoje."
     },
     {
+      "nome": "deck-explorers-of-the-deep",
+      "data": "2026-12-20",
+      "situacao": "publicado",
+      "formato": "deck",
+      "temas": [
+        "Hakbal of the Surging Soul"
+      ],
+      "gancho": "Se você acha que deck de tritão é fraquinho, é porque nunca sentou na frente desse precon."
+    },
+    {
+      "nome": "comandante-yuriko",
+      "data": "2026-12-21",
+      "situacao": "publicado",
+      "formato": "comandante",
+      "temas": [
+        "Yuriko, the Tiger's Shadow"
+      ],
+      "gancho": "Todo comandante volta mais caro cada vez que morre. Menos essa ninja aqui."
+    },
+    {
       "nome": "duelo-vampiros-dragoes",
-      "data": "2026-12-28",
-      "situacao": "aprovado",
+      "data": "2026-12-22",
+      "situacao": "publicado",
       "formato": "duelo",
       "temas": [
         "Edgar Markov",
@@ -74,24 +145,884 @@
       "gancho": "Vampiros ou dragões? Se esses dois precons sentarem na mesma mesa, quem sai vivo?"
     },
     {
-      "nome": "deck-explorers-of-the-deep",
-      "data": "2027-01-01",
-      "situacao": "aprovado",
+      "nome": "escolha-tribos",
+      "data": "2026-12-23",
+      "situacao": "publicado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: cavalry-charge-moc + fae-dominion-woc + goblin-storm-sld + spirit-squadron-voc",
+      "gancho": "Goblin, espírito, fada ou cavaleiro? A sua resposta diz muito sobre você.",
+      "link": "https://www.youtube.com/shorts/vAhD87TrUh0"
+    },
+    {
+      "nome": "adivinhe-gitrog",
+      "data": "2026-12-24",
+      "situacao": "publicado",
+      "formato": "adivinhe",
+      "temas": [
+        "The Gitrog Monster"
+      ],
+      "unico": "adivinhe: The Gitrog Monster",
+      "gancho": "Três pistas, e a última praticamente entrega. Vamos ver se você chega lá antes.",
+      "link": "https://www.youtube.com/shorts/g_XF_ZgN5KE"
+    },
+    {
+      "nome": "deck-undead-unleashed",
+      "data": "2026-12-25",
+      "situacao": "publicado",
       "formato": "deck",
       "temas": [
-        "Hakbal of the Surging Soul"
+        "Wilhelt, the Rotcleaver"
       ],
-      "gancho": "Se você acha que deck de tritão é fraquinho, é porque nunca sentou na frente desse precon."
+      "gancho": "Sabe qual é o problema de matar um zumbi desse deck? É que aparece outro no lugar.",
+      "link": "https://www.youtube.com/shorts/kiR4-z1Mw58"
+    },
+    {
+      "nome": "duelo-anjos-demonio",
+      "data": "2026-12-26",
+      "situacao": "publicado",
+      "formato": "duelo",
+      "temas": [
+        "Giada, Font of Hope",
+        "Valgavoth, Harrower of Souls"
+      ],
+      "unico": "duelo: calling-all-angels-fdc x endless-punishment-dsc",
+      "gancho": "De um lado, o céu inteiro. Do outro, um demônio só. Em quem você aposta?",
+      "link": "https://www.youtube.com/shorts/1oSWCeQwc-M"
+    },
+    {
+      "nome": "adivinhe-niv-mizzet",
+      "data": "2026-12-27",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Niv-Mizzet, Parun"
+      ],
+      "unico": "adivinhe: Niv-Mizzet, Parun",
+      "gancho": "Se você joga de azul, tem obrigação de acertar esse aqui."
+    },
+    {
+      "nome": "deck-planar-portal",
+      "data": "2026-12-28",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Prosper, Tome-Bound"
+      ],
+      "gancho": "E se a sua segunda mão ficasse onde ninguém consegue mexer?"
+    },
+    {
+      "nome": "escolha-baratos",
+      "data": "2026-12-29",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: draconic-destruction-scd + first-flight-scd + grave-danger-scd + token-triumph-scd",
+      "gancho": "Você tem trinta dólares e quer começar no Commander. Qual desses quatro você leva?"
+    },
+    {
+      "nome": "comandante-atraxa",
+      "data": "2026-12-30",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Atraxa, Praetors' Voice"
+      ],
+      "gancho": "Dez anos depois, por que ainda tem uma Atraxa em toda loja de Magic?"
+    },
+    {
+      "nome": "deck-elven-empire",
+      "data": "2026-12-31",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Lathril, Blade of the Elves"
+      ],
+      "gancho": "Conta os elfos da mesa. Se tiver dez, alguém precisa fazer alguma coisa agora."
+    },
+    {
+      "nome": "duelo-frodo-sauron",
+      "data": "2027-01-01",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Frodo, Adventurous Hobbit",
+        "Sauron, Lord of the Rings"
+      ],
+      "unico": "duelo: food-and-fellowship-ltc x the-hosts-of-mordor-ltc",
+      "gancho": "Essa briga tem mais de setenta anos. Mas e se ela fosse numa mesa de Commander?"
+    },
+    {
+      "nome": "comandante-kaalia",
+      "data": "2027-01-02",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Kaalia of the Vast"
+      ],
+      "gancho": "Imagina pagar zero mana num anjo de oito. É isso que essa mulher faz, todo turno."
+    },
+    {
+      "nome": "deck-sliver-swarm",
+      "data": "2027-01-03",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Sliver Gravemother"
+      ],
+      "gancho": "Tem um tipo de criatura no Magic que metade da mesa odeia, e a outra metade joga."
+    },
+    {
+      "nome": "escolha-universos",
+      "data": "2027-01-04",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: riders-of-rohan-ltc + scrappy-survivors-pip + timey-wimey-who + tyranid-swarm-40k",
+      "gancho": "Doctor Who, Fallout, Warhammer ou Senhor dos Anéis: só um vai pra mesa."
+    },
+    {
+      "nome": "adivinhe-muldrotha",
+      "data": "2027-01-05",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Muldrotha, the Gravetide"
+      ],
+      "unico": "adivinhe: Muldrotha, the Gravetide",
+      "gancho": "Esse comandante é um pesadelo pra quem gosta de destruir as coisas dos outros. Quem é?"
+    },
+    {
+      "nome": "deck-veloci-ramp-tor",
+      "data": "2027-01-06",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Pantlaza, Sun-Favored"
+      ],
+      "gancho": "A melhor coisa de jogar com dinossauro é que ninguém precisa explicar o plano."
+    },
+    {
+      "nome": "duelo-esquilos-gatos",
+      "data": "2027-01-07",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Hazel of the Rootbloom",
+        "Rin and Seri, Inseparable"
+      ],
+      "unico": "duelo: raining-cats-and-dogs-sld x squirreled-away-blc",
+      "gancho": "A briga mais fofa do Commander, e, acredita em mim, ninguém sai bem dela."
+    },
+    {
+      "nome": "comandante-miirym",
+      "data": "2027-01-08",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Miirym, Sentinel Wyrm"
+      ],
+      "gancho": "Quem inventou um comandante que copia dragão, de graça, não tinha amigos."
+    },
+    {
+      "nome": "deck-animated-army",
+      "data": "2027-01-09",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Bello, Bard of the Brambles"
+      ],
+      "gancho": "Nesse deck, quem te mata é a decoração da casa."
+    },
+    {
+      "nome": "escolha-viloes",
+      "data": "2027-01-10",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: doom-prevails-msc + masters-of-evil-who + mishras-burnished-banner-brc + the-ruinous-powers-40k",
+      "gancho": "Ser bonzinho cansa. Desses quatro vilões, qual senta na mesa com você?"
+    },
+    {
+      "nome": "adivinhe-korvold",
+      "data": "2027-01-11",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Korvold, Fae-Cursed King"
+      ],
+      "unico": "adivinhe: Korvold, Fae-Cursed King",
+      "gancho": "Esse aqui é realeza, tem asas e nunca tá satisfeito. Sabe de quem eu tô falando?"
+    },
+    {
+      "nome": "deck-mutant-menace",
+      "data": "2027-01-12",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "The Wise Mothman"
+      ],
+      "gancho": "Esse é o único precon que eu conheço que dá radiação pra mesa inteira. Inclusive pra você."
+    },
+    {
+      "nome": "comandante-nekusar",
+      "data": "2027-01-13",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Nekusar, the Mindrazer"
+      ],
+      "gancho": "Já pensou em ter medo de comprar carta? Então, prazer, Nekusar."
+    },
+    {
+      "nome": "deck-quick-draw",
+      "data": "2027-01-14",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Stella Lee, Wild Card"
+      ],
+      "gancho": "No velho oeste do Magic, ganha quem conjura três mágicas primeiro."
+    },
+    {
+      "nome": "escolha-final-fantasy",
+      "data": "2027-01-15",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: counter-blitz-final-fantasy-x-fic + limit-break-final-fantasy-vii-fic + revival-trance-final-fantasy-vi-fic + scions-spellcraft-final-fantasy-xiv-fic",
+      "gancho": "Essa pergunta já acabou com amizades: qual é o melhor Final Fantasy?"
+    },
+    {
+      "nome": "deck-corrupting-influence",
+      "data": "2027-01-16",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Ixhel, Scion of Atraxa"
+      ],
+      "gancho": "Você tem quarenta de vida? Legal. Esse deck não tá nem olhando pra ela."
+    },
+    {
+      "nome": "adivinhe-meren",
+      "data": "2027-01-17",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Meren of Clan Nel Toth"
+      ],
+      "unico": "adivinhe: Meren of Clan Nel Toth",
+      "gancho": "Pra ela, perder criatura é ganhar experiência. Literalmente. Já sabe?"
+    },
+    {
+      "nome": "duelo-necrons-tiranideos",
+      "data": "2027-01-18",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Szarekh, the Silent King",
+        "The Swarmlord"
+      ],
+      "unico": "duelo: necron-dynasties-40k x tyranid-swarm-40k",
+      "gancho": "Máquinas que não morrem contra bichos que não param de comer. Quem sobra?"
+    },
+    {
+      "nome": "deck-hail-caesar",
+      "data": "2027-01-19",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Caesar, Legion's Emperor"
+      ],
+      "gancho": "Esse comandante trata os próprios soldados como moeda. E funciona bem demais."
+    },
+    {
+      "nome": "comandante-isshin",
+      "data": "2027-01-20",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Isshin, Two Heavens as One"
+      ],
+      "gancho": "Lê essa habilidade comigo, com calma, porque ela parece um erro de impressão."
+    },
+    {
+      "nome": "deck-eldrazi-unbound",
+      "data": "2027-01-21",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Zhulodok, Void Gorger"
+      ],
+      "gancho": "Se você já achou sete manas muita coisa, esse deck tá só começando."
+    },
+    {
+      "nome": "escolha-dragoes",
+      "data": "2027-01-22",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: draconic-dissent-clb + draconic-rage-afc + reign-of-dragons-fdc + temur-roar-tdc",
+      "gancho": "Quatro decks, um monte de dragão, e nenhum deles pede licença. Qual é o seu?"
+    },
+    {
+      "nome": "deck-cara-ou-coroa",
+      "data": "2027-01-23",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Zndrsplt, Eye of Wisdom"
+      ],
+      "gancho": "Cara, eu ganho. Coroa, você perde. Esse é, literalmente, o nome do deck."
+    },
+    {
+      "nome": "duelo-capitao-destino",
+      "data": "2027-01-24",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Captain America, Team Leader",
+        "Doctor Doom, King of Latveria"
+      ],
+      "unico": "duelo: avengers-assemble-msc x doom-prevails-msc",
+      "gancho": "Heróis ou vilões? Esquece o cinema. Na mesa de Commander, quem leva essa?"
+    },
+    {
+      "nome": "escolha-bichinhos",
+      "data": "2027-01-25",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: animated-army-blc + family-matters-blc + peace-offering-blc + squirreled-away-blc",
+      "gancho": "Não se deixa enganar pela carinha. Um desses quatro bichinhos vai acabar com a mesa."
+    },
+    {
+      "nome": "duelo-urza-mishra",
+      "data": "2027-01-26",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Urza, Chief Artificer",
+        "Mishra, Eminent One"
+      ],
+      "unico": "duelo: mishras-burnished-banner-brc x urzas-iron-alliance-brc",
+      "gancho": "Dois irmãos brigaram por causa de uma pedra e quase acabaram com o mundo. De que lado você tava?"
+    },
+    {
+      "nome": "adivinhe-tergrid",
+      "data": "2027-01-27",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Tergrid, God of Fright"
+      ],
+      "unico": "adivinhe: Tergrid, God of Fright",
+      "gancho": "Se alguém sentar com esse comandante na sua mesa, segura bem as suas cartas."
+    },
+    {
+      "nome": "deck-ahoy-mateys",
+      "data": "2027-01-28",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Admiral Brass, Unsinkable"
+      ],
+      "gancho": "Pirata bom é pirata que já morreu pelo menos uma vez."
+    },
+    {
+      "nome": "duelo-ladroes",
+      "data": "2027-01-29",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Gonti, Canny Acquisitor",
+        "Olivia, Opulent Outlaw"
+      ],
+      "unico": "duelo: grand-larceny-otc x most-wanted-otc",
+      "gancho": "Dois bandos, uma mesa, e ninguém vai sair daqui com as próprias cartas. Quem rouba melhor?"
+    },
+    {
+      "nome": "comandante-jodah",
+      "data": "2027-01-30",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Jodah, the Unifier"
+      ],
+      "gancho": "E se todo mundo no seu deck fosse o personagem principal?"
+    },
+    {
+      "nome": "deck-faceless-menace",
+      "data": "2027-01-31",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Kadena, Slinking Sorcerer"
+      ],
+      "gancho": "Imagina jogar contra um deck em que todas as cartas tão viradas pra baixo."
+    },
+    {
+      "nome": "escolha-strixhaven",
+      "data": "2027-02-01",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: lorehold-spirit-soc + prismari-artistry-soc + quandrix-unlimited-soc + silverquill-influence-soc",
+      "gancho": "Chegou a hora de escolher a faculdade, e no Magic dá pra errar feio também."
+    },
+    {
+      "nome": "adivinhe-purphoros",
+      "data": "2027-02-02",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Purphoros, God of the Forge"
+      ],
+      "unico": "adivinhe: Purphoros, God of the Forge",
+      "gancho": "Esse comandante pode ganhar o jogo sem nunca virar criatura. Quem é?"
+    },
+    {
+      "nome": "deck-world-shaper",
+      "data": "2027-02-03",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Hearthhull, the Worldseed"
+      ],
+      "gancho": "Sabe os seus terrenos, que você cuida com tanto carinho? Esse deck joga todos no lixo."
+    },
+    {
+      "nome": "duelo-fadas-cavaleiros",
+      "data": "2027-02-04",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Tegwyll, Duke of Splendor",
+        "Ellivere of the Wild Court"
+      ],
+      "unico": "duelo: fae-dominion-woc x virtue-and-valor-woc",
+      "gancho": "Todo conto de fadas tem um herói e uma fada que estraga a vida dele. Quem ganha no Commander?"
+    },
+    {
+      "nome": "deck-mind-flayarrrs",
+      "data": "2027-02-05",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Captain N'ghathrod"
+      ],
+      "gancho": "Pirata já é ruim. Agora imagina um pirata que come cérebro."
+    },
+    {
+      "nome": "escolha-classicos",
+      "data": "2027-02-06",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: counterpunch-cmd + eternal-bargain-c13 + heavenly-inferno-cmd + power-hungry-c13",
+      "gancho": "Esses decks têm mais de dez anos, e ainda tem gente com medo deles. Qual você resgata?"
+    },
+    {
+      "nome": "comandante-teysa",
+      "data": "2027-02-07",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Teysa Karlov"
+      ],
+      "gancho": "Nesse deck, cada criatura morre uma vez, mas a conta chega duas."
+    },
+    {
+      "nome": "deck-blood-rites",
+      "data": "2027-02-08",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Clavileño, First of the Blessed"
+      ],
+      "gancho": "O que acontece quando um vampiro morre nesse deck? Ele é promovido."
+    },
+    {
+      "nome": "duelo-quarteto-tartarugas",
+      "data": "2027-02-09",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Invisible Woman",
+        "Heroes in a Half Shell"
+      ],
+      "unico": "duelo: the-fantastic-four-msc x turtle-power-tmc",
+      "gancho": "Quatro heróis contra quatro tartarugas. Quem paga a pizza no final?"
+    },
+    {
+      "nome": "adivinhe-sheoldred",
+      "data": "2027-02-10",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Sheoldred, the Apocalypse"
+      ],
+      "unico": "adivinhe: Sheoldred, the Apocalypse",
+      "gancho": "Essa criatura transforma a coisa mais normal do Magic em castigo. Qual é?"
+    },
+    {
+      "nome": "deck-painbow",
+      "data": "2027-02-11",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Jared Carthalion"
+      ],
+      "gancho": "Dizem que deck de cinco cores não funciona direto da caixa. Será?"
+    },
+    {
+      "nome": "escolha-modern-horizons",
+      "data": "2027-02-12",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: creative-energy-m3c + eldrazi-incursion-m3c + graveyard-overdrive-m3c + tricky-terrain-m3c",
+      "gancho": "Esses quatro decks parecem piada de quem inventa carta. Qual você joga sem vergonha nenhuma?"
+    },
+    {
+      "nome": "deck-deep-clue-sea",
+      "data": "2027-02-13",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Morska, Undersea Sleuth"
+      ],
+      "gancho": "Quem matou o seu oponente? Nesse deck, a resposta é: as pistas."
+    },
+    {
+      "nome": "duelo-abzan-mardu",
+      "data": "2027-02-14",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Felothar the Steadfast",
+        "Zurgo Stormrender"
+      ],
+      "unico": "duelo: abzan-armor-tdc x mardu-surge-tdc",
+      "gancho": "Dois clãs, dois jeitos de ver a vida: um aguenta tudo, o outro não espera nada."
+    },
+    {
+      "nome": "adivinhe-omnath",
+      "data": "2027-02-15",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Omnath, Locus of Creation"
+      ],
+      "unico": "adivinhe: Omnath, Locus of Creation",
+      "gancho": "Esse comandante já teve uma cor só. Aí foi ganhando mais uma, e mais uma. Quem é?"
+    },
+    {
+      "nome": "deck-desert-bloom",
+      "data": "2027-02-16",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Yuma, Proud Protector"
+      ],
+      "gancho": "Nesse deck, jogar terreno fora é plantar."
+    },
+    {
+      "nome": "comandante-krenko",
+      "data": "2027-02-17",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Krenko, Mob Boss"
+      ],
+      "gancho": "Quanto tempo leva pra um goblin virar dezesseis? Menos do que você imagina."
+    },
+    {
+      "nome": "escolha-fundamentos",
+      "data": "2027-02-18",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: calling-all-angels-fdc + keen-engineering-fdc + tramplesaurus-rex-fdc + wretched-ranks-fdc",
+      "gancho": "Esquece as combinações. Se você só pudesse jogar com uma cor pra sempre, qual seria?"
+    },
+    {
+      "nome": "comandante-winota",
+      "data": "2027-02-19",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Winota, Joiner of Forces"
+      ],
+      "gancho": "Um brinquedinho de zero mana ataca, e do nada aparecem dois de você. Como assim?"
+    },
+    {
+      "nome": "deck-wakanda-forever",
+      "data": "2027-02-20",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "T'Challa, the Black Panther"
+      ],
+      "gancho": "Nesse deck, a briga não é por vida. É pela coroa."
     },
     {
       "nome": "comandante-edgar-markov",
-      "data": "2027-03-03",
-      "situacao": "aprovado",
+      "data": "2027-02-21",
+      "situacao": "gerado",
       "formato": "comandante",
       "temas": [
         "Edgar Markov"
       ],
       "gancho": "Cara, por que todo mundo odeia o Edgar Markov? Senta aí que eu vou te explicar."
+    },
+    {
+      "nome": "adivinhe-zur",
+      "data": "2027-02-22",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Zur the Enchanter"
+      ],
+      "unico": "adivinhe: Zur the Enchanter",
+      "gancho": "Ele é fraquinho, um por quatro, e mesmo assim a mesa inteira quer ele morto."
+    },
+    {
+      "nome": "comandante-ur-dragon",
+      "data": "2027-02-23",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "The Ur-Dragon"
+      ],
+      "gancho": "Nove manas. Quem, em sã consciência, joga com um comandante de nove manas?"
+    },
+    {
+      "nome": "duelo-humanos-zumbis",
+      "data": "2027-02-24",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Leinore, Autumn Sovereign",
+        "Wilhelt, the Rotcleaver"
+      ],
+      "unico": "duelo: coven-counters-mic x undead-unleashed-mic",
+      "gancho": "A vila inteira contra a horda inteira. Quem ainda tá de pé de manhã?"
+    },
+    {
+      "nome": "deck-party-time",
+      "data": "2027-02-25",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Nalia de'Arnise"
+      ],
+      "gancho": "Um clérigo, um ladino, um guerreiro e um mago entram numa masmorra. Você já conhece essa história."
+    },
+    {
+      "nome": "comandante-chatterfang",
+      "data": "2027-02-26",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Chatterfang, Squirrel General"
+      ],
+      "gancho": "Você cria um tesouro, e vem um esquilo junto. Cria cinco fichas, vêm cinco esquilos. Pode se preparar."
+    },
+    {
+      "nome": "deck-sneak-attack",
+      "data": "2027-02-27",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Anowon, the Ruin Thief"
+      ],
+      "gancho": "Esse deck não quer a sua vida. Ele quer o que tá no seu grimório."
+    },
+    {
+      "nome": "escolha-tarkir",
+      "data": "2027-02-28",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: abzan-armor-tdc + jeskai-striker-tdc + sultai-arisen-tdc + temur-roar-tdc",
+      "gancho": "Todo jogador de Magic é de um clã de Tarkir, mesmo sem saber. Qual é o seu?"
+    },
+    {
+      "nome": "duelo-pilotos-samurais",
+      "data": "2027-03-01",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Kotori, Pilot Prodigy",
+        "Chishiro, the Shattered Blade"
+      ],
+      "unico": "duelo: buckle-up-nec x upgrades-unleashed-nec",
+      "gancho": "De um lado, máquinas gigantes. Do outro, uma cobra samurai. Bem-vindo a Kamigawa."
+    },
+    {
+      "nome": "adivinhe-urza",
+      "data": "2027-03-02",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Urza, Lord High Artificer"
+      ],
+      "unico": "adivinhe: Urza, Lord High Artificer",
+      "gancho": "Esse aqui já foi herói, já foi vilão, e nas duas vezes a culpa era dele."
+    },
+    {
+      "nome": "deck-dungeons-of-death",
+      "data": "2027-03-03",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Sefris of the Hidden Ways"
+      ],
+      "gancho": "Nesse deck, criatura no cemitério não é azar. É ingresso pra masmorra."
+    },
+    {
+      "nome": "escolha-capenna",
+      "data": "2027-03-04",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: cabaretti-cacophony-ncc + maestros-massacre-ncc + obscura-operation-ncc + riveteers-rampage-ncc",
+      "gancho": "Em Nova Capenna, ninguém sobrevive sozinho. Então escolhe logo a sua família do crime."
+    },
+    {
+      "nome": "comandante-aesi",
+      "data": "2027-03-05",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Aesi, Tyrant of Gyre Strait"
+      ],
+      "gancho": "Sabe aquele terreno que você compra no fim do jogo e não serve pra nada? Com esse comandante, ele é a melhor carta do deck."
+    },
+    {
+      "nome": "deck-miracle-worker",
+      "data": "2027-03-06",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Aminatou, Veil Piercer"
+      ],
+      "gancho": "E se a primeira carta que você compra no turno viesse com quatro manas de desconto?"
+    },
+    {
+      "nome": "comandante-pantlaza",
+      "data": "2027-03-07",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Pantlaza, Sun-Favored"
+      ],
+      "gancho": "Se você tem um amigo que grita quando baixa uma carta, ele joga com esse aqui."
+    },
+    {
+      "nome": "duelo-imperio-caos",
+      "data": "2027-03-08",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Inquisitor Greyfax",
+        "Abaddon the Despoiler"
+      ],
+      "unico": "duelo: forces-of-the-imperium-40k x the-ruinous-powers-40k",
+      "gancho": "Quarenta mil anos no futuro, e ainda tem gente brigando. Você fica de que lado?"
+    },
+    {
+      "nome": "adivinhe-sauron",
+      "data": "2027-03-09",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Sauron, the Dark Lord"
+      ],
+      "unico": "adivinhe: Sauron, the Dark Lord",
+      "gancho": "Esse comandante perdeu um anel, e até hoje não superou."
+    },
+    {
+      "nome": "deck-arcane-wizardry",
+      "data": "2027-03-10",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Inalla, Archmage Ritualist"
+      ],
+      "gancho": "Por uma mana a mais, cada mago seu vira dois. E a comandante nem precisa estar em campo."
+    },
+    {
+      "nome": "escolha-quatro-cores",
+      "data": "2027-03-11",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: entropic-uprising-c16 + invent-superiority-c16 + open-hostility-c16 + stalwart-unity-c16",
+      "gancho": "Em dois mil e dezesseis, o Magic fez decks de quatro cores. Ou seja: cada um abriu mão de uma só. Qual é o seu?"
+    },
+    {
+      "nome": "comandante-kinnan",
+      "data": "2027-03-12",
+      "situacao": "gerado",
+      "formato": "comandante",
+      "temas": [
+        "Kinnan, Bonder Prodigy"
+      ],
+      "gancho": "Segundo turno. Duas manas. E a sua mesa já tá com medo."
+    },
+    {
+      "nome": "deck-devour-for-power",
+      "data": "2027-03-13",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "The Mimeoplasm"
+      ],
+      "gancho": "O comandante desse deck é uma poça de gosma. E, dependendo do cemitério, é a melhor criatura da mesa."
+    },
+    {
+      "nome": "duelo-equipamentos",
+      "data": "2027-03-14",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Wyleth, Soul of Steel",
+        "Galea, Kindler of Hope"
+      ],
+      "unico": "duelo: arm-for-battle-cmr x aura-of-courage-afc",
+      "gancho": "Os dois usam espada. Os dois usam armadura. Só um sai daqui com tudo."
+    },
+    {
+      "nome": "adivinhe-toxrill",
+      "data": "2027-03-15",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Toxrill, the Corrosive"
+      ],
+      "unico": "adivinhe: Toxrill, the Corrosive",
+      "gancho": "Essa criatura não ataca a sua mesa. Ela derrete."
+    },
+    {
+      "nome": "deck-arcane-maelstrom",
+      "data": "2027-03-16",
+      "situacao": "gerado",
+      "formato": "deck",
+      "temas": [
+        "Kalamax, the Stormsire"
+      ],
+      "gancho": "Um dinossauro que copia mágica. Alguém desenhou isso no caderno da escola, e virou comandante."
+    },
+    {
+      "nome": "escolha-planeswalkers",
+      "data": "2027-03-17",
+      "situacao": "gerado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: forged-in-stone-c14 + guided-by-nature-c14 + peer-through-time-c14 + sworn-to-darkness-c14",
+      "gancho": "Quase todo comandante é uma criatura. Esses quatro não. Você joga com o planeswalker no comando."
     }
   ]
 }
