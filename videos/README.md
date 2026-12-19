@@ -1,0 +1,93 @@
+# Fábrica de vídeos do Upkeeper
+
+Vídeos verticais (1080×1920) para Reels, TikTok e Shorts, feitos com o [Remotion](https://www.remotion.dev/).
+Separado do site: roda só no computador, nada daqui vai para a Vercel ou o Render.
+
+Cada vídeo é um **roteiro**: um arquivo em `roteiros/`. O nome do arquivo vira o nome do vídeo.
+
+```
+npm install                          # só na primeira vez
+npm run instalar                     # só na primeira vez: baixa as músicas
+npm run novo -- deck meu-video       # cria roteiros/meu-video.json para preencher
+npm run falas -- meu-video           # mostra o texto, para gravar com a sua voz
+npm run ver -- meu-video             # abre no editor, sem gerar
+npm run video -- meu-video           # gera out/meu-video.mp4 (e a legenda em out/meu-video.txt)
+npm run video -- todos               # gera todos os roteiros
+```
+
+## Formatos
+
+| `formato` | O que mostra | Campos próprios |
+| --- | --- | --- |
+| `escolha` | 4 precons e "qual você pegaria?" | `decks` (4 slugs; vazio sorteia a cada vez), `pergunta`, `chamada` |
+| `deck` | Um precon: números, plano de jogo, cartas mais valiosas | `deck` (slug), `plano` (frases) |
+| `comandante` | Um comandante: popularidade, motivos, cartas mais usadas | `comandante` (nome em inglês), `motivos` (frases), `cartas` (4 nomes; sem o campo, usa o EDHREC) |
+| `jogada` | Um turno de uma partida do Upkeeper | `replay` (link público), `turno`, `resultado`, `mostrar_nomes` |
+
+- O slug é o fim do endereço do deck no site: `/deck/vampiric-bloodlust-c17`.
+- Todos aceitam `titulo` (abertura), `final` (última tela) e `legenda` (texto do post). `deck` e `comandante` também
+  aceitam `titulo_cartas`.
+- Cada frase de `plano` e `motivos` é `{ "titulo": "...", "texto": "...", "carta": "Nome em inglês" }`. Sem `carta`, mostra o
+  comandante. De 2 a 4 frases fica bom; `texto` de até duas linhas.
+
+## Narração
+
+O vídeo inteiro é narrado de uma vez e cortado nas pausas; cada cena dura o tempo da sua fala. A voz é a do
+[Gemini](https://ai.google.dev/gemini-api/docs/speech-generation), no plano gratuito. Precisa de uma chave do
+[AI Studio](https://aistudio.google.com/apikey) em `videos/.env` (fica fora do Git):
+
+```
+GEMINI_API_KEY=...
+```
+
+O que já foi narrado fica guardado: só gasta a cota de novo quando o texto, a voz ou o estilo mudam. Campos opcionais:
+
+| Campo | O que faz |
+| --- | --- |
+| `falas` | O que a voz diz em cada cena: `{ "abertura": "...", "final": "..." }`. `""` deixa a cena sem voz. Nome errado mostra a lista |
+| `voz` | Uma voz da [lista do Gemini](https://ai.google.dev/gemini-api/docs/speech-generation#voices) (padrão `pt-br-podcaster-12`) ou `nenhuma` |
+| `estilo` | Como falar: `"empolgado, contando fofoca"` |
+| `tomada` | Um número: mude (2, 3...) para a voz ler de novo o mesmo texto |
+| `pronuncia` | Como falar uma palavra neste vídeo: `{ "Hakbal": "Rákbal" }`. Para todos os vídeos, `pronuncias.json` |
+
+Em `plano` e `motivos`, o campo `fala` diz o que a voz conta, sem mudar o texto da tela. Com fala longa, use
+`"cartas": ["...", "..."]` no lugar de `carta`: elas se revezam na tela.
+
+### Gravar com a sua voz
+
+1. `npm run falas -- meu-video` mostra o texto.
+2. Grave tudo de uma vez (o gravador do celular serve), com uma pausa de 1 segundo entre os parágrafos.
+3. Salve em `gravacoes/meu-video.m4a` (ou `.mp3`, `.wav`) e gere o vídeo: a gravação ganha da voz do Gemini.
+
+Se um corte cair no lugar errado, ponha no roteiro os segundos em que cada cena muda: `"cortes": [4.5, 15.8, 26.4]`.
+
+## Música
+
+Cada vídeo novo usa a faixa de `musicas/` que está há mais tempo sem aparecer; gerar de novo o mesmo vídeo mantém a dele. A
+música abaixa durante a fala.
+
+- `musica`: o nome do arquivo sem a extensão, `batida` (a trilha sintetizada) ou `nenhuma`.
+- `musica_inicio`: segundo em que a faixa começa (sem o campo, pula a introdução baixa).
+- Para pôr outra no rodízio, é só colocar o arquivo em `musicas/`. Use só música que permita uso comercial.
+
+As que vêm no `npm run instalar` são de domínio público (CC0), do OpenGameArt. A página de cada uma está em `musicas.json`:
+guarde como prova da licença, caso uma rede marque a música por engano.
+
+## Jogadas
+
+1. No Upkeeper, abra a partida para rever e toque em **Compartilhar link** (só funciona em partida já encerrada).
+2. Cole o link em `replay`.
+
+Sem `turno`, o vídeo usa o turno que mais tirou vida dos oponentes. Os jogadores aparecem pelo nome do deck. Com
+`"mostrar_nomes": true` aparecem os nomes do link público: só use com a permissão de quem jogou.
+
+`jogada-demo` usa uma partida inventada (`roteiros/demo/partida.json`) e sai com o aviso "Partida de demonstração": é para
+testar, não para postar.
+
+## Criar um formato
+
+Um formato é uma função em `scripts/lib/formats.mjs` que devolve a lista de cenas. As cenas (abertura, deck, números, frase,
+grade, votação, jogada e final) ficam em `src/scenes`. O som (música, efeitos dos cortes e
+narração) é misturado em `scripts/lib/sound.mjs`; a fala de cada cena é o campo `say`.
+
+O Remotion é gratuito para pessoa física e empresa de até 3 pessoas. Manter o aviso de conteúdo de fã na última tela.

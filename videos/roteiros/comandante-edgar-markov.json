@@ -1,0 +1,35 @@
+{
+  "formato": "comandante",
+  "titulo": "Por que todo mundo odeia o Edgar Markov?",
+  "comandante": "Edgar Markov",
+  "motivos": [
+    {
+      "titulo": "Ele joga sem entrar em campo",
+      "texto": "A habilidade funciona até da zona de comando.",
+      "fala": "E olha a sacanagem: ele nem precisa entrar em campo. Enquanto os outros comandantes ficam lá parados, esperando mana, a habilidade do Edgar já funciona da zona de comando, desde o comecinho do jogo."
+    },
+    {
+      "titulo": "Cada vampiro traz outro",
+      "texto": "Conjurou um vampiro? Ganha uma ficha 1/1 de graça.",
+      "fala": "Funciona assim: conjurou um vampiro? Ganha outro, de graça. Aí você acha que tá enfrentando três criaturas, e quando percebe, são seis. E ainda tem carta, tipo o Captivating Vampire, que deixa todos os outros vampiros mais fortes.",
+      "cartas": [
+        "Cordial Vampire",
+        "Blood Artist",
+        "Captivating Vampire"
+      ]
+    },
+    {
+      "titulo": "E o ataque só cresce",
+      "texto": "Quando ele ataca, todos os seus vampiros ganham um marcador +1/+1.",
+      "fala": "E quando ele finalmente entra, piora. O Edgar já chega batendo, e toda vez que ele ataca, cada vampiro ganha um marcador de mais um, mais um. Se ninguém limpou a mesa até aí, amigo, já era."
+    }
+  ],
+  "final": "Jogue com ele hoje",
+  "legenda": "Edgar Markov: ama ou odeia? 🧛\nConta a pior derrota que você já tomou pra ele.",
+  "falas": {
+    "abertura": "Cara, por que todo mundo odeia o Edgar Markov? Senta aí que eu vou te explicar.",
+    "deck": "Esse vampiro é o segundo comandante mais jogado do EDHREC. São mais de cinquenta e quatro mil decks. Então, se você joga Commander faz um tempinho, pode apostar: você já apanhou pra ele.",
+    "cartas": "Se você quer montar o seu, essas quatro aqui são quase obrigatórias. O Blood Artist, por exemplo, tá em oito de cada dez decks de Edgar.",
+    "final": "E aí, vai jogar com ele ou contra ele? Chama os amigos e testa hoje mesmo. É de graça, direto no navegador, em upkeeper ponto online."
+  }
+}

@@ -1,0 +1,186 @@
+/*
+ * Formatos dos vídeos. Cada um lê o roteiro (roteiros/*.json) e devolve a lista de cenas; a duração
+ * de cada cena é em compassos da trilha (1 = 2,2 s). As cenas são desenhadas em src/scenes.
+ * Formato novo: uma função aqui e, se precisar, uma cena nova lá.
+ */
+import { allPrecons, assets, cardsByName, edhrec, large, precon } from './data.mjs'
+import { loadReplay, playScenes } from './replay.mjs'
+import { LEAD, narrate, script } from './voice.mjs'
+
+const BAR = 66 // quadros de um compasso
+const number = (n) => Number(n).toLocaleString('pt-BR')
+const deckName = (name) => name.replace(/\s*\(.*\)$/, '')
+const front = (name) => name.split(' // ')[0]
+const money = (usd) => (usd ? `US$ ${number(Math.round(Number(usd)))}` : null)
+
+/** Frase com ponto no fim, para a voz fazer a pausa */
+const stop = (s) => (/[.!?…]$/.test(s.trim()) ? s.trim() : `${s.trim()}.`)
+const ORDER = ['um', 'dois', 'três', 'quatro']
+
+function need(roteiro, field) {
+  const v = roteiro[field]
+  if (v == null || v === '' || (Array.isArray(v) && !v.length)) throw new Error(`Falta "${field}" no roteiro`)
+  return v
+}
+
+/**
+ * Frases do roteiro ({titulo, texto, carta}) como cenas; sem carta, usa a do comandante. `known`:
+ * cartas que já vieram com o deck (na versão dele); as outras vêm do Scryfall.
+ */
+async function points(list, fallback, add, known = []) {
+  const same = (c, name) => c.name.toLowerCase() === front(name).toLowerCase()
+  const wanted = (p) => p.cartas ?? (p.carta ? [p.carta] : [])
+  const named = list.flatMap(wanted).filter((n) => !known.some((c) => same(c, n)))
+  const cards = [...known, ...(await cardsByName([...new Set(named)]))]
+  return list.map((p, i) => {
+    const shown = wanted(p).length ? wanted(p).map((n) => cards.find((x) => same(x, n))) : [fallback]
+    return { type: 'point', bars: 1.5, n: i + 1, title: need(p, 'titulo'), text: p.texto ?? '', say: p.fala ?? `${stop(p.titulo)} ${p.texto ?? ''}`, images: shown.map((c) => add(large(c.image))), art: add(shown[0].art) }
+  })
+}
+
+const face = (d) => ({
+  name: front(d.face_commander.name), colors: d.color_identity || 'C', image: d.face_commander.image_normal, art: d.face_commander.image_art_crop,
+})
+
+const spokenDecks = (name, e) =>
+  `${name} tem ${e.decks >= 2000 ? `mais de ${Math.floor(e.decks / 1000)} mil` : e.decks} decks no EDHREC${e.rank && e.rank <= 100 ? `. É o número ${e.rank} em popularidade` : ''}.`
+
+const formats = {
+  /** 4 precons e a pergunta "qual você pegaria?" */
+  async escolha(r, add) {
+    let decks
+    if (r.decks?.length) {
+      if (r.decks.length !== 4) throw new Error('"decks" precisa de exatamente 4 slugs (ou vazio, para sortear)')
+      decks = await Promise.all(r.decks.map(precon))
+    } else {
+      const pool = await allPrecons()
+      decks = []
+      while (decks.length < 4) {
+        const d = pool[Math.floor(Math.random() * pool.length)]
+        if (decks.every((p) => p.color_identity !== d.color_identity)) decks.push(d)
+      }
+    }
+    const list = decks.map((d) => ({ ...face(d), deck: deckName(d.name), year: d.release_date.slice(0, 4), price: money(d.price_usd) }))
+    const cards = list.map((d) => add(large(d.image)))
+    return [
+      { type: 'hook', bars: 1, key: 'abertura', title: r.titulo ?? 'Qual precon você pegaria?', cards },
+      ...list.map((d, i) => ({
+        type: 'deck', bars: 1, n: i + 1, say: `Número ${ORDER[i]}: ${d.deck}, com ${d.name} no comando.`, title: d.deck, subtitle: d.name, colors: d.colors, image: cards[i], art: add(d.art),
+        facts: [d.year, d.price && `${d.price} em cartas`].filter(Boolean).join('  ·  '),
+      })),
+      { type: 'vote', bars: 2, key: 'votacao', say: `${stop(r.pergunta ?? 'Um, dois, três ou quatro?')} ${stop(r.chamada ?? 'Comenta o número do seu')}`, title: r.pergunta ?? '1, 2, 3 ou 4?', callout: r.chamada ?? 'Comenta o número do seu', cards },
+    ]
+  },
+
+  /** Um precon: comandante, números, plano de jogo e cartas mais valiosas */
+  async deck(r, add) {
+    const d = await precon(need(r, 'deck'))
+    const c = face(d)
+    const name = deckName(d.name)
+    const count = (k) => d.analysis.categories[k]?.count ?? 0
+    const top = d.price.top.filter((t) => t.usd).slice(0, 4)
+    const image = add(large(c.image))
+    const inDeck = d.sections.flatMap((s) => s.cards).map(({ card }) => ({ name: front(card.name), image: card.image_normal, art: card.image_art_crop }))
+    return [
+      { type: 'hook', bars: 1, key: 'abertura', title: r.titulo ?? `${name}: vale a pena?`, cards: [image, ...top.slice(0, 3).map((t) => add(large(t.image)))] },
+      { type: 'deck', bars: 1.5, key: 'deck', say: `Esse aqui é o ${name}, e quem manda nele é ${c.name}.`, title: name, subtitle: c.name, colors: c.colors, image, art: add(c.art), facts: `${d.edition.name}  ·  ${d.release_date.slice(0, 4)}` },
+      {
+        type: 'stats', bars: 1.5, key: 'numeros', title: 'O que vem nele',
+        say: `E olha o que já vem na caixa: ${count('ramp')} cartas pra acelerar a mana, ${count('draw')} pra comprar carta e ${count('removal')} remoções.`, art: add(c.art), source: 'Análise do Upkeeper',
+        rows: [
+          { value: number(count('ramp')), label: 'para acelerar a mana' },
+          { value: number(count('draw')), label: 'para comprar cartas' },
+          { value: number(count('removal')), label: 'remoções' },
+          { value: money(d.price.usd) ?? `${d.analysis.lands}`, label: d.price.usd ? 'somando as cartas avulsas' : 'terrenos' },
+        ],
+      },
+      ...(await points(r.plano ?? [], c, add, inDeck)),
+      ...(top.length === 4
+        ? [{ type: 'grid', bars: 2, key: 'cartas', say: 'E estas são as cartas mais valiosas do deck.', title: r.titulo_cartas ?? 'As mais valiosas', cards: top.map((t) => ({ image: add(large(t.image)), caption: money(t.usd) })), source: 'Preços do Scryfall' }]
+        : []),
+    ]
+  },
+
+  /** Um comandante: popularidade, motivos para jogar e cartas mais usadas com ele */
+  async comandante(r, add) {
+    const [c] = await cardsByName([need(r, 'comandante')])
+    const e = await edhrec(c.name)
+    let names = r.cartas
+    if (names && names.length !== 4) throw new Error('"cartas" precisa de exatamente 4 nomes (ou tire o campo, para usar as do EDHREC)')
+    const views = e.lists.flatMap((l) => l.cardviews)
+    names ??= (e.lists.find((l) => l.tag === 'topcards')?.cardviews ?? []).slice(0, 4).map((v) => v.name)
+    const cards = await cardsByName(names)
+    const image = add(c.image)
+    const use = (name) => {
+      const v = views.find((x) => front(x.name) === name)
+      return v?.potential_decks ? `${Math.round((v.num_decks / v.potential_decks) * 100)}% dos decks` : ''
+    }
+    return [
+      { type: 'hook', bars: 1, key: 'abertura', title: r.titulo ?? `Por que todo mundo joga de ${c.name.split(',')[0]}?`, cards: [image, ...cards.slice(0, 3).map((x) => add(x.image))] },
+      {
+        type: 'deck', bars: 1.5, key: 'deck', say: spokenDecks(c.name.split(',')[0], e), title: c.name.split(',')[0], subtitle: c.name.split(', ')[1] ?? r.subtitulo ?? '', colors: c.colors, image, art: add(c.art),
+        facts: `${number(e.decks)} decks no EDHREC${e.rank ? `  ·  ${e.rank}º mais jogado` : ''}`,
+      },
+      ...(await points(need(r, 'motivos'), c, add)),
+      ...(cards.length === 4
+        ? [{ type: 'grid', bars: 2, key: 'cartas', say: 'E estas cartas não podem faltar.', title: r.titulo_cartas ?? 'Não podem faltar', cards: cards.map((x) => ({ image: add(x.image), caption: use(x.name) })), source: 'Dados do EDHREC' }]
+        : []),
+    ]
+  },
+
+  /** Um turno de uma partida do Upkeeper, pelo link público do replay */
+  async jogada(r, add) {
+    const replay = await loadReplay(need(r, 'replay'))
+    const play = playScenes(replay, r, add)
+    const images = [...new Set(play.scene.steps.map((s) => s.image).filter(Boolean))]
+    for (const f of play.scene.steps.at(-1).field) if (f.image && images.length < 4 && !images.includes(f.image)) images.push(f.image)
+    const rows = [
+      play.lost > 0 && { value: `−${play.lost}`, label: 'de vida nos oponentes' },
+      play.out > 0 && { value: `${play.out}`, label: play.out === 1 ? 'jogador eliminado' : 'jogadores eliminados' },
+      { value: `${play.turn}`, label: 'foi o turno da jogada' },
+    ].filter(Boolean)
+    return [
+      { type: 'hook', bars: 1, key: 'abertura', title: r.titulo ?? 'Olha essa jogada', cards: images, demo: play.scene.demo },
+      { ...play.scene, key: 'jogada', say: `Turno ${play.turn}. ${play.cards.length ? `Ele joga ${play.cards.slice(0, 3).join(', e depois ')}.` : ''}` },
+      {
+        type: 'stats', bars: 1.5, key: 'resultado', title: r.resultado ?? (play.won ? 'E ganhou o jogo' : 'Num turno só'),
+        say: `${play.lost ? `Foram ${play.lost} de vida num turno só. ` : ''}${stop(r.resultado ?? (play.won ? 'E ganhou o jogo' : 'Que turno'))}`,
+        rows, mascot: true, source: play.player, demo: play.scene.demo },
+    ]
+  },
+}
+
+export const FORMATS = Object.keys(formats)
+
+/** Lê o roteiro, baixa as imagens e devolve o que o Remotion precisa */
+export async function prepare(name, roteiro, { onlyText = false } = {}) {
+  const build = Object.hasOwn(formats, roteiro.formato ?? '') && formats[roteiro.formato]
+  if (!build) throw new Error(`"formato" precisa ser um destes: ${FORMATS.join(', ')}`)
+  const files = assets()
+  const scenes = await build(roteiro, files.add)
+  const final = roteiro.final ?? 'Jogue com ele hoje'
+  scenes.push({ type: 'outro', bars: 1.5, key: 'final', title: final, say: `${stop(final)} Chama os amigos: é de graça, direto no navegador, em upkeeper ponto online.` })
+  // Falas escritas no roteiro ("falas") ganham das automáticas; "" deixa a cena sem voz
+  for (const s of scenes) {
+    if (s.type === 'hook') s.say ??= stop(s.title)
+    s.say = roteiro.falas?.[s.key ?? `deck${s.n}`] ?? s.say
+  }
+  const unknown = Object.keys(roteiro.falas ?? {}).filter((k) => !scenes.some((s) => (s.key ?? `deck${s.n}`) === k))
+  if (unknown.length) throw new Error(`"falas" não tem: ${unknown.join(', ')} (use: ${scenes.filter((s) => s.type !== 'point').map((s) => s.key ?? `deck${s.n}`).join(', ')})`)
+  if (onlyText) return (await script(scenes, roteiro)).read
+  await narrate(name, scenes, roteiro)
+  for (const s of scenes) for (const c of s.type === 'deck' ? s.colors : '') files.add(`https://svgs.scryfall.io/card-symbols/${c}.svg`)
+  for (const s of scenes) if (s.type === 'deck') s.mana = [...s.colors].map((c) => files.add(`https://svgs.scryfall.io/card-symbols/${c}.svg`))
+  await files.download()
+  let at = 0
+  for (const s of scenes) {
+    s.from = at
+    // A cena espera a fala acabar, com um respiro (maior no final)
+    const speech = s.voice ? LEAD + Math.ceil((s.voice.end - s.voice.start) * 30) + (s.type === 'outro' ? 36 : 4) : 0
+    s.frames = Math.max(Math.round(s.bars * BAR), speech)
+    // Batida sintetizada: os cortes caem no compasso
+    if (roteiro.musica === 'batida' && s.type !== 'outro') s.frames = Math.ceil(s.frames / BAR) * BAR
+    at += s.frames
+  }
+  return { name, bar: BAR, total: at, sound: `videos/${name}.wav`, scenes }
+}

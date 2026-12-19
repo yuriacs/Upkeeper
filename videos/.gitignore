@@ -1,0 +1,10 @@
+node_modules/
+out/
+# Imagens baixadas, falas e trilhas geradas a cada vídeo
+public/cache/
+public/videos/
+.cache/
+# Músicas (npm run instalar), narrações gravadas e a chave da voz
+musicas/
+gravacoes/
+.env

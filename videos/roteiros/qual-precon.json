@@ -1,0 +1,21 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual precon você pegaria?",
+  "decks": [
+    "draconic-domination-c17",
+    "vampiric-bloodlust-c17",
+    "breed-lethality-c16",
+    "limit-break-final-fantasy-vii-fic"
+  ],
+  "chamada": "Comenta o número do seu",
+  "legenda": "Você só pode levar um pra mesa hoje. 1, 2, 3 ou 4? 👇\nMarca quem ia pegar o mesmo que você.",
+  "falas": {
+    "abertura": "Você só pode levar um desses quatro decks pra mesa hoje. Qual você pega?",
+    "deck1": "Número um: Draconic Domination. Dragão de todas as cores, com o Ur-Dragon no comando. É grande, é caro, e quando encaixa, ninguém segura.",
+    "deck2": "Número dois: Vampiric Bloodlust, do Edgar Markov. Se você gosta de encher a mesa de vampiro e ser odiado por todo mundo, é esse.",
+    "deck3": "Número três: Breed Lethality, com a Atraxa. Ela vai multiplicando marcador todo turno, e quando a mesa percebe, já ficou tarde.",
+    "deck4": "E número quatro: Limit Break, com o Cloud. Pega a espada, parte pra cima e ainda compra carta no caminho.",
+    "votacao": "E aí: um, dois, três ou quatro? Comenta o número do seu, e marca aquele amigo que ia pegar o mesmo só pra te irritar.",
+    "final": "Os quatro já tão prontos pra jogar no Upkeeper. Chama os amigos, é de graça, em upkeeper ponto online."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "formato": "deck",
+  "titulo": "O precon que transforma tritões em monstros",
+  "deck": "explorers-of-the-deep-lcc",
+  "plano": [
+    {
+      "titulo": "Todo turno, eles exploram",
+      "texto": "No começo do combate, cada tritão acha um terreno ou cresce com um marcador +1/+1.",
+      "fala": "O plano é simples. Todo turno, no começo do combate, cada tritão seu explora. Se vier terreno, vai pra sua mão. Se não vier, o tritão cresce. De um jeito ou de outro, você saiu ganhando."
+    },
+    {
+      "titulo": "Depois, ninguém bloqueia",
+      "texto": "Suas criaturas com marcador +1/+1 não podem ser bloqueadas.",
+      "carta": "Herald of Secret Streams",
+      "fala": "Só que aí vem a parte maldosa. Lembra dos marcadores? Com o Herald of Secret Streams em campo, criatura sua com marcador simplesmente não pode ser bloqueada. Aquele monte de peixinho agora passa direto."
+    },
+    {
+      "titulo": "E a mão nunca esvazia",
+      "texto": "Escolha tritão: cada um que entra ou ataca compra uma carta.",
+      "carta": "Kindred Discovery",
+      "fala": "E não adianta torcer pra ele ficar sem carta. Com a Kindred Discovery, cada tritão que entra ou ataca compra uma carta. Atacou com cinco? Comprou cinco."
+    }
+  ],
+  "final": "Jogue com ele hoje",
+  "legenda": "Explorers of the Deep: subestimado ou só mais um deck de tritão? 🌊\nJá jogou contra ele? Conta como foi.",
+  "falas": {
+    "abertura": "Se você acha que deck de tritão é fraquinho, é porque nunca sentou na frente desse precon.",
+    "deck": "Esse aqui é o Explorers of the Deep, e quem manda nele é o Hakbal, um tritão que passa o jogo inteiro explorando.",
+    "numeros": "E ele já vem redondinho. São dez cartas pra acelerar a mana, dezoito pra comprar carta, e ainda tem remoção pra se defender. Pra um deck que sai pronto da caixa, é muita coisa.",
+    "cartas": "E o mais legal é que nenhuma carta dele é absurda de cara. As mais valiosas ficam na faixa de seis, sete dólares.",
+    "final": "Quer experimentar antes de comprar? Ele já tá pronto no Upkeeper. Chama a galera e joga de graça, direto no navegador, em upkeeper ponto online."
+  }
+}

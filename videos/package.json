@@ -1,0 +1,26 @@
+{
+  "name": "upkeeper-videos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "instalar": "node scripts/setup.mjs",
+    "novo": "node scripts/make.mjs novo",
+    "falas": "node scripts/make.mjs falas",
+    "ver": "node scripts/make.mjs ver",
+    "video": "node scripts/make.mjs video",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "@remotion/renderer": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "typescript": "5.9.3"
+  }
+}
