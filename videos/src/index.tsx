@@ -1,7 +1,10 @@
 import { AbsoluteFill, Audio, Composition, Sequence, interpolate, registerRoot, staticFile, useCurrentFrame } from 'remotion'
 import { Deck, Grid, Hook, Point, Vote } from './scenes/cards'
+import { Clue, Countdown } from './scenes/guess'
 import { Demo, Play } from './scenes/play'
+import { Screen } from './scenes/screen'
 import { Outro, Stats } from './scenes/texts'
+import { Versus } from './scenes/versus'
 import { INK, clamp } from './shared'
 import type { Scene, VideoProps } from './types'
 
@@ -14,6 +17,10 @@ function SceneView({ scene }: { scene: Scene }) {
     case 'point': return <Point scene={scene} />
     case 'grid': return <Grid scene={scene} />
     case 'play': return <Play scene={scene} />
+    case 'versus': return <Versus scene={scene} />
+    case 'clue': return <Clue scene={scene} />
+    case 'countdown': return <Countdown scene={scene} />
+    case 'screen': return <Screen scene={scene} />
     case 'outro': return <Outro scene={scene} />
   }
 }

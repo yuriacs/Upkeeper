@@ -1,0 +1,38 @@
+{
+  "formato": "site",
+  "titulo": "Commander com os amigos, mesmo de longe",
+  "momentos": [
+    {
+      "titulo": "Abra a mesa em um minuto",
+      "video": "criar-mesa",
+      "fala": "Funciona assim: você entra no Upkeeper, abre uma mesa, escolhe o estilo de jogo, e manda o link pros amigos. Ninguém precisa instalar nada, roda tudo no navegador.",
+      "inicio": 1.2,
+      "foco": {
+        "x": 0.5,
+        "y": 0.62,
+        "zoom": 1.5
+      }
+    },
+    {
+      "titulo": "Escolha o seu deck",
+      "video": "escolher-deck",
+      "fala": "Aí cada um pega o seu deck. Tem quase duzentos precons oficiais prontinhos, e se você quiser, dá pra montar o seu também. E sem comprar uma carta sequer."
+    },
+    {
+      "titulo": "Todo mundo na mesma mesa",
+      "video": "partida",
+      "fala": "E é Commander de verdade, com quatro jogadores. Cada um compra, desvira, baixa as suas cartas, e todo mundo vê tudo acontecendo na hora, até o mouse do amigo."
+    },
+    {
+      "titulo": "Com chat e muita zoeira",
+      "video": "mesa-viva",
+      "fala": "Tem contador de vida, dano de comandante, chat... e claro, figurinha pra zoar aquele amigo que acabou de levar a mesa inteira na cara."
+    }
+  ],
+  "final": "Marque pra hoje",
+  "falas": {
+    "abertura": "Seus amigos moram longe, e aquela mesa de Commander nunca acontece? Isso acaba hoje.",
+    "final": "Então chama a galera e marca pra hoje. É de graça, em upkeeper ponto online."
+  },
+  "legenda": "Marca o amigo que vive falando \"vamos marcar um Commander\" 👇\n\nJogue de graça, direto no navegador: upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

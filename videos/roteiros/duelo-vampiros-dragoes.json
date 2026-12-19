@@ -1,0 +1,24 @@
+{
+  "formato": "duelo",
+  "titulo": "Vampiros ou dragões?",
+  "decks": [
+    "vampiric-bloodlust-c17",
+    "draconic-domination-c17"
+  ],
+  "planos": [
+    "Enche a mesa de vampiros",
+    "Dragões cada vez mais baratos"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Teste esse duelo hoje",
+  "falas": {
+    "abertura": "Vampiros ou dragões? Se esses dois precons sentarem na mesma mesa, quem sai vivo?",
+    "deck1": "De um lado, o Vampiric Bloodlust, do Edgar Markov. Ele não espera ninguém: enche a mesa de vampiro desde o começo e parte pra cima antes de todo mundo se arrumar.",
+    "deck2": "Do outro, o Draconic Domination, do Ur-Dragon. Esse é o contrário: começa devagar, só que todo dragão sai mais barato. E quando eles começam a cair na mesa, meu amigo, ninguém dorme.",
+    "numeros": "Agora olha os números. Os dragões aceleram bem mais a mana e compram mais carta. Só que os dois têm quase a mesma quantidade de remoção, e o baralho de vampiro é mais leve, então ele joga primeiro. Ah, e o de dragão ainda sai mais barato.",
+    "votacao": "Então me fala: quem ganha essa? Comenta um pra vampiro, dois pra dragão. E marca aquele amigo que sempre escolhe o lado errado.",
+    "final": "Quer tirar a prova? Os dois decks já tão prontos no Upkeeper. Chama os amigos e joga de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "legenda": "Vampiros ou dragões? 🧛🐉 Comenta 1 ou 2!\n\nTeste esse duelo de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

@@ -5,11 +5,14 @@
  */
 import { allPrecons, assets, cardsByName, edhrec, large, precon } from './data.mjs'
 import { loadReplay, playScenes } from './replay.mjs'
+import { screen } from './screen.mjs'
 import { LEAD, narrate, script } from './voice.mjs'
 
 const BAR = 66 // quadros de um compasso
 const number = (n) => Number(n).toLocaleString('pt-BR')
 const deckName = (name) => name.replace(/\s*\(.*\)$/, '')
+/** Estica ou aperta a gravação para acompanhar a fala; passou do limite, ela para no último quadro */
+const playbackRate = ({ seconds, start, frames }) => Math.min(1.6, Math.max(0.7, (seconds - start) / (frames / 30)))
 const front = (name) => name.split(' // ')[0]
 const money = (usd) => (usd ? `US$ ${number(Math.round(Number(usd)))}` : null)
 
@@ -148,6 +151,74 @@ const formats = {
         rows, mascot: true, source: play.player, demo: play.scene.demo },
     ]
   },
+
+  /** Dois precons lado a lado: plano de cada um, comparação dos números e "quem ganha?" */
+  async duelo(r, add) {
+    const slugs = need(r, 'decks')
+    if (slugs.length !== 2) throw new Error('"decks" precisa de exatamente 2 slugs')
+    if (r.planos && r.planos.length !== 2) throw new Error('"planos" precisa de 2 frases, uma para cada deck (ou tire o campo)')
+    const decks = await Promise.all(slugs.map(precon))
+    const sides = decks.map((d) => ({ ...face(d), deck: deckName(d.name), year: d.release_date.slice(0, 4) }))
+    const cards = sides.map((s) => add(large(s.image)))
+    const count = (d, k) => d.analysis.categories[k]?.count ?? 0
+    const decimal = (n) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+    /** Uma linha da comparação; `best` diz quem leva (o menor ou o maior), sem vencedor no empate */
+    const row = (label, values, best, show = number) => {
+      const won = best(...values)
+      return { label, values: values.map(show), winner: values[0] === values[1] ? -1 : values.indexOf(won) }
+    }
+    const removal = (d) => count(d, 'removal') + count(d, 'board_wipe')
+    const rows = [
+      row('Aceleração de mana', decks.map((d) => count(d, 'ramp')), Math.max),
+      row('Compra de cartas', decks.map((d) => count(d, 'draw')), Math.max),
+      row('Remoções', decks.map(removal), Math.max),
+      row('Custo médio de mana', decks.map((d) => Number(decimal(d.analysis.avg_cmc).replace(',', '.'))), Math.min, decimal),
+    ]
+    const prices = decks.map((d) => Math.round(Number(d.price.usd ?? 0)))
+    if (prices.every(Boolean)) rows.push(row('Preço das cartas', prices, Math.min, money))
+    const wins = [0, 1].map((i) => rows.filter((x) => x.winner === i).length)
+    const score = wins[0] === wins[1] ? 'Nos números, deu empate.' : `Nos números, quem leva é ${sides[wins[0] > wins[1] ? 0 : 1].deck}.`
+    return [
+      { type: 'hook', bars: 1, key: 'abertura', title: r.titulo ?? `${sides[0].deck} ou ${sides[1].deck}?`, cards },
+      ...sides.map((s, i) => ({
+        type: 'deck', bars: 1.5, n: i + 1, title: s.deck, subtitle: s.name, colors: s.colors, image: cards[i], art: add(s.art), facts: r.planos?.[i] ?? s.year,
+        say: `${i ? 'Do outro lado' : 'De um lado'}, ${s.deck}, com ${s.name} no comando.${r.planos ? ` ${stop(r.planos[i])}` : ''}`,
+      })),
+      { type: 'versus', bars: 3, key: 'numeros', title: r.titulo_numeros ?? 'Quem leva?', say: `Agora, os números lado a lado. ${score}`, cards, names: sides.map((s) => s.deck), rows, source: 'Análise do Upkeeper e preços do Scryfall' },
+      { type: 'vote', bars: 2, key: 'votacao', say: `${stop(r.pergunta ?? 'Quem ganha essa?')} ${stop(r.chamada ?? 'Comenta o número do seu')}`, title: r.pergunta ?? 'Quem ganha?', callout: r.chamada ?? 'Comenta 1 ou 2', cards },
+    ]
+  },
+
+  /** Três pistas, contagem regressiva e a resposta */
+  async adivinhe(r, add) {
+    const clues = need(r, 'pistas').map((p) => (typeof p === 'string' ? { texto: p } : p))
+    if (clues.length !== 3) throw new Error('"pistas" precisa de exatamente 3 pistas, da mais difícil para a mais fácil')
+    const [c] = await cardsByName([need(r, 'comandante')])
+    const e = await edhrec(c.name)
+    const name = c.name.split(',')[0]
+    return [
+      { type: 'hook', bars: 1, key: 'abertura', title: r.titulo ?? 'Adivinhe o comandante', cards: [], mystery: true, say: r.titulo ?? 'Você consegue adivinhar esse comandante com três pistas?' },
+      ...clues.map((p, i) => ({
+        type: 'clue', bars: 2, key: `pista${i + 1}`, n: i + 1, clues: clues.slice(0, i + 1).map((x) => need(x, 'texto')),
+        say: p.fala ?? `${['Primeira', 'Segunda', 'Última'][i]} pista: ${stop(p.texto)}`,
+      })),
+      { type: 'countdown', bars: 90 / BAR, key: 'contagem', title: r.pergunta ?? 'Quem é?' },
+      {
+        type: 'deck', bars: 2, key: 'resposta', title: name, subtitle: c.name.split(', ')[1] ?? '', colors: c.colors, image: add(c.image), art: add(c.art),
+        say: `É ${name}! Acertou? Comenta em qual pista você descobriu.`, facts: `${number(e.decks)} decks no EDHREC${e.rank ? `  ·  ${e.rank}º mais jogado` : ''}`,
+      },
+    ]
+  },
+
+  /** O site em uso: gravações de tela com uma frase em cada */
+  async site(r) {
+    const moments = need(r, 'momentos')
+    const clips = await Promise.all(moments.map((m) => screen(need(m, 'video'), m)))
+    return [
+      { type: 'hook', bars: 1, key: 'abertura', title: r.titulo ?? 'Commander com os amigos, de longe', cards: [] },
+      ...moments.map((m, i) => ({ type: 'screen', bars: 2, n: i + 1, key: `momento${i + 1}`, title: need(m, 'titulo'), say: m.fala ?? stop(m.titulo), ...clips[i] })),
+    ]
+  },
 }
 
 export const FORMATS = Object.keys(formats)
@@ -182,5 +253,6 @@ export async function prepare(name, roteiro, { onlyText = false } = {}) {
     if (roteiro.musica === 'batida' && s.type !== 'outro') s.frames = Math.ceil(s.frames / BAR) * BAR
     at += s.frames
   }
+  for (const s of scenes) if (s.type === 'screen') s.rate = playbackRate(s)
   return { name, bar: BAR, total: at, sound: `videos/${name}.wav`, scenes }
 }

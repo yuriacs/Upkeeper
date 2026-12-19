@@ -17,6 +17,9 @@ const TEMPLATES = {
   deck: { titulo: '', deck: 'slug-do-precon', plano: [{ titulo: 'Frase curta', texto: 'Uma explicação de até duas linhas.', carta: 'Sol Ring' }] },
   comandante: { titulo: '', comandante: 'Nome em inglês', motivos: [{ titulo: 'Frase curta', texto: 'Uma explicação de até duas linhas.' }] },
   jogada: { titulo: 'Olha essa jogada', replay: 'link público do replay', final: 'Jogue a sua hoje' },
+  duelo: { titulo: '', decks: ['slug-do-precon-1', 'slug-do-precon-2'], planos: ['Frase curta', 'Frase curta'], chamada: 'Comenta 1 ou 2' },
+  adivinhe: { titulo: 'Adivinhe o comandante', comandante: 'Nome em inglês', pistas: ['A mais difícil', 'Uma média', 'A mais fácil'] },
+  site: { titulo: '', momentos: [{ titulo: 'Frase curta', video: 'nome-do-arquivo-em-telas', fala: 'O que a voz conta enquanto o vídeo passa.' }] },
 }
 
 const [command, ...args] = process.argv.slice(2)

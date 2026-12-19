@@ -1,0 +1,26 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Adivinhe o comandante",
+  "comandante": "Krenko, Mob Boss",
+  "pistas": [
+    {
+      "texto": "Só joga de vermelho",
+      "fala": "Primeira pista: ele só joga de vermelho. Eu sei, não ajudou quase nada. Calma."
+    },
+    {
+      "texto": "Custa 4 manas e não precisa nem atacar",
+      "fala": "Segunda: ele custa quatro manas, e não precisa nem atacar pra ganhar o jogo. É só virar a carta, e a mesa inteira já fica nervosa."
+    },
+    {
+      "texto": "Todo turno, dobra os goblins da mesa",
+      "fala": "Última, e essa é de graça: ele conta quantos goblins você tem, e faz mais um monte igual. Tinha quatro? Agora são oito. No turno que vem, dezesseis. Já sabe quem é?"
+    }
+  ],
+  "final": "Jogue com ele hoje",
+  "falas": {
+    "abertura": "Duvido você adivinhar esse comandante antes da última pista.",
+    "resposta": "É o Krenko, Mob Boss! O chefão dos goblins é um dos comandantes mais jogados do EDHREC. Comenta aí em qual pista você acertou, e sem mentir, hein?",
+    "final": "E se deu vontade de encher a mesa de goblin, monta o seu e joga com os amigos. É de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "legenda": "Em qual pista você acertou? 👀 Sem mentir!\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

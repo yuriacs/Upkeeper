@@ -23,12 +23,28 @@ npm run video -- todos               # gera todos os roteiros
 | `deck` | Um precon: números, plano de jogo, cartas mais valiosas | `deck` (slug), `plano` (frases) |
 | `comandante` | Um comandante: popularidade, motivos, cartas mais usadas | `comandante` (nome em inglês), `motivos` (frases), `cartas` (4 nomes; sem o campo, usa o EDHREC) |
 | `jogada` | Um turno de uma partida do Upkeeper | `replay` (link público), `turno`, `resultado`, `mostrar_nomes` |
+| `duelo` | Dois precons: plano de cada um, números lado a lado e "quem ganha?" | `decks` (2 slugs), `planos` (2 frases), `pergunta`, `chamada`, `titulo_numeros` |
+| `adivinhe` | Três pistas, contagem regressiva e a resposta | `comandante` (nome em inglês), `pistas` (3, da mais difícil para a mais fácil), `pergunta` |
+| `site` | O Upkeeper em uso, com gravações de tela | `momentos` (veja abaixo) |
 
 - O slug é o fim do endereço do deck no site: `/deck/vampiric-bloodlust-c17`.
 - Todos aceitam `titulo` (abertura), `final` (última tela) e `legenda` (texto do post). `deck` e `comandante` também
   aceitam `titulo_cartas`.
 - Cada frase de `plano` e `motivos` é `{ "titulo": "...", "texto": "...", "carta": "Nome em inglês" }`. Sem `carta`, mostra o
   comandante. De 2 a 4 frases fica bom; `texto` de até duas linhas.
+
+- Cada pista do `adivinhe` é uma frase ou `{ "texto": "...", "fala": "..." }`. A carta só aparece na resposta.
+
+## O site em uso
+
+Cada item de `momentos` é `{ "titulo": "...", "video": "criar-mesa", "fala": "..." }`. O `video` é uma gravação de tela (mp4,
+webm ou mov) em `public/telas/`; ela acelera ou desacelera para acompanhar a fala.
+
+- `inicio`: segundo em que a gravação começa.
+- `foco`: aproxima um ponto da tela: `{ "x": 0.5, "y": 0.6, "zoom": 1.5 }` (x e y de 0 a 1, a partir do canto de cima à esquerda).
+- Janela quase quadrada (por exemplo 1080×1180) é a que fica mais legível no celular.
+- As gravações que já estão lá são de uma partida inventada. Se gravar uma de verdade, não mostre nome nem conversa de
+  ninguém sem permissão.
 
 ## Narração
 
@@ -87,7 +103,7 @@ testar, não para postar.
 ## Criar um formato
 
 Um formato é uma função em `scripts/lib/formats.mjs` que devolve a lista de cenas. As cenas (abertura, deck, números, frase,
-grade, votação, jogada e final) ficam em `src/scenes`. O som (música, efeitos dos cortes e
+grade, votação, jogada, comparação, pistas, tela do site e final) ficam em `src/scenes`. O som (música, efeitos dos cortes e
 narração) é misturado em `scripts/lib/sound.mjs`; a fala de cada cena é o campo `say`.
 
 O Remotion é gratuito para pessoa física e empresa de até 3 pessoas. Manter o aviso de conteúdo de fã na última tela.

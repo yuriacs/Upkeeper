@@ -1,5 +1,6 @@
 import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
 import { ArtBackground, Badge, Card, GOLD, Glow, Source, TEXT, Title, condensed, sans, useRise } from '../shared'
+import { Mystery } from './guess'
 import type { DeckScene, GridScene, HookScene, PointScene, VoteScene } from '../types'
 
 /** Abertura: a pergunta e as cartas passando como roleta */
@@ -20,7 +21,12 @@ export function Hook({ scene }: { scene: HookScene }) {
           <Card image={scene.cards[n % scene.cards.length]} width={520} style={{ transform: `rotate(${n % 2 ? 3 : -3}deg)` }} />
         </div>
       )}
-      <Img src={staticFile('mascot-thinking.png')} style={{ position: 'absolute', left: 10, top: 1010, width: 400, transform: `translateX(${(1 - mascot) * -500}px)` }} />
+      {scene.mystery && (
+        <div style={{ position: 'absolute', top: 860, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>
+          <Mystery width={520} style={{ transform: `rotate(${Math.sin(frame / 9) * 3}deg)` }} />
+        </div>
+      )}
+      <Img src={staticFile('mascot-thinking.png')} style={{ position: 'absolute', ...(scene.cards.length || scene.mystery ? { left: 10, top: 1010, width: 400 } : { left: 240, top: 900, width: 600 }), transform: `translateX(${(1 - mascot) * -500}px)` }} />
     </AbsoluteFill>
   )
 }
@@ -108,13 +114,15 @@ export function Grid({ scene }: { scene: GridScene }) {
   )
 }
 
-/** Votação: as quatro opções numeradas */
+/** Votação: as opções numeradas (4, ou 2 no duelo) */
 export function Vote({ scene }: { scene: VoteScene }) {
   const frame = useCurrentFrame()
   const { fps } = useVideoConfig()
   const cta = spring({ frame: frame - 26, fps, config: { damping: 12 } })
+  const two = scene.cards.length === 2
+  const width = two ? 450 : 390
   // Cada carta ganha destaque na sua vez
-  const active = frame < 40 ? -1 : Math.floor((frame - 40) / 11) % 4
+  const active = frame < 40 ? -1 : Math.floor((frame - 40) / (two ? 18 : 11)) % scene.cards.length
   return (
     <AbsoluteFill>
       <Glow />
@@ -123,13 +131,13 @@ export function Vote({ scene }: { scene: VoteScene }) {
         const p = spring({ frame: frame - i * 5, fps, config: { damping: 14, stiffness: 140 } })
         const on = active === i
         return (
-          <div key={image + i} style={{ position: 'absolute', left: i % 2 ? 555 : 135, top: i < 2 ? 365 : 935, width: 390, transform: `translateY(${(1 - p) * 1400}px) rotate(${(1 - p) * 20}deg) scale(${on ? 1.04 : 1})` }}>
-            <Card image={image} width={390} style={{ outline: on ? `8px solid ${GOLD}` : 'none' }} />
-            <Badge size={96} style={{ position: 'absolute', top: 80, left: -54 }}>{i + 1}</Badge>
+          <div key={image + i} style={{ position: 'absolute', left: two ? (i ? 560 : 70) : i % 2 ? 555 : 135, top: two ? 560 : i < 2 ? 365 : 935, width, transform: `translateY(${(1 - p) * 1400}px) rotate(${(1 - p) * 20}deg) scale(${on ? 1.04 : 1})` }}>
+            <Card image={image} width={width} style={{ outline: on ? `8px solid ${GOLD}` : 'none' }} />
+            <Badge size={two ? 150 : 96} style={two ? { position: 'absolute', top: 660, left: 150 } : { position: 'absolute', top: 80, left: -54 }}>{i + 1}</Badge>
           </div>
         )
       })}
-      <div style={{ position: 'absolute', top: 1515, left: 40, right: 40, textAlign: 'center', fontFamily: condensed, fontWeight: 700, fontSize: 70, lineHeight: 1, color: TEXT, transform: `scale(${cta})` }}>
+      <div style={{ position: 'absolute', top: two ? 1420 : 1515, left: 40, right: 40, textAlign: 'center', fontFamily: condensed, fontWeight: 700, fontSize: 70, lineHeight: 1, color: TEXT, transform: `scale(${cta})` }}>
         {scene.callout}
       </div>
     </AbsoluteFill>

@@ -84,13 +84,15 @@ export async function soundtrack({ bar, total, scenes }, file, { song = null, si
   }
   bus = effects
   // Abertura: roleta (as cartas trocam a cada 4 quadros, como na tela)
-  for (let f = 0; f < Math.min(scenes[0].frames, bar); f += 4) tick(f / fps, 0.1 + 0.08 * (f / scenes[0].frames))
+  for (let f = 0; scenes[0].cards.length && f < Math.min(scenes[0].frames, bar); f += 4) tick(f / fps, 0.1 + 0.08 * (f / scenes[0].frames))
   hit(0, 0.4)
   for (const s of scenes.slice(1, -1)) {
     whoosh(s.from / fps)
     hit(s.from / fps, 0.55)
     // Cartas em sequência e cada ação da jogada também batem
     if (s.type === 'vote' || s.type === 'grid') for (let i = 1; i < 4; i++) hit((s.from + i * 5) / fps, 0.25)
+    if (s.type === 'versus') for (let i = 0; i < s.rows.length; i++) hit((s.from + ((i + 0.5) * s.frames) / (s.rows.length + 1)) / fps, 0.3)
+    if (s.type === 'countdown') for (let i = 0; i < 3; i++) { tick((s.from + (i * s.frames) / 3) / fps, 0.9); hit((s.from + (i * s.frames) / 3) / fps, 0.5) }
     if (s.type === 'play') for (let i = 1; i < s.steps.length; i++) hit((s.from + (i * s.frames) / s.steps.length) / fps, 0.35)
   }
   // Final
