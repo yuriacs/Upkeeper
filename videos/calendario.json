@@ -44,7 +44,7 @@
     {
       "nome": "adivinhe-krenko",
       "data": "2026-12-23",
-      "situacao": "gerado",
+      "situacao": "aprovado",
       "formato": "adivinhe",
       "temas": [
         "Krenko, Mob Boss"
@@ -55,7 +55,7 @@
     {
       "nome": "upkeeper-amigos-longe",
       "data": "2026-12-25",
-      "situacao": "gerado",
+      "situacao": "aprovado",
       "formato": "site",
       "temas": [],
       "unico": "site: criar-mesa + escolher-deck + partida + mesa-viva",
@@ -64,7 +64,7 @@
     {
       "nome": "duelo-vampiros-dragoes",
       "data": "2026-12-28",
-      "situacao": "gerado",
+      "situacao": "aprovado",
       "formato": "duelo",
       "temas": [
         "Edgar Markov",
