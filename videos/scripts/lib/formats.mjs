@@ -6,6 +6,7 @@
 import { allPrecons, assets, cardsByName, edhrec, large, precon } from './data.mjs'
 import { loadReplay, playScenes } from './replay.mjs'
 import { screen } from './screen.mjs'
+import { putStickers } from './stickers.mjs'
 import { LEAD, narrate, script } from './voice.mjs'
 
 const BAR = 66 // quadros de um compasso
@@ -152,7 +153,7 @@ const formats = {
       {
         type: 'stats', bars: 1.5, key: 'resultado', title: r.resultado ?? (play.won ? 'E ganhou o jogo' : 'Num turno só'),
         say: `${play.lost ? `Foram ${play.lost} de vida num turno só. ` : ''}${stop(r.resultado ?? (play.won ? 'E ganhou o jogo' : 'Que turno'))}`,
-        rows, mascot: true, source: play.player, demo: play.scene.demo },
+        rows, source: play.player, demo: play.scene.demo },
     ]
   },
 
@@ -253,6 +254,7 @@ export async function prepare(name, roteiro, { onlyText = false, check } = {}) {
   const demo = scenes.some((s) => s.demo)
   if (check && !demo) await check(post)
   if (onlyText) return (await script(scenes, roteiro)).read
+  await putStickers(name, roteiro.formato, scenes, roteiro.stickers)
   await narrate(name, scenes, roteiro)
   for (const s of scenes) for (const c of s.type === 'deck' ? s.colors : '') files.add(`https://svgs.scryfall.io/card-symbols/${c}.svg`)
   for (const s of scenes) if (s.type === 'deck') s.mana = [...s.colors].map((c) => files.add(`https://svgs.scryfall.io/card-symbols/${c}.svg`))

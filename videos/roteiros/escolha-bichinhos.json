@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual bichinho você leva?",
+  "decks": [
+    "animated-army-blc",
+    "family-matters-blc",
+    "peace-offering-blc",
+    "squirreled-away-blc"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Adote o seu",
+  "falas": {
+    "abertura": "Não se deixa enganar pela carinha. Um desses quatro bichinhos vai acabar com a mesa.",
+    "deck1": "Número um, o guaxinim: Animated Army, do Bello. Ele canta, e os seus artefatos e encantamentos grandes saem batendo nos outros.",
+    "deck2": "Número dois, a passarinha: Family Matters, da Zinnia. Você paga duas manas a mais numa criatura, e vem um filhotinho um por um junto. E quanto mais filhote, mais forte ela bate.",
+    "deck3": "Número três, a coelha: Peace Offering, da Ms. Bumbleflower. Cada mágica sua dá uma carta pra um oponente, e deixa uma criatura sua maior e voando. É um presente. Com segundas intenções.",
+    "deck4": "Número quatro, a esquila: Squirreled Away, da Hazel. Todo turno ela copia as suas fichas, e esquilo ela copia em dobro. Em cinco minutos não cabe mais na mesa.",
+    "votacao": "Guaxinim, passarinha, coelha ou esquila? Comenta o número, e marca quem ia escolher pela fofura e se arrepender.",
+    "final": "Os quatro tão soltos no Upkeeper. Adota o seu de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "love",
+    "deck4": "panicked"
+  },
+  "titulo_youtube": "Qual bichinho de Bloomburrow você leva pra mesa?",
+  "legenda": "Guaxinim 🦝, passarinha 🐦, coelha 🐰 ou esquila 🐿️? 1, 2, 3 ou 4!\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

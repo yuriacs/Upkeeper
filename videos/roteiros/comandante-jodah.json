@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "Um deck só de protagonistas",
+  "comandante": "Jodah, the Unifier",
+  "motivos": [
+    {
+      "titulo": "Cada lenda fortalece todas",
+      "texto": "Criaturas lendárias ganham +X/+X, com X igual a quantas você tem.",
+      "fala": "Cada criatura lendária sua ganha mais um, mais um pra cada criatura lendária que você tem. Com ele sozinho, já é um seis por seis. Com quatro lendas em campo, cada uma ganha mais quatro. Até o bichinho de uma mana vira problema."
+    },
+    {
+      "titulo": "E uma chama a outra",
+      "texto": "Conjurou uma lenda da mão? Vem outra mais barata, de graça.",
+      "fala": "E toda vez que você conjura uma mágica lendária da mão, ele vai virando carta até achar outra lendária mais barata, e você pode conjurar de graça. Então você paga por uma, e chegam duas.",
+      "cartas": [
+        "Sisay, Weatherlight Captain",
+        "Heroes' Podium"
+      ]
+    },
+    {
+      "titulo": "E limpar a mesa não te afeta",
+      "texto": "Urza's Ruinous Blast exila o que não é lendário.",
+      "fala": "E tem a crueldade final: a Urza's Ruinous Blast, que exila toda permanente que não é terreno nem lendária. Adivinha quem só tem coisa lendária? Pois é. A mesa some, e os seus continuam lá, posando pra foto.",
+      "cartas": [
+        "Urza's Ruinous Blast",
+        "Primevals' Glorious Rebirth"
+      ]
+    }
+  ],
+  "cartas": [
+    "Urza's Ruinous Blast",
+    "Sisay, Weatherlight Captain",
+    "Primevals' Glorious Rebirth",
+    "Heroes' Podium"
+  ],
+  "final": "Reúna as suas lendas",
+  "falas": {
+    "abertura": "E se todo mundo no seu deck fosse o personagem principal?",
+    "deck": "Esse é o plano do Jodah, o décimo nono comandante mais jogado do EDHREC. São mais de trinta e cinco mil decks em que qualquer coadjuvante é uma lenda.",
+    "cartas": "Essas são boas pra começar. A partir daí, é só escolher as suas lendas favoritas, que é a parte mais divertida.",
+    "final": "Se você só pudesse levar uma lenda do Magic, quem seria? Conta aí, e monta o seu Jodah de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "trophy",
+    "ponto3": "deadpan"
+  },
+  "titulo_youtube": "Jodah: um deck de Commander só de protagonistas",
+  "legenda": "Se você só pudesse levar uma lenda do Magic, quem seria? 👑\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

@@ -1,0 +1,41 @@
+{
+  "formato": "deck",
+  "titulo": "Seus 40 de vida não importam",
+  "deck": "corrupting-influence-onc",
+  "plano": [
+    {
+      "titulo": "Só precisa de dez",
+      "texto": "Dez marcadores de veneno e o jogador perde, com qualquer vida.",
+      "fala": "No Magic, quem chega a dez marcadores de veneno perde. Não importa se tá com quarenta ou com quatrocentos de vida. E a Ixhel voa e dá dois de veneno toda vez que acerta alguém."
+    },
+    {
+      "titulo": "Com três, ela já te rouba",
+      "texto": "Oponente com três venenos perde a carta do topo para você, todo turno.",
+      "fala": "Só que fica ruim bem antes do dez. Com três de veneno, no fim do turno dela, você perde a carta do topo do seu grimório. E quem pode jogar essa carta é ela, com mana de qualquer cor."
+    },
+    {
+      "titulo": "E o veneno se espalha sozinho",
+      "texto": "Ichor Rats envenena todos. Evolution Sage prolifera.",
+      "fala": "E nem precisa de combate. O Ichor Rats entra e cada jogador ganha um veneno, até o dono. A Evolution Sage prolifera cada vez que entra um terreno. E a Phyresis Outbreak envenena os oponentes e ainda murcha as criaturas de quem tá doente.",
+      "cartas": [
+        "Ichor Rats",
+        "Evolution Sage",
+        "Phyresis Outbreak"
+      ]
+    }
+  ],
+  "final": "Teste o veneno",
+  "falas": {
+    "abertura": "Você tem quarenta de vida? Legal. Esse deck não tá nem olhando pra ela.",
+    "deck": "É o Corrupting Influence, da Ixhel, a filha da Atraxa. E, sim, veneno é de família.",
+    "numeros": "Ele vem com catorze cartas pra acelerar e oito remoções, fora cinco pra limpar a mesa. Dá tempo de sobra pra fazer o que ele quer, que é bem específico.",
+    "cartas": "As mais valiosas ficam na faixa dos dez dólares, e olha, se você joga com a mãe dela, a Atraxa, metade disso aí já serve.",
+    "final": "Veneno em Commander: pode, ou perde a amizade? Responde aí, e testa de graça em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "scheming",
+    "ponto3": "nervous"
+  },
+  "titulo_youtube": "Corrupting Influence: seus 40 de vida não importam",
+  "legenda": "Veneno em Commander: pode ou perde a amizade? ☠️\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

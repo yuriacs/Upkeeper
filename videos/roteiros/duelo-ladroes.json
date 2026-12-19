@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Quem rouba melhor?",
+  "decks": [
+    "grand-larceny-otc",
+    "most-wanted-otc"
+  ],
+  "planos": [
+    "Joga com as cartas dos outros",
+    "Cada golpe rende tesouro"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Monte o seu bando",
+  "falas": {
+    "abertura": "Dois bandos, uma mesa, e ninguém vai sair daqui com as próprias cartas. Quem rouba melhor?",
+    "deck1": "Primeiro, o Grand Larceny, do Gonti. As criaturas dele acertam você, e ele pega a carta do topo do seu grimório. E quando joga, ainda paga menos. Você perde pra sua própria carta, que é a pior derrota que existe.",
+    "deck2": "Depois, o Most Wanted, da Olivia. Esse é um bando de verdade: assassino, pirata, ladino, mercenário, bruxo. Acertou alguém, ganha um tesouro. Com dois tesouros, o bando inteiro cresce.",
+    "numeros": "Nos números, a Olivia limpou o cofre: ganhou em tudo. Acelera mais, compra mais que o dobro, tem mais remoção, é mais leve e mais barata. Só que o Gonti compra do baralho dos outros, e isso a tabela não conta.",
+    "votacao": "E aí, um pro Gonti ou dois pra Olivia? E confessa: quem no seu grupo adora roubar a carta dos outros?",
+    "final": "Os dois bandos tão escondidos no Upkeeper. Entra lá, é de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "smug"
+  },
+  "titulo_youtube": "Gonti ou Olivia: quem rouba melhor no Commander?",
+  "legenda": "Gonti ou Olivia? 1 ou 2! 🤠💰\nQuem no seu grupo adora roubar carta dos outros?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

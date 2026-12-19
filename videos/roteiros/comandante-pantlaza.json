@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "O dinossauro que traz os amigos",
+  "comandante": "Pantlaza, Sun-Favored",
+  "motivos": [
+    {
+      "titulo": "Entrou, descobriu",
+      "texto": "Uma vez por turno, um dinossauro que entra descobre X.",
+      "fala": "Quando ele ou outro dinossauro entra, você pode descobrir um número igual à resistência dele. Vai virando carta até achar uma que custe até isso, e pode jogar de graça. Só funciona uma vez por turno, e ainda bem."
+    },
+    {
+      "titulo": "Dinossauro que chama dinossauro",
+      "texto": "Gishath acerta e traz todos que aparecerem.",
+      "fala": "E aí tem a Gishath. Ela ataca na hora em que entra, e se acertar sete de dano, você revela sete cartas, e todo dinossauro que aparecer vai direto pra mesa. É nessa hora que o seu amigo grita.",
+      "cartas": [
+        "Gishath, Sun's Avatar",
+        "Regisaur Alpha"
+      ]
+    },
+    {
+      "titulo": "E machucar eles é uma péssima ideia",
+      "texto": "Wrathful Raptors devolve o dano em quem você quiser.",
+      "fala": "E nem adianta tentar resolver no dano. Com os Wrathful Raptors, o dano que um dinossauro seu leva volta igual em qualquer alvo que não seja dinossauro. Pode ser a sua cara, por exemplo.",
+      "cartas": [
+        "Wrathful Raptors",
+        "Zacama, Primal Calamity"
+      ]
+    }
+  ],
+  "cartas": [
+    "Zacama, Primal Calamity",
+    "Gishath, Sun's Avatar",
+    "Regisaur Alpha",
+    "Rhythm of the Wild"
+  ],
+  "final": "Chame o bando",
+  "falas": {
+    "abertura": "Se você tem um amigo que grita quando baixa uma carta, ele joga com esse aqui.",
+    "deck": "O Pantlaza é o décimo segundo comandante mais jogado do EDHREC, com mais de trinta e nove mil decks. E saiu num precon em dois mil e vinte e três, ou seja, subiu bem rápido.",
+    "cartas": "Essas tão em cerca de oito de cada dez decks dele. O Regisaur Alpha, por exemplo, dá ímpeto pra todos os outros e ainda traz um três por três.",
+    "final": "Qual dinossauro faz você gritar? Conta aí, e vem montar o seu Pantlaza de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "happy",
+    "ponto3": "oops"
+  },
+  "titulo_youtube": "Pantlaza: o dinossauro que traz os amigos",
+  "legenda": "Marca aquele amigo que grita quando baixa uma carta 🦕📢\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

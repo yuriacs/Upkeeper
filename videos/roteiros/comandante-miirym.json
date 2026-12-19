@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "Dois dragões pelo preço de um",
+  "comandante": "Miirym, Sentinel Wyrm",
+  "motivos": [
+    {
+      "titulo": "Todo dragão vem em dobro",
+      "texto": "Entrou outro dragão seu? Ela cria uma cópia.",
+      "fala": "Toda vez que entra outro dragão seu que não é ficha, ela faz uma cópia dele. E a cópia não é lendária, então funciona até com dragão lendário. Você paga um dragão e leva dois, sempre."
+    },
+    {
+      "titulo": "E cada um que entra machuca",
+      "texto": "Dragon Tempest e Scourge of Valkas contam os seus dragões.",
+      "fala": "Aí você junta com a Dragon Tempest. Cada dragão que entra dá dano igual à quantidade de dragões que você tem. Como sempre entram dois, são dois tiros, em quem você quiser. E eles já entram podendo atacar.",
+      "cartas": [
+        "Dragon Tempest",
+        "Scourge of Valkas"
+      ]
+    },
+    {
+      "titulo": "E a mana nunca acaba",
+      "texto": "Um Tesouro por dragão, ou um d20 deles.",
+      "fala": "Com o Ganax, cada dragão que entra ainda dá um tesouro. E tem o Ancient Copper Dragon: acertou alguém, rola um dado de vinte e ganha esse tanto de tesouro. Com a Miirym, são dois deles rolando dado.",
+      "cartas": [
+        "Ganax, Astral Hunter",
+        "Ancient Copper Dragon"
+      ]
+    }
+  ],
+  "cartas": [
+    "Dragon Tempest",
+    "Ganax, Astral Hunter",
+    "Lathliss, Dragon Queen",
+    "Scourge of Valkas"
+  ],
+  "final": "Monte o seu ninho de dragões",
+  "falas": {
+    "abertura": "Quem inventou um comandante que copia dragão, de graça, não tinha amigos.",
+    "deck": "A Miirym é a trigésima mais jogada do EDHREC, com mais de vinte e nove mil decks. É um seis por seis que voa, tem salvaguarda, e isso ainda é a parte sem graça.",
+    "cartas": "As favoritas dos decks dela são essas. A Dragon Tempest, que custa só duas manas, tá em oito de cada dez.",
+    "final": "Qual dragão você copiaria primeiro? Conta aí embaixo, e vem montar a sua Miirym de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "surprised",
+    "ponto3": "celebrate"
+  },
+  "titulo_youtube": "Miirym: dois dragões pelo preço de um",
+  "legenda": "Qual dragão você copiaria primeiro? 🐉🐉\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

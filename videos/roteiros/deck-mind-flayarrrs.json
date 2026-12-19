@@ -1,0 +1,40 @@
+{
+  "formato": "deck",
+  "titulo": "Piratas com tentáculos",
+  "deck": "mind-flayarrrs-clb",
+  "plano": [
+    {
+      "titulo": "O dano vai no grimório",
+      "texto": "Horror acertou? O jogador tritura esse tanto de cartas.",
+      "fala": "Todo horror dele tem ameaçar, então é difícil de bloquear. E quando um acerta você, além do dano, você joga esse tanto de cartas do seu grimório no cemitério. Dói na vida e dói no baralho."
+    },
+    {
+      "titulo": "E ele escolhe o melhor",
+      "texto": "No fim do turno, ele pega uma criatura ou artefato triturado.",
+      "fala": "No fim do turno, o capitão olha o que caiu e escolhe um artefato ou uma criatura. E coloca em campo. Do lado dele. Então aquele bicho de dez manas que você tava guardando? Obrigado pela gentileza."
+    },
+    {
+      "titulo": "E o cemitério alheio cresce",
+      "texto": "Consuming Aberration conta os cemitérios dos oponentes.",
+      "fala": "Tem bicho que adora essa bagunça. A Nemesis of Reason ataca, e já são dez cartas no cemitério. E a Consuming Aberration tem o tamanho de todos os cemitérios dos oponentes somados. Pode ser trinta por trinta sem esforço.",
+      "cartas": [
+        "Nemesis of Reason",
+        "Consuming Aberration"
+      ]
+    }
+  ],
+  "final": "Sirva um cérebro",
+  "falas": {
+    "abertura": "Pirata já é ruim. Agora imagina um pirata que come cérebro.",
+    "deck": "O nome é Mind Flayarrrs, com três erres, e o capitão é o N'ghathrod. Ele é horror, é pirata, e é o comandante do navio.",
+    "numeros": "Nove cartas pra acelerar, oito pra comprar, nove remoções. Parece pouco, mas é que boa parte do que ele usa nem é dele. É seu.",
+    "cartas": "A mais valiosa é a Zellix, na faixa de dezoito dólares. Ela cria um horror quando alguém tritura uma criatura, então já viu, né?",
+    "final": "Quer provar um cérebro hoje? O deck já tá no Upkeeper, de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "scheming",
+    "ponto3": "surprised"
+  },
+  "titulo_youtube": "Mind Flayarrrs: o precon dos piratas com tentáculos",
+  "legenda": "O que dói mais: perder vida ou perder o deck? 🐙\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

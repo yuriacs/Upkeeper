@@ -8,7 +8,12 @@
     "limit-break-final-fantasy-vii-fic"
   ],
   "chamada": "Comenta o número do seu",
-  "legenda": "Você só pode levar um pra mesa hoje. 1, 2, 3 ou 4? 👇\nMarca quem ia pegar o mesmo que você.",
+  "stickers": {
+    "deck2": "angry",
+    "deck4": "happy"
+  },
+  "titulo_youtube": "Qual desses 4 precons você levaria pra mesa?",
+  "legenda": "Você só pode levar um pra mesa hoje. 1, 2, 3 ou 4? 👇\nMarca quem ia pegar o mesmo que você.\n\nJogue de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon",
   "falas": {
     "abertura": "Você só pode levar um desses quatro decks pra mesa hoje. Qual você pega?",
     "deck1": "Número um: Draconic Domination. Dragão de todas as cores, com o Ur-Dragon no comando. É grande, é caro, e quando encaixa, ninguém segura.",

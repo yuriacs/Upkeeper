@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "O precon radioativo",
+  "deck": "mutant-menace-pip",
+  "plano": [
+    {
+      "titulo": "Todo mundo fica radioativo",
+      "texto": "Entrou ou atacou: cada jogador ganha um marcador de radiação.",
+      "fala": "Quando a mariposa entra ou ataca, cada jogador ganha um marcador de radiação. E radiação faz o quê? No seu turno, você joga cartas do topo do grimório no cemitério. Pra cada uma que não for terreno, perde um de vida."
+    },
+    {
+      "titulo": "E os seus bichos adoram",
+      "texto": "Cada carta triturada que não é terreno vira marcador +1/+1.",
+      "fala": "E é aí que a mariposa ri. Pra cada carta dessas que cai no cemitério, de qualquer jogador, uma criatura ganha um marcador de mais um, mais um. Então a doença dos outros é a academia do seu time.",
+      "cartas": [
+        "Winding Constrictor",
+        "Branching Evolution"
+      ]
+    },
+    {
+      "titulo": "E no fim, vem a horda",
+      "texto": "Screeching Scorchbeast transforma as cartas em zumbis 2/2.",
+      "fala": "Se quiser acabar logo, tem a Screeching Scorchbeast. Ela ataca, todo mundo ganha mais radiação, e uma vez por turno, as cartas que caíram viram zumbis mutantes. Uma carta, um zumbi.",
+      "cartas": [
+        "Screeching Scorchbeast",
+        "Nuclear Fallout"
+      ]
+    }
+  ],
+  "final": "Espalhe a radiação",
+  "falas": {
+    "abertura": "Esse é o único precon que eu conheço que dá radiação pra mesa inteira. Inclusive pra você.",
+    "deck": "É o Mutant Menace, do universo de Fallout, e quem manda é o Wise Mothman, uma mariposa gigante e muito sábia.",
+    "numeros": "São onze cartas pra acelerar e onze pra comprar, bem equilibrado. Remoção tem só seis, porque o plano é que os bichos fiquem tão grandes que você não precise tirar nada da frente.",
+    "cartas": "E nenhuma dessas passa de nove dólares. A Branching Evolution, que dobra os marcadores, cabe em qualquer deck verde que goste de crescer.",
+    "final": "Testa a mariposa hoje, sem precisar de contador Geiger. É de graça, no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "smug",
+    "ponto3": "panicked"
+  },
+  "titulo_youtube": "Mutant Menace: o precon radioativo de Fallout",
+  "legenda": "Radiação na mesa inteira: genial ou falta de educação? ☢️\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

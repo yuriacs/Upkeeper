@@ -1,0 +1,41 @@
+{
+  "formato": "deck",
+  "titulo": "O deserto está vivo",
+  "deck": "desert-bloom-otc",
+  "plano": [
+    {
+      "titulo": "O cemitério paga a conta",
+      "texto": "O Yuma custa 1 a menos por terreno no cemitério.",
+      "fala": "O Yuma custa uma mana a menos pra cada terreno no seu cemitério. Com cinco lá, ele sai por três manas. Um seis por seis, por três. Por isso o deck passa o começo do jogo jogando terreno fora, e de propósito."
+    },
+    {
+      "titulo": "E cada deserto vira planta",
+      "texto": "Deserto no cemitério? Ficha 4/2 com alcance.",
+      "fala": "E se o terreno for um deserto, melhor ainda: foi pro cemitério, nasce um guerreiro planta quatro por dois. O próprio Yuma, quando entra ou ataca, deixa você sacrificar um terreno e comprar uma carta. Planta e carta, no mesmo gesto."
+    },
+    {
+      "titulo": "E depois, volta tudo",
+      "texto": "World Shaper morre e devolve todos os terrenos.",
+      "fala": "E aí você traz tudo de volta. A World Shaper, quando morre, devolve todos os terrenos do cemitério pro campo. Com a Hazezon, cada deserto que entra traz dois guerreiros de areia. E a Scute Swarm, bom, essa você sabe o que faz.",
+      "cartas": [
+        "World Shaper",
+        "Hazezon, Shaper of Sand",
+        "Scute Swarm"
+      ]
+    }
+  ],
+  "final": "Faça o deserto florir",
+  "falas": {
+    "abertura": "Nesse deck, jogar terreno fora é plantar.",
+    "deck": "Esse é o Desert Bloom, do Yuma. Custa oito manas, mas calma, que ele dá desconto pra quem cuida da terra.",
+    "numeros": "São vinte e duas cartas pra acelerar a mana, nove remoções e oito pra comprar. E a soma das cartas fica por volta de setenta dólares, num deck que cresce sozinho.",
+    "cartas": "A mais valiosa é a Dune Chanter, na faixa de sete dólares. Nada absurdo, e todas ajudam qualquer deck que goste de terreno.",
+    "final": "Planta o seu deserto hoje: o deck já tá no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "love",
+    "ponto3": "celebrate"
+  },
+  "titulo_youtube": "Desert Bloom: o precon em que o deserto está vivo",
+  "legenda": "Scute Swarm na mesa: você deixa viver? 🌵🪲\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

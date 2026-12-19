@@ -1,6 +1,6 @@
 # Canal do Upkeeper no YouTube
 
-Tudo para copiar e colar. Só falta preencher o que está entre `[colchetes]`.
+Tudo para copiar e colar.
 
 ## 1. Criar o canal
 
@@ -41,6 +41,8 @@ No [YouTube Studio](https://studio.youtube.com), em **Personalização**:
 
 No banner, deixe o recorte que o YouTube sugerir: o nome e a frase ficam dentro da área que aparece em todas as telas.
 
+As redes do banner ficam em `SOCIAL`, no `gerar.mjs`. Se o convite do Discord mudar, troque ali e gere de novo.
+
 ## 3. Descrição
 
 ```
@@ -48,7 +50,7 @@ Seus amigos moram longe e aquela mesa de Commander nunca acontece? O Upkeeper re
 
 Escolha um dos quase 200 precons oficiais ou monte o seu deck, mande o link pra galera e joguem. Não precisa instalar nada.
 
-Aqui no canal, vídeo novo toda segunda, quarta e sexta:
+Aqui no canal, vídeo novo todo dia:
 • Duelos de precons: quem ganha?
 • Adivinhe o comandante em três pistas
 • Comandantes que todo mundo ama (ou odeia)
@@ -68,8 +70,9 @@ Upkeeper é conteúdo de fã não oficial, permitido pela Fan Content Policy. N�
 | --- | --- |
 | Jogar no Upkeeper | `https://www.upkeeper.online` |
 | Aprender a jogar | `https://www.upkeeper.online/tutorial` |
-| Discord | `[convite permanente do servidor]` |
-| Instagram | `[endereço do perfil]` |
+| Discord | `https://discord.gg/tcKzY3cdtM` |
+| Instagram | `https://www.instagram.com/upkeeperonline` |
+| X | `https://x.com/upkeeperonline` |
 
 O primeiro link é o que aparece em destaque no topo do canal: deixe o site nele.
 
@@ -96,7 +99,7 @@ Em **Configurações > Padrões de envio**:
 ```
 Jogue Commander de graça, direto no navegador: https://www.upkeeper.online
 
-Vídeo novo toda segunda, quarta e sexta. Inscreva-se pra não perder.
+Vídeo novo todo dia. Inscreva-se pra não perder.
 
 #commander #mtg #magicthegathering
 

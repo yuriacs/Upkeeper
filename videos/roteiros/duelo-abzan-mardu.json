@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Aguentar ou atacar?",
+  "decks": [
+    "abzan-armor-tdc",
+    "mardu-surge-tdc"
+  ],
+  "planos": [
+    "A defesa é que bate",
+    "Ataca primeiro, pergunta depois"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Escolha o seu clã",
+  "falas": {
+    "abertura": "Dois clãs, dois jeitos de ver a vida: um aguenta tudo, o outro não espera nada.",
+    "deck1": "De um lado, Abzan Armor, com a Felothar. As criaturas dela batem com a resistência, não com o poder. Então aquele muro zero por oito, que só ficava parado, agora levanta e dá oito de dano. Muro. Dando oito.",
+    "deck2": "Do outro, Mardu Surge, com o Zurgo. Toda vez que ele ataca, vem um guerreiro junto, só por aquele combate. E quando a ficha vai embora, ou você compra uma carta, ou os oponentes perdem vida. Nada se perde.",
+    "numeros": "Nos números, o Mardu compra mais, é mais leve e mais barato. O Abzan acelera mais. E na remoção, empate. Parece que o Mardu leva, mas alguém ainda precisa passar por aquele muro.",
+    "votacao": "E você, é de qual time? Um pra quem aguenta, dois pra quem ataca. E marca aquele amigo que ataca até quando não devia.",
+    "final": "Testa os dois clãs no Upkeeper, de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "angry"
+  },
+  "titulo_youtube": "Abzan ou Mardu: aguentar ou atacar?",
+  "legenda": "Aguentar 🛡️ ou atacar ⚔️? 1 ou 2!\nMarca quem ataca até quando não devia.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

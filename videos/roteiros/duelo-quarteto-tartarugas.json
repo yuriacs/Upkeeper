@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Quarteto ou tartarugas?",
+  "decks": [
+    "the-fantastic-four-msc",
+    "turtle-power-tmc"
+  ],
+  "planos": [
+    "Muros, mágicas e um ataque só",
+    "Acertou? Todo mundo cresce"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Peça a pizza e jogue",
+  "falas": {
+    "abertura": "Quatro heróis contra quatro tartarugas. Quem paga a pizza no final?",
+    "deck1": "De um lado, o Quarteto Fantástico, com a Mulher Invisível no comando. Conjurou uma mágica que não é criatura? No combate, nasce um muro. E pagando quatro manas, alguém do time ataca sem poder ser bloqueado, e bem maior.",
+    "deck2": "Do outro, Turtle Power, com as quatro tartarugas numa carta só. Cinco cores, cinco por cinco, e quatro habilidades. Quando elas acertam alguém, todas as que acertaram crescem, e você compra uma carta.",
+    "numeros": "Nos números, é apertado. As tartarugas têm mais remoção, são mais leves e compram uma carta a mais. Uma. O Quarteto acelera mais e custa menos. Dá pra discutir a noite inteira.",
+    "votacao": "Então discute: um pro Quarteto, dois pras tartarugas. E diz qual é a sua tartaruga favorita, que isso revela caráter.",
+    "final": "Os dois times tão no Upkeeper. Pede a pizza e joga de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "celebrate"
+  },
+  "titulo_youtube": "Quarteto Fantástico ou Tartarugas Ninja: qual precon ganha?",
+  "legenda": "Quarteto Fantástico 4️⃣ ou Tartarugas Ninja 🐢? 1 ou 2!\nE qual é a sua tartaruga favorita?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

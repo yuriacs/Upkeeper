@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion'
-import { Badge, GOLD, Glow, TEXT, Title, clamp, condensed, sans, useRise } from '../shared'
+import { Badge, GOLD, Glow, Sticker, TEXT, Title, clamp, condensed, sans, useRise } from '../shared'
 import type { ClueScene, CountdownScene } from '../types'
 
 /** A carta escondida (desenhada aqui: as imagens das cartas nunca são borradas nem cobertas) */
@@ -39,6 +39,7 @@ export function Clue({ scene }: { scene: ClueScene }) {
           )
         })}
       </div>
+      <Sticker pose={scene.sticker} delay={24} box={{ left: scene.n % 2 ? 785 : 35, top: 490, width: 260, height: 290 }} />
     </AbsoluteFill>
   )
 }
@@ -65,6 +66,7 @@ export function Countdown({ scene }: { scene: CountdownScene }) {
         </svg>
         <div style={{ fontFamily: condensed, fontWeight: 800, fontSize: 520, lineHeight: 1, color: TEXT, transform: `scale(${pop})` }}>{3 - i}</div>
       </div>
+      <Sticker pose={scene.sticker} delay={4} box={{ left: 390, top: 1410, width: 300, height: 290 }} />
     </AbsoluteFill>
   )
 }

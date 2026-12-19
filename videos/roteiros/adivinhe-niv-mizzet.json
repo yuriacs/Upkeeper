@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Esse é para quem joga de azul",
+  "comandante": "Niv-Mizzet, Parun",
+  "pistas": [
+    {
+      "texto": "Custa 6 manas, e nenhuma é genérica",
+      "fala": "Primeira pista: ele custa seis manas, e todas são coloridas. Três de uma cor, três de outra. Já começa exigente."
+    },
+    {
+      "texto": "Não dá para anular",
+      "fala": "Segunda: não adianta segurar aquela anulação. Essa mágica não pode ser anulada. Você vai ter que olhar ele entrar em campo e aceitar."
+    },
+    {
+      "texto": "Comprou uma carta? Um de dano",
+      "fala": "Última: toda vez que o dono compra uma carta, ele dá um de dano em quem quiser. E toda mágica instantânea ou feitiço que alguém conjura faz ele comprar. É um dragão, e ele se acha o mais inteligente da sala."
+    }
+  ],
+  "final": "Monte o seu hoje",
+  "falas": {
+    "abertura": "Se você joga de azul, tem obrigação de acertar esse aqui.",
+    "resposta": "É o Niv-Mizzet, Parun! E a maldade maior é botar nele uma Curiosity, uma aura que compra carta quando ele machuca um oponente. Ele dá dano, compra, dá dano, compra, e acabou o jogo. Acertou em qual pista?",
+    "final": "Quer testar esse dragão convencido? Monta o seu e joga de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "angry"
+  },
+  "titulo_youtube": "Quem joga de azul tem que acertar esse comandante",
+  "legenda": "Quem joga de azul tem obrigação de acertar 🐉\nEm qual pista foi?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

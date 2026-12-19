@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem é essa criatura?",
+  "comandante": "Sheoldred, the Apocalypse",
+  "pistas": [
+    {
+      "texto": "Preta, 4 manas, toque mortífero",
+      "fala": "Primeira pista: é preta, custa quatro manas, é quatro por cinco e tem toque mortífero. Só isso já é um bom corpo."
+    },
+    {
+      "texto": "Você compra uma carta, ganha 2 de vida",
+      "fala": "Segunda: cada vez que você compra uma carta, ganha dois de vida. Olha que querida. Até aí, todo mundo gosta dela."
+    },
+    {
+      "texto": "O oponente compra, perde 2",
+      "fala": "Última: cada vez que um oponente compra uma carta, perde dois de vida. Todo turno, só por jogar. E ela é uma pretora de Phyrexia, o que explica o temperamento."
+    }
+  ],
+  "final": "Faça a compra doer",
+  "falas": {
+    "abertura": "Essa criatura transforma a coisa mais normal do Magic em castigo. Qual é?",
+    "resposta": "É a Sheoldred, the Apocalypse! Tem gente que junta ela com a Peer into the Abyss, que faz alguém comprar metade do grimório. Faz essa conta, com dois de vida por carta. Acertou em qual pista?",
+    "final": "Monta a sua Sheoldred e transforma a compra do turno num evento. De graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "panicked"
+  },
+  "titulo_youtube": "Comprar carta nunca doeu tanto: quem é esse comandante?",
+  "legenda": "Comprar carta nunca doeu tanto 🦂\nAcertou em qual pista?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

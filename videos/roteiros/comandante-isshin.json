@@ -1,0 +1,51 @@
+{
+  "formato": "comandante",
+  "titulo": "Três manas e tudo acontece em dobro",
+  "comandante": "Isshin, Two Heavens as One",
+  "motivos": [
+    {
+      "titulo": "Atacou, veio em dobro",
+      "texto": "Adeline cria um humano para cada oponente. Com ele, dois.",
+      "fala": "Aí você vai atrás de tudo que fala a palavra ataca. A Adeline cria um humano pra cada oponente quando você ataca. Numa mesa de quatro, são três. Com o Isshin, são seis, todo turno.",
+      "cartas": [
+        "Adeline, Resplendent Cathar",
+        "Anim Pakal, Thousandth Moon"
+      ]
+    },
+    {
+      "titulo": "O Krenko perde a linha",
+      "texto": "Ele cresce duas vezes e cria goblins duas vezes.",
+      "fala": "Com o Krenko, Tin Street Kingpin, é pior. Ele ataca, cresce um e cria goblins igual ao poder dele. Na segunda vez, cresce de novo e cria mais ainda. No primeiro ataque, são dois goblins, e depois mais três.",
+      "cartas": [
+        "Krenko, Tin Street Kingpin"
+      ]
+    },
+    {
+      "titulo": "E dá para passar do dobro",
+      "texto": "Windcrag Siege faz a mesma coisa que ele.",
+      "fala": "E se você acha que dobro é pouco, tem a Windcrag Siege. Escolhendo Mardu, ela faz a mesma coisa que o Isshin. Com os dois em campo, cada ataque desencadeia três vezes. Boa sorte pra quem tiver que contar.",
+      "cartas": [
+        "Windcrag Siege"
+      ]
+    }
+  ],
+  "cartas": [
+    "Windcrag Siege",
+    "Adeline, Resplendent Cathar",
+    "Krenko, Tin Street Kingpin",
+    "Anim Pakal, Thousandth Moon"
+  ],
+  "final": "Ataque em dobro",
+  "falas": {
+    "abertura": "Lê essa habilidade comigo, com calma, porque ela parece um erro de impressão.",
+    "deck": "O Isshin custa três manas, e tá em mais de trinta e dois mil decks do EDHREC. A regra dele: se uma criatura atacando faz uma habilidade sua desencadear, ela desencadeia mais uma vez. Pronto. É só isso.",
+    "cartas": "Essas quatro aparecem em mais da metade dos decks dele. Repara que todas fazem a mesma coisa: atacou, encheu a mesa.",
+    "final": "Qual carta de ataque você queria ver em dobro? Conta aí, e monta o seu Isshin de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "surprised",
+    "ponto3": "laughing"
+  },
+  "titulo_youtube": "Isshin: três manas e tudo acontece em dobro",
+  "legenda": "Qual carta de ataque você queria ver em dobro? ⚔️⚔️\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

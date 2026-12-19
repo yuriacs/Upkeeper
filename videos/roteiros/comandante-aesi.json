@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "Baixar terreno nunca foi tão bom",
+  "comandante": "Aesi, Tyrant of Gyre Strait",
+  "motivos": [
+    {
+      "titulo": "Um terreno a mais, uma carta a mais",
+      "texto": "Você baixa dois terrenos por turno, e compra uma carta por terreno.",
+      "fala": "Com ela em campo, você pode baixar um terreno a mais no seu turno. E cada terreno que entra deixa você comprar uma carta. Que pode ser outro terreno. Aí você baixa, e compra outra. Já viu onde isso vai."
+    },
+    {
+      "titulo": "Duas é melhor que uma",
+      "texto": "Tatyova também compra. Azusa deixa baixar mais dois.",
+      "fala": "E ela tem amigas. A Tatyova faz quase a mesma coisa, e ainda te dá vida. A Azusa deixa você baixar mais dois terrenos por turno. Com as três na mesa, são quatro terrenos, oito cartas, e um monte de gente olhando pro teto.",
+      "cartas": [
+        "Tatyova, Benthic Druid",
+        "Azusa, Lost but Seeking"
+      ]
+    },
+    {
+      "titulo": "E os terrenos viram monstros",
+      "texto": "Rampaging Baloths: um 4/4 por terreno. Scute Swarm: melhor nem contar.",
+      "fala": "E como é que ganha? Com os próprios terrenos. Com os Rampaging Baloths, cada um vira uma besta quatro por quatro. E a Scute Swarm, com seis terrenos, faz uma cópia dela mesma a cada um que entra. E as cópias fazem cópias. Boa sorte pra contar.",
+      "cartas": [
+        "Rampaging Baloths",
+        "Scute Swarm"
+      ]
+    }
+  ],
+  "cartas": [
+    "Tatyova, Benthic Druid",
+    "Azusa, Lost but Seeking",
+    "Lotus Cobra",
+    "Scute Swarm"
+  ],
+  "final": "Baixe mais um",
+  "falas": {
+    "abertura": "Sabe aquele terreno que você compra no fim do jogo e não serve pra nada? Com esse comandante, ele é a melhor carta do deck.",
+    "deck": "Essa é a Aesi, uma serpente gigante de seis manas, com quase dezoito mil decks no EDHREC. E o plano dela é o mais simples do mundo: baixar terreno.",
+    "cartas": "Repara que as quatro falam de terreno. A Lotus Cobra dá uma mana por terreno que entra, ou seja, até baixar terreno se paga.",
+    "final": "Testa a Aesi hoje e nunca mais fica triste comprando terreno. De graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "love",
+    "ponto3": "panicked"
+  },
+  "titulo_youtube": "Aesi: baixar terreno nunca foi tão bom",
+  "legenda": "Você já reclamou de comprar terreno demais? 🌊\nEsse deck é pra você.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

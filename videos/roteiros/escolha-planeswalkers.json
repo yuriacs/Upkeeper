@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual planeswalker te comanda?",
+  "decks": [
+    "forged-in-stone-c14",
+    "peer-through-time-c14",
+    "sworn-to-darkness-c14",
+    "guided-by-nature-c14"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Siga o seu líder",
+  "falas": {
+    "abertura": "Quase todo comandante é uma criatura. Esses quatro não. Você joga com o planeswalker no comando.",
+    "deck1": "Um: Forged in Stone, com a Nahiri. Todo turno ela pode criar um soldado e já entregar uma arma pra ele. E com paciência, faz uma espada que não quebra nunca.",
+    "deck2": "Dois: Peer Through Time, com o Teferi. Ele olha o topo do grimório, ou desvira quatro permanentes suas. É o tipo de pessoa que joga no turno dos outros.",
+    "deck3": "Três: Sworn to Darkness, com o Ob Nixilis. Ele tira vida da mesa toda e dá pra você. Ou então cria um demônio cinco por cinco, por um precinho.",
+    "deck4": "E quatro: Guided by Nature, com a Freyalise. Ela cria elfos que dão mana, destrói artefato e encantamento, e no fim compra uma carta pra cada criatura verde.",
+    "votacao": "Quem você segue? Comenta um, dois, três ou quatro. E defende ele, hein, que todo mundo adora atacar planeswalker.",
+    "final": "Escolhe o seu e testa no Upkeeper. Os quatro tão lá, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "wait",
+    "deck4": "happy"
+  },
+  "titulo_youtube": "Qual planeswalker comanda o seu deck?",
+  "legenda": "Nahiri ⚔️, Teferi ⏳, Ob Nixilis 😈 ou Freyalise 🌿? 1, 2, 3 ou 4!\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

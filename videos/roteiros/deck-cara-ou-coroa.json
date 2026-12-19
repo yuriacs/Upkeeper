@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "O deck da moedinha",
+  "deck": "heads-i-win-tails-you-lose-sld",
+  "plano": [
+    {
+      "titulo": "Joga até perder",
+      "texto": "No combate, cada um joga a moeda até perder.",
+      "fala": "No começo do combate, cada um deles joga uma moeda, e continua jogando até perder. Ganhou uma? Compra uma carta, e o Okaun dobra de tamanho. Ganhou outra? Dobra de novo. Ele começa com três. Com três vitórias, já tá com vinte e quatro."
+    },
+    {
+      "titulo": "E a sorte tem ajuda",
+      "texto": "Krark's Thumb: jogue duas moedas e ignore uma.",
+      "fala": "E tem como roubar, tá? Com a Krark's Thumb, você joga duas moedas no lugar de uma e ignora a que não gostou. A chance de ganhar vai de cinquenta pra setenta e cinco por cento.",
+      "cartas": [
+        "Krark's Thumb",
+        "Krark, the Thumbless"
+      ]
+    },
+    {
+      "titulo": "Dá para ganhar o jogo assim",
+      "texto": "Chance Encounter: dez vitórias na moeda e você vence.",
+      "fala": "E o final mais glorioso possível é com a Chance Encounter. Cada moeda que você ganha, ela guarda um marcador. Com dez, no começo do seu turno, você ganha a partida. Na moeda.",
+      "cartas": [
+        "Chance Encounter",
+        "Stitch in Time"
+      ]
+    }
+  ],
+  "final": "Tente a sorte",
+  "falas": {
+    "abertura": "Cara, eu ganho. Coroa, você perde. Esse é, literalmente, o nome do deck.",
+    "deck": "São dois comandantes: a Zndrsplt e o Okaun. Um compra carta, o outro bate, e os dois são viciados em jogar moeda pra cima.",
+    "numeros": "São treze cartas pra comprar e nove pra acelerar, com o custo médio em três manas. Até parece um deck sério. Não se deixa enganar.",
+    "cartas": "Esse é de colecionador, então dói no bolso: a Commander's Plate, sozinha, passa dos trinta dólares.",
+    "final": "No Upkeeper você joga com ele sem pagar nada, e a moeda a gente empresta. É em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "suspicious",
+    "ponto3": "trophy"
+  },
+  "titulo_youtube": "O precon de Magic que joga no cara ou coroa",
+  "legenda": "Cara ou coroa? 🪙\nMarca o amigo mais azarado do grupo.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

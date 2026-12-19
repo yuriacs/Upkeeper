@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem perdeu o anel?",
+  "comandante": "Sauron, the Dark Lord",
+  "pistas": [
+    {
+      "texto": "Azul, preto e vermelho, 7/6 por 6 manas",
+      "fala": "Primeira pista, pra quem não pegou a dica: azul, preto e vermelho, seis manas, sete por seis."
+    },
+    {
+      "texto": "Cada mágica dos outros aumenta o exército",
+      "fala": "Segunda: cada vez que um oponente conjura uma mágica, o exército de orcs dele cresce. Você não precisa fazer nada. Só esperar os outros jogarem."
+    },
+    {
+      "texto": "O Anel tentou? Troque a mão por quatro cartas",
+      "fala": "Última: quando o Anel te tenta, você pode descartar a mão inteira e comprar quatro cartas. E se quiser mirar nele, precisa sacrificar um artefato lendário ou uma criatura lendária. Boa sorte."
+    }
+  ],
+  "final": "Reúna o seu exército",
+  "falas": {
+    "abertura": "Esse comandante perdeu um anel, e até hoje não superou.",
+    "resposta": "É o Sauron, the Dark Lord! O oitavo comandante mais jogado do EDHREC, com mais de quarenta e três mil decks. Tá todo mundo do lado errado da história. Acertou em qual pista?",
+    "final": "Monta o seu exército e joga de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "smug"
+  },
+  "titulo_youtube": "Quem perdeu o anel? Adivinhe o comandante em 3 pistas",
+  "legenda": "Essa tava fácil, vai 💍\nAcertou já na abertura?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

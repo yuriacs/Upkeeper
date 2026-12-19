@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem é esse comandante?",
+  "comandante": "The Gitrog Monster",
+  "pistas": [
+    {
+      "texto": "É preto e verde, e custa 5 manas",
+      "fala": "Primeira: ele é preto e verde, e custa cinco manas. Tá, tem um monte assim. Mas já dá pra ir pensando."
+    },
+    {
+      "texto": "Todo turno, ele cobra um terreno",
+      "fala": "Segunda: ele cobra aluguel. No começo de cada turno seu, ou você sacrifica um terreno, ou quem vai embora é ele. Parece ruim, né? Só que o dono dele adora."
+    },
+    {
+      "texto": "Terreno no cemitério? Você compra carta",
+      "fala": "Última: terreno seu foi pro cemitério, você compra uma carta. E, ó, ele é verde, é gigante, e come tudo o que vê pela frente. Com a língua."
+    }
+  ],
+  "final": "Alimente o sapo",
+  "falas": {
+    "abertura": "Três pistas, e a última praticamente entrega. Vamos ver se você chega lá antes.",
+    "resposta": "É o Gitrog Monster, o sapo mais faminto do Magic! Um seis por seis com toque mortífero que transforma terreno em carta. Fala a verdade: em qual pista você matou?",
+    "final": "Se bateu vontade de alimentar esse sapo, monta o deck e chama os amigos. É de graça, sem instalar nada, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "love"
+  },
+  "titulo_youtube": "Você adivinha esse comandante em 3 pistas? 🐸",
+  "legenda": "Em qual pista você matou essa? 🐸\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

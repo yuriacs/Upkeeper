@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual tribo é a sua?",
+  "decks": [
+    "goblin-storm-sld",
+    "spirit-squadron-voc",
+    "fae-dominion-woc",
+    "cavalry-charge-moc"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Os quatro estão prontos",
+  "falas": {
+    "abertura": "Goblin, espírito, fada ou cavaleiro? A sua resposta diz muito sobre você.",
+    "deck1": "Um: Goblin Storm, com a Zada. Você mira uma mágica só nela, e cada criatura sua ganha uma cópia. É o caos, e quem escolhe esse sabe muito bem o que tá fazendo.",
+    "deck2": "Dois: Spirit Squadron, com a Millicent. Espírito que morre ou acerta alguém deixa outro no lugar, voando. Você limpa a mesa do cara, e ele continua com uma mesa.",
+    "deck3": "Três: Fae Dominion, com o Tegwyll. Fada voa, fada irrita, e com ele, quando uma fada morre, você ainda compra carta. É pra quem gosta de ganhar sorrindo.",
+    "deck4": "E quatro: Cavalry Charge, com o Sidar Jabari. Atacou com cavaleiro, já melhorou a mão, e isso funciona até com ele fora de campo. É o mais honrado dos quatro. Teoricamente.",
+    "votacao": "E aí, qual é a sua tribo? Comenta o número, e marca aquele amigo que é claramente o goblin do grupo.",
+    "final": "Os quatro já tão montados no Upkeeper, é só escolher e jogar. De graça, no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "deadpan",
+    "deck4": "suspicious"
+  },
+  "titulo_youtube": "Goblins, espíritos, fadas ou cavaleiros: qual é a sua tribo?",
+  "legenda": "Goblin 👺, espírito 👻, fada 🧚 ou cavaleiro 🐎? 1, 2, 3 ou 4!\nMarca quem é claramente o goblin do grupo.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

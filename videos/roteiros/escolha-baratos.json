@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Com 30 dólares, qual você leva?",
+  "decks": [
+    "first-flight-scd",
+    "token-triumph-scd",
+    "grave-danger-scd",
+    "draconic-destruction-scd"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Teste os quatro de graça",
+  "falas": {
+    "abertura": "Você tem trinta dólares e quer começar no Commander. Qual desses quatro você leva?",
+    "deck1": "Número um: First Flight, da Isperia. Um monte de criatura que voa, e uma esfinge que compra carta quando te atacam. Ou seja, o pessoal pensa duas vezes antes de olhar pra você.",
+    "deck2": "Número dois: Token Triumph, da Emmara. Toda vez que ela vira, aparece mais um soldadinho. É o mais tranquilo pra quem nunca jogou na vida.",
+    "deck3": "Número três: Grave Danger, da Gisa e do Geralf. São dois irmãos que brigam o tempo todo, mas concordam numa coisa: zumbi no cemitério ainda tá valendo.",
+    "deck4": "E número quatro: Draconic Destruction, da Atarka. Dragão atacou? Golpe duplo. Não tem sutileza nenhuma, e é exatamente por isso que é bom.",
+    "votacao": "E aí, qual é o seu primeiro deck? Comenta o número, e marca aquele amigo que tá enrolando pra começar.",
+    "final": "E, olha, dá pra testar os quatro antes de gastar qualquer coisa. É de graça, no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "happy",
+    "deck4": "angry"
+  },
+  "titulo_youtube": "Qual desses precons você levaria com 30 dólares?",
+  "legenda": "Primeiro deck de Commander com 30 dólares em cartas: 1, 2, 3 ou 4? 💸\nMarca aquele amigo que está enrolando para começar.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

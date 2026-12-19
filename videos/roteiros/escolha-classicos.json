@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual clássico você resgata?",
+  "decks": [
+    "heavenly-inferno-cmd",
+    "counterpunch-cmd",
+    "eternal-bargain-c13",
+    "power-hungry-c13"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Resgate um clássico",
+  "falas": {
+    "abertura": "Esses decks têm mais de dez anos, e ainda tem gente com medo deles. Qual você resgata?",
+    "deck1": "Um: Heavenly Inferno, de dois mil e onze, com a Kaalia. Anjo, demônio e dragão entrando de graça. Foi daqui que saiu um dos comandantes mais jogados até hoje.",
+    "deck2": "Dois: Counterpunch, também de dois mil e onze, com o Ghave. Marcador vira fungo, fungo vira marcador, e o dono passa vinte minutos te explicando por que ganhou.",
+    "deck3": "Três: Eternal Bargain, de dois mil e treze, com o Oloro. Ele te dá dois de vida por turno sem sair da cadeira. Ele tá literalmente sentado na arte. Inveja.",
+    "deck4": "E quatro: Power Hungry, de dois mil e treze, com o Prossh. Custa seis manas, e já vem com seis kobolds de lanche. Pra ele, é claro.",
+    "votacao": "Comenta o número do seu clássico. E conta aí: qual foi o primeiro precon que você teve na vida?",
+    "final": "Os quatro tão guardados no Upkeeper, prontos pra jogar. É de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "sleepy",
+    "deck4": "sad"
+  },
+  "titulo_youtube": "Qual precon clássico de Commander você resgata?",
+  "legenda": "Kaalia, Ghave, Oloro ou Prossh? 1, 2, 3 ou 4! 🕰️\nE qual foi o seu primeiro precon?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

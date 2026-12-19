@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Robôs ou bichos?",
+  "decks": [
+    "necron-dynasties-40k",
+    "tyranid-swarm-40k"
+  ],
+  "planos": [
+    "Máquinas que não ficam mortas",
+    "Fome, garras e marcadores"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Escolha o seu exército",
+  "falas": {
+    "abertura": "Máquinas que não morrem contra bichos que não param de comer. Quem sobra?",
+    "deck1": "Na esquerda, Necron Dynasties, com o Szarekh, o Rei Silencioso. São esqueletos de metal. Ele ataca, joga três cartas no cemitério e ainda pega uma máquina de lá. Pra eles, o cemitério é só a garagem.",
+    "deck2": "Na direita, Tyranid Swarm, com o Swarmlord. É um enxame que só cresce, e quando morre uma criatura com marcador, o dono compra uma carta. Então nem matar resolve direito.",
+    "numeros": "Nos números, o enxame passa por cima: acelera mais, compra quase o dobro de cartas, é mais leve e bem mais barato. Os robôs só levam na remoção, e por uma carta.",
+    "votacao": "Mas robô não lê tabela, né? Comenta: um pros Necrons, dois pros Tiranídeos. E defende a sua facção aí embaixo.",
+    "final": "Os dois exércitos tão prontos no Upkeeper. Escolhe o seu lado e joga de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "nervous"
+  },
+  "titulo_youtube": "Necrons ou Tiranídeos: qual precon de Warhammer ganha?",
+  "legenda": "Necrons 🤖 ou Tiranídeos 🦂? 1 ou 2!\nDefende a sua facção.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

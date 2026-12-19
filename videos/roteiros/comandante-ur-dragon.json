@@ -1,0 +1,46 @@
+{
+  "formato": "comandante",
+  "titulo": "O dragão que ajuda sem aparecer",
+  "comandante": "The Ur-Dragon",
+  "motivos": [
+    {
+      "titulo": "Ele trabalha de casa",
+      "texto": "Da zona de comando, seus outros dragões custam 1 a menos.",
+      "fala": "Ele não precisa entrar em campo. Só de estar ali, na zona de comando, todos os seus outros dragões já custam uma mana a menos. A partida inteira. É um desconto que ninguém consegue tirar de você."
+    },
+    {
+      "titulo": "E o deck é só coisa boa",
+      "texto": "Todos os dragões do Magic cabem nele.",
+      "fala": "Como ele tem as cinco cores, cabe qualquer dragão do jogo. A Miirym, que copia os outros. O Terror of the Peaks, que machuca a cada criatura que entra. A Tiamat, que busca até cinco dragões de uma vez só.",
+      "cartas": [
+        "Miirym, Sentinel Wyrm",
+        "Terror of the Peaks",
+        "Tiamat"
+      ]
+    },
+    {
+      "titulo": "E se ele entrar, esquece",
+      "texto": "Dragões atacaram? Compra uma carta por dragão e baixa uma de graça.",
+      "fala": "E quando alguém finalmente paga as nove, aí acabou. Cada vez que os seus dragões atacam, você compra uma carta pra cada um, e ainda coloca uma permanente da mão em campo, de graça. Geralmente, mais um dragão."
+    }
+  ],
+  "cartas": [
+    "Miirym, Sentinel Wyrm",
+    "Dragon Tempest",
+    "Crux of Fate",
+    "Tiamat"
+  ],
+  "final": "Acorde o maior dragão de todos",
+  "falas": {
+    "abertura": "Nove manas. Quem, em sã consciência, joga com um comandante de nove manas?",
+    "deck": "Pois é: mais de cinquenta e dois mil decks. O Ur-Dragon é o terceiro comandante mais jogado do EDHREC, e tem um motivo bem simples pra isso.",
+    "cartas": "Essas tão em cerca de sete de cada dez decks dele. E repara na Crux of Fate: ela destrói todas as criaturas que não são dragão. Conveniente, né?",
+    "final": "Qual dragão não pode faltar no seu deck? Comenta aí, e vem montar o seu Ur-Dragon de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "sleepy",
+    "ponto3": "celebrate"
+  },
+  "titulo_youtube": "Ur-Dragon: o dragão que ajuda sem aparecer",
+  "legenda": "Qual dragão não pode faltar? 🐲\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

@@ -1,0 +1,50 @@
+{
+  "formato": "comandante",
+  "titulo": "O bicho ataca, o humano aparece",
+  "comandante": "Winota, Joiner of Forces",
+  "motivos": [
+    {
+      "titulo": "Cada ataque é um sorteio",
+      "texto": "Um não humano ataca: olhe seis cartas e ponha um Humano em campo.",
+      "fala": "É assim: cada criatura sua que não é humana e ataca deixa você olhar as seis cartas do topo. Se tiver um humano ali, ele entra em campo, já atacando, e indestrutível naquele turno. Cada criatura. Atacou com quatro? Olha quatro vezes."
+    },
+    {
+      "titulo": "Por isso ela anda com brinquedo",
+      "texto": "Ornithopter custa zero e já serve.",
+      "fala": "Então o deck é cheio de bichinho barato que não é humano. O Ornithopter custa zero e voa. O Loyal Apprentice cria um tóptero todo turno, com ímpeto. Eles não precisam bater forte. Só precisam atacar.",
+      "cartas": [
+        "Ornithopter",
+        "Loyal Apprentice"
+      ]
+    },
+    {
+      "titulo": "E os humanos são os piores possíveis",
+      "texto": "Angrath's Marauders dobra o dano. Blade Historian dá golpe duplo.",
+      "fala": "E quem vem no sorteio? A Blade Historian, que dá golpe duplo pra todos os atacantes. Ou os Angrath's Marauders, que custam sete manas e dobram o seu dano. Se vierem os dois, pode guardar as cartas.",
+      "cartas": [
+        "Blade Historian",
+        "Angrath's Marauders",
+        "Combat Celebrant"
+      ]
+    }
+  ],
+  "cartas": [
+    "Blade Historian",
+    "Angrath's Marauders",
+    "Ornithopter",
+    "Loyal Apprentice"
+  ],
+  "final": "Una as suas forças",
+  "falas": {
+    "abertura": "Um brinquedinho de zero mana ataca, e do nada aparecem dois de você. Como assim?",
+    "deck": "Essa é a Winota, com mais de quinze mil decks no EDHREC. Ela une humanos e não humanos, o que parece uma mensagem linda, até a hora do combate.",
+    "cartas": "Olha que time estranho: metade custa quase nada, a outra metade ganha o jogo. E as quatro tão em oito de cada dez decks, por aí.",
+    "final": "A Winota pode na sua mesa, ou já foi proibida? Conta aí, e vem testar de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "scheming",
+    "ponto3": "panicked"
+  },
+  "titulo_youtube": "Winota: o bicho ataca, o humano aparece",
+  "legenda": "A Winota pode na sua mesa ou já foi proibida? 🐺\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

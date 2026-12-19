@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "O trono tem dono",
+  "deck": "wakanda-forever-msc",
+  "plano": [
+    {
+      "titulo": "Primeiro, o vibranium",
+      "texto": "O T'Challa entra ou ataca e cria uma ficha de Vibranium.",
+      "fala": "Quando o T'Challa entra ou ataca, ele cria um vibranium. E toda vez que você conjura um artefato que custa quatro ou mais, ele ganha dois marcadores. O deck é cheio deles, então ele cresce bem rápido."
+    },
+    {
+      "titulo": "Depois, a coroa",
+      "texto": "Okoye e a Rainha Ramonda fazem de você o monarca.",
+      "fala": "Aí entram a Okoye e a Rainha Ramonda. Cada uma faz de você o monarca, e o monarca compra uma carta a mais por turno. E enquanto a coroa for sua, com a Ramonda em campo, criatura de poder dois ou menos nem consegue te atacar.",
+      "cartas": [
+        "Queen Mother Ramonda",
+        "Okoye, Mighty and Adored"
+      ]
+    },
+    {
+      "titulo": "E quem tomar a coroa se arrepende",
+      "texto": "The Spear of Bashenga destrói as coisas do monarca.",
+      "fala": "E se alguém roubar a coroa? Aí é pior pra ele. A lança de Bashenga, cada vez que ataca o monarca, destrói uma permanente virada dele. A coroa é sua, ou não é de ninguém.",
+      "cartas": [
+        "The Spear of Bashenga",
+        "Metalwork Colossus"
+      ]
+    }
+  ],
+  "final": "Defenda o trono",
+  "falas": {
+    "abertura": "Nesse deck, a briga não é por vida. É pela coroa.",
+    "deck": "É o Wakanda Forever, do T'Challa, o Pantera Negra. Por três manas, você já começa com um rei na mesa.",
+    "numeros": "São vinte cartas pra comprar, treze pra acelerar e onze remoções. É um dos precons mais completos que eu já vi, e a soma fica na faixa de sessenta dólares.",
+    "cartas": "Nenhuma passa dos oito dólares, e o Birds of Paradise cabe em qualquer deck verde da sua vida.",
+    "final": "Defende o trono hoje. O deck já tá no Upkeeper, de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "trophy",
+    "ponto3": "angry"
+  },
+  "titulo_youtube": "Wakanda Forever: o precon do Pantera Negra",
+  "legenda": "Quem no seu grupo não larga a coroa do monarca? 👑🐾\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

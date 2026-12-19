@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "Zumbi que morre e volta",
+  "deck": "undead-unleashed-mic",
+  "plano": [
+    {
+      "titulo": "Morreu um, nasce outro",
+      "texto": "No lugar do zumbi que morreu, entra uma ficha 2/2.",
+      "fala": "Funciona assim: quando um zumbi seu morre, entra outro no lugar, um dois por dois. Esse segundo já tá meio podre, não bloqueia e só ataca uma vez, mas, cara, foi de graça."
+    },
+    {
+      "titulo": "E a morte vira carta",
+      "texto": "No fim do turno, sacrifique um zumbi e compre.",
+      "fala": "Aí, no fim do seu turno, o Wilhelt deixa você sacrificar um zumbi pra comprar uma carta. E com o Undead Augur em campo, você compra mais uma quando ele morre. Pra esse deck, morrer é lucro.",
+      "cartas": [
+        "Undead Augur",
+        "Diregraf Captain"
+      ]
+    },
+    {
+      "titulo": "Até a horda sair de graça",
+      "texto": "Com Rooftop Storm, criatura zumbi custa zero.",
+      "fala": "E o melhor momento da partida é quando cai a Rooftop Storm. Com ela em campo, você pode conjurar criatura zumbi por zero mana. Zero. Sua mão inteira desce de uma vez.",
+      "cartas": [
+        "Rooftop Storm",
+        "Gravespawn Sovereign"
+      ]
+    }
+  ],
+  "final": "Teste antes de comprar",
+  "falas": {
+    "abertura": "Sabe qual é o problema de matar um zumbi desse deck? É que aparece outro no lugar.",
+    "deck": "O nome é Undead Unleashed, e quem manda é o Wilhelt, um açougueiro que não desperdiça nada. Nem os próprios zumbis.",
+    "numeros": "Ele vem com onze cartas pra comprar carta e onze remoções, e as cartas somadas dão menos de cinquenta dólares. É um dos precons mais em conta pra quem quer começar com zumbi.",
+    "cartas": "E olha que coisa boa: a carta mais cara dele fica na faixa de seis dólares. Dá pra trocar uma coisinha ou outra sem chorar.",
+    "final": "Quer sentir como ele joga antes de gastar dinheiro? Ele já tá montado no Upkeeper. É de graça, no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "love",
+    "ponto3": "surprised"
+  },
+  "titulo_youtube": "Undead Unleashed: o precon de zumbi que sempre volta",
+  "legenda": "Deck de zumbi: clássico ou já cansou? 🧟\nConta o que você trocaria nesse precon.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

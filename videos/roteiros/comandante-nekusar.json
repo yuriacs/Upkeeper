@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "Ele te dá cartas. E é horrível",
+  "comandante": "Nekusar, the Mindrazer",
+  "motivos": [
+    {
+      "titulo": "Um presente com espinho",
+      "texto": "Todo mundo compra uma carta a mais. E cada compra do oponente dói.",
+      "fala": "Na compra de cada jogador, ele dá uma carta a mais. Que amor. Só que cada carta que um oponente compra custa um de vida. Então, só de existir, você já perde dois por turno. E não tem como recusar."
+    },
+    {
+      "titulo": "E os amigos dele também cobram",
+      "texto": "Underworld Dreams e Fate Unraveler: mais um de dano por carta.",
+      "fala": "Aí ele chama reforço. A Underworld Dreams faz a mesma cobrança. A Fate Unraveler também. Com os três em campo, cada carta que você compra são três de dano. Você começa a torcer pra pular a sua compra.",
+      "cartas": [
+        "Underworld Dreams",
+        "Fate Unraveler"
+      ]
+    },
+    {
+      "titulo": "Até que alguém gira a roda",
+      "texto": "Windfall: todos descartam a mão e compram tudo de novo.",
+      "fala": "E aí vem o golpe final. Windfall: todo mundo descarta a mão e compra tudo de novo. Se forem sete cartas, com esses três na mesa, são vinte e um de dano em cada oponente. Por três manas.",
+      "cartas": [
+        "Windfall",
+        "Teferi's Puzzle Box"
+      ]
+    }
+  ],
+  "cartas": [
+    "Windfall",
+    "Underworld Dreams",
+    "Fate Unraveler",
+    "Teferi's Puzzle Box"
+  ],
+  "final": "Distribua cartas. Com carinho",
+  "falas": {
+    "abertura": "Já pensou em ter medo de comprar carta? Então, prazer, Nekusar.",
+    "deck": "O Nekusar é o vigésimo segundo comandante mais jogado do EDHREC, com mais de trinta e três mil decks. E ele é muito gentil: dá carta pra todo mundo. Esse é o problema.",
+    "cartas": "Essas são a cara do deck. A Windfall tá em oito de cada dez listas dele, e agora você já sabe por quê.",
+    "final": "Você jogaria contra um Nekusar, ou já levantava da mesa? Conta aí, e vem testar de graça em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "love",
+    "ponto3": "panicked"
+  },
+  "titulo_youtube": "Nekusar te dá cartas, e isso é horrível",
+  "legenda": "Você jogaria contra um Nekusar ou já levantava da mesa? 💀\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

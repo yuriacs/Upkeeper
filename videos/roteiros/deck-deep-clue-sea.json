@@ -1,0 +1,43 @@
+{
+  "formato": "deck",
+  "titulo": "Elementar, meu caro peixe",
+  "deck": "deep-clue-sea-mkc",
+  "plano": [
+    {
+      "titulo": "Todo turno, uma pista",
+      "texto": "Na manutenção, investigue. Pague 2 e compre uma carta.",
+      "fala": "Todo começo de turno, a Morska investiga, e você ganha uma pista. Com duas manas, você sacrifica a pista e compra uma carta. E como a Morska tira o limite da sua mão, pode juntar quantas quiser."
+    },
+    {
+      "titulo": "Duas cartas no turno, e ela cresce",
+      "texto": "Na segunda compra de cada turno, dois marcadores +1/+1.",
+      "fala": "Na segunda carta que você compra num turno, ela ganha dois marcadores. Em cada turno, inclusive no dos outros. E a Alandra faz a mesma conta, só que ela cria um drake voador.",
+      "cartas": [
+        "Alandra, Sky Dreamer"
+      ]
+    },
+    {
+      "titulo": "E dá para ganhar só com isso",
+      "texto": "Mechanized Production: oito artefatos com o mesmo nome e fim.",
+      "fala": "E como se ganha? Com a Psychosis Crawler, cada carta que você compra tira um de vida de cada oponente. Ou com a Mechanized Production: ela copia uma pista por turno, e com oito artefatos de mesmo nome, você vence. Caso encerrado.",
+      "cartas": [
+        "Psychosis Crawler",
+        "Mechanized Production"
+      ]
+    }
+  ],
+  "final": "Resolva o caso",
+  "falas": {
+    "abertura": "Quem matou o seu oponente? Nesse deck, a resposta é: as pistas.",
+    "deck": "É o Deep Clue Sea, da Morska, uma detetive meio peixe. E, sim, o nome é um trocadilho com mar azul profundo.",
+    "numeros": "Olha esse número: vinte e nove cartas pra comprar carta. Vinte e nove! É quase um terço do deck. Agora, remoção tem duas. Duas. Você vai ter todas as respostas na mão, menos essa.",
+    "cartas": "Entre as mais valiosas tá a Chulane, que já foi comandante de outro deck, e o Academy Manufactor, que transforma cada pista em pista, comida e tesouro.",
+    "final": "Quer resolver esse caso? O deck tá no Upkeeper, de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "surprised",
+    "ponto3": "trophy"
+  },
+  "titulo_youtube": "Deep Clue Sea: o precon do detetive peixe",
+  "legenda": "29 cartas de compra e só 2 remoções 🔍🐟\nGenial ou suspeito?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

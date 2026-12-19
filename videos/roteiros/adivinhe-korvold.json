@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem é esse rei?",
+  "comandante": "Korvold, Fae-Cursed King",
+  "pistas": [
+    {
+      "texto": "É um nobre de três cores: preto, vermelho e verde",
+      "fala": "Primeira pista: preto, vermelho e verde. E ele é da nobreza, com título e tudo. Só que foi amaldiçoado."
+    },
+    {
+      "texto": "Entrou ou atacou, alguma coisa sua morre",
+      "fala": "Segunda: ele é guloso. Entrou em campo, você tem que sacrificar alguma coisa. Atacou, sacrifica outra. Pode ser criatura, terreno, tesouro, ele aceita tudo."
+    },
+    {
+      "texto": "Cada sacrifício: ele cresce e você compra",
+      "fala": "Última: cada vez que você sacrifica uma permanente, ele ganha um marcador de mais um, mais um, e você compra uma carta. Ah, e ele é um dragão. Pronto, entreguei."
+    }
+  ],
+  "final": "Alimente o rei",
+  "falas": {
+    "abertura": "Esse aqui é realeza, tem asas e nunca tá satisfeito. Sabe de quem eu tô falando?",
+    "resposta": "É o Korvold, o rei amaldiçoado pelas fadas! Um saquinho de tesouros na mão dele vira carta, vira mana e vira um dragão gigante, tudo ao mesmo tempo. Em qual pista você descobriu?",
+    "final": "Se você também acha que tesouro é petisco, monta o seu Korvold e joga de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "celebrate"
+  },
+  "titulo_youtube": "Nobre, guloso e com asas: quem é esse comandante?",
+  "legenda": "Nobre, guloso e com asas 👑🐉\nEm qual pista você descobriu?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

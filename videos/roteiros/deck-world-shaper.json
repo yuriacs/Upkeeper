@@ -1,0 +1,40 @@
+{
+  "formato": "deck",
+  "titulo": "O comandante é uma nave",
+  "deck": "world-shaper-eoc",
+  "plano": [
+    {
+      "titulo": "Primeiro, você liga a nave",
+      "texto": "Vire criaturas para carregar. Com 2, sacrifique um terreno e compre duas.",
+      "fala": "Você vira criaturas pra carregar a nave. Com duas cargas, ela já funciona: paga um, sacrifica um terreno, compra duas cartas e ainda pode jogar mais um terreno no turno."
+    },
+    {
+      "titulo": "Depois, ela decola",
+      "texto": "Com 8 cargas, voa e tira 2 de vida por terreno sacrificado.",
+      "fala": "Com oito, ela levanta voo. Seis por sete, voando, com vigilância e ímpeto. E aí, cada terreno que você sacrifica tira dois de vida de cada oponente. Seus terrenos viraram munição."
+    },
+    {
+      "titulo": "E os terrenos voltam",
+      "texto": "Splendid Reclamation devolve todos de uma vez.",
+      "fala": "E quando o cemitério tá cheio, vem a Splendid Reclamation e devolve todos os terrenos pro campo de uma vez. Se o Omnath tiver na mesa, cada um deles traz um elemental cinco por cinco. Parece mentira, mas tá tudo dentro do precon.",
+      "cartas": [
+        "Splendid Reclamation",
+        "Omnath, Locus of Rage"
+      ]
+    }
+  ],
+  "final": "Pilote a nave",
+  "falas": {
+    "abertura": "Sabe os seus terrenos, que você cuida com tanto carinho? Esse deck joga todos no lixo.",
+    "deck": "É o World Shaper, e o comandante nem é uma pessoa. É uma nave viva, a Hearthhull, e o combustível dela é terreno.",
+    "numeros": "São vinte e duas cartas pra acelerar a mana e quinze remoções, por volta de cinquenta dólares somando tudo. É dos mais baratos dos últimos anos, e vem com muita coisa forte.",
+    "cartas": "Nenhuma carta passa muito dos cinco dólares. E ele ainda vem com o Korvold e com o Gitrog Monster, que são comandantes de outros decks inteiros.",
+    "final": "Quer pilotar a nave antes de comprar? Ela tá estacionada no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "love",
+    "ponto3": "celebrate"
+  },
+  "titulo_youtube": "World Shaper: o precon em que o comandante é uma nave",
+  "legenda": "Um precon com Korvold e Gitrog dentro? Sim. 🚀\nQual você tirava para montar outro deck?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

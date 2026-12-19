@@ -10,6 +10,7 @@ import { readAudio } from './audio.mjs'
 
 const URL_TTS = 'https://generativelanguage.googleapis.com/v1beta/interactions'
 const MODEL = 'gemini-3.8-flash-tts'
+const URL_LISTEN = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent'
 const VOICE = 'pt-br-podcaster-12'
 const STYLE = 'conversa descontraída entre amigos, animado, ritmo natural'
 const SR = 44100
@@ -97,6 +98,44 @@ function split(texts, { first, last, gaps }) {
   }))
 }
 
+/**
+ * Em que segundo começa cada cena, ouvido pelo Gemini: numa fala longa, a pausa do meio pode ser maior
+ * que a do fim. Fica guardado ao lado do áudio; sem resposta, devolve null e vale a conta pelo tamanho do texto.
+ */
+async function starts(texts, file) {
+  const saved = `${file}.json`
+  if (existsSync(saved)) return JSON.parse(await readFile(saved, 'utf8'))
+  if (existsSync('.env')) process.loadEnvFile('.env')
+  const ask = `O áudio lê estes ${texts.length} parágrafos, em ordem. Diga em que segundo do áudio (com duas casas decimais) começa a primeira palavra de cada um.\n\n${texts.map((t, i) => `${i + 1}. ${t}`).join('\n\n')}`
+  try {
+    const res = await fetch(URL_LISTEN, {
+      method: 'POST', headers: { 'x-goog-api-key': process.env.GEMINI_API_KEY ?? '', 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(90_000),
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: ask }, { inlineData: { mimeType: 'audio/wav', data: (await readFile(file)).toString('base64') } }] }],
+        generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: { type: 'ARRAY', items: { type: 'NUMBER' } } },
+      }),
+    })
+    const data = await res.json()
+    const at = JSON.parse(data.candidates[0].content.parts.map((p) => p.text ?? '').join(''))
+    if (at.length !== texts.length || at.some((t, i) => !Number.isFinite(t) || (i && t <= at[i - 1]))) return null
+    await writeFile(saved, JSON.stringify(at))
+    return at
+  } catch {
+    return null
+  }
+}
+
+/** Corta na pausa que acaba mais perto de onde cada cena começa; null se alguma ficou longe demais */
+function splitAt(at, { first, last, gaps }) {
+  // Ele às vezes escreve 1:01 como 101
+  at = at.map((t) => (t > last ? Math.floor(t / 100) * 60 + (t % 100) : t))
+  // Entre duas pausas vizinhas, vale a mais longa: a curta costuma ser só o respiro depois de um "E"
+  const cost = (g, t) => Math.abs(g.to - t) - 0.3 * (g.to - g.from)
+  const picked = at.slice(1).map((t) => gaps.reduce((best, g) => (cost(g, t) < cost(best, t) ? g : best), gaps[0]))
+  if (picked.some((g, i) => !g || Math.abs(g.to - at[i + 1]) > 0.8 || (i && g.from <= picked[i - 1].from))) return null
+  return at.map((_, i) => ({ start: Math.max(0, (picked[i - 1]?.to ?? first) - 0.1), end: (picked[i]?.from ?? last) + 0.1 }))
+}
+
 /** Textos da narração, na ordem (também é o que se lê para gravar) */
 export async function script(scenes, roteiro) {
   const ways = { ...JSON.parse(await readFile('pronuncias.json', 'utf8')), ...roteiro.pronuncia }
@@ -124,6 +163,10 @@ export async function narrate(name, scenes, roteiro) {
     if (roteiro.cortes.length !== talking.length - 1) throw new Error(`"cortes" precisa de ${talking.length - 1} tempos (em segundos), um entre cada cena`)
     const at = [found.first, ...roteiro.cortes, found.last]
     parts = talking.map((_, i) => ({ start: at[i], end: at[i + 1] }))
-  } else parts = split(voice, found)
+  } else {
+    // Uma gravação sua não sai do computador: nela vale só a conta
+    const at = recorded ? null : await starts(voice, file)
+    parts = (at && splitAt(at, found)) ?? split(voice, found)
+  }
   talking.forEach((s, i) => (s.voice = { file, ...parts[i] }))
 }

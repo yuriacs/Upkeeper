@@ -1,0 +1,43 @@
+{
+  "formato": "deck",
+  "titulo": "Masmorras e mortos",
+  "deck": "dungeons-of-death-afc",
+  "plano": [
+    {
+      "titulo": "Caiu no cemitério? Entre na masmorra",
+      "texto": "Criatura no seu cemitério, de qualquer lugar: aventure-se.",
+      "fala": "Quando uma ou mais criaturas caem no seu cemitério, a Sefris faz você se aventurar na masmorra. Pode vir da mesa, da mão ou do grimório. Só vale uma vez por turno, mas vale também no turno dos outros."
+    },
+    {
+      "titulo": "Terminou? Alguém volta",
+      "texto": "Completou a masmorra: uma criatura volta do cemitério para o campo.",
+      "fala": "E quando você termina a masmorra, uma criatura do cemitério volta direto pro campo. Tipo a Ashen Rider, que custa oito manas, e exila uma permanente quando entra e outra quando morre. Não pagou oito. Só andou por uns corredores.",
+      "cartas": [
+        "Ashen Rider"
+      ]
+    },
+    {
+      "titulo": "E dá para andar mais rápido",
+      "texto": "Radiant Solar e Midnight Pathlighter aventuram sozinhos.",
+      "fala": "Dá pra apressar o passo, claro. A Radiant Solar te aventura a cada criatura que entra, menos as fichas. O Midnight Pathlighter faz isso quando você acerta alguém, e deixa o seu time quase impossível de bloquear.",
+      "cartas": [
+        "Radiant Solar",
+        "Midnight Pathlighter"
+      ]
+    }
+  ],
+  "final": "Entre na masmorra",
+  "falas": {
+    "abertura": "Nesse deck, criatura no cemitério não é azar. É ingresso pra masmorra.",
+    "deck": "Esse é o Dungeons of Death, da Sefris. Branco, azul e preto, três manas, e uma relação muito saudável com os mortos.",
+    "numeros": "São catorze cartas pra comprar, treze remoções e doze pra acelerar. É um precon bem equilibrado, e a soma das cartas passa dos oitenta dólares.",
+    "cartas": "A Wand of Orcus é a mais valiosa, na faixa de treze dólares. E tem muita criatura boa pra trazer de volta, que é o que interessa.",
+    "final": "Chama o grupo e entra na masmorra hoje. O deck já tá no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "happy",
+    "ponto3": "wait"
+  },
+  "titulo_youtube": "Dungeons of Death: o precon de masmorras e mortos",
+  "legenda": "Você abre o baú ou desconfia dele? 🗝️\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

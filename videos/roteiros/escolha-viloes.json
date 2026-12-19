@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual vilão é você?",
+  "decks": [
+    "doom-prevails-msc",
+    "masters-of-evil-who",
+    "the-ruinous-powers-40k",
+    "mishras-burnished-banner-brc"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Solte o vilão em você",
+  "falas": {
+    "abertura": "Ser bonzinho cansa. Desses quatro vilões, qual senta na mesa com você?",
+    "deck1": "Primeiro: Doom Prevails, com o Doutor Destino. Você descarta um terreno, e todos os oponentes perdem dois de vida. Ele tá sempre ganhando alguma coisa, até quando parece que tá perdendo.",
+    "deck2": "Segundo: Masters of Evil, com o Davros. Se um oponente perdeu três ou mais de vida no seu turno, nasce mais um Dalek. E Dalek, você sabe, não veio conversar.",
+    "deck3": "Terceiro: The Ruinous Powers, com o Abaddon. Quanto mais vida os oponentes perdem no seu turno, mais mágicas suas vêm com outra de brinde. Começou a sangrar, não para mais.",
+    "deck4": "E o quarto: Burnished Banner, com o Mishra. Todo turno, ele copia um artefato seu e transforma a cópia num robô quatro por quatro que já sai atacando. Depois joga fora. Bem vilão mesmo.",
+    "votacao": "Então confessa: um, dois, três ou quatro? E marca o verdadeiro vilão do seu grupo, que a gente sabe que ele existe.",
+    "final": "Os quatro tão esperando você no Upkeeper. Chama as suas vítimas, é de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "nervous",
+    "deck4": "scheming"
+  },
+  "titulo_youtube": "Qual precon de vilão é a sua cara?",
+  "legenda": "Doutor Destino, Davros, Abaddon ou Mishra? 😈 1, 2, 3 ou 4!\nMarca o verdadeiro vilão do seu grupo.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "E se a sua mobília atacasse?",
+  "deck": "animated-army-blc",
+  "plano": [
+    {
+      "titulo": "Suas pedras de mana criam pernas",
+      "texto": "No seu turno, artefatos e encantamentos de custo 4 ou mais viram 4/4.",
+      "fala": "No seu turno, todo artefato e todo encantamento seu que custa quatro ou mais vira um quatro por quatro, com ímpeto e indestrutível. Só não vale equipamento nem aura. Então aquela Thran Dynamo que tava quietinha dando mana sai correndo atrás de alguém.",
+      "cartas": [
+        "Thran Dynamo",
+        "Esika's Chariot"
+      ]
+    },
+    {
+      "titulo": "E bater compra carta",
+      "texto": "Cada um que acerta um jogador compra uma carta.",
+      "fala": "E cada um deles que acerta um jogador ainda compra uma carta pra você. Aí passa o turno, e eles voltam a ser enfeite. No turno do oponente, não tem nem criatura ali pra ele destruir."
+    },
+    {
+      "titulo": "Até o encantamento dobrar tudo",
+      "texto": "Gratuitous Violence: o dano das suas criaturas dobra.",
+      "fala": "Agora imagina que entra a Gratuitous Violence, que dobra o dano das suas criaturas. Ela mesma custa cinco, então ela também levanta e bate. Um encantamento, batendo oito. É maravilhoso.",
+      "cartas": [
+        "Gratuitous Violence",
+        "Warstorm Surge"
+      ]
+    }
+  ],
+  "final": "Ponha a mobília para brigar",
+  "falas": {
+    "abertura": "Nesse deck, quem te mata é a decoração da casa.",
+    "deck": "É o Animated Army, do Bello, um guaxinim bardo que canta pros móveis. E os móveis levantam e vão pra briga.",
+    "numeros": "Presta atenção nesse número: são vinte e oito cartas pra acelerar a mana. Vinte e oito! Parece exagero, até você descobrir que várias delas também batem.",
+    "cartas": "A Alchemist's Talent puxa o preço, na faixa de catorze dólares. O resto é bem tranquilo, e tem muita peça boa pra qualquer deck verde e vermelho.",
+    "final": "Quer botar a mobília pra brigar? O deck já tá pronto no Upkeeper. É de graça, no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "surprised",
+    "ponto3": "laughing"
+  },
+  "titulo_youtube": "Animated Army: e se a sua mobília atacasse?",
+  "legenda": "Você já perdeu para uma pedra de mana? 🦝\nCom o Bello, acontece.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

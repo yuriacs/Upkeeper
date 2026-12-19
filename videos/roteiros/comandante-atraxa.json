@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "Por que a Atraxa nunca sai de moda?",
+  "comandante": "Atraxa, Praetors' Voice",
+  "motivos": [
+    {
+      "titulo": "Quatro manas, quatro habilidades",
+      "texto": "Voar, vigilância, toque mortífero e vínculo com a vida.",
+      "fala": "Começa que ela já é boa sem fazer nada. Por quatro manas, ela voa, ataca sem deixar de defender, mata qualquer criatura que machucar e ainda te dá vida. Só isso já seria um bom comandante."
+    },
+    {
+      "titulo": "Todo turno, tudo cresce",
+      "texto": "No fim do seu turno, ela prolifera.",
+      "fala": "Só que aí, no fim de cada turno seu, ela prolifera. Tem marcador na criatura? Ganha mais um. No planeswalker? Mais um. Veneno no oponente? Mais um também. Você não gasta carta, não gasta mana. É só passar o turno.",
+      "cartas": [
+        "Evolution Sage",
+        "Tekuthal, Inquiry Dominus"
+      ]
+    },
+    {
+      "titulo": "E serve para qualquer plano",
+      "texto": "Veneno, planeswalkers, criaturas: ela aceita tudo.",
+      "fala": "E é por isso que ela não enjoa. Um monta com veneno, outro com planeswalker, outro só quer criatura gigante, e todos eles funcionam. Quando alguém põe uma Atraxa na mesa, você nem sabe do que tem que ter medo. Então tem medo de tudo.",
+      "cartas": [
+        "Inexorable Tide",
+        "Vorinclex, Monstrous Raider"
+      ]
+    }
+  ],
+  "cartas": [
+    "Tekuthal, Inquiry Dominus",
+    "Evolution Sage",
+    "Inexorable Tide",
+    "Thrummingbird"
+  ],
+  "final": "Jogue com esse comandante",
+  "falas": {
+    "abertura": "Dez anos depois, por que ainda tem uma Atraxa em toda loja de Magic?",
+    "deck": "Ela saiu em dois mil e dezesseis, num precon, e até hoje é o quarto comandante mais jogado do EDHREC. São mais de quarenta e sete mil decks.",
+    "cartas": "Pra montar a sua, começa por aqui. O Tekuthal, que aparece em dois de cada três decks dela, faz você proliferar duas vezes em vez de uma.",
+    "final": "E a sua Atraxa, é de quê? Ou você é do time que já cansou dela? Comenta aí, e vem jogar de graça em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "love",
+    "ponto3": "thinking"
+  },
+  "titulo_youtube": "Por que a Atraxa nunca sai de moda no Commander?",
+  "legenda": "Atraxa: obra-prima ou já deu? 😇\nConta de que é a sua.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

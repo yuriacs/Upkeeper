@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "Dez elfos e a mesa treme",
+  "deck": "elven-empire-khc",
+  "plano": [
+    {
+      "titulo": "Elfo paga elfo",
+      "texto": "O Elvish Archdruid dá uma mana para cada elfo que você tem.",
+      "fala": "No começo parece inocente. Um elfinho aqui, outro ali. Aí entra o Elvish Archdruid, que dá uma mana pra cada elfo seu, e de repente o cara tem oito manas no quarto turno.",
+      "cartas": [
+        "Elvish Archdruid",
+        "Beast Whisperer"
+      ]
+    },
+    {
+      "titulo": "A Lathril enche a mesa",
+      "texto": "O dano que ela causa vira elfos guerreiros.",
+      "fala": "A Lathril tem ameaçar, então precisa de dois pra bloquear ela. Passou? Cada ponto de dano vira um elfo novo. E a Elvish Promenade, sozinha, cria um elfo pra cada elfo que você já tem.",
+      "cartas": [
+        "Elvish Promenade",
+        "Wolverine Riders"
+      ]
+    },
+    {
+      "titulo": "E aí ela conta até dez",
+      "texto": "Vire dez elfos: cada oponente perde 10 de vida, e você ganha 10.",
+      "fala": "Chegou em dez? Vira ela e mais dez elfos. Cada oponente perde dez de vida, e você ganha dez. Sem atacar, sem escolher alvo. E no próximo turno, se deixarem, tem de novo."
+    }
+  ],
+  "final": "Teste antes de comprar",
+  "falas": {
+    "abertura": "Conta os elfos da mesa. Se tiver dez, alguém precisa fazer alguma coisa agora.",
+    "deck": "Esse é o Elven Empire, e a Lathril é quem manda nele. Ela bate, faz mais elfo, e conta até dez melhor que todo mundo.",
+    "numeros": "São dezesseis cartas pra acelerar a mana, porque elfo é isso: dá mana, dá mana, e dá mana. E ele ainda vem com dez remoções, que é bem honesto pra um deck de criatura.",
+    "cartas": "A mais valiosa é a Wolverine Riders, na faixa de dez dólares. Ela faz um elfo na manutenção de todo mundo, então na mesa de quatro são quatro elfos por rodada.",
+    "final": "Testa ele hoje com os amigos. Já tá montado no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "sleepy",
+    "ponto3": "trophy"
+  },
+  "titulo_youtube": "Elven Empire: com dez elfos, a mesa treme",
+  "legenda": "Você deixa o jogador de elfo chegar em dez? 🧝\nConta a verdade.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

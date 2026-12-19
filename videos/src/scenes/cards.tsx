@@ -1,5 +1,5 @@
 import { AbsoluteFill, Img, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
-import { ArtBackground, Badge, Card, GOLD, Glow, Source, TEXT, Title, condensed, sans, useRise } from '../shared'
+import { ArtBackground, Badge, Card, GOLD, Glow, Source, Sticker, TEXT, Title, condensed, sans, useRise } from '../shared'
 import { Mystery } from './guess'
 import type { DeckScene, GridScene, HookScene, PointScene, VoteScene } from '../types'
 
@@ -9,7 +9,6 @@ export function Hook({ scene }: { scene: HookScene }) {
   const { fps } = useVideoConfig()
   const n = Math.floor(frame / 4)
   const pop = spring({ frame, fps, from: 0.92, to: 1, config: { damping: 12 } })
-  const mascot = spring({ frame: frame - 8, fps, config: { damping: 13 } })
   return (
     <AbsoluteFill>
       <Glow />
@@ -26,7 +25,7 @@ export function Hook({ scene }: { scene: HookScene }) {
           <Mystery width={520} style={{ transform: `rotate(${Math.sin(frame / 9) * 3}deg)` }} />
         </div>
       )}
-      <Img src={staticFile('mascot-thinking.png')} style={{ position: 'absolute', ...(scene.cards.length || scene.mystery ? { left: 10, top: 1010, width: 400 } : { left: 240, top: 900, width: 600 }), transform: `translateX(${(1 - mascot) * -500}px)` }} />
+      <Sticker pose={scene.sticker} delay={8} box={scene.cards.length || scene.mystery ? { left: scene.right ? 705 : 35, top: 1030, width: 340, height: 360 } : { left: 290, top: 920, width: 500, height: 560 }} />
     </AbsoluteFill>
   )
 }
@@ -63,6 +62,7 @@ export function Deck({ scene }: { scene: DeckScene }) {
         </div>
         <div style={{ ...rise(18), fontFamily: condensed, fontWeight: 700, fontSize: 50, color: GOLD, marginTop: 20 }}>{scene.facts}</div>
       </div>
+      <Sticker pose={scene.sticker} delay={24} box={{ left: 832, top: 730, width: 235, height: 250 }} />
     </AbsoluteFill>
   )
 }
@@ -88,6 +88,7 @@ export function Point({ scene }: { scene: PointScene }) {
         <div style={rise(6)}><Title max={120} width={920}>{scene.title}</Title></div>
         <div style={{ ...rise(12), fontFamily: sans, fontWeight: 500, fontSize: 50, lineHeight: 1.28, color: TEXT, marginTop: 30, textWrap: 'balance' }}>{scene.text}</div>
       </div>
+      <Sticker pose={scene.sticker} delay={24} box={{ left: scene.n % 2 ? 828 : 10, top: 650, width: 242, height: 260 }} />
     </AbsoluteFill>
   )
 }
@@ -140,6 +141,7 @@ export function Vote({ scene }: { scene: VoteScene }) {
       <div style={{ position: 'absolute', top: two ? 1420 : 1515, left: 40, right: 40, textAlign: 'center', fontFamily: condensed, fontWeight: 700, fontSize: 70, lineHeight: 1, color: TEXT, transform: `scale(${cta})` }}>
         {scene.callout}
       </div>
+      {two && <Sticker pose={scene.sticker} delay={30} box={{ left: 440, top: 1210, width: 200, height: 195 }} />}
     </AbsoluteFill>
   )
 }

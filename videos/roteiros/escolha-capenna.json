@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual é a sua família?",
+  "decks": [
+    "riveteers-rampage-ncc",
+    "maestros-massacre-ncc",
+    "obscura-operation-ncc",
+    "cabaretti-cacophony-ncc"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Entre para a família",
+  "falas": {
+    "abertura": "Em Nova Capenna, ninguém sobrevive sozinho. Então escolhe logo a sua família do crime.",
+    "deck1": "Um: Riveteers, com o Henzie. São os do trabalho pesado. Ele põe as criaturas grandes em campo com pressa: elas batem, saem de cena, e te deixam uma carta.",
+    "deck2": "Dois: Maestros, com o Anhelo. São os assassinos elegantes. Você sacrifica uma criatura, e a primeira mágica do turno é copiada. Tudo com muita classe.",
+    "deck3": "Três: Obscura, com a Kamiz. São os que sabem de tudo. Ela deixa um atacante impossível de bloquear, e o outro bate duas vezes. Você só descobre depois que já perdeu.",
+    "deck4": "E quatro: Cabaretti, com a Kitt Kanto. São os da festa. Ela deixa a criatura dos outros mais forte e obriga ela a atacar. De preferência, longe de você.",
+    "votacao": "E aí, um, dois, três ou quatro? Comenta a sua família, e cuidado com quem você entrega.",
+    "final": "As quatro famílias tão te esperando no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "smug",
+    "deck4": "laughing"
+  },
+  "titulo_youtube": "Qual família de Nova Capenna é a sua?",
+  "legenda": "Riveteers 🔨, Maestros 🎻, Obscura 🔮 ou Cabaretti 🎉? 1, 2, 3 ou 4!\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

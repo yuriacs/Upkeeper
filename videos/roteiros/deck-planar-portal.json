@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "O precon que joga do exílio",
+  "deck": "planar-portal-afc",
+  "plano": [
+    {
+      "titulo": "A mão extra fica no exílio",
+      "texto": "No fim do turno, exile a carta do topo e jogue até o fim do próximo.",
+      "fala": "Todo fim de turno, o Prosper exila a carta do topo do seu grimório, e você pode jogar ela até o fim do seu próximo turno. Ou seja, é uma carta a mais por rodada, e ninguém consegue fazer você descartar."
+    },
+    {
+      "titulo": "E jogar do exílio dá dinheiro",
+      "texto": "Cada carta jogada do exílio cria um Tesouro.",
+      "fala": "E toda vez que você joga uma carta do exílio, até terreno, ganha um tesouro. Então a carta já vem com desconto. Aí entra o Light Up the Stage, que exila duas de uma vez, e a conta começa a ficar boa.",
+      "cartas": [
+        "Light Up the Stage",
+        "Commune with Lava"
+      ]
+    },
+    {
+      "titulo": "No fim, o tesouro mata",
+      "texto": "Marionette Master: cada Tesouro gasto tira vida.",
+      "fala": "E o que você faz com tanto tesouro? Mata alguém. Com a Marionette Master, cada artefato seu que vai pro cemitério tira vida do oponente, igual ao poder dela. E gastar tesouro já conta.",
+      "cartas": [
+        "Marionette Master",
+        "Grim Hireling"
+      ]
+    }
+  ],
+  "final": "Teste antes de comprar",
+  "falas": {
+    "abertura": "E se a sua segunda mão ficasse onde ninguém consegue mexer?",
+    "deck": "Esse é o Planar Portal, do Prosper. Ele é um bruxo que fez um pacto, e o pacto paga em tesouro.",
+    "numeros": "Olha o que chama atenção: só cinco cartas de compra, que parece pouquíssimo. Em compensação, são dezesseis pra acelerar a mana e dezessete remoções. E a compra, na verdade, tá escondida em outro lugar.",
+    "cartas": "As mais valiosas são essas, com a Reckless Endeavor na frente, na faixa de dez dólares. E o Grim Hireling você vai querer usar em outros decks também, pode anotar.",
+    "final": "Ele já tá pronto no Upkeeper pra você testar hoje. Chama os amigos, é de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "oops",
+    "ponto3": "scheming"
+  },
+  "titulo_youtube": "Planar Portal: o precon do Prosper que joga do exílio",
+  "legenda": "Prosper: o melhor precon preto e vermelho? 🔥\nQuem já jogou contra, conta como terminou.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

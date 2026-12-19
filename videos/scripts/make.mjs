@@ -5,16 +5,20 @@
  *   npm run ver -- nome                      abre no editor, sem gerar
  *   npm run falas -- nome                    mostra o texto para gravar a narração
  *   npm run conferir -- nome                 quadros e transcrição de um vídeo pronto
+ *   npm run pastas                           refaz postar/<dia>/ com o vídeo e a legenda (relê as legendas)
  *   npm run agenda                           calendário de postagem (aprovar, publicar, marcar...)
+ *   npm run postar                           envia os aprovados ao YouTube, programados (--ver: só mostra)
+ *   npm run comentar                         comenta nos que já foram ao ar (--agendar: todo dia, sozinho)
  *   npm run novo -- formato nome             cria um roteiro para preencher
  */
 import { spawn } from 'node:child_process'
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { pickSong } from './lib/audio.mjs'
-import { agenda, place, readCalendar, record, show } from './lib/calendar.mjs'
+import { agenda, folders, place, readCalendar, record, show } from './lib/calendar.mjs'
 import { FORMATS, prepare } from './lib/formats.mjs'
 import { review } from './lib/review.mjs'
 import { soundtrack } from './lib/sound.mjs'
+import { comment, commentLogged, login, post, schedule } from './lib/youtube.mjs'
 
 const TEMPLATES = {
   escolha: { titulo: 'Qual precon você pegaria?', decks: [], chamada: 'Comenta o número do seu' },
@@ -29,11 +33,22 @@ const TEMPLATES = {
 // --sem-agenda: não confere repetição nem guarda no calendário (para testar)
 const [command, ...rest] = process.argv.slice(2)
 const args = rest.filter((a) => a !== '--sem-agenda')
-const check = rest.includes('--sem-agenda') ? undefined : async (post) => place(await readCalendar(), post)
+// Os vídeos do mesmo comando já contam uns para os outros, na ordem em que foram pedidos
+const planned = []
+const check = rest.includes('--sem-agenda') ? undefined : async (post) => {
+  const calendar = await readCalendar()
+  calendar.videos.push(...planned.filter((p) => !calendar.videos.some((v) => v.nome === p.nome)))
+  planned.push({ ...post, data: place(calendar, post) })
+}
 const fail = (message) => {
   console.error(`\n${message}\n`)
   process.exit(1)
 }
+// Sem process.exit: no Windows ele quebra se ainda há conexão aberta
+const finish = (job) => job.then((m) => console.log(`\n${m}\n`), (e) => {
+  console.error(`\n${e.message}\n`)
+  process.exitCode = 1
+})
 const roteiroSong = (r) => r.musica ?? 'nenhuma'
 const validName = (n) => /^[a-z0-9][a-z0-9-]*$/.test(n)
 
@@ -69,7 +84,7 @@ async function load(name, options) {
 if (command === 'novo') {
   const [format, name] = args
   if (!FORMATS.includes(format) || !name || !validName(name)) fail(`Use: npm run novo -- formato nome\nFormatos: ${FORMATS.join(', ')}. Nome: minúsculas, números e hífen.`)
-  const body = { formato: format, ...TEMPLATES[format], legenda: '' }
+  const body = { formato: format, ...TEMPLATES[format], titulo_youtube: '', legenda: '' }
   await writeFile(`roteiros/${name}.json`, JSON.stringify(body, null, 2) + '\n', { flag: 'wx' }).catch(() => fail(`roteiros/${name}.json já existe`))
   console.log(`Criado: roteiros/${name}.json`)
 } else if (command === 'falas') {
@@ -83,6 +98,21 @@ if (command === 'novo') {
   spawn(process.execPath, ['node_modules/@remotion/cli/remotion-cli.js', 'studio', `--props=${props}`], { stdio: 'inherit' })
 } else if (command === 'agenda') {
   console.log(`\n${await agenda(args).catch((e) => fail(e.message))}\n`)
+} else if (command === 'pastas') {
+  for (const f of await readdir('roteiros')) {
+    if (!f.endsWith('.json') || !(await readdir('out').catch(() => [])).includes(f.replace('.json', '.mp4'))) continue
+    const { legenda } = await read(f.slice(0, -5)).catch((e) => fail(e.message))
+    if (legenda) await writeFile(`out/${f.slice(0, -5)}.txt`, legenda + '\n')
+  }
+  console.log(`\n${await folders().catch((e) => fail(e.message))} pastas em postar/\n`)
+} else if (command === 'postar') {
+  const names = args.filter((a) => !a.startsWith('--'))
+  const unknown = args.find((a) => a.startsWith('--') && !['--entrar', '--ver'].includes(a))
+  if (unknown || names.some((n) => !validName(n))) fail('Use: npm run postar [-- nome ...] (--ver: só mostra; --entrar: autoriza a conta)')
+  await finish(args.includes('--entrar') ? login() : post(names, { preview: args.includes('--ver') }))
+} else if (command === 'comentar') {
+  if (args.length > 1 || (args[0] && !['--agendar', '--registro'].includes(args[0]))) fail('Use: npm run comentar (--agendar: todo dia, sozinho)')
+  await finish(args[0] === '--agendar' ? schedule() : args[0] ? commentLogged() : comment())
 } else if (command === 'conferir') {
   if (args.length !== 1 || !validName(args[0])) fail('Use: npm run conferir -- nome')
   console.log(`\n${await review(args[0]).catch((e) => fail(e.message))}\n`)
@@ -124,6 +154,8 @@ if (command === 'novo') {
       }
     }
     await browser.close({ silent: true })
+    await rm(serveUrl, { recursive: true, force: true }) // cópia de public/, passa de 1 GB
+    if (check) await folders()
   }
   process.exit(errors ? 1 : 0)
-} else fail('Comandos: npm run novo, npm run falas, npm run ver, npm run video, npm run conferir, npm run agenda')
+} else fail('Comandos: npm run novo, npm run falas, npm run ver, npm run video, npm run conferir, npm run pastas, npm run agenda, npm run postar, npm run comentar')

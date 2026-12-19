@@ -1,5 +1,5 @@
 import { AbsoluteFill, Easing, Freeze, OffthreadVideo, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion'
-import { GOLD, Glow, TEXT, Title, clamp, sans, useRise } from '../shared'
+import { GOLD, Glow, Sticker, TEXT, Title, clamp, sans, useRise } from '../shared'
 import type { ScreenScene } from '../types'
 
 const BAR = 62 // altura da barra da janela
@@ -41,6 +41,7 @@ export function Screen({ scene }: { scene: ScreenScene }) {
           </Freeze>
         </div>
       </div>
+      <Sticker pose={scene.sticker} delay={30} box={{ left: 820, top: 1500, width: 230, height: 240 }} />
     </AbsoluteFill>
   )
 }

@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Soldado ou cavaleira?",
+  "decks": [
+    "arm-for-battle-cmr",
+    "aura-of-courage-afc"
+  ],
+  "planos": [
+    "Equipou, atacou, comprou",
+    "O arsenal no topo do grimório"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Escolha as suas armas",
+  "falas": {
+    "abertura": "Os dois usam espada. Os dois usam armadura. Só um sai daqui com tudo.",
+    "deck1": "No primeiro canto, Arm for Battle, com o Wyleth. Três manas, e quando ele ataca, você compra uma carta pra cada aura e equipamento que tiver nele. Quanto mais armado, mais ele aprende.",
+    "deck2": "No segundo, Aura of Courage, com a Galea. Ela olha a carta do topo do grimório e conjura dali as suas auras e equipamentos. E o equipamento já entra encaixado em alguém.",
+    "numeros": "A Galea tem o triplo de cartas pra comprar e quase o triplo de aceleração. Só que, lembra, o Wyleth é a própria compra. Ele tem mais remoção, e os dois são bem leves, com menos de três manas em média.",
+    "votacao": "E então, quem tá mais bem armado? Comenta um ou dois, e marca quem perde tempo escolhendo equipamento.",
+    "final": "Equipa o seu campeão no Upkeeper. Os dois decks tão lá, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "smug"
+  },
+  "titulo_youtube": "Wyleth ou Galea: qual precon de equipamentos ganha?",
+  "legenda": "Wyleth 🗡️ ou Galea 🛡️? 1 ou 2!\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

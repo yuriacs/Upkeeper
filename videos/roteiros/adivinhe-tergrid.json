@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem é essa deusa?",
+  "comandante": "Tergrid, God of Fright",
+  "pistas": [
+    {
+      "texto": "É uma deusa, e é só preta",
+      "fala": "Primeira pista: é uma deusa, é só preta, e custa cinco manas. Com ameaçar, porque uma ameaça só é pouco."
+    },
+    {
+      "texto": "Sacrificou? Agora é dela",
+      "fala": "Segunda: se um oponente sacrifica uma permanente que não é ficha, ela pode pegar pra ela. Isso mesmo, a sua criatura, do outro lado da mesa."
+    },
+    {
+      "texto": "Descartou uma permanente? Também é dela",
+      "fala": "Última: com carta descartada é a mesma coisa. Descartou uma criatura, um terreno, um artefato? Vai pro campo dela. E o deck, claro, só tem carta que faz você descartar e sacrificar."
+    }
+  ],
+  "final": "Seja temido na mesa",
+  "falas": {
+    "abertura": "Se alguém sentar com esse comandante na sua mesa, segura bem as suas cartas.",
+    "resposta": "É a Tergrid, a deusa do medo! Em oito de cada dez decks dela tem um Dark Ritual, pra ela chegar ainda mais cedo. E o pessoal reclama, viu. Com razão. Você acertou em qual pista?",
+    "final": "Quer ser a pessoa mais odiada da mesa por uma noite? Monta a sua Tergrid de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "angry"
+  },
+  "titulo_youtube": "O que é seu é dela: quem é essa deusa do Magic?",
+  "legenda": "O que é seu é dela 🏮\nAcertou em qual pista?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

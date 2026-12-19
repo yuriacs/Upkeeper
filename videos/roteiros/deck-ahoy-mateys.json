@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "Pirata morto ainda navega",
+  "deck": "ahoy-mateys-lcc",
+  "plano": [
+    {
+      "titulo": "A capitã chama os mortos",
+      "texto": "Todo combate, um pirata volta do cemitério como 4/4 com ímpeto.",
+      "fala": "No começo de cada combate seu, a Admiral Brass pode trazer um pirata do cemitério de volta. Ele volta quatro por quatro e já atacando. Não importa se antes era um marujinho um por um: voltou, virou gente grande."
+    },
+    {
+      "titulo": "E cada um rouba alguma coisa",
+      "texto": "Hostage Taker exila uma criatura ou artefato, e você pode conjurar.",
+      "fala": "E escolhe bem quem volta, porque eles têm efeito quando entram. A Hostage Taker sequestra uma criatura ou um artefato de alguém, e você ainda pode conjurar aquilo como se fosse seu. A Dire Fleet Ravager tira um terço da vida de todo mundo. De você também, mas faz parte.",
+      "cartas": [
+        "Hostage Taker",
+        "Dire Fleet Ravager"
+      ]
+    },
+    {
+      "titulo": "Depois, é saque",
+      "texto": "Admiral Beckett Brass: três piratas acertaram, você leva uma permanente.",
+      "fala": "E tem a outra versão da almirante no deck, a Beckett Brass. Se três piratas acertarem o mesmo jogador, no fim do turno você pega uma permanente dele que não seja terreno. Qualquer uma. Pra sempre.",
+      "cartas": [
+        "Admiral Beckett Brass",
+        "Port Razer"
+      ]
+    }
+  ],
+  "final": "Chame a tripulação",
+  "falas": {
+    "abertura": "Pirata bom é pirata que já morreu pelo menos uma vez.",
+    "deck": "Esse é o Ahoy Mateys, da Admiral Brass. Azul, preto, vermelho, e uma tripulação que não aceita demissão.",
+    "numeros": "Olha que deck completo: dezoito cartas pra acelerar a mana, quinze pra comprar e nove remoções. Tem tesouro, tem truque, e tem muito pirata mal-intencionado.",
+    "cartas": "A joia do tesouro é a Black Market Connections, na faixa de dezesseis dólares. Ela sozinha já é quase um quarto do preço do deck.",
+    "final": "Chama a tripulação e zarpa hoje. O deck já tá no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "happy",
+    "ponto3": "scheming"
+  },
+  "titulo_youtube": "Ahoy Mateys: nesse precon, pirata morto ainda navega",
+  "legenda": "Pirata, ninja ou robô? Pirata, óbvio. 🏴‍☠️\nMarca a sua tripulação.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "O precon dos ladrões",
+  "deck": "sneak-attack-znc",
+  "plano": [
+    {
+      "titulo": "Cada golpe leva cartas",
+      "texto": "O dano dos ladinos tritura o grimório. Veio criatura? Você compra.",
+      "fala": "Cada vez que os seus ladinos acertam alguém, esse jogador tritura uma carta pra cada ponto de dano. Se cair pelo menos uma criatura ali, você compra uma carta. E o Anowon ainda deixa os outros ladinos maiores."
+    },
+    {
+      "titulo": "E leva a mão também",
+      "texto": "Oona's Blackguard: quem apanha descarta.",
+      "fala": "E não para no grimório. Com a Oona's Blackguard, os seus ladinos entram maiores, e quem toma dano deles descarta uma carta. Já a Soaring Thought-Thief tritura mais duas de cada oponente, só de você atacar.",
+      "cartas": [
+        "Oona's Blackguard",
+        "Soaring Thought-Thief"
+      ]
+    },
+    {
+      "titulo": "O golpe final rouba até o turno",
+      "texto": "Notorious Throng: fadas pelo dano causado, e um turno extra.",
+      "fala": "E o grande assalto é a Notorious Throng. Ela cria uma fada ladina pra cada ponto de dano que os oponentes tomaram naquele turno. E se você bateu com um ladino antes, pode pagar o outro custo dela e ganhar um turno extra. Roubou até o turno.",
+      "cartas": [
+        "Notorious Throng",
+        "Sygg, River Cutthroat"
+      ]
+    }
+  ],
+  "final": "Planeje o seu golpe",
+  "falas": {
+    "abertura": "Esse deck não quer a sua vida. Ele quer o que tá no seu grimório.",
+    "deck": "É o Sneak Attack, do Anowon, um vampiro ladino que aprendeu que roubar dá menos trabalho do que brigar.",
+    "numeros": "E esse é barato de verdade: por volta de trinta e oito dólares, somando todas as cartas. Doze são pra comprar, sete pra acelerar, e ele prefere passar despercebido a destruir as coisas, com só cinco remoções.",
+    "cartas": "Nenhuma carta passa de quatro dólares. É um deck pra comprar sem culpa, e depois ir melhorando com calma.",
+    "final": "Testa o seu golpe perfeito hoje. O deck já tá no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "love",
+    "ponto3": "scheming"
+  },
+  "titulo_youtube": "Sneak Attack: o precon dos ladrões de Zendikar",
+  "legenda": "Quem do seu grupo tem cara de ladino? 🗡️\nMarca aqui.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

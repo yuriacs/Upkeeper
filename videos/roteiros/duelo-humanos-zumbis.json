@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Humanos ou zumbis?",
+  "decks": [
+    "coven-counters-mic",
+    "undead-unleashed-mic"
+  ],
+  "planos": [
+    "Três forças diferentes, um time",
+    "Morre um, aparece outro"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Sobreviva até amanhecer",
+  "falas": {
+    "abertura": "A vila inteira contra a horda inteira. Quem ainda tá de pé de manhã?",
+    "deck1": "De um lado, Coven Counters, com a Leinore. O time dela funciona quando tem gente de todo tipo: com três criaturas de poderes diferentes, todo turno alguém cresce, e você ainda compra uma carta.",
+    "deck2": "Do outro, Undead Unleashed, com o Wilhelt. O time dele funciona quando não tem mais ninguém vivo. Morreu um zumbi, vem outro no lugar. A união, nesse caso, é meio forçada.",
+    "numeros": "Nos números, os humanos aceleram mais, são um pouquinho mais leves e custam bem menos. Só que os zumbis compram mais que o dobro e têm mais remoção. Ou seja: os humanos precisam ganhar antes do amanhecer.",
+    "votacao": "E aí, quem sobrevive? Um pros humanos, dois pros zumbis. E quem do seu grupo ia morrer primeiro? Marca ele.",
+    "final": "A noite começa no Upkeeper. Os dois decks tão lá, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "sad"
+  },
+  "titulo_youtube": "Humanos ou zumbis: qual precon de Innistrad ganha?",
+  "legenda": "Humanos 🔥 ou zumbis 🧟? 1 ou 2!\nMarca quem ia morrer primeiro.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

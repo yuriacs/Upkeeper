@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "As cinco cores, sem medo",
+  "deck": "painbow-dmc",
+  "plano": [
+    {
+      "titulo": "O comandante faz o exército",
+      "texto": "Todo turno, uma ficha 3/3 de todas as cores com atropelar.",
+      "fala": "Todo turno, o Jared pode criar um três por três com atropelar, que é de todas as cores. E isso importa muito, porque a outra habilidade dele coloca um marcador pra cada cor que a criatura tem. Cinco cores, cinco marcadores."
+    },
+    {
+      "titulo": "E as criaturas têm de tudo",
+      "texto": "Two-Headed Hellkite: voa, ataca na hora e compra duas.",
+      "fala": "E olha os reforços. O Two-Headed Hellkite é um dragão de seis manas que voa, tem ímpeto, e compra duas cartas cada vez que ataca. Já a Chromanticore tem cinco habilidades, e ainda pode virar aura e passar todas pra outra criatura.",
+      "cartas": [
+        "Two-Headed Hellkite",
+        "Chromanticore"
+      ]
+    },
+    {
+      "titulo": "E a primeira mágica vem em dobro",
+      "texto": "Maelstrom Nexus: cascata na primeira de cada turno.",
+      "fala": "E com a Maelstrom Nexus, a primeira mágica de cada turno ganha cascata. Você conjura uma, e vem outra mais barata de brinde. Todo turno. Arco-íris nunca foi tão agressivo.",
+      "cartas": [
+        "Maelstrom Nexus",
+        "Fusion Elemental"
+      ]
+    }
+  ],
+  "final": "Jogue com as cinco cores",
+  "falas": {
+    "abertura": "Dizem que deck de cinco cores não funciona direto da caixa. Será?",
+    "deck": "Esse é o Painbow, do Jared Carthalion. E ele já começa diferente, porque o comandante não é criatura: é um planeswalker.",
+    "numeros": "São vinte e uma cartas pra acelerar a mana, e elas resolvem justamente o problema das cinco cores. Mais dezenove pra comprar e doze remoções. Pra um precon, é muito número bom.",
+    "cartas": "O destaque é o Tiller Engine, na faixa de vinte dólares. Ele faz os terrenos que entram virados entrarem desvirados, que é exatamente a dor de quem joga de cinco cores.",
+    "final": "Testa as cinco cores sem gastar nada. O Painbow já tá no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "happy",
+    "ponto3": "angry"
+  },
+  "titulo_youtube": "Painbow: o precon de cinco cores sem medo",
+  "legenda": "Você joga com quantas cores? 🌈\nCinco é exagero?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

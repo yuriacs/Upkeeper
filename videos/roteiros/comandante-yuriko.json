@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "A ninja que ignora a regra do comandante",
+  "comandante": "Yuriko, the Tiger's Shadow",
+  "motivos": [
+    {
+      "titulo": "Ela sempre custa duas manas",
+      "texto": "O ninjutsu de comandante não paga a taxa.",
+      "fala": "É que ela quase nunca é conjurada. Você ataca com uma criatura qualquer, ninguém bloqueia, aí você volta essa criatura pra mão e coloca a Yuriko no lugar, direto da zona de comando, por duas manas. Morreu? Faz de novo, pelo mesmo preço.",
+      "cartas": [
+        "Changeling Outcast",
+        "Ornithopter"
+      ]
+    },
+    {
+      "titulo": "Cada ninja que acerta dói em todos",
+      "texto": "Revela a carta do topo: todo oponente perde o custo dela em vida.",
+      "fala": "E quando um ninja seu acerta alguém, você revela a carta do topo do grimório e fica com ela. Só que cada oponente perde vida igual ao custo dessa carta. Cada oponente, não só quem apanhou."
+    },
+    {
+      "titulo": "Por isso o deck tem carta absurda",
+      "texto": "Ninguém quer conjurar. É só para revelar.",
+      "fala": "Aí você entende por que tem gente que joga com umas cartas caríssimas no meio de um monte de bichinho. Revelou um Draco, que custa dezesseis? São dezesseis de vida de cada um na mesa. Com uma ninja desse tamanho.",
+      "cartas": [
+        "Draco",
+        "Temporal Trespass"
+      ]
+    }
+  ],
+  "cartas": [
+    "Changeling Outcast",
+    "Ingenious Infiltrator",
+    "Thousand-Faced Shadow",
+    "Prosperous Thief"
+  ],
+  "final": "Jogue com esse comandante",
+  "falas": {
+    "abertura": "Todo comandante volta mais caro cada vez que morre. Menos essa ninja aqui.",
+    "deck": "Essa é a Yuriko, e ela tá em mais de trinta e dois mil decks no EDHREC. Ela é pequenininha, um por três, mas não se engana com o tamanho, porque o problema nunca foi ela bater forte.",
+    "cartas": "E essas são as companheiras que quase todo deck dela usa. O Changeling Outcast conta como ninja e não pode ser bloqueado, então, né, imagina.",
+    "final": "Me conta aí nos comentários: qual foi a carta mais cara que já revelaram na sua cara? E se quiser montar a sua Yuriko, joga de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "scheming",
+    "ponto3": "panicked"
+  },
+  "titulo_youtube": "Qual foi a carta mais cara que já revelaram na sua cara com a Yuriko? 🥷",
+  "legenda": "Qual foi a carta mais cara que já revelaram na sua cara com a Yuriko? 🥷\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

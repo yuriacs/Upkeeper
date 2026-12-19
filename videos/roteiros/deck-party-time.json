@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "Monte o seu grupo de RPG",
+  "deck": "party-time-clb",
+  "plano": [
+    {
+      "titulo": "O topo do grimório é a sua mão",
+      "texto": "Conjure clérigos, ladinos, guerreiros e magos direto do topo.",
+      "fala": "Com ela em campo, você pode olhar a carta do topo quando quiser. E se for um clérigo, um ladino, um guerreiro ou um mago, pode conjurar direto dali. Se vier três seguidos, são três cartas que nem passaram pela mão."
+    },
+    {
+      "titulo": "Grupo completo, todo mundo cresce",
+      "texto": "Com os quatro, +1/+1 em todos e toque mortífero.",
+      "fala": "E quando você tem um de cada, o grupo tá completo. Aí, em todo combate seu, cada criatura ganha um marcador de mais um, mais um, e toque mortífero até o fim do turno. Bloquear vira uma ideia horrível.",
+      "cartas": [
+        "Archpriest of Iona",
+        "Mikaeus, the Lunarch"
+      ]
+    },
+    {
+      "titulo": "E se faltar alguém, dá um jeito",
+      "texto": "Maskwood Nexus: todos são de todos os tipos.",
+      "fala": "Faltou o mago? Acontece, sempre tem um que não vem na sessão. Mas com a Maskwood Nexus, as suas criaturas são de todos os tipos. E a Mirror Entity deixa o time inteiro do tamanho que você puder pagar.",
+      "cartas": [
+        "Maskwood Nexus",
+        "Mirror Entity"
+      ]
+    }
+  ],
+  "final": "Reúna o grupo",
+  "falas": {
+    "abertura": "Um clérigo, um ladino, um guerreiro e um mago entram numa masmorra. Você já conhece essa história.",
+    "deck": "Só que aqui ela é um deck: o Party Time, da Nalia de'Arnise. Se você veio do RPG, esse é o seu precon.",
+    "numeros": "São nove cartas pra comprar e nove pra acelerar, com custo médio de três manas. Parece pouca compra, mas é que a Nalia compra do jeito dela.",
+    "cartas": "A mais valiosa é a Black Market Connections, na faixa de quinze dólares. E tem o Grim Hireling também, que faz dois tesouros quando o grupo acerta alguém.",
+    "final": "Chama o grupo, que dessa vez ninguém precisa desmarcar: é online. Joga de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "deadpan",
+    "ponto3": "sad"
+  },
+  "titulo_youtube": "Party Time: o precon que monta seu grupo de RPG",
+  "legenda": "Quem do grupo sempre desmarca a sessão? 🎲\nMarca aqui.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

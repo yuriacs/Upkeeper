@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "O dinossauro que copia mágica",
+  "deck": "arcane-maelstrom-c20",
+  "plano": [
+    {
+      "titulo": "Virado, ele copia",
+      "texto": "A primeira mágica instantânea do turno vem em dobro.",
+      "fala": "Se o Kalamax estiver virado, a primeira instantânea que você conjura em cada turno é copiada. Cada turno, hein, o dos outros também. E o jeito mais fácil de virar ele é atacar. Então ataca primeiro, e conversa depois."
+    },
+    {
+      "titulo": "E cada cópia faz ele crescer",
+      "texto": "Copiou uma instantânea? Um marcador +1/+1.",
+      "fala": "E toda vez que você copia uma instantânea, ele ganha um marcador. A Twinning Staff põe uma cópia a mais em cima de cada cópia. E o Dualcaster Mage copia qualquer mágica que estiver acontecendo, até a do seu oponente.",
+      "cartas": [
+        "Twinning Staff",
+        "Dualcaster Mage"
+      ]
+    },
+    {
+      "titulo": "Aí você solta a tempestade",
+      "texto": "Comet Storm: dano X em vários alvos, copiado.",
+      "fala": "E o final é a Comet Storm. Você escolhe o tamanho do dano e em quantos alvos ele cai. Copiada. Se a Swarm Intelligence estiver em campo, copiada de novo. Aí não é mais uma mágica, é previsão do tempo.",
+      "cartas": [
+        "Comet Storm",
+        "Swarm Intelligence"
+      ]
+    }
+  ],
+  "final": "Solte a tempestade",
+  "falas": {
+    "abertura": "Um dinossauro que copia mágica. Alguém desenhou isso no caderno da escola, e virou comandante.",
+    "deck": "É o Kalamax, do Arcane Maelstrom. Azul, vermelho e verde, quatro manas, quatro por quatro, e cheio de eletricidade.",
+    "numeros": "São dezessete cartas pra comprar, onze remoções e dez pra acelerar. E a soma passa dos cento e trinta dólares, por causa de uma carta que eu já te conto.",
+    "cartas": "E aqui tá ela: a Deflecting Swat, na faixa de oitenta dólares. Sozinha, ela é mais da metade do valor do deck. Se você tem esse precon guardado, vai lá conferir.",
+    "final": "Solta o raio hoje. O deck já tá no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "shy",
+    "ponto3": "panicked"
+  },
+  "titulo_youtube": "Arcane Maelstrom: o dinossauro que copia mágica",
+  "legenda": "Você tem um desses guardado no armário? ⚡🦖\nVai lá olhar.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

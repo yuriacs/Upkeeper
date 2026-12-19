@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Frodo ou Sauron?",
+  "decks": [
+    "food-and-fellowship-ltc",
+    "the-hosts-of-mordor-ltc"
+  ],
+  "planos": [
+    "Come, ganha vida e segue viagem",
+    "Um exército só, cada vez maior"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Reescreva o final",
+  "falas": {
+    "abertura": "Essa briga tem mais de setenta anos. Mas e se ela fosse numa mesa de Commander?",
+    "deck1": "De um lado, o Food and Fellowship. Frodo e Sam começam juntos no comando, e o plano é o mais hobbit possível: comer, ganhar vida, e deixar o anel fazer o trabalho sujo.",
+    "deck2": "Do outro, The Hosts of Mordor, com o próprio Sauron. Ele custa oito manas, e só de conjurar já junta um exército de orcs e traz uma criatura de volta do cemitério. Demora, mas quando chega, chega.",
+    "numeros": "Nos números, é bem a história mesmo. Os hobbits são mais rápidos, mais leves e mais baratos. O Sauron compra mais carta, e tem mais remoção. Então, se o Frodo não resolver logo, aí complica.",
+    "votacao": "E aí, quem leva? Um pro Frodo, dois pro Sauron. E quem comentar que as águias resolviam tudo tá certo, mas não vale.",
+    "final": "Os dois tão prontos no Upkeeper pra você reescrever o final. É de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "wait"
+  },
+  "titulo_youtube": "Frodo ou Sauron: qual precon ganha?",
+  "legenda": "Frodo 💍 ou Sauron 👁️? 1 ou 2!\n(Águias não valem.)\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

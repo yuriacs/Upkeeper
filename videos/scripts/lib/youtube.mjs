@@ -1,18 +1,22 @@
 /*
  * Envio ao YouTube pela API oficial: sobe os vídeos aprovados em modo privado, com dia e hora para o
- * próprio YouTube publicar. Só pede permissão para enviar vídeos: não lê nem apaga nada do canal.
+ * próprio YouTube publicar, e comenta em cada um depois que ele vai ao ar (vídeo privado não aceita comentário).
  */
 import { spawn } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import { openAsBlob } from 'node:fs'
 import { readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
-import { addDays, posted, readCalendar, show, today } from './calendar.mjs'
+import { addDays, commented, posted, readCalendar, show, today } from './calendar.mjs'
 
 const TOKEN = '.youtube.json' // a autorização da conta
 const PENDING = '.youtube-envio.json' // o envio em andamento: se cair no meio, continua dele e não sobe duas vezes
 const SCOPE = 'https://www.googleapis.com/auth/youtube.upload'
+// Para comentar, o Google só oferece esta, que é ampla; aqui ela só é usada nos comentários
+const COMMENT_SCOPE = 'https://www.googleapis.com/auth/youtube.force-ssl'
+const THREADS = 'https://www.googleapis.com/youtube/v3/commentThreads'
 const UPLOAD = 'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status'
+const TASK = 'Upkeeper comentarios'
 const TITLE_TAGS = ' #commander #mtg'
 const TAGS = ['magic the gathering', 'commander', 'edh', 'mtg', 'mtg brasil', 'precon', 'magic online', 'upkeeper']
 const MARGIN = 15 * 60_000 // o YouTube precisa de um tempo para processar antes da hora
@@ -67,7 +71,7 @@ export async function login() {
   await new Promise((done, fail) => server.once('error', fail).listen(0, '127.0.0.1', done))
   const redirect_uri = `http://127.0.0.1:${server.address().port}`
   const url = `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
-    client_id, redirect_uri, response_type: 'code', scope: SCOPE, state, access_type: 'offline', prompt: 'consent',
+    client_id, redirect_uri, response_type: 'code', scope: `${SCOPE} ${COMMENT_SCOPE}`, state, access_type: 'offline', prompt: 'consent',
     code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 'S256',
   })}`
   console.log(`\nAutorize no navegador, com a conta do canal. Se a página não abrir, copie este endereço:\n\n${url}\n`)
@@ -77,7 +81,8 @@ export async function login() {
   try {
     const { refresh_token, scope = '' } = await token({ grant_type: 'authorization_code', code: await code, code_verifier: verifier, redirect_uri })
     if (!refresh_token || !scope.split(' ').includes(SCOPE)) throw new Error('Faltou marcar a permissão de enviar vídeos. Rode de novo e deixe a caixa marcada')
-    await write(TOKEN, { refresh_token })
+    await write(TOKEN, { refresh_token, scope })
+    if (!scope.split(' ').includes(COMMENT_SCOPE)) return 'Conta autorizada só para enviar vídeos. Para comentar sozinho, rode de novo e marque as duas permissões'
   } finally {
     clearTimeout(timer)
     server.close()
@@ -86,9 +91,10 @@ export async function login() {
   return 'Conta autorizada. Agora é só rodar npm run postar'
 }
 
-async function access() {
+async function access(scope = SCOPE) {
   const saved = await json(TOKEN)
   if (!saved) throw new Error('Falta autorizar a conta do canal. Rode: npm run postar -- --entrar')
+  if (scope !== SCOPE && !saved.scope?.split(' ').includes(scope)) throw new Error('Falta a permissão para comentar. Rode: npm run postar -- --entrar, e marque as duas permissões')
   return (await token({ grant_type: 'refresh_token', refresh_token: saved.refresh_token })).access_token
 }
 
@@ -130,7 +136,7 @@ const REASONS = {
 async function refused(res) {
   const { error } = await res.json().catch(() => ({}))
   const reason = error?.errors?.[0]?.reason ?? error?.details?.find((d) => d.reason)?.reason
-  return new Error(REASONS[reason] ?? `O YouTube recusou o envio: ${error?.message ?? res.status}${reason ? ` (${reason})` : ''}`)
+  return new Error(REASONS[reason] ?? `O YouTube recusou: ${error?.message ?? res.status}${reason ? ` (${reason})` : ''}`)
 }
 
 /** Quanto já chegou: o vídeo pronto, o próximo byte, ou null se o envio não existe mais */
@@ -234,4 +240,69 @@ export async function post(names, { preview = false, days = 14, log = console.lo
     log(await finish(pending, await send(pending, `out/${nome}.mp4`)))
   }
   return `${queue.length} vídeo(s) programados no YouTube para as ${hour}`
+}
+
+// ---------------------------------------------------------------- comentário
+
+const videoId = (link) => link?.match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{6,})/)?.[1]
+
+/** npm run comentar: põe o comentário padrão nos vídeos que foram ao ar nos últimos 7 dias e ainda não o têm */
+export async function comment(log = console.log) {
+  const { videos, regras } = await readCalendar()
+  const text = regras.comentario?.trim()
+  if (!text) return 'Sem comentário padrão ("comentario", em regras, no calendario.json)'
+  const live = (v) => Date.parse(`${v.data}T${regras.hora ?? '19:00'}:00-03:00`) < Date.now()
+  const queue = videos.filter((v) => v.situacao === 'publicado' && !v.comentado && videoId(v.link) && v.data >= addDays(today(), -7) && live(v))
+  if (!queue.length) return 'Nenhum vídeo esperando comentário'
+  const headers = { Authorization: `Bearer ${await access(COMMENT_SCOPE)}`, 'Content-Type': 'application/json; charset=UTF-8' }
+  let failed = 0
+  for (const v of queue) {
+    const id = videoId(v.link)
+    try {
+      // Se caiu antes de anotar, o comentário já está lá
+      const list = await fetch(`${THREADS}?${new URLSearchParams({ part: 'snippet', videoId: id, order: 'time', maxResults: '100', textFormat: 'plainText' })}`, { headers, signal: AbortSignal.timeout(60_000) })
+      if (!list.ok) throw await refused(list)
+      const there = (await list.json()).items?.some((t) => t.snippet.topLevelComment.snippet.textDisplay.trim() === text)
+      if (!there) {
+        const res = await fetch(`${THREADS}?part=snippet`, {
+          method: 'POST', headers, signal: AbortSignal.timeout(60_000),
+          body: JSON.stringify({ snippet: { videoId: id, topLevelComment: { snippet: { textOriginal: text } } } }),
+        })
+        if (!res.ok) throw await refused(res)
+      }
+      await commented(v.nome)
+      log(`Comentado: ${v.nome}  ${v.link}`)
+    } catch (e) {
+      failed++
+      log(`${v.nome}: ${e.message}`)
+    }
+  }
+  if (failed) throw new Error(`${failed} vídeo(s) sem comentário: tento de novo na próxima vez`)
+  return 'Comentários em dia'
+}
+
+/** Na tarefa do Windows ninguém vê a tela: o resultado da última vez fica em .youtube-comentarios.txt */
+export async function commentLogged() {
+  const lines = [new Date().toLocaleString('pt-BR')]
+  const message = await comment((l) => lines.push(l)).catch((e) => `ERRO: ${e.message}`)
+  await writeFile('.youtube-comentarios.txt', [...lines, message].join('\n') + '\n')
+  return message
+}
+
+/** npm run comentar -- --agendar: o Windows passa a rodar o comando todo dia, 10 e 70 minutos depois da postagem */
+export async function schedule() {
+  if (process.platform !== 'win32') throw new Error('O agendamento só funciona no Windows')
+  const { regras } = await readCalendar()
+  const [h, m] = (regras.hora ?? '19:00').split(':').map(Number)
+  const at = (extra) => new Date(Date.UTC(2000, 0, 1, h, m + extra)).toISOString().slice(11, 16)
+  const q = (s) => `'${s.replaceAll("'", "''")}'`
+  const script = `$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
+$a = New-ScheduledTaskAction -Execute 'conhost.exe' -Argument ${q(`--headless "${process.execPath}" scripts\\make.mjs comentar --registro`)} -WorkingDirectory ${q(process.cwd())}
+$t = @((New-ScheduledTaskTrigger -Daily -At '${at(10)}'), (New-ScheduledTaskTrigger -Daily -At '${at(70)}'))
+$s = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
+Register-ScheduledTask -TaskName ${q(TASK)} -Action $a -Trigger $t -Settings $s -Force | Out-Null`
+  const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')], { stdio: ['ignore', 'ignore', 'inherit'] })
+  const code = await new Promise((done, fail) => child.on('error', fail).on('exit', done))
+  if (code) throw new Error('O Windows não aceitou o agendamento')
+  return `Agendado: todo dia às ${at(10)} e às ${at(70)} (tarefa "${TASK}" no Agendador de Tarefas do Windows)`
 }

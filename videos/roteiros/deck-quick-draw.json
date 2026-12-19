@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "Três mágicas e o gatilho",
+  "deck": "quick-draw-otc",
+  "plano": [
+    {
+      "titulo": "A segunda mágica vale por duas",
+      "texto": "Na segunda do turno, ela exila a carta do topo, e você pode jogar.",
+      "fala": "Conjurou a segunda mágica no turno? A Stella exila a carta do topo do grimório, e você pode jogar ela até o fim do seu próximo turno. E se essa for barata, adivinha? Vira a terceira."
+    },
+    {
+      "titulo": "A terceira tem eco",
+      "texto": "Com três mágicas no turno, vire a Stella e copie uma.",
+      "fala": "E com três mágicas no turno, ela vira e copia uma instantânea ou feitiço seu, e você escolhe outro alvo se quiser. Aquela mágica que já era boa acontece duas vezes.",
+      "cartas": [
+        "Storm-Kiln Artist"
+      ]
+    },
+    {
+      "titulo": "E cada uma machuca",
+      "texto": "Guttersnipe: 2 de dano em cada oponente por mágica.",
+      "fala": "Agora bota o Guttersnipe na mesa. Cada mágica instantânea ou feitiço dá dois de dano em cada oponente. Com o Archmage Emeritus, cada uma ainda compra uma carta. E você fica vinte minutos jogando sozinho, enquanto o pessoal pede pizza.",
+      "cartas": [
+        "Guttersnipe",
+        "Archmage Emeritus",
+        "Young Pyromancer"
+      ]
+    }
+  ],
+  "final": "Teste a sua pontaria",
+  "falas": {
+    "abertura": "No velho oeste do Magic, ganha quem conjura três mágicas primeiro.",
+    "deck": "Esse é o Quick Draw, da Stella Lee. Azul, vermelho, e uma pistoleira que conta as suas mágicas do turno.",
+    "numeros": "São vinte cartas só pra comprar carta. Vinte! Em compensação, são cinco remoções, então não espera muita defesa. É um deck pra quem gosta de turno longo e de fazer conta.",
+    "cartas": "E olha quem vem de brinde nele: Niv-Mizzet, Parun, aquele dragão convencido. Só ele já seria comandante de outro deck.",
+    "final": "Testa a pontaria hoje. O deck já tá pronto no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "surprised",
+    "ponto3": "sleepy"
+  },
+  "titulo_youtube": "Quick Draw: três mágicas e a Stella Lee puxa o gatilho",
+  "legenda": "Turno longo: diversão ou tortura? 🤠\nMarca quem joga sozinho por vinte minutos.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

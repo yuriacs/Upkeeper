@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual maluquice você escolhe?",
+  "decks": [
+    "creative-energy-m3c",
+    "eldrazi-incursion-m3c",
+    "graveyard-overdrive-m3c",
+    "tricky-terrain-m3c"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Escolha a sua maluquice",
+  "falas": {
+    "abertura": "Esses quatro decks parecem piada de quem inventa carta. Qual você joga sem vergonha nenhuma?",
+    "deck1": "Um: Creative Energy, com a Satya. Cada ataque dela copia outra criatura sua, e a cópia já entra atacando. Pagou a energia, ela fica. Não pagou, some no fim do turno.",
+    "deck2": "Dois: Eldrazi Incursion, com o Ulalek. Conjurou um Eldrazi? Paga dois, e copia todas as suas mágicas. E depois, todas as habilidades. É, todas. Boa sorte explicando.",
+    "deck3": "Três: Graveyard Overdrive, com a Disa. Os bichos dela acertam alguém, e nasce um Tarmogoyf. De graça. Aquela carta que já foi caríssima, aqui vem de ficha.",
+    "deck4": "E quatro: Tricky Terrain, com a Omo. Ela põe um marcador, e o terreno vira todos os tipos de terreno. Põe na criatura, e ela vira todos os tipos de criatura. Até os que você nem sabe que existem.",
+    "votacao": "Qual dessas maluquices é a sua? Comenta o número, e marca o amigo que sempre escolhe o deck mais complicado.",
+    "final": "Dá pra testar as quatro hoje no Upkeeper, sem ler manual. É de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "nervous",
+    "deck4": "surprised"
+  },
+  "titulo_youtube": "Qual precon de Modern Horizons 3 você escolhe?",
+  "legenda": "Satya, Ulalek, Disa ou Omo? 🤯 1, 2, 3 ou 4!\nMarca quem sempre escolhe o deck mais complicado.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

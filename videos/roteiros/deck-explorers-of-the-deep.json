@@ -22,7 +22,12 @@
     }
   ],
   "final": "Jogue com ele hoje",
-  "legenda": "Explorers of the Deep: subestimado ou só mais um deck de tritão? 🌊\nJá jogou contra ele? Conta como foi.",
+  "stickers": {
+    "numeros": "happy",
+    "ponto3": "laughing"
+  },
+  "titulo_youtube": "Esse precon de tritões é mais forte do que parece",
+  "legenda": "Explorers of the Deep: subestimado ou só mais um deck de tritão? 🌊\nJá jogou contra ele? Conta como foi.\n\nJogue de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon",
   "falas": {
     "abertura": "Se você acha que deck de tritão é fraquinho, é porque nunca sentou na frente desse precon.",
     "deck": "Esse aqui é o Explorers of the Deep, e quem manda nele é o Hakbal, um tritão que passa o jogo inteiro explorando.",

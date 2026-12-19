@@ -1,0 +1,40 @@
+{
+  "formato": "deck",
+  "titulo": "Vampiro que vira demônio",
+  "deck": "blood-rites-lcc",
+  "plano": [
+    {
+      "titulo": "Primeiro, a bênção",
+      "texto": "Atacou? Um vampiro seu vira também Demônio.",
+      "fala": "Você ataca, e o Clavileño escolhe um vampiro atacante. Ele continua vampiro, mas agora também é demônio. E vem com uma cláusula no contrato."
+    },
+    {
+      "titulo": "Depois, a promoção",
+      "texto": "Se ele morrer, compre uma carta e crie um 4/3 voador.",
+      "fala": "A cláusula é essa: se ele morrer, você compra uma carta e ganha um vampiro demônio quatro por três, voando. Então aquele bichinho fraco que ninguém ia bloquear virou uma armadilha. Bloqueou, perdeu."
+    },
+    {
+      "titulo": "E o sangue cai na sua conta",
+      "texto": "Exquisite Blood: a vida que eles perdem, você ganha.",
+      "fala": "E o deck ainda vem com a Exquisite Blood: toda vida que um oponente perde, por qualquer motivo, você ganha. Com o Blood Artist tirando um por cada morte, a sua vida só sobe.",
+      "cartas": [
+        "Exquisite Blood",
+        "Blood Artist"
+      ]
+    }
+  ],
+  "final": "Participe do ritual",
+  "falas": {
+    "abertura": "O que acontece quando um vampiro morre nesse deck? Ele é promovido.",
+    "deck": "Esse é o Blood Rites, do Clavileño. Ele é um vampiro muito religioso, e o ritual dele é meio sangrento, como o nome já avisa.",
+    "numeros": "São onze cartas pra comprar, dez pra acelerar, e o custo médio fica em três manas. É rápido, é leve, e não precisa do comandante pra funcionar.",
+    "cartas": "E olha o preço dessa Exquisite Blood: na faixa dos quarenta dólares. Sozinha, é quase um terço do valor do deck inteiro. Se você tem esse precon guardado, dá uma olhada nele.",
+    "final": "Quer participar do ritual? O deck já tá no Upkeeper, de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "smug",
+    "ponto3": "love"
+  },
+  "titulo_youtube": "Blood Rites: o precon em que vampiro vira demônio",
+  "legenda": "Você tem esse precon guardado? Dá uma olhada nele 🩸\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

@@ -1,0 +1,43 @@
+{
+  "formato": "deck",
+  "titulo": "Todo mago vem em dobro",
+  "deck": "arcane-wizardry-c17",
+  "plano": [
+    {
+      "titulo": "Um mago, dois magos",
+      "texto": "Entrou um mago? Pague 1 e crie uma cópia, com ímpeto.",
+      "fala": "Cada vez que um mago seu entra, menos se for ficha, você pode pagar uma mana e criar uma cópia dele, com ímpeto. Ela some no fim do turno, mas até lá já fez o que tinha que fazer. E isso funciona com a Inalla parada na zona de comando."
+    },
+    {
+      "titulo": "E os efeitos vêm em dobro",
+      "texto": "Puppeteer Clique traz uma criatura do cemitério alheio. Agora, duas.",
+      "fala": "Então você escolhe magos que fazem alguma coisa quando entram. A Puppeteer Clique pega uma criatura do cemitério de um oponente e põe do seu lado. Com a cópia, são duas. E com o ímpeto, elas já chegam batendo.",
+      "cartas": [
+        "Puppeteer Clique"
+      ]
+    },
+    {
+      "titulo": "E cinco magos acabam com alguém",
+      "texto": "Vire cinco magos: um jogador perde 7 de vida.",
+      "fala": "E com a Inalla em campo, você vira cinco magos, e um jogador perde sete de vida. Só virar. As cópias contam também. Se preferir bagunçar, o Galecaster Colossus vira cada mago numa devolução pra mão do dono.",
+      "cartas": [
+        "Galecaster Colossus",
+        "Vindictive Lich"
+      ]
+    }
+  ],
+  "final": "Chame os magos",
+  "falas": {
+    "abertura": "Por uma mana a mais, cada mago seu vira dois. E a comandante nem precisa estar em campo.",
+    "deck": "Essa é a Inalla, do Arcane Wizardry, um precon de dois mil e dezessete que é uma convenção de magos, com crachá e tudo.",
+    "numeros": "São dezenove remoções, que é muita coisa, e catorze cartas pra comprar. Pra acelerar são só sete. E a soma das cartas não chega a cinquenta dólares.",
+    "cartas": "Nenhuma dessas passa dos cinco dólares. É um precon antigo, barato, e que pouca gente na sua mesa vai conhecer.",
+    "final": "Reúne os seus magos no Upkeeper. O deck já tá pronto, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "surprised",
+    "ponto3": "scheming"
+  },
+  "titulo_youtube": "Arcane Wizardry: o precon em que todo mago vem em dobro",
+  "legenda": "Qual mago você queria em dobro? 🧙🧙\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

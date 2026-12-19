@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem é essa comandante?",
+  "comandante": "Meren of Clan Nel Toth",
+  "pistas": [
+    {
+      "texto": "Preta e verde, custa 4 manas",
+      "fala": "Primeira pista: é preta e verde, custa quatro manas, e é humana. Por enquanto, né."
+    },
+    {
+      "texto": "Criatura sua morreu? Ela ganha experiência",
+      "fala": "Segunda: quando outra criatura sua morre, você ganha um marcador de experiência. E esse marcador fica com você, não com ela. Podem matar a comandante, que o currículo continua."
+    },
+    {
+      "texto": "Todo turno, ela traz alguém do cemitério",
+      "fala": "Última: no fim de cada turno seu, ela escolhe uma criatura do seu cemitério. Se você tiver experiência suficiente, volta pro campo. Se não tiver, volta pra mão. Ou seja, nunca dá errado."
+    }
+  ],
+  "final": "Ganhe experiência",
+  "falas": {
+    "abertura": "Pra ela, perder criatura é ganhar experiência. Literalmente. Já sabe?",
+    "resposta": "É a Meren, do clã Nel Toth! Mais de vinte e três mil decks no EDHREC, e o Spore Frog tá em três de cada quatro. Se você já tentou atacar uma Meren, sabe o ódio que esse sapinho dá. Acertou em qual pista?",
+    "final": "Monta a sua Meren e junta experiência do jeito certo: matando os próprios amigos. Do baralho, claro. De graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "angry"
+  },
+  "titulo_youtube": "Perder criatura é bom para essa comandante. Quem é?",
+  "legenda": "Perder criatura nunca foi tão bom 💀🐸\nAcertou em qual pista?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

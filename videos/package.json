@@ -10,6 +10,9 @@
     "video": "node scripts/make.mjs video",
     "conferir": "node scripts/make.mjs conferir",
     "agenda": "node scripts/make.mjs agenda",
+    "postar": "node scripts/make.mjs postar",
+    "comentar": "node scripts/make.mjs comentar",
+    "pastas": "node scripts/make.mjs pastas",
     "check": "tsc --noEmit"
   },
   "dependencies": {

@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Robôs ou samurais?",
+  "decks": [
+    "buckle-up-nec",
+    "upgrades-unleashed-nec"
+  ],
+  "planos": [
+    "Liga o motor e voa",
+    "Cada equipamento traz um espírito"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Entre no combate",
+  "falas": {
+    "abertura": "De um lado, máquinas gigantes. Do outro, uma cobra samurai. Bem-vindo a Kamigawa.",
+    "deck1": "No primeiro canto, Buckle Up, com a Kotori. Ela é piloto, e com ela todo veículo seu precisa de só dois de poder pra ligar. Máquina enorme, motorista pequeno.",
+    "deck2": "No segundo, Upgrades Unleashed, com o Chishiro. Cada aura ou equipamento que entra traz um espírito dois por dois junto. E no fim do turno, toda criatura modificada ganha um marcador.",
+    "numeros": "Olha que briga justa: os dois têm dez cartas pra comprar. Empate. O Chishiro acelera um pouco mais e tem duas remoções a mais, e a Kotori é mais leve e mais barata, por quase vinte dólares de diferença.",
+    "votacao": "Então decide aí: um pros robôs, dois pros samurais. Quem ganha essa?",
+    "final": "Liga o motor ou afia a espada: os dois decks tão no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "smug"
+  },
+  "titulo_youtube": "Robôs ou samurais: qual precon de Kamigawa ganha?",
+  "legenda": "Robôs 🤖 ou samurais ⚔️? 1 ou 2!\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

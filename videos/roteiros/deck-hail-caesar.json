@@ -1,0 +1,45 @@
+{
+  "formato": "deck",
+  "titulo": "Todo soldado tem um preço",
+  "deck": "hail-caesar-pip",
+  "plano": [
+    {
+      "titulo": "Um soldado, dois pedidos",
+      "texto": "Atacou? Sacrifique uma criatura e escolha dois efeitos.",
+      "fala": "Você ataca, e pode sacrificar outra criatura. Aí escolhe dois: criar dois soldados já atacando, comprar uma carta, ou dar dano igual à quantidade de fichas que você tem. Ou seja, você perde um soldado e ganha dois. Que negócio é esse?"
+    },
+    {
+      "titulo": "E soldado é o que não falta",
+      "texto": "Assemble the Legion cria mais a cada turno.",
+      "fala": "E nunca falta gente na fila. A Assemble the Legion cria um soldado no primeiro turno, dois no segundo, três no terceiro. Se ninguém tirar ela da mesa, em pouco tempo acabou o jogo.",
+      "cartas": [
+        "Assemble the Legion",
+        "Securitron Squadron"
+      ]
+    },
+    {
+      "titulo": "Até a morte paga",
+      "texto": "Cada morte vira Tesouro, mana ou vida.",
+      "fala": "E cada um que morre ainda rende. Com o Pitiless Plunderer, vira tesouro. Com a Bastion of Remembrance, cada oponente perde um de vida e você ganha um. Com o Black Market, vira mana todo turno.",
+      "cartas": [
+        "Pitiless Plunderer",
+        "Bastion of Remembrance",
+        "Black Market"
+      ]
+    }
+  ],
+  "final": "Comande a legião",
+  "falas": {
+    "abertura": "Esse comandante trata os próprios soldados como moeda. E funciona bem demais.",
+    "deck": "É o Hail, Caesar, do Fallout New Vegas. O César ataca, sacrifica alguém, e escolhe o que quer em troca.",
+    "numeros": "São catorze cartas pra acelerar, onze pra comprar e dez remoções. Tudo redondinho, e a soma das cartas fica na faixa de cinquenta e quatro dólares. É muito precon pelo preço.",
+    "cartas": "As mais valiosas nem chegam a cinco dólares cada. E a Skullclamp sozinha já melhora qualquer deck de fichas que você tenha aí.",
+    "final": "Ave, quem vai testar esse deck hoje. Ele já tá pronto no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "happy",
+    "ponto3": "smug"
+  },
+  "titulo_youtube": "Hail, Caesar: no precon de Fallout, todo soldado tem um preço",
+  "legenda": "Quem no seu grupo trata criatura como moeda? 🪙\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

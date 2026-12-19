@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Fadas ou contos de heróis?",
+  "decks": [
+    "fae-dominion-woc",
+    "virtue-and-valor-woc"
+  ],
+  "planos": [
+    "Voam, irritam e compram carta",
+    "Cada encantamento é uma armadura"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Desempate na mesa",
+  "falas": {
+    "abertura": "Todo conto de fadas tem um herói e uma fada que estraga a vida dele. Quem ganha no Commander?",
+    "deck1": "De um lado, o Fae Dominion, do Tegwyll. Fadas pequenas, voando, sempre na hora errada. Na hora errada pra você, claro. Ele deixa todas maiores, e quando uma morre, ainda compra carta.",
+    "deck2": "Do outro, o Virtue and Valor, da Ellivere. Ela entra ou ataca e já entrega um encantamento pra alguém do time. E toda criatura encantada que acerta um jogador compra uma carta. É o grupo de heróis perfeito.",
+    "numeros": "E nos números deu empate, olha só. As fadas compram mais e têm mais remoção. Os heróis são mais leves e mais baratos. E na mana, exatamente a mesma quantidade. Parece combinado.",
+    "votacao": "Então quem desempata é você: um pras fadas, dois pros heróis. Vale até o final da semana, hein?",
+    "final": "E se quiser desempatar jogando, os dois decks tão no Upkeeper. De graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "happy"
+  },
+  "titulo_youtube": "Fadas ou contos de heróis: qual precon de Eldraine ganha?",
+  "legenda": "Deu empate nos números! 🧚⚔️\nVocê desempata: 1 ou 2?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

@@ -82,6 +82,23 @@ export function ArtBackground({ art, frames }: { art: string; frames: number }) 
   )
 }
 
+/**
+ * O mago, inteiro dentro da caixa e apoiado na base dela. Perto de uma carta, a caixa fica fora da
+ * linha de baixo, onde estão o artista e o copyright.
+ */
+export function Sticker({ pose, box, delay = 14 }: { pose?: string; box: { left: number; top: number; width: number; height: number }; delay?: number }) {
+  const frame = useCurrentFrame()
+  const { fps } = useVideoConfig()
+  if (!pose) return null
+  const p = spring({ frame: frame - delay, fps, config: { damping: 11, stiffness: 150 } })
+  return (
+    <Img
+      src={staticFile(`stickers/${pose}.webp`)}
+      style={{ position: 'absolute', ...box, objectFit: 'contain', objectPosition: 'bottom', transformOrigin: 'bottom', transform: `scale(${p}) rotate(${(1 - p) * -25 + Math.sin((frame - delay) / 13) * 2.5}deg)` }}
+    />
+  )
+}
+
 /** Entrada com mola: sobe e aparece depois de `delay` quadros */
 export function useRise(distance = 50) {
   const frame = useCurrentFrame()

@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Anjos ou o demônio?",
+  "decks": [
+    "calling-all-angels-fdc",
+    "endless-punishment-dsc"
+  ],
+  "planos": [
+    "Cada anjo entra maior que o outro",
+    "Você perde vida, ele cresce"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Tire a prova na mesa",
+  "falas": {
+    "abertura": "De um lado, o céu inteiro. Do outro, um demônio só. Em quem você aposta?",
+    "deck1": "O lado do bem é o Calling All Angels, com a Giada. Ela custa duas manas, ajuda a pagar os outros anjos, e cada anjo que chega entra maior que o anterior. Deixa passar três turnos pra ver.",
+    "deck2": "O lado do mal é o Endless Punishment, com o Valgavoth. Quando um oponente perde vida no próprio turno, ele cresce e o dono compra uma carta. E esse deck faz questão de que todo mundo perca vida.",
+    "numeros": "E os números são bem curiosos. O demônio tem quase o dobro de remoção, então anjo ali não dura muito. Só que os anjos compram um pouco mais de carta, e custam menos de um terço do preço. O bem também é mais barato.",
+    "votacao": "Então vai: um pros anjos, dois pro demônio. E sem essa de dizer que depende da mesa.",
+    "final": "Bota os dois pra brigar e descobre. Eles já tão no Upkeeper, de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "scheming"
+  },
+  "titulo_youtube": "Anjos ou o demônio: qual precon ganha?",
+  "legenda": "Anjos 😇 ou o demônio 😈? 1 ou 2!\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

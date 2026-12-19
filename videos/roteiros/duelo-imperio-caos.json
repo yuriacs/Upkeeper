@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Império ou Caos?",
+  "decks": [
+    "forces-of-the-imperium-40k",
+    "the-ruinous-powers-40k"
+  ],
+  "planos": [
+    "Todo mundo em formação",
+    "Cada dano solta mais caos"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Escolha o seu lado",
+  "falas": {
+    "abertura": "Quarenta mil anos no futuro, e ainda tem gente brigando. Você fica de que lado?",
+    "deck1": "De um lado, Forces of the Imperium, com a Inquisidora Greyfax. Com ela, o time inteiro bate mais forte e ataca sem baixar a guarda. Disciplina, sabe?",
+    "deck2": "Do outro, The Ruinous Powers, com o Abaddon. Quanto mais vida os oponentes perdem no turno, mais as mágicas dele vêm com cascata. Ou seja: dano que vira mágica, que vira mais dano.",
+    "numeros": "Nos números, o Império acelera mais, compra mais e é mais leve. O Caos tem mais remoção e sai mais barato, mas os dois passam dos cem dólares somando as cartas. Guerra é cara.",
+    "votacao": "Um pro Império, dois pro Caos. Comenta aí, e marca aquele amigo que claramente é do Caos.",
+    "final": "Escolhe o seu lado no Upkeeper: os dois decks tão lá, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "angry"
+  },
+  "titulo_youtube": "Império ou Caos: qual precon de Warhammer 40k ganha?",
+  "legenda": "Império 🦅 ou Caos 🔥? 1 ou 2!\nMarca quem é claramente do Caos.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

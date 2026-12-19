@@ -29,7 +29,8 @@ npm run postar -- --entrar
 ```
 
 O navegador abre. Escolha a conta e o canal. No aviso de que o Google não verificou o app, clique em **Avançado** e continue:
-o app é o seu. Deixe marcada a permissão de enviar vídeos, a única que ele pede.
+o app é o seu. Deixe marcadas as duas permissões: enviar vídeos e comentar. A de comentar o Google só oferece junto com gerenciar
+o canal (editar e apagar vídeos e comentários); a fábrica só a usa para escrever o comentário.
 
 Para tirar o acesso depois: [conexões da conta Google](https://myaccount.google.com/connections).
 
@@ -52,3 +53,19 @@ npm run postar -- nome             # envia só esse
 - O título vem de `titulo_youtube`, no roteiro, e ganha `#commander #mtg` se couber. A descrição junta a `legenda` e o texto
   padrão do canal.
 - A hora fica em `regras.hora`, no `calendario.json`. Os vídeos vão marcados como "não é para crianças".
+
+## 4. Comentário automático
+
+O YouTube não aceita comentário em vídeo privado, então ele entra depois que o vídeo vai ao ar. Para ligar (só uma vez):
+
+```
+npm run comentar -- --agendar
+```
+
+O Windows passa a conferir todo dia às 19h10 e às 20h10. Computador desligado na hora? Ele comenta quando você ligar, em vídeos de
+até 7 dias. O resultado da última vez fica em `videos/.youtube-comentarios.txt`. `npm run comentar` faz na hora.
+
+- O texto fica em `regras.comentario`, no `calendario.json`.
+- Só entram os vídeos que têm o link no calendário. Postou à mão? `npm run agenda -- publicar nome link AAAA-MM-DD`.
+- Fixar o comentário é só à mão, e link em comentário de Shorts não é clicável (regra do YouTube).
+- Para desligar: Agendador de Tarefas do Windows, tarefa `Upkeeper comentarios`.

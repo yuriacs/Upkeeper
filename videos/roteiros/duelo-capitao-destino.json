@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Capitão América ou Doutor Destino?",
+  "decks": [
+    "avengers-assemble-msc",
+    "doom-prevails-msc"
+  ],
+  "planos": [
+    "Cada herói fortalece o time",
+    "Até descartar vira arma"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Reúna o seu time",
+  "falas": {
+    "abertura": "Heróis ou vilões? Esquece o cinema. Na mesa de Commander, quem leva essa?",
+    "deck1": "De um lado, Avengers Assemble, com o Capitão América. Cada herói que chega já entra pronto pra atacar e maior, e o Capitão cresce junto. É trabalho em equipe, daquele jeito.",
+    "deck2": "Do outro, Doom Prevails, com o Doutor Destino. Ele deixa um vilão por turno difícil de bloquear, e até descartar terreno tira dois de vida de cada oponente. Ele planejou isso. Ele sempre planejou isso.",
+    "numeros": "Nos números, o Destino tá na frente: acelera mais, compra mais e tem mais remoção. Mas o Capitão é mais leve e mais barato, então ele chega primeiro. E às vezes chegar primeiro resolve.",
+    "votacao": "E aí: um pro Capitão, dois pro Destino. E explica por quê, que eu quero ver essa discussão.",
+    "final": "Reúne o seu time e tira a prova. Os dois decks tão no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "scheming"
+  },
+  "titulo_youtube": "Capitão América ou Doutor Destino: qual precon ganha?",
+  "legenda": "Capitão América 🛡️ ou Doutor Destino 🎭? 1 ou 2!\nE explica por quê.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

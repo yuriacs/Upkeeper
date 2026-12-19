@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "Ninguém sabe o que tem ali",
+  "deck": "faceless-menace-c19",
+  "plano": [
+    {
+      "titulo": "A primeira do turno é de graça",
+      "texto": "Virada para baixo custa 3. A Kadena desconta 3, e você compra.",
+      "fala": "Conjurar uma criatura virada pra baixo custa três manas. Com a Kadena, a primeira de cada turno custa três a menos. Ou seja, nada. E quando ela entra, você ainda compra uma carta. De graça, e pagando você."
+    },
+    {
+      "titulo": "E pode ser qualquer coisa",
+      "texto": "Hooded Hydra vira com cinco marcadores +1/+1.",
+      "fala": "Na mesa, são todas iguais: dois por dois, sem nome, sem cor. Aí você ataca uma delas, achando que é nada, e ela vira a Hooded Hydra, com cinco marcadores. Ou o Vesuvan Shapeshifter, que copia a melhor criatura da mesa.",
+      "cartas": [
+        "Hooded Hydra",
+        "Vesuvan Shapeshifter"
+      ]
+    },
+    {
+      "titulo": "Até as suas criaturas somem",
+      "texto": "Ixidron vira todas as outras criaturas para baixo.",
+      "fala": "E se a mesa tiver muito forte, tem o Ixidron. Ele entra, e todas as outras criaturas que não são ficha ficam viradas pra baixo. O dragão do amigo? Agora é um dois por dois sem graça. Ele vai chorar.",
+      "cartas": [
+        "Ixidron",
+        "Secret Plans"
+      ]
+    }
+  ],
+  "final": "Teste o seu blefe",
+  "falas": {
+    "abertura": "Imagina jogar contra um deck em que todas as cartas tão viradas pra baixo.",
+    "deck": "É o Faceless Menace, da Kadena. É uma feiticeira cobra, e o jogo dela é o blefe.",
+    "numeros": "São quinze remoções, que é bastante, mais doze cartas pra comprar e onze pra acelerar. Só que o número que importa aqui ninguém vê: é quantas cartas você tem viradas pra baixo.",
+    "cartas": "E olha a Seedborn Muse ali, na faixa de dezoito dólares. Ela desvira tudo que é seu no turno dos outros. Só ela já vale boa parte do deck.",
+    "final": "Testa o seu blefe no Upkeeper: lá dá pra jogar carta virada pra baixo também. É de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "shy",
+    "ponto3": "sad"
+  },
+  "titulo_youtube": "Faceless Menace: ninguém sabe o que tem na mesa",
+  "legenda": "Você blefa bem? 🐍\nMarca quem não consegue segurar o riso.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

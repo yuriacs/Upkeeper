@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Esquilos ou gatos e cachorros?",
+  "decks": [
+    "squirreled-away-blc",
+    "raining-cats-and-dogs-sld"
+  ],
+  "planos": [
+    "Uma ficha vira duas, todo turno",
+    "Cada gato traz um cachorro"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Tire a prova na mesa",
+  "falas": {
+    "abertura": "A briga mais fofa do Commander, e, acredita em mim, ninguém sai bem dela.",
+    "deck1": "No canto um, o Squirreled Away, da Hazel. Todo fim de turno ela copia uma ficha sua. E se a ficha for um esquilo, são duas cópias. Faz a conta de quantos esquilos dá em cinco turnos.",
+    "deck2": "No canto dois, o Raining Cats and Dogs, com Rin e Seri. Conjurou um cachorro? Ganha um gatinho. Conjurou um gato? Ganha um cachorrinho. E depois eles contam os cachorros e jogam o dano na sua cara.",
+    "numeros": "Aí você olha os números e, gente, que humilhação. Os esquilos aceleram mais, compram mais, têm mais remoção, são mais leves e custam menos da metade. Ganharam em tudo.",
+    "votacao": "Mas número não é tudo, né? Comenta: um pros esquilos, dois pros gatos e cachorros. E conta o nome do seu bichinho também.",
+    "final": "Põe essa bagunça na mesa hoje. Os dois decks já tão no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "love"
+  },
+  "titulo_youtube": "Esquilos ou gatos e cachorros: qual precon ganha?",
+  "legenda": "Esquilos 🐿️ ou gatos e cachorros 🐱🐶? 1 ou 2!\nE conta o nome do seu bichinho.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

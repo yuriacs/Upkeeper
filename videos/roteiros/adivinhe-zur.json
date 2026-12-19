@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem é esse mago?",
+  "comandante": "Zur the Enchanter",
+  "pistas": [
+    {
+      "texto": "Branco, azul e preto, 4 manas",
+      "fala": "Primeira pista: branco, azul e preto, quatro manas, e é um mago. Ou seja, já começa suspeito."
+    },
+    {
+      "texto": "Ele voa, mas bate só 1",
+      "fala": "Segunda: ele voa, e bate um. Um de dano. Se ele fosse depender disso, a partida ia até o mês que vem. O problema é o que acontece quando ele ataca."
+    },
+    {
+      "texto": "Atacou? Busca um encantamento e põe em campo",
+      "fala": "Última: toda vez que ele ataca, busca no grimório um encantamento de custo três ou menos e coloca direto em campo. De graça. Todo turno. O nome dele já diz tudo, né?"
+    }
+  ],
+  "final": "Encante a mesa",
+  "falas": {
+    "abertura": "Ele é fraquinho, um por quatro, e mesmo assim a mesa inteira quer ele morto.",
+    "resposta": "É o Zur, the Enchanter! Ele tem mais de dezoito mil decks no EDHREC, e um clássico é buscar a All That Glitters, que deixa ele maior a cada encantamento seu. Acertou em qual pista?",
+    "final": "Monta o seu Zur e busca o encantamento que quiser. De graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "smug"
+  },
+  "titulo_youtube": "Parece fraquinho, mas não é: quem é esse mago?",
+  "legenda": "Fraquinho? Olha de novo 🧙\nQual encantamento você buscaria primeiro?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

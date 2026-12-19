@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Uma cor só: qual é a sua?",
+  "decks": [
+    "calling-all-angels-fdc",
+    "keen-engineering-fdc",
+    "wretched-ranks-fdc",
+    "tramplesaurus-rex-fdc"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Jogue com a sua cor",
+  "falas": {
+    "abertura": "Esquece as combinações. Se você só pudesse jogar com uma cor pra sempre, qual seria?",
+    "deck1": "Branco: Calling All Angels, com a Giada. Anjo atrás de anjo, e cada um que chega é maior que o anterior. É bonito até de perder.",
+    "deck2": "Azul: Keen Engineering, com o Sai. Cada artefato que você conjura traz um tóptero voador. Você joga uma pedrinha de mana, e vem um drone junto.",
+    "deck3": "Preto: Wretched Ranks, com a Gisa. Ela sacrifica uma criatura e cria um zumbi pra cada ponto de poder dela. Sacrificou uma seis por seis? Seis zumbis. Ela tem assobio próprio, inclusive.",
+    "deck4": "E verde: Tramplesaurus Rex, com a Ghalta. Doze por doze, doze manas, só que ela custa menos quanto mais poder você tiver na mesa. Às vezes ela sai por duas manas. Duas.",
+    "votacao": "E então, qual é a sua cor? Comenta um, dois, três ou quatro. E, sim, faltou o vermelho. O pessoal do vermelho já tá digitando.",
+    "final": "Testa a sua cor no Upkeeper. Os quatro já tão prontos, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "happy",
+    "deck4": "surprised"
+  },
+  "titulo_youtube": "Precon de uma cor só: qual é a sua?",
+  "legenda": "Branco ⚪, azul 🔵, preto ⚫ ou verde 🟢? 1, 2, 3 ou 4!\n(Pessoal do vermelho, pode reclamar aqui 🔴)\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

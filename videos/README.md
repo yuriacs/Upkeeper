@@ -16,6 +16,7 @@ npm run video -- todos               # gera todos os roteiros
 npm run conferir -- meu-video        # quadros de cada cena e o que a voz disse, em out/conferir
 npm run agenda                       # calendário de postagem
 npm run postar                       # envia os aprovados ao YouTube, programados (veja ../youtube/ENVIO.md)
+npm run comentar                     # põe o comentário padrão nos que já foram ao ar
 ```
 
 ## Formatos

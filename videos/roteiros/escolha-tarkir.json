@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual é o seu clã?",
+  "decks": [
+    "abzan-armor-tdc",
+    "jeskai-striker-tdc",
+    "sultai-arisen-tdc",
+    "temur-roar-tdc"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Lute pelo seu clã",
+  "falas": {
+    "abertura": "Todo jogador de Magic é de um clã de Tarkir, mesmo sem saber. Qual é o seu?",
+    "deck1": "Um: Abzan Armor, com a Felothar. É o clã da família e da paciência. Você aguenta, aguenta, e aí as suas defesas viram ataque.",
+    "deck2": "Dois: Jeskai Striker, com Shiko e Narset. É o clã da esperteza. A segunda mágica de cada turno é copiada, ou então vira uma carta na mão. Sempre a segunda.",
+    "deck3": "Três: Sultai Arisen, com o Teval. É o clã que não joga nada fora. Saiu carta do cemitério, nasce um zumbi. E ele ataca e já repõe o estoque.",
+    "deck4": "E quatro: Temur Roar, com a Eshki. É o clã de quem não quer conversa. Bicho grande, bicho maior ainda, e todo mundo sentindo o rugido.",
+    "votacao": "Comenta o número do seu clã. E, pessoal do Mardu, calma: vocês já tiveram o vídeo de vocês.",
+    "final": "Jura lealdade ao seu clã hoje mesmo. Os quatro tão no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "smug",
+    "deck4": "angry"
+  },
+  "titulo_youtube": "Qual clã de Tarkir é o seu?",
+  "legenda": "Abzan 🛡️, Jeskai 🪶, Sultai 🐍 ou Temur 🐻? 1, 2, 3 ou 4!\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

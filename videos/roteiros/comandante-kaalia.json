@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "Ela não paga mana por nada",
+  "comandante": "Kaalia of the Vast",
+  "motivos": [
+    {
+      "titulo": "Atacou, caiu um monstro",
+      "texto": "Um Anjo, Demônio ou Dragão da sua mão entra já atacando.",
+      "fala": "É só ela atacar um oponente. Na hora, você pode pegar um anjo, um demônio ou um dragão da mão e colocar em campo, sem pagar nada, e ele já entra atacando a mesma pessoa. No quinto turno, às vezes antes."
+    },
+    {
+      "titulo": "E não é qualquer monstro",
+      "texto": "Gisela dobra o dano. Avacyn deixa tudo indestrutível.",
+      "fala": "Aí pensa no que cabe aí. A Gisela, que dobra o dano nos oponentes. A Avacyn, que deixa tudo que é seu indestrutível. O Rune-Scarred Demon, que ainda vai no grimório buscar o próximo.",
+      "cartas": [
+        "Gisela, Blade of Goldnight",
+        "Avacyn, Angel of Hope",
+        "Rune-Scarred Demon"
+      ]
+    },
+    {
+      "titulo": "O problema é ela chegar viva",
+      "texto": "Dois de resistência, e a mesa inteira mirando.",
+      "fala": "O defeito? Todo mundo sabe disso. Ela tem dois de resistência, e vira o alvo número um da mesa no segundo em que aparece. Por isso a Lightning Greaves é quase obrigatória, pra ela atacar na hora e ninguém conseguir mirar.",
+      "cartas": [
+        "Lightning Greaves"
+      ]
+    }
+  ],
+  "cartas": [
+    "Gisela, Blade of Goldnight",
+    "Lightning Greaves",
+    "Aurelia, the Warleader",
+    "Rune-Scarred Demon"
+  ],
+  "final": "Jogue com esse comandante",
+  "falas": {
+    "abertura": "Imagina pagar zero mana num anjo de oito. É isso que essa mulher faz, todo turno.",
+    "deck": "A Kaalia é o nono comandante mais jogado do EDHREC, com mais de quarenta e dois mil decks. Ela é um dois por dois. Só que ninguém olha pra ela, olha pra mão de quem tá jogando.",
+    "cartas": "Essas quatro tão em sete de cada dez decks dela, ou mais. Se você vai enfrentar uma Kaalia, já sabe o que vem por aí.",
+    "final": "Agora me responde: você mata a Kaalia na hora, ou dá uma chance? Comenta aí, e vem testar de graça em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "smug",
+    "ponto3": "nervous"
+  },
+  "titulo_youtube": "Kaalia: a comandante que não paga mana por nada",
+  "legenda": "Você mata a Kaalia na hora ou dá uma chance? 😇😈🐉\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

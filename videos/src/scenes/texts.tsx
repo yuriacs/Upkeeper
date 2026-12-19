@@ -1,5 +1,5 @@
-import { AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame } from 'remotion'
-import { ArtBackground, GOLD, Glow, INK, Source, TEXT, Title, clamp, condensed, sans, useRise } from '../shared'
+import { AbsoluteFill, Img, staticFile } from 'remotion'
+import { ArtBackground, GOLD, Glow, INK, Source, Sticker, TEXT, Title, condensed, sans, useRise } from '../shared'
 import type { OutroScene, StatsScene } from '../types'
 
 /** Números grandes, um embaixo do outro */
@@ -17,7 +17,7 @@ export function Stats({ scene }: { scene: StatsScene }) {
           </div>
         ))}
       </div>
-      {scene.mascot && <Img src={staticFile('mascot-trophy.png')} style={{ position: 'absolute', top: 1225, left: 360, width: 360, ...rise(18) }} />}
+      <Sticker pose={scene.sticker} delay={30} box={scene.rows.length < 4 ? { left: 370, top: 1235, width: 340, height: 340 } : { left: 780, top: 1400, width: 230, height: 195 }} />
       <Source>{scene.source}</Source>
     </AbsoluteFill>
   )
@@ -25,7 +25,6 @@ export function Stats({ scene }: { scene: StatsScene }) {
 
 /** Final: convite para o site e o aviso de conteúdo de fã */
 export function Outro({ scene }: { scene: OutroScene }) {
-  const frame = useCurrentFrame()
   const rise = useRise(60)
   return (
     <AbsoluteFill>
@@ -44,10 +43,7 @@ export function Outro({ scene }: { scene: OutroScene }) {
           </span>
         </div>
       </div>
-      <Img
-        src={staticFile('mascot-pointing.png')}
-        style={{ position: 'absolute', top: 1150, left: 305, width: 470, transform: `translateY(${interpolate(frame, [6, 24], [900, 0], { ...clamp, easing: Easing.out(Easing.back(1.3)) })}px)` }}
-      />
+      <Sticker pose={scene.sticker} delay={6} box={{ left: 330, top: 1160, width: 420, height: 445 }} />
       <div style={{ position: 'absolute', top: 1630, left: 110, right: 110, textAlign: 'center', fontFamily: sans, fontWeight: 500, fontSize: 24, lineHeight: 1.35, color: 'rgba(242,242,240,0.6)' }}>
         Conteúdo de fã não oficial, permitido pela Fan Content Policy. Não aprovado nem endossado pela Wizards. Partes dos materiais usados são propriedade da Wizards
         of the Coast. ©Wizards of the Coast LLC.

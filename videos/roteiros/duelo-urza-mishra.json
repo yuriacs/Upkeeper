@@ -1,0 +1,28 @@
+{
+  "formato": "duelo",
+  "titulo": "Urza ou Mishra?",
+  "decks": [
+    "urzas-iron-alliance-brc",
+    "mishras-burnished-banner-brc"
+  ],
+  "planos": [
+    "Um robô novo todo turno",
+    "Copia, ataca e joga fora"
+  ],
+  "pergunta": "Quem ganha?",
+  "chamada": "Comenta 1 ou 2",
+  "final": "Refaça a guerra dos irmãos",
+  "falas": {
+    "abertura": "Dois irmãos brigaram por causa de uma pedra e quase acabaram com o mundo. De que lado você tava?",
+    "deck1": "De um lado, o Urza, com o Iron Alliance. Todo fim de turno ele monta um robô que fica mais forte a cada artefato que você tem. E as criaturas artefato dele são chatas de bloquear. Típico irmão mais velho.",
+    "deck2": "Do outro, o Mishra, com o Burnished Banner. No combate ele copia um artefato seu, a cópia vira um robô quatro por quatro, ataca e é sacrificada no fim do turno. Ele não constrói pra durar, ele constrói pra bater.",
+    "numeros": "E os números são a cara da briga: o Mishra acelera mais e compra mais. O Urza tem mais remoção, é um tiquinho mais leve e sai mais barato. Ou seja, nem a matemática resolveu essa família.",
+    "votacao": "Então escolhe: um pro Urza, dois pro Mishra. E marca o seu irmão, pra ele saber de que lado você tá.",
+    "final": "Os dois decks tão no Upkeeper. Refaz essa guerra de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "oops"
+  },
+  "titulo_youtube": "Urza ou Mishra: qual precon ganha?",
+  "legenda": "Urza ou Mishra? 1 ou 2! ⚙️\nMarca o seu irmão.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

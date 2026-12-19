@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual dragão você solta?",
+  "decks": [
+    "reign-of-dragons-fdc",
+    "draconic-rage-afc",
+    "temur-roar-tdc",
+    "draconic-dissent-clb"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Solte o seu dragão",
+  "falas": {
+    "abertura": "Quatro decks, um monte de dragão, e nenhum deles pede licença. Qual é o seu?",
+    "deck1": "Um: Reign of Dragons, com a Lathliss. Entrou um dragão seu que não é ficha? Ela cria outro, cinco por cinco, voando. Simples, vermelho e muito direto.",
+    "deck2": "Dois: Draconic Rage, com o Vrondiss. Ele gosta de apanhar. Cada vez que leva dano, pode aparecer um espírito de dragão. E se você rola um dado, ele pode se machucar sozinho.",
+    "deck3": "Três: Temur Roar, com a Eshki. Cada criatura que você conjura deixa ela maior. Se for das grandes, compra carta. Se for enorme, machuca todo mundo.",
+    "deck4": "E quatro: Draconic Dissent, com o Firkraag. Esse é o fofoqueiro. Os dragões atacam, e ele provoca as criaturas dos outros pra brigarem entre si.",
+    "votacao": "Qual você solta na mesa? Comenta o número, e marca aquele amigo que só sabe jogar de dragão.",
+    "final": "Os quatro tão prontos pra voar no Upkeeper. É de graça, no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "oops",
+    "deck4": "laughing"
+  },
+  "titulo_youtube": "Quatro precons de dragão: qual você solta na mesa?",
+  "legenda": "Lathliss, Vrondiss, Eshki ou Firkraag? 🐉 1, 2, 3 ou 4!\nMarca quem só sabe jogar de dragão.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

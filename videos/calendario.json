@@ -1,6 +1,7 @@
 {
   "regras": {
     "hora": "19:00",
+    "comentario": "Quer testar na mesa? É de graça e roda no navegador: upkeeper.online",
     "semana": {
       "segunda": [
         "duelo",

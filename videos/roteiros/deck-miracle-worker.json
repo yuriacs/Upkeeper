@@ -1,0 +1,46 @@
+{
+  "formato": "deck",
+  "titulo": "Oito manas por quatro",
+  "deck": "miracle-worker-dsc",
+  "plano": [
+    {
+      "titulo": "Todo encantamento tem milagre",
+      "texto": "O custo de milagre é o normal, com quatro manas a menos.",
+      "fala": "Com ela em campo, os encantamentos da sua mão ganham milagre. Se ele for a primeira carta que você compra no turno, dá pra conjurar na hora, pagando quatro manas a menos. A One with the Multiverse custa oito. Sai por quatro.",
+      "cartas": [
+        "One with the Multiverse"
+      ]
+    },
+    {
+      "titulo": "E ela escolhe o milagre",
+      "texto": "Todo turno, ela olha as duas cartas do topo.",
+      "fala": "Ah, mas e se não vier? Vem. Na sua manutenção, antes de você comprar, a Aminatou já olha as duas cartas do topo e joga no cemitério o que não presta. E a Brainstone põe de volta no topo o que você quiser. Milagre com hora marcada.",
+      "cartas": [
+        "Brainstone"
+      ]
+    },
+    {
+      "titulo": "Depois, a mesa enche",
+      "texto": "Extravagant Replication copia algo todo turno.",
+      "fala": "Aí é só deixar acontecer. A Extravagant Replication custa seis, sai por duas, e copia uma permanente sua todo turno. E com a Sigil of the Empty Throne, cada encantamento que você conjura traz um anjo quatro por quatro.",
+      "cartas": [
+        "Extravagant Replication",
+        "Sigil of the Empty Throne"
+      ]
+    }
+  ],
+  "final": "Faça o seu milagre",
+  "falas": {
+    "abertura": "E se a primeira carta que você compra no turno viesse com quatro manas de desconto?",
+    "deck": "Isso é o Miracle Worker, da Aminatou. O precon dela é de terror, mas quem fica com medo é quem tá na frente.",
+    "numeros": "São quinze cartas pra comprar, onze pra acelerar e nove remoções. E as cartas somam uns oitenta e seis dólares. Só que o custo médio é de quatro manas, e é aí que entra o milagre.",
+    "cartas": "A mais valiosa é um terreno, o Hall of Heliod's Generosity, na faixa de onze dólares. Ele traz encantamento de volta do cemitério pro topo. Adivinha pra quê.",
+    "final": "Marca o seu milagre pra hoje. O deck já tá no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "oops",
+    "ponto3": "celebrate"
+  },
+  "titulo_youtube": "Miracle Worker: encantamento de oito manas por quatro",
+  "legenda": "Qual encantamento caro você queria pagar quatro a menos? ✨\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

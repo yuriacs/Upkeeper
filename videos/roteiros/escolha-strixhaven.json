@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual é a sua faculdade?",
+  "decks": [
+    "lorehold-spirit-soc",
+    "prismari-artistry-soc",
+    "quandrix-unlimited-soc",
+    "silverquill-influence-soc"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Faça a sua matrícula",
+  "falas": {
+    "abertura": "Chegou a hora de escolher a faculdade, e no Magic dá pra errar feio também.",
+    "deck1": "História, com o Quintorius, no Lorehold Spirit. Toda vez que cartas saem do seu cemitério, aparece um espírito. E atenção: aqui o comandante é um planeswalker.",
+    "deck2": "Artes, com a Rootha, no Prismari Artistry. Conjurou uma mágica cara antes do combate? Ela faz um elemental do tamanho do custo, voando e com ímpeto. Drama puro.",
+    "deck3": "Matemática, com a Zimone, no Quandrix Unlimited. Ela ama mágica com xis no custo, e cada uma deixa a próxima mais barata. Sim, vai ter conta. Não, não pode calculadora.",
+    "deck4": "E Letras, com o Killian, no Silverquill Influence. Cada encantamento que entra vira uma criatura do oponente e obriga ela a brigar com os outros. É a arte de ofender com educação.",
+    "votacao": "Um, dois, três ou quatro: qual é o seu curso? E marca aquele amigo que com certeza ia repetir de ano.",
+    "final": "A matrícula é gratuita. Os quatro decks tão no Upkeeper, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "surprised",
+    "deck4": "smug"
+  },
+  "titulo_youtube": "Qual faculdade de Strixhaven é a sua?",
+  "legenda": "História 📜, Artes 🎨, Matemática 📐 ou Letras 🖋️? 1, 2, 3 ou 4!\nMarca quem ia repetir de ano.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

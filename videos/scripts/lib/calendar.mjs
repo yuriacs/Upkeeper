@@ -191,6 +191,12 @@ export async function posted(name, link, date) {
   await folders()
 }
 
+export async function commented(name) {
+  const calendar = await readCalendar()
+  calendar.videos.find((v) => v.nome === name).comentado = true
+  await save(calendar)
+}
+
 /** npm run agenda: sem nada, mostra o calendário; com uma ação, muda um vídeo */
 export async function agenda([action, name, ...args]) {
   const calendar = await readCalendar()

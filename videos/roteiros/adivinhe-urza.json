@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem é esse artífice?",
+  "comandante": "Urza, Lord High Artificer",
+  "pistas": [
+    {
+      "texto": "Azul, 4 manas, um artífice",
+      "fala": "Primeira pista: é um humano artífice, só azul, por quatro manas. E ele nunca chega sozinho: sempre entra com um construto do lado."
+    },
+    {
+      "texto": "O construto cresce com os artefatos",
+      "fala": "Segunda: esse construto fica maior pra cada artefato que você tem. E num deck desse comandante, pode acreditar, tem artefato."
+    },
+    {
+      "texto": "Cada artefato seu vira mana azul",
+      "fala": "Última: todo artefato desvirado que você controla pode virar pra dar uma mana azul. Qualquer um. Até o construto. E com cinco manas, ele embaralha o grimório e joga a carta do topo de graça."
+    }
+  ],
+  "final": "Abra a sua oficina",
+  "falas": {
+    "abertura": "Esse aqui já foi herói, já foi vilão, e nas duas vezes a culpa era dele.",
+    "resposta": "É o Urza, Lord High Artificer! São mais de vinte e um mil decks no EDHREC, e seis de cada dez têm o Isochron Scepter, que com a mágica certa faz mana infinita. Acertou em qual pista?",
+    "final": "Monta a sua oficina e testa esse deck de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "scheming"
+  },
+  "titulo_youtube": "Herói ou vilão? Adivinhe esse artífice do Magic",
+  "legenda": "Herói ou vilão? 🔧\nConta em qual pista você acertou.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

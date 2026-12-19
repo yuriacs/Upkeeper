@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "A gosma que vira qualquer coisa",
+  "deck": "devour-for-power-cmd",
+  "plano": [
+    {
+      "titulo": "Escolha dois mortos",
+      "texto": "Ela copia uma criatura do cemitério, com o poder da outra em marcadores.",
+      "fala": "Quando ela entra, você exila duas criaturas de cemitérios. De qualquer cemitério, inclusive o dos outros. Ela vira uma cópia da primeira, e ganha marcadores iguais ao poder da segunda. É tipo um liquidificador."
+    },
+    {
+      "titulo": "A receita clássica",
+      "texto": "Triskelavus com o poder de um Artisan of Kozilek: 13 marcadores.",
+      "fala": "Quer um exemplo? Copia o Triskelavus, que já entra com três marcadores, e usa o Artisan of Kozilek, que tem dez de poder. São treze marcadores. E cada um, por uma mana, vira uma maquininha que dá um de dano em quem você quiser.",
+      "cartas": [
+        "Triskelavus",
+        "Artisan of Kozilek"
+      ]
+    },
+    {
+      "titulo": "E o cemitério você mesmo enche",
+      "texto": "Buried Alive busca três criaturas direto para lá.",
+      "fala": "E nem precisa esperar alguém morrer. A Buried Alive busca três criaturas no seu grimório e já põe no cemitério. E a Windfall faz todo mundo descartar a mão. Obrigado pela contribuição, pessoal.",
+      "cartas": [
+        "Buried Alive",
+        "Windfall"
+      ]
+    }
+  ],
+  "final": "Prepare a sua receita",
+  "falas": {
+    "abertura": "O comandante desse deck é uma poça de gosma. E, dependendo do cemitério, é a melhor criatura da mesa.",
+    "deck": "Esse é o Devour for Power, da The Mimeoplasm. É de dois mil e onze, dos primeiros decks de Commander que existiram. E continua nojento.",
+    "numeros": "São catorze remoções, nove cartas pra comprar e seis pra acelerar. Ele é mais lento, de outra época. Mas a soma das cartas passa dos noventa dólares.",
+    "cartas": "Quase um terço do valor tá na Grave Pact, na faixa de vinte e oito dólares. Cada criatura sua que morre leva uma de cada oponente junto.",
+    "final": "Mistura a sua receita hoje. O deck já tá no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "sleepy",
+    "ponto3": "laughing"
+  },
+  "titulo_youtube": "Devour for Power: a gosma que vira qualquer coisa",
+  "legenda": "Que duas criaturas você misturava? 🧪\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

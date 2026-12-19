@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem derrete a mesa?",
+  "comandante": "Toxrill, the Corrosive",
+  "pistas": [
+    {
+      "texto": "Preta, 7 manas, 7/7",
+      "fala": "Primeira pista: preta, sete manas, sete por sete. Parece só mais um monstro grandão. Não é."
+    },
+    {
+      "texto": "Todo fim de turno, gosma em tudo",
+      "fala": "Segunda: no fim de cada turno, e eu disse cada um, ela põe um marcador de gosma em toda criatura que não é sua. E cada marcador dá menos um, menos um."
+    },
+    {
+      "texto": "Derreteu? Vira lesma",
+      "fala": "Última: quando uma criatura com gosma morre, nasce uma lesma pra você. E com duas manas você sacrifica a lesma e compra uma carta. Numa mesa de quatro, em uma rodada já não sobrou quase ninguém."
+    }
+  ],
+  "final": "Derreta a mesa",
+  "falas": {
+    "abertura": "Essa criatura não ataca a sua mesa. Ela derrete.",
+    "resposta": "É a Toxrill, the Corrosive, uma lesma gigante! São mais de nove mil decks no EDHREC, e em três de cada quatro tem também a Sludge Monster, porque uma gosma só não bastava. Acertou em qual pista?",
+    "final": "Monta o seu deck de lesmas e joga de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "nervous"
+  },
+  "titulo_youtube": "Leva sal pra mesa: quem é esse comandante?",
+  "legenda": "Leva sal pra mesa 🧂🐌\nAcertou em qual pista?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

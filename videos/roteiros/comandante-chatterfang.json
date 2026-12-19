@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "Tudo vira esquilo",
+  "comandante": "Chatterfang, Squirrel General",
+  "motivos": [
+    {
+      "titulo": "Cada ficha traz um esquilo",
+      "texto": "Criou fichas? Vem o mesmo tanto de esquilos junto.",
+      "fala": "A regra é essa: se você fosse criar uma ou mais fichas, cria também o mesmo tanto de esquilos. Não importa a ficha. Tesouro, comida, pista, tudo traz esquilo. É quase uma venda casada."
+    },
+    {
+      "titulo": "E as fichas se multiplicam",
+      "texto": "Academy Manufactor transforma uma ficha em três.",
+      "fala": "Aí você põe a Academy Manufactor, que troca um tesouro por um tesouro, uma comida e uma pista. São três fichas, então são três esquilos. E a Second Harvest copia todas as fichas que você tem. Você faz essa conta, porque eu desisti.",
+      "cartas": [
+        "Academy Manufactor",
+        "Second Harvest"
+      ]
+    },
+    {
+      "titulo": "Até virar infinito",
+      "texto": "Com Pitiless Plunderer, o esquilo paga o próximo esquilo.",
+      "fala": "E com o Pitiless Plunderer, acabou a brincadeira. Morre um esquilo, nasce um tesouro, e com o tesouro vem outro esquilo. Você gasta o tesouro pra sacrificar o esquilo novo, e repete. Pra sempre. Alguém avisa a mesa.",
+      "cartas": [
+        "Pitiless Plunderer",
+        "Chitterspitter"
+      ]
+    }
+  ],
+  "cartas": [
+    "Skullclamp",
+    "Chitterspitter",
+    "Academy Manufactor",
+    "Pitiless Plunderer"
+  ],
+  "final": "Junte os esquilos",
+  "falas": {
+    "abertura": "Você cria um tesouro, e vem um esquilo junto. Cria cinco fichas, vêm cinco esquilos. Pode se preparar.",
+    "deck": "Esse é o Chatterfang, o general dos esquilos. São mais de vinte e nove mil decks no EDHREC, então tem muita gente levando esse bichinho bem a sério.",
+    "cartas": "A Skullclamp é a mais usada aqui, em quase oito de cada dez decks. Um esquilo equipado com ela morre na hora, e vira duas cartas.",
+    "final": "Monta o seu exército de esquilos e joga de graça, direto no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "laughing",
+    "ponto3": "panicked"
+  },
+  "titulo_youtube": "Chatterfang: o comandante que transforma tudo em esquilo",
+  "legenda": "Quantos esquilos são esquilos demais? 🐿️\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

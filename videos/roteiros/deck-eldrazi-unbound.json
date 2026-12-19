@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "O que tem depois do fim do mundo?",
+  "deck": "eldrazi-unbound-cmm",
+  "plano": [
+    {
+      "titulo": "Uma mágica vira três",
+      "texto": "Mágica incolor de custo 7 ou mais ganha cascata duas vezes.",
+      "fala": "O Zhulodok faz o seguinte: conjurou da mão uma mágica incolor que custa sete ou mais, ela ganha cascata, duas vezes. Cascata vai virando carta até achar uma mais barata, que você pode jogar de graça. Então uma mágica vira três."
+    },
+    {
+      "titulo": "E cada uma é um desastre",
+      "texto": "Rise of the Eldrazi: destrói, compra quatro e joga de novo.",
+      "fala": "E olha o nível das mágicas. Rise of the Eldrazi destrói uma permanente, compra quatro cartas e ainda dá um turno extra. E não pode ser anulada. All Is Dust faz todo mundo sacrificar tudo que tem cor. Ou seja, tudo. Menos as suas coisas.",
+      "cartas": [
+        "Rise of the Eldrazi",
+        "All Is Dust"
+      ]
+    },
+    {
+      "titulo": "E o que você perde, ele pega",
+      "texto": "It That Betrays: o que o oponente sacrifica vira seu.",
+      "fala": "Aí fecha com o It That Betrays. Toda permanente que um oponente sacrifica vai pro seu lado da mesa. Agora junta com a All Is Dust, que eu acabei de falar. Pensa um pouquinho. Pois é.",
+      "cartas": [
+        "It That Betrays",
+        "Forsaken Monument"
+      ]
+    }
+  ],
+  "final": "Teste o fim do mundo",
+  "falas": {
+    "abertura": "Se você já achou sete manas muita coisa, esse deck tá só começando.",
+    "deck": "Esse é o Eldrazi Unbound, do Zhulodok. Não tem cor nenhuma. Só tem monstro gigante, e a vontade de apagar todo o resto.",
+    "numeros": "São dezenove cartas pra acelerar a mana, e ele precisa de todas, porque aqui o custo médio passa de quatro. E remoção tem dezesseis, que é muita coisa pra um deck sem cor.",
+    "cartas": "Esse não é dos mais baratos: a soma passa dos cento e oitenta dólares, e a Rise of the Eldrazi puxa a fila.",
+    "final": "Melhor testar antes de investir, né? Ele já tá montado no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "wait",
+    "ponto3": "scheming"
+  },
+  "titulo_youtube": "Eldrazi Unbound: o que tem depois do fim do mundo?",
+  "legenda": "Eldrazi na mesa: você foge ou foca? 👾\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

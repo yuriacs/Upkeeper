@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "Morrer duas vezes",
+  "comandante": "Teysa Karlov",
+  "motivos": [
+    {
+      "titulo": "Uma morte, dois efeitos",
+      "texto": "O que desencadeia com uma morte desencadeia mais uma vez.",
+      "fala": "Com ela em campo, toda vez que uma criatura morre e isso faz uma habilidade sua desencadear, ela desencadeia mais uma vez. Uma criatura só morre uma vez, é verdade. Mas pra Teysa, a papelada vem em duas vias."
+    },
+    {
+      "titulo": "Cada oponente paga",
+      "texto": "Zulaport Cutthroat e Cruel Celebrant: 1 de vida por morte, vezes dois.",
+      "fala": "Aí você põe o Zulaport Cutthroat. Morreu uma criatura sua, cada oponente perde um e você ganha um. Com a Teysa, são dois. Junta a Cruel Celebrant, são quatro. Por cada bichinho de uma mana que você joga fora.",
+      "cartas": [
+        "Zulaport Cutthroat",
+        "Cruel Celebrant"
+      ]
+    },
+    {
+      "titulo": "E ninguém fica sem recurso",
+      "texto": "Pitiless Plunderer: dois Tesouros por morte.",
+      "fala": "E o melhor: você ainda sai rico. O Pitiless Plunderer dá um tesouro por criatura que morre. Com a Teysa, dois. Você usa esse dinheiro pra baixar mais gente, que vai morrer, que vai dar mais dinheiro. É um modelo de negócio.",
+      "cartas": [
+        "Pitiless Plunderer",
+        "Elenda, the Dusk Rose"
+      ]
+    }
+  ],
+  "cartas": [
+    "Zulaport Cutthroat",
+    "Cruel Celebrant",
+    "Blood Artist",
+    "Pitiless Plunderer"
+  ],
+  "final": "Cobre dobrado",
+  "falas": {
+    "abertura": "Nesse deck, cada criatura morre uma vez, mas a conta chega duas.",
+    "deck": "Essa é a Teysa Karlov, advogada, política e dona de mais de vinte e dois mil decks no EDHREC. O trabalho dela é cobrar.",
+    "cartas": "Essas quatro tão em mais de três de cada quatro decks dela. E todas custam pouco de mana, então dá pra baixar tudo rapidinho.",
+    "final": "Quem no seu grupo sacrifica tudo sem dó? Conta aí, e monta a sua Teysa de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "deadpan",
+    "ponto3": "love"
+  },
+  "titulo_youtube": "Teysa Karlov: morrer duas vezes é melhor",
+  "legenda": "Quem no seu grupo sacrifica tudo sem dó? ⚰️\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

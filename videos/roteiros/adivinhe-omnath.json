@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem é esse comandante?",
+  "comandante": "Omnath, Locus of Creation",
+  "pistas": [
+    {
+      "texto": "Quatro cores, quatro manas, 4/4",
+      "fala": "Primeira pista: quatro manas, quatro cores, quatro por quatro. Alguém gosta muito do número quatro. Só falta o preto."
+    },
+    {
+      "texto": "Entrou em campo, já compra uma carta",
+      "fala": "Segunda: entrou em campo, compra uma carta. E ele é um elemental, que começou verde, lá atrás, e foi mudando de roupa a cada versão."
+    },
+    {
+      "texto": "Cada terreno do turno faz uma coisa",
+      "fala": "Última: o primeiro terreno do turno dá quatro de vida. O segundo, quatro manas. E o terceiro, quatro de dano em cada oponente. Quem joga contra aprende a odiar terreno."
+    }
+  ],
+  "final": "Baixe mais um terreno",
+  "falas": {
+    "abertura": "Esse comandante já teve uma cor só. Aí foi ganhando mais uma, e mais uma. Quem é?",
+    "resposta": "É o Omnath, Locus of Creation! Mais de dezenove mil decks no EDHREC, e em sete de cada dez tem outro Omnath junto, o vermelho e verde. Ele anda com ele mesmo. Acertou em qual pista?",
+    "final": "Monta o seu Omnath e nunca mais reclama de comprar terreno. De graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "laughing"
+  },
+  "titulo_youtube": "Quatro, quatro, quatro e quatro: quem é esse comandante?",
+  "legenda": "Quatro, quatro, quatro e quatro 🍀\nAcertou em qual pista?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

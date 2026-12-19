@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Quatro cores, qual é a sua?",
+  "decks": [
+    "entropic-uprising-c16",
+    "invent-superiority-c16",
+    "open-hostility-c16",
+    "stalwart-unity-c16"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Abra mão de uma cor",
+  "falas": {
+    "abertura": "Em dois mil e dezesseis, o Magic fez decks de quatro cores. Ou seja: cada um abriu mão de uma só. Qual é o seu?",
+    "deck1": "Um: Entropic Uprising, com o Yidris. Falta o branco, a cor da ordem. E dá pra notar. Se ele acerta alguém, as mágicas da sua mão ganham cascata, e ninguém sabe o que vem.",
+    "deck2": "Dois: Invent Superiority, com a Breya. Falta o verde, a cor da natureza. Ela entra com dois tópteros, e usa artefato de munição: dano, remoção ou vida, você escolhe.",
+    "deck3": "Três: Open Hostility, com a Saskia. Falta o azul, a cor da paciência. Você escolhe um inimigo, e todo dano de combate que as suas criaturas derem em qualquer jogador, ele toma também.",
+    "deck4": "E quatro: Stalwart Unity, com o Kynaios e o Tiro. Falta o preto, a cor do egoísmo. Todo turno, a mesa inteira ganha um terreno ou uma carta. Eles são uns fofos.",
+    "votacao": "Comenta um, dois, três ou quatro. E se você é da Atraxa, que completa esses cinco, a gente já sabe. Todo mundo é.",
+    "final": "Os quatro tão prontos no Upkeeper, de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "scheming",
+    "deck4": "love"
+  },
+  "titulo_youtube": "Precons de quatro cores: qual é o seu?",
+  "legenda": "Caos 🌀, artefatos ⚙️, porrada 🗡️ ou amizade 🤝? 1, 2, 3 ou 4!\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

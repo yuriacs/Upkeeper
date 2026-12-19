@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual Final Fantasy?",
+  "decks": [
+    "counter-blitz-final-fantasy-x-fic",
+    "limit-break-final-fantasy-vii-fic",
+    "revival-trance-final-fantasy-vi-fic",
+    "scions-spellcraft-final-fantasy-xiv-fic"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Resolva essa discussão na mesa",
+  "falas": {
+    "abertura": "Essa pergunta já acabou com amizades: qual é o melhor Final Fantasy?",
+    "deck1": "Um: o dez, Counter Blitz, com o Tidus. Ele passa marcador de uma criatura pra outra, e quando elas acertam alguém, você compra e prolifera. E, sim, ele dá risada.",
+    "deck2": "Dois: o sete, Limit Break, com o Cloud. Ele entra, pega a espada e já ataca. Chegou em sete de poder, ainda vêm dois tesouros. Sete. Foi de propósito.",
+    "deck3": "Três: o seis, Revival Trance, com a Terra. Todo combate ela voa, e se acertar alguém, você pode pagar dois e trazer uma criatura pequena do cemitério. É pra quem jogou no Super Nintendo e faz questão de contar.",
+    "deck4": "E quatro: o catorze, Scions and Spellcraft, com a Y'shtola. Mágica que não é criatura e custa três ou mais dá dois de dano em cada oponente, e você ganha dois de vida. Cuidado, que vem alguém falar do teste grátis.",
+    "votacao": "E aí? Comenta o número, sem brigar. Tá, pode brigar um pouquinho.",
+    "final": "Os quatro tão no Upkeeper, prontos pra resolver essa discussão. É de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "smug",
+    "deck4": "nervous"
+  },
+  "titulo_youtube": "Qual precon de Final Fantasy você escolhe?",
+  "legenda": "FF X, VII, VI ou XIV? 1, 2, 3 ou 4! ⚔️\nSem brigar. Tá, pode brigar um pouquinho.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

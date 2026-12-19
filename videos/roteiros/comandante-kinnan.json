@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "Cada elfo vale por dois",
+  "comandante": "Kinnan, Bonder Prodigy",
+  "motivos": [
+    {
+      "titulo": "Uma mana a mais, sempre",
+      "texto": "Virou algo que não é terreno por mana? Vem mais uma.",
+      "fala": "Toda vez que você vira uma permanente que não é terreno pra gerar mana, ela gera uma a mais. O Llanowar Elves dá duas. O Sol Ring dá três. Você não mudou nada no deck, ele só ficou mais rápido que o de todo mundo.",
+      "cartas": [
+        "Llanowar Elves",
+        "Birds of Paradise"
+      ]
+    },
+    {
+      "titulo": "E ele mesmo gasta essa mana",
+      "texto": "Por sete manas, olhe cinco cartas e ponha uma criatura em campo.",
+      "fala": "E onde gastar tanta mana? Nele mesmo. Por sete manas, você olha as cinco cartas do topo e põe uma criatura que não seja humana direto em campo. Pode ser a mais cara do deck. E se sobrou mana, faz de novo."
+    },
+    {
+      "titulo": "No turno dos outros também",
+      "texto": "Seedborn Muse desvira tudo. Hullbreaker Horror devolve tudo.",
+      "fala": "Aí vem a Seedborn Muse, que desvira tudo que é seu no turno de cada oponente. Então você faz isso na vez de todo mundo. E com a Hullbreaker Horror em campo, cada mágica sua devolve alguma coisa pra mão do dono.",
+      "cartas": [
+        "Seedborn Muse",
+        "Hullbreaker Horror"
+      ]
+    }
+  ],
+  "cartas": [
+    "Llanowar Elves",
+    "Birds of Paradise",
+    "Hullbreaker Horror",
+    "Seedborn Muse"
+  ],
+  "final": "Acelere tudo",
+  "falas": {
+    "abertura": "Segundo turno. Duas manas. E a sua mesa já tá com medo.",
+    "deck": "Esse é o Kinnan, verde e azul, com quase vinte e quatro mil decks no EDHREC. Ele é pequenininho, mas tem uma frase que muda o jogo inteiro.",
+    "cartas": "Os elfos tão em nove de cada dez decks dele. Faz sentido: no turno um vem o elfo, no turno dois vem o Kinnan, e no três você já tem mana demais.",
+    "final": "Testa o Kinnan de graça, e avisa a mesa antes. É em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "happy",
+    "ponto3": "angry"
+  },
+  "titulo_youtube": "Kinnan: quando cada elfo de mana vale por dois",
+  "legenda": "Kinnan na mesa: você encara ou pede outro deck? 🧝\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

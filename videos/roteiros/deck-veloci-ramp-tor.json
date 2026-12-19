@@ -1,0 +1,44 @@
+{
+  "formato": "deck",
+  "titulo": "Um dinossauro nunca vem sozinho",
+  "deck": "veloci-ramp-tor-lcc",
+  "plano": [
+    {
+      "titulo": "Cada dinossauro traz um presente",
+      "texto": "Uma vez por turno, ele descobre X, a resistência do dinossauro.",
+      "fala": "Uma vez por turno, quando entra um dinossauro seu, você descobre. Vai revelando carta até achar uma que custe até a resistência dele, e pode jogar de graça. Quanto mais gordo o dinossauro, melhor o presente."
+    },
+    {
+      "titulo": "Bater neles é pior",
+      "texto": "Com enfurecer, dano vira vantagem.",
+      "fala": "Aí você pensa: vou dar dano neles. Má ideia. O Ripjaw Raptor compra uma carta cada vez que apanha. E o Apex Altisaur, cada vez que apanha, briga com mais alguém. Ele quase limpa a mesa sozinho.",
+      "cartas": [
+        "Ripjaw Raptor",
+        "Apex Altisaur"
+      ]
+    },
+    {
+      "titulo": "E o final é pré-histórico",
+      "texto": "Wakening Sun's Avatar destrói tudo que não é dinossauro.",
+      "fala": "E se a partida enrolar, tem o Wakening Sun's Avatar. Conjurou da mão, ele destrói todas as criaturas que não são dinossauro. Todas. Sobra você, e um vale cheio de bicho.",
+      "cartas": [
+        "Wakening Sun's Avatar",
+        "Zacama, Primal Calamity"
+      ]
+    }
+  ],
+  "final": "Solte os dinossauros",
+  "falas": {
+    "abertura": "A melhor coisa de jogar com dinossauro é que ninguém precisa explicar o plano.",
+    "deck": "É o Veloci-Ramp-Tor, e o nome já é uma piada boa. Quem comanda é o Pantlaza, e ele garante que nenhum dinossauro chegue sozinho.",
+    "numeros": "São dezesseis cartas pra acelerar a mana, porque bicho grande custa caro. E doze remoções, fora os dinossauros que já entram brigando. Pra um precon, é muita força bruta.",
+    "cartas": "Tem carta boa aí: a Akroma's Will passa dos quinze dólares, e serve em muito deck com branco.",
+    "final": "Bateu vontade de soltar os bichos? O deck já tá pronto no Upkeeper. É de graça, no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "angry",
+    "ponto3": "panicked"
+  },
+  "titulo_youtube": "Veloci-Ramp-Tor: o precon de dinossauros do Pantlaza",
+  "legenda": "Qual é o melhor dinossauro do Magic? 🦖\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

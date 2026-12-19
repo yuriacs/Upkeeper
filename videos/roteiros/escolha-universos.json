@@ -1,0 +1,27 @@
+{
+  "formato": "escolha",
+  "titulo": "Qual universo você joga?",
+  "decks": [
+    "timey-wimey-who",
+    "scrappy-survivors-pip",
+    "tyranid-swarm-40k",
+    "riders-of-rohan-ltc"
+  ],
+  "chamada": "Comenta o número do seu",
+  "final": "Escolha o seu universo",
+  "falas": {
+    "abertura": "Doctor Who, Fallout, Warhammer ou Senhor dos Anéis: só um vai pra mesa.",
+    "deck1": "Opção um: Timey-Wimey, com o Décimo Doutor. Você ataca, e uma carta do topo do grimório ganha três marcadores de tempo. Você não joga a mágica agora, você joga no futuro. Bem a cara dele.",
+    "deck2": "Opção dois: Scrappy Survivors, com o Dogmeat. É um cachorro que desenterra equipamento do seu cemitério. Não precisa de mais nenhum argumento, é um cachorro.",
+    "deck3": "Opção três: Tyranid Swarm, com o Swarmlord. Cada vez que você conjura ele de novo, ele volta maior. Matar esse bicho é um favor que você faz pro dono.",
+    "deck4": "E opção quatro: Riders of Rohan, com a Éowyn. Entrou outro humano no seu turno? No combate, aparecem dois cavaleiros já prontos pra atacar. É a cavalaria chegando, literalmente.",
+    "votacao": "Qual universo ganha? Comenta o número, e marca aquele amigo que ia escolher só por causa do cachorro.",
+    "final": "Todos eles já tão no Upkeeper, prontinhos. Chama a galera e joga de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "deck2": "love",
+    "deck4": "trophy"
+  },
+  "titulo_youtube": "Doctor Who, Fallout, Warhammer ou Senhor dos Anéis?",
+  "legenda": "Doctor Who, Fallout, Warhammer 40k ou Senhor dos Anéis? 1, 2, 3 ou 4!\nMarca quem ia escolher só por causa do cachorro 🐕\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

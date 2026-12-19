@@ -1,0 +1,45 @@
+{
+  "formato": "deck",
+  "titulo": "Nenhum deles joga sozinho",
+  "deck": "sliver-swarm-cmm",
+  "plano": [
+    {
+      "titulo": "O que um tem, todos têm",
+      "texto": "Cada sliver dá a habilidade dele para os outros.",
+      "fala": "A regra deles é simples: o que um sabe fazer, todos sabem. Entrou o Galerider? Todo mundo voa. Entrou o Bonescythe? Todo mundo tem golpe duplo. Com o Syphon, todo mundo te dá vida quando bate.",
+      "cartas": [
+        "Galerider Sliver",
+        "Bonescythe Sliver",
+        "Syphon Sliver"
+      ]
+    },
+    {
+      "titulo": "E ninguém consegue tirar",
+      "texto": "Com o Sliver Hivelord, são todos indestrutíveis.",
+      "fala": "Aí você fala: tudo bem, eu destruo a mesa inteira. Só que tem o Crystalline, que não deixa mirar em nenhum deles, e tem o Hivelord, que deixa todos indestrutíveis. Boa sorte.",
+      "cartas": [
+        "Crystalline Sliver",
+        "Sliver Hivelord"
+      ]
+    },
+    {
+      "titulo": "Nem o cemitério segura",
+      "texto": "A Gravemother traz os slivers de volta para um último ataque.",
+      "fala": "E se mesmo assim você conseguir matar, a Gravemother chama eles de volta. Pagando o custo, o sliver do cemitério volta atacando, uma cópia pra cada oponente. Por um turno só, mas geralmente basta um."
+    }
+  ],
+  "final": "Teste antes de comprar",
+  "falas": {
+    "abertura": "Tem um tipo de criatura no Magic que metade da mesa odeia, e a outra metade joga.",
+    "deck": "São os slivers, e esse é o Sliver Swarm, com a Sliver Gravemother, a mãe de todos. Cinco cores, e uma ideia só.",
+    "numeros": "É um deck leve: o custo médio fica em três manas. Vem com dez cartas pra acelerar e oito pra comprar. E remoção tem pouca, só seis, porque a resposta dele pra tudo é botar mais um sliver.",
+    "cartas": "O Hivelord é o mais valioso, na faixa de quinze dólares. E repara que são todos slivers. Claro que são.",
+    "final": "Antes de perder os amigos com esse deck, testa ele no Upkeeper. É de graça, no navegador, em upkeeper ponto online."
+  },
+  "stickers": {
+    "numeros": "smug",
+    "ponto3": "surprised"
+  },
+  "titulo_youtube": "Sliver Swarm: o precon em que ninguém joga sozinho",
+  "legenda": "Sliver na mesa: pode ou é proibido? 🕷️\nConta a regra do seu grupo.\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon"
+}

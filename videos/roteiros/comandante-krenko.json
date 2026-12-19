@@ -1,0 +1,49 @@
+{
+  "formato": "comandante",
+  "titulo": "Um, dois, quatro, oito, dezesseis",
+  "comandante": "Krenko, Mob Boss",
+  "motivos": [
+    {
+      "titulo": "Vira, e dobra",
+      "texto": "Crie um goblin para cada goblin que você tem.",
+      "fala": "Você vira o Krenko e cria um goblin pra cada goblin que tem em campo. E ele conta também. Então, sozinho: um vira dois. No outro turno, quatro. Depois oito. Depois dezesseis. É matemática, e ela tá contra você."
+    },
+    {
+      "titulo": "O segredo é não esperar",
+      "texto": "Goblin Warchief e Goblin Chieftain dão ímpeto para todos.",
+      "fala": "O problema é que ele precisa esperar um turno pra virar. Precisaria, né? Com o Goblin Warchief ou o Goblin Chieftain em campo, todo goblin tem ímpeto, e ele já vira na hora em que entra.",
+      "cartas": [
+        "Goblin Warchief",
+        "Goblin Chieftain"
+      ]
+    },
+    {
+      "titulo": "E nem precisa atacar",
+      "texto": "Impact Tremors: 1 de dano em cada oponente por criatura.",
+      "fala": "E aí você pensa: tá, eu bloqueio. Só que, com a Impact Tremors, cada goblin que entra já dá um de dano em cada oponente. E com a Goblin Bombardment, cada um ainda pode ser arremessado em alguém. Literalmente.",
+      "cartas": [
+        "Impact Tremors",
+        "Goblin Bombardment"
+      ]
+    }
+  ],
+  "cartas": [
+    "Goblin Warchief",
+    "Skirk Prospector",
+    "Impact Tremors",
+    "Goblin Matron"
+  ],
+  "final": "Dobre os seus goblins",
+  "falas": {
+    "abertura": "Quanto tempo leva pra um goblin virar dezesseis? Menos do que você imagina.",
+    "deck": "O Krenko é o sexto comandante mais jogado do EDHREC, com mais de quarenta e seis mil decks. E olha que ele só faz uma coisa.",
+    "cartas": "Essas quatro tão em mais de oito de cada dez decks dele. A Goblin Matron busca qualquer goblin no grimório, então ela é a que for mais cruel no momento.",
+    "final": "Você deixa o Krenko virar uma vez, só pra ver? Conta aí. E vem montar o seu de graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "ponto1": "thinking",
+    "ponto3": "panicked"
+  },
+  "titulo_youtube": "Krenko: um goblin, dois, quatro, oito, dezesseis",
+  "legenda": "Você deixa o Krenko virar uma vez, só para ver? 👺\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

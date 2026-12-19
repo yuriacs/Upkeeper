@@ -25,7 +25,12 @@
     }
   ],
   "final": "Jogue com ele hoje",
-  "legenda": "Edgar Markov: ama ou odeia? 🧛\nConta a pior derrota que você já tomou pra ele.",
+  "stickers": {
+    "ponto1": "scheming",
+    "ponto3": "panicked"
+  },
+  "titulo_youtube": "Por que todo mundo odeia o Edgar Markov?",
+  "legenda": "Edgar Markov: ama ou odeia? 🧛\nConta a pior derrota que você já tomou pra ele.\n\nJogue de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering #precon",
   "falas": {
     "abertura": "Cara, por que todo mundo odeia o Edgar Markov? Senta aí que eu vou te explicar.",
     "deck": "Esse vampiro é o segundo comandante mais jogado do EDHREC. São mais de cinquenta e quatro mil decks. Então, se você joga Commander faz um tempinho, pode apostar: você já apanhou pra ele.",

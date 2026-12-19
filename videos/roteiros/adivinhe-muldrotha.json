@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem é o comandante?",
+  "comandante": "Muldrotha, the Gravetide",
+  "pistas": [
+    {
+      "texto": "Tem três cores: preto, verde e azul",
+      "fala": "Primeira pista: preto, verde e azul. Só por aí já dá pra imaginar o tipo de pessoa que joga com isso."
+    },
+    {
+      "texto": "É um 6/6 que custa 6 manas",
+      "fala": "Segunda: custa seis manas, é um seis por seis, e não tem nenhuma palavra-chave. Não voa, não atropela, não faz nada disso. E mesmo assim a mesa treme."
+    },
+    {
+      "texto": "O cemitério vira uma segunda mão",
+      "fala": "Última: em cada turno seu, você pode jogar do cemitério um terreno, e mais uma permanente de cada tipo. Uma criatura, um artefato, um encantamento. Destruíram tudo? Que bom, agora tá no lugar certo."
+    }
+  ],
+  "final": "Monte o seu hoje",
+  "falas": {
+    "abertura": "Esse comandante é um pesadelo pra quem gosta de destruir as coisas dos outros. Quem é?",
+    "resposta": "É a Muldrotha, the Gravetide! Tem mais de vinte e seis mil decks dela no EDHREC, e em quase seis de cada dez tem um Spore Frog, um sapinho que cancela o dano do combate, e volta, e volta, e volta. Em qual pista você pegou?",
+    "final": "Monta a sua e descobre por que o cemitério é o melhor lugar do jogo. De graça, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "laughing"
+  },
+  "titulo_youtube": "Destruir as coisas desse comandante só ajuda. Quem é?",
+  "legenda": "Destruiu as coisas dela? Você só ajudou 💀\nEm qual pista você acertou?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}

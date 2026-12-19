@@ -1,0 +1,30 @@
+{
+  "formato": "adivinhe",
+  "titulo": "Quem é esse deus?",
+  "comandante": "Purphoros, God of the Forge",
+  "pistas": [
+    {
+      "texto": "Custa 4 manas e é indestrutível",
+      "fala": "Primeira pista: custa quatro manas, é só vermelho, e é indestrutível. Então já esquece a ideia de destruir."
+    },
+    {
+      "texto": "Quase nunca é uma criatura",
+      "fala": "Segunda: na maior parte do tempo ele nem é criatura. Só vira uma se você tiver bastante símbolo vermelho na mesa. Senão, fica lá, só olhando."
+    },
+    {
+      "texto": "Cada criatura que entra: 2 em cada oponente",
+      "fala": "Última: toda vez que entra outra criatura sua, ele dá dois de dano em cada oponente. Entraram dez goblins? Vinte em cada um. Ele é o deus da forja, e ele não tá pra brincadeira."
+    }
+  ],
+  "final": "Acenda a forja",
+  "falas": {
+    "abertura": "Esse comandante pode ganhar o jogo sem nunca virar criatura. Quem é?",
+    "resposta": "É o Purphoros, o deus da forja! E adivinha quem tá em oito de cada dez decks dele: o Krenko. Faz a conta de novo, agora com goblin dobrando todo turno. Acertou em qual pista?",
+    "final": "Monta o seu Purphoros e deixa a mesa quente. É de graça, sem instalar nada, em upkeeper ponto online."
+  },
+  "stickers": {
+    "resposta": "panicked"
+  },
+  "titulo_youtube": "Ele nem precisa atacar: quem é esse deus do Magic?",
+  "legenda": "Ele nem precisa atacar 🔨🔥\nAcertou em qual pista?\n\nJogue Commander de graça em upkeeper.online\n\n#mtg #commander #edh #magicthegathering"
+}
