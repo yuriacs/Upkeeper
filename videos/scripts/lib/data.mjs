@@ -49,8 +49,11 @@ export async function cardsByName(names) {
   })
   if (not_found.length) throw new Error(`Carta não encontrada no Scryfall: ${not_found.map((n) => n.name).join(', ')}`)
   return names.map((name) => {
-    const same = (n) => n.toLowerCase() === name.toLowerCase()
+    // O Scryfall aceita o nome sem apóstrofo ou acento: compara só as letras
+    const letters = (n) => n.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '')
+    const same = (n) => letters(n) === letters(name)
     const c = data.find((x) => same(x.name) || x.name.split(' // ').some(same))
+    if (!c) throw new Error(`Não achei a carta "${name}": confira o nome em inglês`)
     const images = c.image_uris ?? c.card_faces[0].image_uris
     return { name: c.name.split(' // ')[0], colors: c.color_identity.join('') || 'C', image: images.png, art: images.art_crop }
   })

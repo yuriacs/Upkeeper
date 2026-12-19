@@ -8,6 +8,8 @@
     "falas": "node scripts/make.mjs falas",
     "ver": "node scripts/make.mjs ver",
     "video": "node scripts/make.mjs video",
+    "conferir": "node scripts/make.mjs conferir",
+    "agenda": "node scripts/make.mjs agenda",
     "check": "tsc --noEmit"
   },
   "dependencies": {

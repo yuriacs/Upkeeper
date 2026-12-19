@@ -50,7 +50,7 @@ const spokenDecks = (name, e) =>
 
 const formats = {
   /** 4 precons e a pergunta "qual você pegaria?" */
-  async escolha(r, add) {
+  async escolha(r, add, topic) {
     let decks
     if (r.decks?.length) {
       if (r.decks.length !== 4) throw new Error('"decks" precisa de exatamente 4 slugs (ou vazio, para sortear)')
@@ -65,6 +65,7 @@ const formats = {
     }
     const list = decks.map((d) => ({ ...face(d), deck: deckName(d.name), year: d.release_date.slice(0, 4), price: money(d.price_usd) }))
     const cards = list.map((d) => add(large(d.image)))
+    topic.only = decks.map((d) => d.slug).sort().join(' + ')
     return [
       { type: 'hook', bars: 1, key: 'abertura', title: r.titulo ?? 'Qual precon você pegaria?', cards },
       ...list.map((d, i) => ({
@@ -76,10 +77,11 @@ const formats = {
   },
 
   /** Um precon: comandante, números, plano de jogo e cartas mais valiosas */
-  async deck(r, add) {
+  async deck(r, add, topic) {
     const d = await precon(need(r, 'deck'))
     const c = face(d)
     const name = deckName(d.name)
+    topic.main = [c.name]
     const count = (k) => d.analysis.categories[k]?.count ?? 0
     const top = d.price.top.filter((t) => t.usd).slice(0, 4)
     const image = add(large(c.image))
@@ -105,10 +107,11 @@ const formats = {
   },
 
   /** Um comandante: popularidade, motivos para jogar e cartas mais usadas com ele */
-  async comandante(r, add) {
+  async comandante(r, add, topic) {
     const [c] = await cardsByName([need(r, 'comandante')])
     const e = await edhrec(c.name)
     let names = r.cartas
+    topic.main = [c.name]
     if (names && names.length !== 4) throw new Error('"cartas" precisa de exatamente 4 nomes (ou tire o campo, para usar as do EDHREC)')
     const views = e.lists.flatMap((l) => l.cardviews)
     names ??= (e.lists.find((l) => l.tag === 'topcards')?.cardviews ?? []).slice(0, 4).map((v) => v.name)
@@ -132,8 +135,9 @@ const formats = {
   },
 
   /** Um turno de uma partida do Upkeeper, pelo link público do replay */
-  async jogada(r, add) {
+  async jogada(r, add, topic) {
     const replay = await loadReplay(need(r, 'replay'))
+    topic.only = `${r.replay} turno ${r.turno ?? 'melhor'}`
     const play = playScenes(replay, r, add)
     const images = [...new Set(play.scene.steps.map((s) => s.image).filter(Boolean))]
     for (const f of play.scene.steps.at(-1).field) if (f.image && images.length < 4 && !images.includes(f.image)) images.push(f.image)
@@ -153,13 +157,15 @@ const formats = {
   },
 
   /** Dois precons lado a lado: plano de cada um, comparação dos números e "quem ganha?" */
-  async duelo(r, add) {
+  async duelo(r, add, topic) {
     const slugs = need(r, 'decks')
     if (slugs.length !== 2) throw new Error('"decks" precisa de exatamente 2 slugs')
     if (r.planos && r.planos.length !== 2) throw new Error('"planos" precisa de 2 frases, uma para cada deck (ou tire o campo)')
     const decks = await Promise.all(slugs.map(precon))
     const sides = decks.map((d) => ({ ...face(d), deck: deckName(d.name), year: d.release_date.slice(0, 4) }))
     const cards = sides.map((s) => add(large(s.image)))
+    topic.main = sides.map((s) => s.name)
+    topic.only = decks.map((d) => d.slug).sort().join(' x ')
     const count = (d, k) => d.analysis.categories[k]?.count ?? 0
     const decimal = (n) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
     /** Uma linha da comparação; `best` diz quem leva (o menor ou o maior), sem vencedor no empate */
@@ -190,12 +196,14 @@ const formats = {
   },
 
   /** Três pistas, contagem regressiva e a resposta */
-  async adivinhe(r, add) {
+  async adivinhe(r, add, topic) {
     const clues = need(r, 'pistas').map((p) => (typeof p === 'string' ? { texto: p } : p))
     if (clues.length !== 3) throw new Error('"pistas" precisa de exatamente 3 pistas, da mais difícil para a mais fácil')
     const [c] = await cardsByName([need(r, 'comandante')])
     const e = await edhrec(c.name)
     const name = c.name.split(',')[0]
+    topic.main = [c.name]
+    topic.only = c.name
     return [
       { type: 'hook', bars: 1, key: 'abertura', title: r.titulo ?? 'Adivinhe o comandante', cards: [], mystery: true, say: r.titulo ?? 'Você consegue adivinhar esse comandante com três pistas?' },
       ...clues.map((p, i) => ({
@@ -211,8 +219,9 @@ const formats = {
   },
 
   /** O site em uso: gravações de tela com uma frase em cada */
-  async site(r) {
+  async site(r, _, topic) {
     const moments = need(r, 'momentos')
+    topic.only = moments.map((m) => m.video).join(' + ')
     const clips = await Promise.all(moments.map((m) => screen(need(m, 'video'), m)))
     return [
       { type: 'hook', bars: 1, key: 'abertura', title: r.titulo ?? 'Commander com os amigos, de longe', cards: [] },
@@ -224,11 +233,12 @@ const formats = {
 export const FORMATS = Object.keys(formats)
 
 /** Lê o roteiro, baixa as imagens e devolve o que o Remotion precisa */
-export async function prepare(name, roteiro, { onlyText = false } = {}) {
+export async function prepare(name, roteiro, { onlyText = false, check } = {}) {
   const build = Object.hasOwn(formats, roteiro.formato ?? '') && formats[roteiro.formato]
   if (!build) throw new Error(`"formato" precisa ser um destes: ${FORMATS.join(', ')}`)
   const files = assets()
-  const scenes = await build(roteiro, files.add)
+  const topic = { main: [], only: null } // do que o vídeo trata, para o calendário não repetir
+  const scenes = await build(roteiro, files.add, topic)
   const final = roteiro.final ?? 'Jogue com ele hoje'
   scenes.push({ type: 'outro', bars: 1.5, key: 'final', title: final, say: `${stop(final)} Chama os amigos: é de graça, direto no navegador, em upkeeper ponto online.` })
   // Falas escritas no roteiro ("falas") ganham das automáticas; "" deixa a cena sem voz
@@ -238,6 +248,10 @@ export async function prepare(name, roteiro, { onlyText = false } = {}) {
   }
   const unknown = Object.keys(roteiro.falas ?? {}).filter((k) => !scenes.some((s) => (s.key ?? `deck${s.n}`) === k))
   if (unknown.length) throw new Error(`"falas" não tem: ${unknown.join(', ')} (use: ${scenes.filter((s) => s.type !== 'point').map((s) => s.key ?? `deck${s.n}`).join(', ')})`)
+  const post = { nome: name, formato: roteiro.formato, temas: topic.main, unico: topic.only && `${roteiro.formato}: ${topic.only}`, gancho: scenes[0].say || scenes[0].title }
+  // Antes de gastar a cota da voz (partida de demonstração não vai para o calendário)
+  const demo = scenes.some((s) => s.demo)
+  if (check && !demo) await check(post)
   if (onlyText) return (await script(scenes, roteiro)).read
   await narrate(name, scenes, roteiro)
   for (const s of scenes) for (const c of s.type === 'deck' ? s.colors : '') files.add(`https://svgs.scryfall.io/card-symbols/${c}.svg`)
@@ -254,5 +268,5 @@ export async function prepare(name, roteiro, { onlyText = false } = {}) {
     at += s.frames
   }
   for (const s of scenes) if (s.type === 'screen') s.rate = playbackRate(s)
-  return { name, bar: BAR, total: at, sound: `videos/${name}.wav`, scenes }
+  return { name, bar: BAR, total: at, sound: `videos/${name}.wav`, scenes, post: demo ? null : post }
 }

@@ -4,12 +4,16 @@
  *   npm run video -- todos                   gera todos os da pasta
  *   npm run ver -- nome                      abre no editor, sem gerar
  *   npm run falas -- nome                    mostra o texto para gravar a narração
+ *   npm run conferir -- nome                 quadros e transcrição de um vídeo pronto
+ *   npm run agenda                           calendário de postagem (aprovar, publicar, marcar...)
  *   npm run novo -- formato nome             cria um roteiro para preencher
  */
 import { spawn } from 'node:child_process'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { pickSong } from './lib/audio.mjs'
+import { agenda, place, readCalendar, record, show } from './lib/calendar.mjs'
 import { FORMATS, prepare } from './lib/formats.mjs'
+import { review } from './lib/review.mjs'
 import { soundtrack } from './lib/sound.mjs'
 
 const TEMPLATES = {
@@ -22,7 +26,10 @@ const TEMPLATES = {
   site: { titulo: '', momentos: [{ titulo: 'Frase curta', video: 'nome-do-arquivo-em-telas', fala: 'O que a voz conta enquanto o vídeo passa.' }] },
 }
 
-const [command, ...args] = process.argv.slice(2)
+// --sem-agenda: não confere repetição nem guarda no calendário (para testar)
+const [command, ...rest] = process.argv.slice(2)
+const args = rest.filter((a) => a !== '--sem-agenda')
+const check = rest.includes('--sem-agenda') ? undefined : async (post) => place(await readCalendar(), post)
 const fail = (message) => {
   console.error(`\n${message}\n`)
   process.exit(1)
@@ -49,10 +56,11 @@ async function read(name) {
   return roteiro
 }
 
-async function load(name) {
+async function load(name, options) {
   const roteiro = await read(name)
-  const video = await prepare(name, roteiro)
+  const video = await prepare(name, roteiro, options)
   await mkdir('public/videos', { recursive: true })
+  await writeFile(`public/videos/${name}.json`, JSON.stringify(video))
   const song = await pickSong(name, roteiro.musica)
   await soundtrack(video, `public/${video.sound}`, { song, silent: roteiro.musica === 'nenhuma', start: roteiro.musica_inicio ?? null })
   return { roteiro, video, song }
@@ -66,14 +74,18 @@ if (command === 'novo') {
   console.log(`Criado: roteiros/${name}.json`)
 } else if (command === 'falas') {
   if (args.length !== 1) fail('Use: npm run falas -- nome')
-  const texts = await read(args[0]).then((r) => prepare(args[0], r, { onlyText: true })).catch((e) => fail(`${args[0]}: ${e.message}`))
+  const texts = await read(args[0]).then((r) => prepare(args[0], r, { onlyText: true, check })).catch((e) => fail(`${args[0]}: ${e.message}`))
   console.log(`\n${texts.join('\n\n')}\n\nGrave tudo de uma vez, com uma pausa de 1 segundo entre os parágrafos, e salve em gravacoes/${args[0]}.m4a (ou .mp3, .wav).`)
 } else if (command === 'ver') {
   if (args.length !== 1) fail('Use: npm run ver -- nome')
-  const { video } = await load(args[0]).catch((e) => fail(`${args[0]}: ${e.message}`))
+  await load(args[0]).catch((e) => fail(`${args[0]}: ${e.message}`))
   const props = `public/videos/${args[0]}.json`
-  await writeFile(props, JSON.stringify(video))
   spawn(process.execPath, ['node_modules/@remotion/cli/remotion-cli.js', 'studio', `--props=${props}`], { stdio: 'inherit' })
+} else if (command === 'agenda') {
+  console.log(`\n${await agenda(args).catch((e) => fail(e.message))}\n`)
+} else if (command === 'conferir') {
+  if (args.length !== 1 || !validName(args[0])) fail('Use: npm run conferir -- nome')
+  console.log(`\n${await review(args[0]).catch((e) => fail(e.message))}\n`)
 } else if (command === 'video') {
   let names = args
   if (args.length === 1 && args[0] === 'todos') names = (await readdir('roteiros')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5))
@@ -84,7 +96,7 @@ if (command === 'novo') {
   let errors = 0
   for (const name of names) {
     try {
-      ready.push({ name, ...(await load(name)) })
+      ready.push({ name, ...(await load(name, { check })) })
       console.log(`${name}: pronto para gerar (${(ready.at(-1).video.total / 30).toFixed(1)} s, música: ${ready.at(-1).song?.split('/').pop() ?? roteiroSong(ready.at(-1).roteiro)})`)
     } catch (e) {
       errors++
@@ -104,7 +116,8 @@ if (command === 'novo') {
           serveUrl, composition, inputProps: video, puppeteerInstance: browser, codec: 'h264', colorSpace: 'bt709', outputLocation: `out/${name}.mp4`,
         })
         if (roteiro.legenda) await writeFile(`out/${name}.txt`, roteiro.legenda + '\n')
-        console.log(`Gerado: out/${name}.mp4`)
+        const date = check && video.post && (await record(video.post))
+        console.log(`Gerado: out/${name}.mp4${date ? ` (${show(date)})` : ''}`)
       } catch (e) {
         errors++
         console.error(`${name}: ${e.message}`)
@@ -113,4 +126,4 @@ if (command === 'novo') {
     await browser.close({ silent: true })
   }
   process.exit(errors ? 1 : 0)
-} else fail('Comandos: npm run novo, npm run falas, npm run ver, npm run video')
+} else fail('Comandos: npm run novo, npm run falas, npm run ver, npm run video, npm run conferir, npm run agenda')

@@ -13,6 +13,8 @@ npm run falas -- meu-video           # mostra o texto, para gravar com a sua voz
 npm run ver -- meu-video             # abre no editor, sem gerar
 npm run video -- meu-video           # gera out/meu-video.mp4 (e a legenda em out/meu-video.txt)
 npm run video -- todos               # gera todos os roteiros
+npm run conferir -- meu-video        # quadros de cada cena e o que a voz disse, em out/conferir
+npm run agenda                       # calendário de postagem
 ```
 
 ## Formatos
@@ -34,6 +36,24 @@ npm run video -- todos               # gera todos os roteiros
   comandante. De 2 a 4 frases fica bom; `texto` de até duas linhas.
 
 - Cada pista do `adivinhe` é uma frase ou `{ "texto": "...", "fala": "..." }`. A carta só aparece na resposta.
+
+## Calendário
+
+`calendario.json` guarda o que foi gerado e publicado. Todo vídeo novo entra no próximo dia livre do seu formato, e a fábrica
+**recusa repetição** antes de gastar a cota da voz: mesmo comandante em menos de 60 dias, abertura parecida em menos de 30,
+dois vídeos seguidos do mesmo formato, ou o mesmo duelo, adivinhe, quarteto ou conjunto de gravações em qualquer época.
+
+```
+npm run agenda                                          # o que sai e quando, e os dias sem vídeo
+npm run agenda -- aprovar meu-video
+npm run agenda -- publicar meu-video https://...        # o link e a data (AAAA-MM-DD) são opcionais
+npm run agenda -- marcar meu-video 2027-01-15           # muda o dia
+npm run agenda -- numeros meu-video 1200 80 14          # visualizações, curtidas e comentários
+npm run agenda -- tirar meu-video
+```
+
+Os dias de postagem, os formatos de cada um e os prazos ficam em `regras`. Para testar sem conferir nem guardar no
+calendário: `npm run video -- meu-video --sem-agenda`.
 
 ## O site em uso
 

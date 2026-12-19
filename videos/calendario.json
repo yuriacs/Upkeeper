@@ -1,0 +1,97 @@
+{
+  "regras": {
+    "semana": {
+      "segunda": [
+        "duelo",
+        "escolha"
+      ],
+      "quarta": [
+        "adivinhe",
+        "comandante"
+      ],
+      "sexta": [
+        "site",
+        "deck",
+        "jogada"
+      ]
+    },
+    "dias_mesmo_tema": 60,
+    "dias_mesmo_gancho": 30,
+    "dias_de_folga": 14
+  },
+  "ideias": [
+    "comandante: Atraxa, Praetors' Voice, por que ela nunca sai de moda",
+    "comandante: Yuriko, the Tiger's Shadow, o ninja que burla o imposto do comandante",
+    "comandante: Kinnan, Bonder Prodigy, quando dobrar mana passa do limite",
+    "adivinhe: Yuriko, the Tiger's Shadow",
+    "adivinhe: The Gitrog Monster",
+    "adivinhe: Niv-Mizzet, Parun",
+    "duelo: dois precons recentes de temas opostos, um agressivo e um de mágicas",
+    "escolha: quatro precons de uma cor só ou de duas cores",
+    "deck: um precon barato que joga acima do preço",
+    "site: o tutorial para ensinar Magic a um amigo (precisa de gravação nova)"
+  ],
+  "videos": [
+    {
+      "nome": "qual-precon",
+      "data": "2026-12-21",
+      "situacao": "aprovado",
+      "formato": "escolha",
+      "temas": [],
+      "unico": "escolha: breed-lethality-c16 + draconic-domination-c17 + limit-break-final-fantasy-vii-fic + vampiric-bloodlust-c17",
+      "gancho": "Você só pode levar um desses quatro decks pra mesa hoje. Qual você pega?"
+    },
+    {
+      "nome": "adivinhe-krenko",
+      "data": "2026-12-23",
+      "situacao": "gerado",
+      "formato": "adivinhe",
+      "temas": [
+        "Krenko, Mob Boss"
+      ],
+      "unico": "adivinhe: Krenko, Mob Boss",
+      "gancho": "Duvido você adivinhar esse comandante antes da última pista."
+    },
+    {
+      "nome": "upkeeper-amigos-longe",
+      "data": "2026-12-25",
+      "situacao": "gerado",
+      "formato": "site",
+      "temas": [],
+      "unico": "site: criar-mesa + escolher-deck + partida + mesa-viva",
+      "gancho": "Seus amigos moram longe, e aquela mesa de Commander nunca acontece? Isso acaba hoje."
+    },
+    {
+      "nome": "duelo-vampiros-dragoes",
+      "data": "2026-12-28",
+      "situacao": "gerado",
+      "formato": "duelo",
+      "temas": [
+        "Edgar Markov",
+        "The Ur-Dragon"
+      ],
+      "unico": "duelo: draconic-domination-c17 x vampiric-bloodlust-c17",
+      "gancho": "Vampiros ou dragões? Se esses dois precons sentarem na mesma mesa, quem sai vivo?"
+    },
+    {
+      "nome": "deck-explorers-of-the-deep",
+      "data": "2027-01-01",
+      "situacao": "aprovado",
+      "formato": "deck",
+      "temas": [
+        "Hakbal of the Surging Soul"
+      ],
+      "gancho": "Se você acha que deck de tritão é fraquinho, é porque nunca sentou na frente desse precon."
+    },
+    {
+      "nome": "comandante-edgar-markov",
+      "data": "2027-03-03",
+      "situacao": "aprovado",
+      "formato": "comandante",
+      "temas": [
+        "Edgar Markov"
+      ],
+      "gancho": "Cara, por que todo mundo odeia o Edgar Markov? Senta aí que eu vou te explicar."
+    }
+  ]
+}
